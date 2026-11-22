@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dart Masterclass — Course 2 · Part 2: Synchronous Iterables &amp; Generator Functions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ==============================================================================
+   OFFICIAL DART MASTERCLASS FULL-DESKTOP VIEW (LARGE, CRISP, NO ZOOM NEEDED)
+   ============================================================================== */
+html {
+  background: #ffffff !important;
+}
+body {
+  margin: 0 !important;
+  padding: 30px 50px 80px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+.chapter-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+h1 {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #1e3a8a !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 0 10px !important;
+  line-height: 1.3 !important;
+}
+.subtitle {
+  color: #64748b !important;
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+  margin: 0 0 28px !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+  padding-bottom: 16px !important;
+}
+h2 {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  color: #1e3a8a !important;
+  margin: 40px 0 18px !important;
+  padding: 14px 22px !important;
+  background: #eff6ff !important;
+  border-left: 6px solid #2563eb !important;
+  border-radius: 8px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.35 !important;
+}
+h2 .num {
+  color: #2563eb !important;
+  margin-right: 8px !important;
+  font-weight: 900 !important;
+}
+h3 {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  color: #1e40af !important;
+  margin: 32px 0 14px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.4 !important;
+}
+h4 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #475569 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin: 24px 0 10px !important;
+}
+p {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  margin: 0 0 18px !important;
+  color: #334155 !important;
+}
+ul, ol {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  margin: 0 0 20px !important;
+  padding-left: 32px !important;
+  color: #334155 !important;
+}
+li {
+  margin: 6px 0 !important;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 15.5px !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  padding: 3px 8px !important;
+  border-radius: 5px !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 20px 24px !important;
+  margin: 20px 0 26px !important;
+  white-space: pre !important;
+  overflow-x: auto !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: inherit !important;
+  color: inherit !important;
+}
+pre.out {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #15803d !important;
+  white-space: pre-wrap !important;
+}
+pre.err {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+  white-space: pre-wrap !important;
+}
+table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  font-size: 16.5px !important;
+  margin: 24px 0 30px !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+}
+th, td {
+  border: 1px solid #e2e8f0 !important;
+  padding: 13px 18px !important;
+  text-align: left !important;
+  vertical-align: top !important;
+  line-height: 1.6 !important;
+}
+th {
+  background: #f8fafc !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  font-size: 16.5px !important;
+}
+tr:nth-child(even) {
+  background: #f8fafc !important;
+}
+.box {
+  border-radius: 10px !important;
+  padding: 20px 26px !important;
+  margin: 26px 0 !important;
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+.box b.t {
+  display: block !important;
+  margin-bottom: 8px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+.core { background: #ecfdf5 !important; border-left: 6px solid #10b981 !important; color: #064e3b !important; }
+.core b.t { color: #047857 !important; }
+.trap { background: #fffbeb !important; border-left: 6px solid #f59e0b !important; color: #78350f !important; }
+.trap b.t { color: #b45309 !important; }
+.mine { background: #fff1f2 !important; border-left: 6px solid #f43f5e !important; color: #881337 !important; }
+.mine b.t { color: #be123c !important; }
+.pro-box { background: #ecfeff !important; border-left: 6px solid #06b6d4 !important; color: #164e63 !important; }
+.pro-box b.t { color: #0e7490 !important; }
+.interview { background: #eff6ff !important; border-left: 6px solid #3b82f6 !important; color: #1e3a8a !important; }
+.interview b.t { color: #1e40af !important; }
+
+.toc {
+  columns: 2 !important;
+  column-gap: 32px !important;
+  font-size: 16.5px !important;
+  margin: 18px 0 30px !important;
+  padding: 20px 26px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+}
+.toc li { margin: 6px 0 !important; }
+
+.master-nav-bar {
+  max-width: 100% !important;
+  margin: 0 0 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 12px 22px !important;
+  font-size: 15px !important;
+  color: #334155 !important;
+}
+.master-nav-bar.bottom-nav {
+  margin: 40px 0 10px !important;
+  border-top: 2px solid #3b82f6 !important;
+}
+.master-nav-bar a {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1d4ed8 !important;
+  text-decoration: none !important;
+}
+
+body.in-portal .master-nav-bar {
+  display: none !important;
+}
+</style>
+<script>
+  if (window.self !== window.top) {
+    document.addEventListener("DOMContentLoaded", function() {
+      document.body.classList.add("in-portal");
+    });
+    if (document.body) {
+      document.body.classList.add("in-portal");
+    }
+  }
+</script>
+
+</head>
+<body id="top">
+<div class="master-nav-bar top-nav">
+  <div><a href="course2_part1_concurrency_isolates_chapter.html">◀ Prev: Course 2 · Part 1: Concurrency, Event Loop & Isolates</a></div>
+  <div class="nav-hub">
+    <a href="index.html" class="hub-btn">📑 Master Portal</a>
+    <a href="all_in_one_master_textbook.html" class="hub-btn">📖 Megabook View</a>
+  </div>
+  <div><a href="course2_part3_futures_streams_chapter.html">Next: Course 2 · Part 3: Futures, Streams & Async Generators ▶</a></div>
+</div>
+<div class="chapter-container">
+<h1>Dart Masterclass — Course 2 · Part 2</h1>
+<div class="subtitle">Synchronous Iterables, Iterator Protocol, Lazy Pipelines &amp; Generator Functions · Sub-lessons 75–79</div>
+
+<div class="score-card">
+  <h3 style="margin:0 0 4pt; color:var(--accent); font-size:13pt;">🏆 Official Examination Scorecard: 100% PERFECT SCORE!</h3>
+  <p style="margin:0; font-size:10pt; color:var(--muted);">
+    Candidate completed <b>14 / 14 MCQs Correctly (100%)</b> &bull; Staff-Engineer Written Submissions Q15 &amp; Q16 Mastered &bull; Status: <b>PASSED &amp; GRADUATED</b>
+  </p>
+</div>
+
+<div class="toc">
+  <div><b>§ 75</b> Iterable Fundamentals &amp; Lazy Evaluation</div>
+  <div><b>§ 76</b> Collection Pipeline Operations &amp; Slicing</div>
+  <div><b>§ 77</b> Custom Iterables, Iterators &amp; IterableBase</div>
+  <div><b>§ 78</b> Synchronous Generators (<code>sync*</code> &amp; <code>yield</code>)</div>
+  <div><b>§ 79</b> Delegating Generators &amp; Tree Traversal (<code>yield*</code>)</div>
+  <div><b>Model Answers</b> Staff-Engineer Written Submissions Q15 &amp; Q16</div>
+  <div><b>Staff Q&amp;A</b> 10 Production &amp; Architecture Interview Cases</div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 75 -->
+<!-- ========================================================================= -->
+<div class="lesson">
+  <h2><span class="num">75.</span> Iterable Fundamentals: Iterable vs List &amp; Lazy Evaluation</h2>
+
+  <h3>1. Abstract Contract vs Concrete Continuous Allocation</h3>
+  <p>In Dart, <code>List&lt;E&gt;</code> represents an eagerly materialized, indexed collection residing in contiguous memory. Every element exists immediately in RAM, and accessing any element via <code>list[i]</code> is guaranteed to be $O(1)$. Conversely, <code>Iterable&lt;E&gt;</code> is an <b>abstract interface</b> representing a sequence of elements that can be accessed sequentially. It does not provide direct indexed subscript access (<code>iterable[i]</code> does not exist; only <code>elementAt(i)</code> which walks from the start in $O(N)$ time).</p>
+
+  <div class="diagram-card">
+    <div class="diagram-title">Architecture: List (Eager RAM) vs Iterable (Lazy Virtual Pipeline)</div>
+    <svg viewBox="0 0 780 180" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background / Containers -->
+      <rect x="10" y="20" width="360" height="145" rx="6" fill="#f8f9fc" stroke="#d0d5dd" stroke-width="1.2"/>
+      <text x="25" y="42" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#175cd3">List&lt;int&gt; (Eager Heap Allocation)</text>
+      <!-- List cells -->
+      <g transform="translate(25, 60)">
+        <rect x="0" y="0" width="60" height="42" fill="#eff4fe" stroke="#175cd3" stroke-width="1.5" rx="3"/>
+        <text x="30" y="26" text-anchor="middle" font-family="Consolas" font-size="11" font-weight="bold" fill="#175cd3">10</text>
+        <text x="30" y="55" text-anchor="middle" font-family="Consolas" font-size="8.5" fill="#585d6e">index [0]</text>
+
+        <rect x="65" y="0" width="60" height="42" fill="#eff4fe" stroke="#175cd3" stroke-width="1.5" rx="3"/>
+        <text x="95" y="26" text-anchor="middle" font-family="Consolas" font-size="11" font-weight="bold" fill="#175cd3">20</text>
+        <text x="95" y="55" text-anchor="middle" font-family="Consolas" font-size="8.5" fill="#585d6e">index [1]</text>
+
+        <rect x="130" y="0" width="60" height="42" fill="#eff4fe" stroke="#175cd3" stroke-width="1.5" rx="3"/>
+        <text x="160" y="26" text-anchor="middle" font-family="Consolas" font-size="11" font-weight="bold" fill="#175cd3">30</text>
+        <text x="160" y="55" text-anchor="middle" font-family="Consolas" font-size="8.5" fill="#585d6e">index [2]</text>
+
+        <rect x="195" y="0" width="60" height="42" fill="#eff4fe" stroke="#175cd3" stroke-width="1.5" rx="3"/>
+        <text x="225" y="26" text-anchor="middle" font-family="Consolas" font-size="11" font-weight="bold" fill="#175cd3">40</text>
+        <text x="225" y="55" text-anchor="middle" font-family="Consolas" font-size="8.5" fill="#585d6e">index [3]</text>
+
+        <text x="270" y="26" font-family="Segoe UI" font-size="10" fill="#027a48" font-weight="bold">O(1) Access</text>
+        <text x="0" y="88" font-family="Segoe UI" font-size="9" fill="#585d6e">All 4 elements materialized immediately in RAM.</text>
+      </g>
+
+      <!-- Iterable container -->
+      <rect x="395" y="20" width="375" height="145" rx="6" fill="#fcfcfd" stroke="#d0d5dd" stroke-width="1.2"/>
+      <text x="410" y="42" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#0e7090">Iterable&lt;int&gt; (Lazy On-Demand Pipeline)</text>
+      <g transform="translate(410, 60)">
+        <rect x="0" y="0" width="105" height="42" fill="#ecfeff" stroke="#0e7090" stroke-width="1.5" rx="3"/>
+        <text x="52" y="26" text-anchor="middle" font-family="Consolas" font-size="9.5" font-weight="bold" fill="#0e7090">Source [1..1M]</text>
+
+        <path d="M 110 21 L 135 21" stroke="#0e7090" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <rect x="140" y="0" width="100" height="42" fill="#ecfeff" stroke="#0e7090" stroke-width="1.5" rx="3"/>
+        <text x="190" y="26" text-anchor="middle" font-family="Consolas" font-size="9.5" font-weight="bold" fill="#0e7090">.where(even)</text>
+
+        <path d="M 245 21 L 270 21" stroke="#0e7090" stroke-width="2"/>
+
+        <rect x="275" y="0" width="80" height="42" fill="#ecfeff" stroke="#0e7090" stroke-width="1.5" rx="3"/>
+        <text x="315" y="26" text-anchor="middle" font-family="Consolas" font-size="9.5" font-weight="bold" fill="#0e7090">.map(* 2)</text>
+
+        <text x="0" y="88" font-family="Segoe UI" font-size="9" fill="#585d6e">RAM cost = 0. Values computed one-by-one only when moveNext() is called.</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>2. The Iterator Protocol Under the Hood</h3>
+  <p>The entire <code>Iterable</code> abstraction is powered by a single getter: <code>Iterator&lt;E&gt; get iterator;</code>. The <code>Iterator&lt;E&gt;</code> interface is defined with two core members:</p>
+  <ul>
+    <li><code>bool moveNext()</code>: Advances the cursor to the next item. Returns <code>true</code> if an element is available, or <code>false</code> if the sequence is exhausted.</li>
+    <li><code>E get current</code>: Returns the element at the current cursor position.</li>
+  </ul>
+
+  <div class="box trap">
+    <b class="t">Critical Iterator Cursor Rule:</b>
+    Before calling <code>moveNext()</code> for the very first time, the cursor is positioned <b>before the first element</b> (index -1). Reading <code>iterator.current</code> before the first successful call to <code>moveNext()</code>, or after <code>moveNext()</code> has returned <code>false</code>, is undefined behavior and throws a <code>StateError</code> in standard Dart implementations.
+  </div>
+
+  <p>A standard <code>for-in</code> loop in Dart is purely syntactic sugar desugared by the compiler into an explicit iterator loop:</p>
+  <pre><code>// Syntactic sugar:
+for (final item in collection) { print(item); }
+
+// Exactly desugars into:
+final Iterator&lt;T&gt; it = collection.iterator;
+while (it.moveNext()) {
+  final T item = it.current;
+  print(item);
+}</code></pre>
+
+  <h3>3. The Multiple Iteration Performance Trap</h3>
+  <p>Because pipeline operations like <code>.map()</code>, <code>.where()</code>, and <code>.expand()</code> return lightweight lazy wrapper objects (e.g., <code>MappedIterable</code>, <code>WhereIterable</code>), they <b>do not cache or memoize</b> their results. If you iterate over a lazy iterable multiple times, the transformation callback executes from scratch for every element on every single pass!</p>
+
+  <pre><code>int computeCount = 0;
+final lazyNumbers = [1, 2, 3].map((n) {
+  computeCount++;
+  return n * 10;
+});
+
+print(lazyNumbers.first); // computeCount = 1
+print(lazyNumbers.last);  // computeCount = 4 (computes 1, 2, and 3 again!)
+for (final n in lazyNumbers) {} // computeCount = 7 (recomputes 1, 2, and 3 a 3rd time!)
+
+// FIX: Eagerly materialize once with .toList() or .toSet() if reused:
+final cached = [1, 2, 3].map((n) => n * 10).toList();</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 76 -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">76.</span> Collection Pipeline Operations &amp; Slicing</h2>
+
+  <p>Dart provides a rich functional pipeline API on <code>Iterable</code>. Chaining these methods builds composite iterators that process data in a single pass without allocating intermediate collections.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%;">Method</th>
+        <th style="width:30%;">Signature</th>
+        <th style="width:50%;">Behavior &amp; Memory Allocation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>map&lt;T&gt;()</code></td>
+        <td><code>Iterable&lt;T&gt; map(T Function(E))</code></td>
+        <td>Lazy transformation. Returns a <code>MappedIterable</code>. Zero RAM allocated.</td>
+      </tr>
+      <tr>
+        <td><code>where()</code></td>
+        <td><code>Iterable&lt;E&gt; where(bool Function(E))</code></td>
+        <td>Lazy filter. Skips elements until predicate returns true during <code>moveNext()</code>.</td>
+      </tr>
+      <tr>
+        <td><code>expand&lt;T&gt;()</code></td>
+        <td><code>Iterable&lt;T&gt; expand(Iterable&lt;T&gt; Function(E))</code></td>
+        <td>FlatMap equivalent. Transforms each element into an Iterable and flattens into 1D stream.</td>
+      </tr>
+      <tr>
+        <td><code>fold&lt;T&gt;()</code></td>
+        <td><code>T fold(T initial, T Function(T acc, E el))</code></td>
+        <td><b>Eager reduction.</b> Safe on empty collections (returns <code>initial</code>). Accumulator type <code>T</code> can differ from element type <code>E</code>.</td>
+      </tr>
+      <tr>
+        <td><code>reduce()</code></td>
+        <td><code>E reduce(E Function(E acc, E el))</code></td>
+        <td><b>Eager reduction.</b> Uses first item as seed. Requires accumulator to match element type <code>E</code>. <b>Crashes on empty collections!</b></td>
+      </tr>
+      <tr>
+        <td><code>take(n)</code></td>
+        <td><code>Iterable&lt;E&gt; take(int count)</code></td>
+        <td>Yields at most <code>count</code> elements, then stops. Short-circuits infinite iterables.</td>
+      </tr>
+      <tr>
+        <td><code>skip(n)</code></td>
+        <td><code>Iterable&lt;E&gt; skip(int count)</code></td>
+        <td>Discards first <code>count</code> items, then yields remaining elements lazily.</td>
+      </tr>
+      <tr>
+        <td><code>any() / every()</code></td>
+        <td><code>bool any/every(bool Function(E))</code></td>
+        <td>Short-circuiting terminal boolean checks. Stops evaluating as soon as result is determined.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Deep-Dive: fold vs reduce Type &amp; Safety Matrix</h3>
+  <pre><code>// 1. reduce: Type E -> E. Fails when collection is empty!
+final numbers = &lt;int&gt;[1, 2, 3, 4];
+final sum = numbers.reduce((acc, el) => acc + el); // 10
+
+final empty = &lt;int&gt;[];
+// empty.reduce((a, b) => a + b); // 💥 THROWS StateError: Bad state: No element!
+
+// 2. fold: Type T -> T. 100% safe on empty collections.
+final totalLength = ['Dart', 'Flutter', 'Isolates'].fold&lt;int&gt;(
+  0, 
+  (acc, word) => acc + word.length,
+); // Accumulator is int, element is String! Safe even if list is empty!</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 77 -->
+<!-- ========================================================================= -->
+<div class="lesson">
+  <h2><span class="num">77.</span> Custom Iterables, Iterators &amp; IterableBase</h2>
+
+  <p>To create custom domain sequences (e.g., date ranges, mathematical progressions, circular buffers), you can write custom implementations of <code>Iterable</code> and <code>Iterator</code>.</p>
+
+  <div class="box pro-box">
+    <b class="t">Architectural Best Practice: Extend IterableBase&lt;E&gt;</b>
+    Never write <code>class MyList implements Iterable&lt;E&gt;</code> directly! Doing so requires you to manually implement all 40+ methods defined in <code>Iterable</code> (such as <code>map</code>, <code>where</code>, <code>fold</code>, <code>toList</code>, <code>toSet</code>, <code>skip</code>, etc.). Instead, extend <code>IterableBase&lt;E&gt;</code> from <code>dart:collection</code>. It provides concrete default implementations for all 40+ methods; you only need to implement a single getter: <code>Iterator&lt;E&gt; get iterator</code>.
+  </div>
+
+  <pre><code>import 'dart:collection';
+
+// 1. The Custom Iterable
+class CountdownRange extends IterableBase&lt;int&gt; {
+  final int start;
+  const CountdownRange(this.start);
+
+  @override
+  Iterator&lt;int&gt; get iterator => _CountdownIterator(start);
+}
+
+// 2. The Custom Iterator managing state and cursor movement
+class _CountdownIterator implements Iterator&lt;int&gt; {
+  final int _start;
+  int? _current;
+  bool _started = false;
+
+  _CountdownIterator(this._start);
+
+  @override
+  int get current {
+    if (!_started || _current == null || _current! &lt; 0) {
+      throw StateError('Current called before moveNext() or after exhaustion');
+    }
+    return _current!;
+  }
+
+  @override
+  bool moveNext() {
+    if (!_started) {
+      _started = true;
+      _current = _start;
+      return _current! &gt;= 0;
+    }
+    if (_current! &gt; 0) {
+      _current = _current! - 1;
+      return true;
+    }
+    _current = -1; // Exhausted state
+    return false;
+  }
+}</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 78 -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">78.</span> Synchronous Generator Functions (<code>sync*</code> &amp; <code>yield</code>)</h2>
+
+  <p>While extending <code>IterableBase</code> and writing manual <code>Iterator</code> classes works well, it involves heavy boilerplate. Dart provides first-class support for generator functions via the <code>sync*</code> keyword.</p>
+
+  <h3>1. Syntax and Execution Contract</h3>
+  <ul>
+    <li>The function must be marked with <code>sync*</code> and must return an <code>Iterable&lt;T&gt;</code>.</li>
+    <li>Values are emitted using the <code>yield</code> keyword.</li>
+    <li>When called, a <code>sync*</code> function <b>does not execute any code immediately</b>. It returns a lazy compiler-generated <code>Iterable</code>.</li>
+  </ul>
+
+  <div class="diagram-card">
+    <div class="diagram-title">The Pause-and-Resume State Machine of yield</div>
+    <svg viewBox="0 0 780 150" width="100%" height="150" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0e7090"/>
+        </marker>
+      </defs>
+      <!-- Step 1 -->
+      <rect x="15" y="25" width="160" height="90" rx="5" fill="#eff4fe" stroke="#175cd3" stroke-width="1.5"/>
+      <text x="95" y="52" text-anchor="middle" font-family="Segoe UI" font-size="10.5" font-weight="bold" fill="#175cd3">1. Generator Called</text>
+      <text x="95" y="74" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#585d6e">gen = countdown(3)</text>
+      <text x="95" y="94" text-anchor="middle" font-family="Segoe UI" font-size="8.5" fill="#027a48">No code runs yet!</text>
+
+      <path d="M 180 70 L 210 70" stroke="#0e7090" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Step 2 -->
+      <rect x="215" y="25" width="170" height="90" rx="5" fill="#ecfeff" stroke="#0e7090" stroke-width="1.5"/>
+      <text x="300" y="52" text-anchor="middle" font-family="Segoe UI" font-size="10.5" font-weight="bold" fill="#0e7090">2. moveNext() Trigger</text>
+      <text x="300" y="74" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#585d6e">Thread enters generator</text>
+      <text x="300" y="94" text-anchor="middle" font-family="Segoe UI" font-size="8.5" fill="#585d6e">Runs until "yield 3;"</text>
+
+      <path d="M 390 70 L 420 70" stroke="#0e7090" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Step 3 -->
+      <rect x="425" y="25" width="170" height="90" rx="5" fill="#fef6ee" stroke="#b54708" stroke-width="1.5"/>
+      <text x="510" y="52" text-anchor="middle" font-family="Segoe UI" font-size="10.5" font-weight="bold" fill="#b54708">3. VM Freezes Frame</text>
+      <text x="510" y="74" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#585d6e">Local vars preserved</text>
+      <text x="510" y="94" text-anchor="middle" font-family="Segoe UI" font-size="8.5" fill="#b54708">Value delivered to caller</text>
+
+      <path d="M 600 70 L 630 70" stroke="#0e7090" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Step 4 -->
+      <rect x="635" y="25" width="135" height="90" rx="5" fill="#ecfdf3" stroke="#027a48" stroke-width="1.5"/>
+      <text x="702" y="52" text-anchor="middle" font-family="Segoe UI" font-size="10.5" font-weight="bold" fill="#027a48">4. Resumption</text>
+      <text x="702" y="74" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#585d6e">Next moveNext()</text>
+      <text x="702" y="94" text-anchor="middle" font-family="Segoe UI" font-size="8.5" fill="#027a48">Resumes after yield</text>
+    </svg>
+  </div>
+
+  <h3>2. Infinite Mathematical Sequences with Zero Memory Overhead</h3>
+  <p>Because generator functions are <b>pull-based</b>, an infinite loop inside a <code>sync*</code> generator will never freeze your CPU or run out of RAM, provided the consumer controls termination via slicing operators like <code>.take(n)</code>:</p>
+
+  <pre><code>// Generates an infinite stream of unique IDs or Fibonacci numbers with O(1) RAM!
+Iterable&lt;int&gt; fibonacci() sync* {
+  int a = 0, b = 1;
+  while (true) {
+    yield a;
+    final next = a + b;
+    a = b;
+    b = next;
+  }
+}
+
+void main() {
+  // Only the first 8 numbers are ever calculated; the infinite loop halts!
+  final first8 = fibonacci().take(8).toList();
+  print(first8); // [0, 1, 1, 2, 3, 5, 8, 13]
+}</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 79 -->
+<!-- ========================================================================= -->
+<div class="lesson">
+  <h2><span class="num">79.</span> Delegating Generators: <code>yield*</code> &amp; Recursive Trees</h2>
+
+  <p>When composing generator functions or generating sequences from sub-collections, using a nested <code>for</code> loop with plain <code>yield</code> introduces unnecessary stack frames and boilerplate. Dart provides the delegating yield operator: <code>yield*</code>.</p>
+
+  <div class="box core">
+    <b class="t">yield vs yield* Distinction</b>
+    <ul>
+      <li><code>yield x;</code> emits a <b>single element</b> of type <code>T</code>.</li>
+      <li><code>yield* iterable;</code> emits an <b>entire sequence</b> of type <code>Iterable&lt;T&gt;</code>, delegating control directly to the target iterable until exhausted.</li>
+    </ul>
+  </div>
+
+  <h3>Recursive Tree &amp; Comment Traversal Pattern</h3>
+  <p>Hierarchical data structures (file system trees, AST nodes, nested comment threads in Flutter) are elegantly and lazily flattened using recursive <code>yield*</code>:</p>
+
+  <pre><code>class TreeNode {
+  final String title;
+  final List&lt;TreeNode&gt; children;
+  TreeNode(this.title, [this.children = const []]);
+}
+
+// Flattens arbitrary nested hierarchies into a flat lazy sequence
+Iterable&lt;String&gt; traversePreOrder(TreeNode node) sync* {
+  // 1. Yield the current node
+  yield node.title;
+
+  // 2. Delegate to each child's recursive generator
+  for (final child in node.children) {
+    yield* traversePreOrder(child);
+  }
+}</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- STAFF WRITTEN MODEL ANSWERS -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">Written</span> Staff-Engineer Examination Model Answers</h2>
+  <p>Definitive architectural synthesis for Examination Questions 15 and 16.</p>
+
+  <div class="qa">
+    <b class="q">Question 15: Lazy Evaluation Mechanics, List vs Iterable RAM Footprint, Repeated Computation Trap &amp; fold vs reduce Safety</b>
+    <p class="a"><b>1. Lazy Evaluation Mechanics &amp; Memory Allocation:</b><br>
+    In Dart, a <code>List&lt;E&gt;</code> is an eager, contiguous memory structure where all elements are allocated in the heap simultaneously, providing $O(1)$ random index access via <code>operator []</code>. An <code>Iterable&lt;E&gt;</code> is an abstract protocol representing a sequential, on-demand data pipeline. Calling pipeline operations such as <code>numbers.map(transform)</code> or <code>numbers.where(predicate)</code> allocates zero element memory. Instead, it instantiates a lightweight wrapper object (<code>MappedIterable</code> or <code>WhereIterable</code>) that stores references to the source iterable and the transformation closure. Computation is entirely deferred until a consumer requests elements sequentially via <code>Iterator.moveNext()</code> and <code>Iterator.current</code>.</p>
+
+    <p class="a"><b>2. The Repeated Computation Trap &amp; Production Mitigation:</b><br>
+    Because lazy iterables are virtual pipelines without internal state memoization, iterating over a lazy pipeline multiple times causes the entire chain of transformation functions to re-execute from scratch on every pass. Consider the following Flutter repository scenario:</p>
+    <pre><code>final expensiveArticles = rawArticleList.map((dto) => HeavyArticleParser.parse(dto));
+
+// Pass 1: UI checks if list has items:
+if (expensiveArticles.isNotEmpty) { ... } // Evaluates parse() for element 0
+
+// Pass 2: Finding top featured item:
+final featured = expensiveArticles.firstWhere((a) => a.isFeatured); // Re-parses elements from index 0!
+
+// Pass 3: Passing to ListView.builder:
+return ListView.builder(itemCount: expensiveArticles.length, ...); // Re-parses every element AGAIN!</code></pre>
+    <p class="a">In this failure scenario, <code>HeavyArticleParser.parse()</code> is invoked repeatedly, causing severe CPU spikes, thread starvation, and UI Jank. To fix this, if an iterable pipeline is consumed more than once, it must be eagerly materialized and cached in memory using <code>.toList()</code> or <code>.toSet()</code> immediately following transformation.</p>
+
+    <p class="a"><b>3. fold vs reduce Comparison:</b></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th><code>reduce()</code></th>
+          <th><code>fold&lt;T&gt;()</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Initial Value</b></td>
+          <td>Implicit; takes the collection's first element.</td>
+          <td>Explicitly provided by the developer as a parameter.</td>
+        </tr>
+        <tr>
+          <td><b>Accumulator Typing</b></td>
+          <td>Rigid: Accumulator must match element type <code>E</code>.</td>
+          <td>Flexible: Accumulator type <code>T</code> can be completely distinct from <code>E</code>.</td>
+        </tr>
+        <tr>
+          <td><b>Empty Collection Safety</b></td>
+          <td><b>CRASHES:</b> Throws <code>StateError: Bad state: No element</code>.</td>
+          <td><b>100% SAFE:</b> Returns the provided initial value without error.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="qa">
+    <b class="q">Question 16: IterableBase vs sync* Architecture, yield Pause-and-Resume VM Internals &amp; Recursive Tree Traversal with yield*</b>
+    <p class="a"><b>1. IterableBase vs sync* Generator Architecture:</b><br>
+    Extending <code>IterableBase&lt;E&gt;</code> from <code>dart:collection</code> requires building a dual-class architecture: a class extending <code>IterableBase&lt;E&gt;</code> that overrides <code>Iterator&lt;E&gt; get iterator</code>, and a dedicated <code>Iterator&lt;E&gt;</code> implementation that manually tracks cursor positioning, boolean state flags, and exhaustion bounds. This approach is ideal for complex, stateful collections (custom B-Trees, circular ring buffers) where performance profiling and explicit memory control are paramount.<br>
+    Conversely, a <code>sync*</code> generator allows developers to write sequential procedural code using standard loops (<code>for</code>, <code>while</code>) and condition branches, delegating state machine creation entirely to the Dart compiler. It is best used for linear data generators, mathematical sequences, and recursive hierarchies.</p>
+
+    <p class="a"><b>2. Pause-and-Resume Mechanics of yield:</b><br>
+    When a function marked with <code>sync*</code> is executed, the Dart VM does not execute its body. Instead, it instantiates an internal Dart VM generator iterator. When the consumer invokes <code>moveNext()</code>, the execution frame of the generator is allocated on the call stack and runs until it hits a <code>yield expr;</code> statement. At this precise point:
+    <ol>
+      <li>The expression <code>expr</code> is evaluated and assigned to the iterator's <code>current</code> property.</li>
+      <li>The Dart runtime <b>freezes</b> the generator's stack frame: all local variables, instruction pointers, and loop counters are preserved in an internal heap-allocated state frame.</li>
+      <li>Execution control returns immediately to the caller, with <code>moveNext()</code> returning <code>true</code>.</li>
+      <li>The generator remains dormant with zero CPU consumption until the consumer calls <code>moveNext()</code> again, which unfreezes the frame and resumes execution from the line immediately following <code>yield</code>.</li>
+    </ol>
+    </p>
+
+    <p class="a"><b>3. Production Recursive Tree Traversal with yield*:</b></p>
+    <pre><code>class FileSystemNode {
+  final String name;
+  final bool isDirectory;
+  final List&lt;FileSystemNode&gt; children;
+
+  FileSystemNode(this.name, {this.isDirectory = false, this.children = const []});
+}
+
+/// Recursively flattens an arbitrary file system hierarchy using zero intermediate lists!
+Iterable&lt;String&gt; scanPaths(FileSystemNode node, [String currentPath = '']) sync* {
+  final fullPath = currentPath.isEmpty ? node.name : '$currentPath/${node.name}';
+  yield fullPath; // Yield the parent directory or file
+
+  if (node.isDirectory) {
+    for (final child in node.children) {
+      // Delegate seamlessly to recursive sub-generator:
+      yield* scanPaths(child, fullPath);
+    }
+  }
+}</code></pre>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 10 MASTER INTERVIEW QUESTIONS & ANSWERS -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">Q&amp;A</span> Staff-Engineer Iterables &amp; Generators Interview Masterclass</h2>
+  <p>Authoritative model answers formatted in the strict 4-part structure: <b>Direct Answer $\rightarrow$ Underlying Mechanism $\rightarrow$ Concrete Code Example $\rightarrow$ Flutter/Architecture Relevance</b>.</p>
+
+  <div class="qa">
+    <b class="q">Q1. Why doesn't Dart's Iterable have an index operator (iterable[i])?</b>
+    <p class="a"><b>1. Direct Answer:</b> Because <code>Iterable</code> is a sequential, potentially infinite or calculated contract that does not guarantee $O(1)$ random-access memory addressing.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> An <code>Iterable</code> does not store elements in contiguous RAM like an array; elements may be calculated on the fly or streamed from an algorithm. Accessing an element by index would require iterating through $i$ items from the beginning ($O(N)$ time). Dart enforces this distinction by omitting <code>operator []</code> from <code>Iterable</code> and only providing <code>elementAt(i)</code> to signal that indexing is not constant time.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>final item = myIterable.elementAt(5); // Iterates 6 times under the hood!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Passing raw lazy iterables to Flutter's <code>ListView.builder</code> causes severe performance degradation if index accesses trigger full $O(N)$ traversals. Always convert to a <code>List</code> before binding to indexed UI widgets.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q2. What is the difference between Lazy Evaluation and Eager Evaluation in collections?</b>
+    <p class="a"><b>1. Direct Answer:</b> Eager evaluation computes all values and allocates memory upfront; lazy evaluation postpones computation until the caller explicitly asks for each element.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Eager pipelines (like creating a <code>List</code>) allocate contiguous heap storage and execute transformations immediately. Lazy pipelines (like <code>Iterable.map</code>) return wrapper objects that execute transformation logic one element at a time only when <code>moveNext()</code> is invoked.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>final eager = [1, 2, 3].map((x) => x * 2).toList(); // Done now!</code> vs <code>final lazy = [1, 2, 3].map((x) => x * 2); // 0 computations executed!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Lazy evaluation allows efficient filtering and searching of large offline datasets (e.g. 100,000 cached records) without freezing the UI thread or exceeding mobile device RAM limits.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q3. Why is calling iterator.current before moveNext() invalid?</b>
+    <p class="a"><b>1. Direct Answer:</b> Because iterators initialize at cursor position -1 (before the first element); no current element exists until <code>moveNext()</code> advances the cursor.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> When an <code>Iterator</code> is instantiated, it has not yet inspected the collection. Calling <code>moveNext()</code> performs the lookahead, verifies availability, positions the internal pointer at index 0, and returns <code>true</code>. Accessing <code>current</code> before this step violates the state machine contract and throws a <code>StateError</code>.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>final it = [10].iterator; print(it.current); // Throws StateError!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> When writing custom stateful iterators or parsing custom network packets, adhering strictly to the -1 cursor initialization contract prevents unexpected runtime crashes.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q4. How does IterableBase simplify the creation of custom collection types?</b>
+    <p class="a"><b>1. Direct Answer:</b> <code>IterableBase&lt;E&gt;</code> provides concrete default implementations for all 40+ <code>Iterable</code> methods, leaving only <code>Iterator&lt;E&gt; get iterator</code> to be implemented.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Implementing <code>implements Iterable&lt;E&gt;</code> directly requires satisfying dozens of method contracts (<code>map</code>, <code>where</code>, <code>fold</code>, <code>take</code>, <code>toList</code>, etc.). <code>IterableBase</code> uses mixin-like default implementations built entirely on top of the single required <code>iterator</code> getter.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>class Evens extends IterableBase&lt;int&gt; { @override Iterator&lt;int&gt; get iterator => ...; }</code> (Gains <code>.where()</code>, <code>.map()</code>, <code>.toList()</code> for free!)</p>
+    <p class="a"><b>4. Flutter Relevance:</b> Used when creating custom architectural domains, such as paging sequence controllers or unmodifiable reactive model collections.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q5. Why is fold preferred over reduce for production systems?</b>
+    <p class="a"><b>1. Direct Answer:</b> <code>fold</code> is safe on empty collections and allows the accumulator type to differ from the element type; <code>reduce</code> crashes on empty collections and enforces identical types.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> <code>reduce</code> initializes with the collection's first element; if empty, it has no seed and throws <code>StateError: Bad state: No element</code>. <code>fold&lt;T&gt;</code> takes an explicit initial value, making it naturally handle zero-element edge cases without throwing exceptions.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>items.fold(0.0, (sum, i) => sum + i.price) // 0.0 if empty, no crash!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Calculating shopping cart totals, unread message counts, or transaction sums in Flutter screens must never crash when user collections are empty.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q6. What happens behind the scenes when a sync* function encounters yield?</b>
+    <p class="a"><b>1. Direct Answer:</b> The Dart VM pauses execution of the function, preserves its stack frame and local variables, and returns the yielded value to the consumer's <code>current</code>.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> The compiler transforms the <code>sync*</code> body into a cooperative state machine. Encountering <code>yield</code> saves the instruction pointer and active register values to a heap-allocated frame, sets <code>current</code>, and exits <code>moveNext()</code> with <code>true</code>. The next call to <code>moveNext()</code> restores the frame and resumes execution immediately after the <code>yield</code>.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>Iterable&lt;int&gt; gen() sync* { yield 1; print('Resumed'); yield 2; }</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Efficiently generates paginated lists, infinite animation ticks, or sequential IDs without blocking the UI isolate.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q7. Why doesn't while(true) yield n; cause an infinite loop freeze?</b>
+    <p class="a"><b>1. Direct Answer:</b> Because synchronous generators are pull-based: the loop only runs one iteration each time the consumer calls <code>moveNext()</code>.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> In standard synchronous code, <code>while(true)</code> runs unabated until CPU starvation. In a <code>sync*</code> function, the loop yields and immediately halts until requested again. If the consumer only requests 5 items via <code>.take(5)</code>, the loop only executes 5 iterations total.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>Iterable&lt;int&gt; counter() sync* { int i = 0; while(true) yield i++; } final top = counter().take(3).toList(); // [0, 1, 2]</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Allows defining infinite sequences (e.g. geometric coordinates, pseudo-random noise patterns) that generate only as many items as Flutter needs to draw on the visible viewport.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q8. How does yield* differ from iterating and calling yield in a loop?</b>
+    <p class="a"><b>1. Direct Answer:</b> <code>yield*</code> directly delegates emission to another iterable without allocating intermediate generator iteration frames.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Writing <code>for (final x in subList) yield x;</code> causes the outer generator to wake up, re-freeze, and re-enter for every single element. <code>yield* subList;</code> transfers the iterator pointer directly to the target sequence, optimizing away outer state-machine transitions.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>Iterable&lt;int&gt; combine() sync* { yield* [1, 2]; yield* [3, 4]; }</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Essential for recursive UI component traversals (e.g., finding all focused form fields or traversing nested comments) to avoid call stack overflows and frame drops.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q9. What is the performance danger of chaining multiple .where() filters?</b>
+    <p class="a"><b>1. Direct Answer:</b> Chaining multiple <code>.where()</code> calls creates deeply nested iterator wrapper layers, introducing function call overhead for every filter on every element.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> <code>list.where(f1).where(f2).where(f3)</code> wraps the iterator in three <code>WhereIterator</code> layers. Each <code>moveNext()</code> call cascades through three function invocations and conditional checks before inspecting the next item.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> Prefer <code>list.where((x) => f1(x) &amp;&amp; f2(x) &amp;&amp; f3(x))</code> over chaining three separate <code>.where()</code> calls.</p>
+    <p class="a"><b>4. Flutter Relevance:</b> Keeps complex search and filtering logic on large lists tight, reducing garbage collection pressure and keeping frame times under 16ms.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q10. Can you modify a List while iterating over its Iterable view?</b>
+    <p class="a"><b>1. Direct Answer:</b> No. Mutating a collection while iterating over it throws a <code>ConcurrentModificationError</code>.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Dart collection iterators track an internal mutation version counter. Any mutating method (<code>add</code>, <code>remove</code>, <code>clear</code>) increments this version number. On every <code>moveNext()</code>, the iterator compares its cached version against the parent list's version; a mismatch triggers an immediate crash.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>for (final x in list) { if (x == 2) list.remove(x); } // 💥 ConcurrentModificationError!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> When purging obsolete records or filtered items in state management stores, always iterate over a defensive copy (<code>for (final x in List.of(list))</code>) or use <code>list.removeWhere(predicate)</code>.</p>
+  </div>
+</div>
+</div>
+<div class="master-nav-bar bottom-nav">
+  <div><a href="course2_part1_concurrency_isolates_chapter.html">◀ Prev: Course 2 · Part 1: Concurrency, Event Loop & Isolates</a></div>
+  <div class="nav-hub">
+    <a href="index.html" class="hub-btn">📑 Master Portal</a>
+    <a href="all_in_one_master_textbook.html" class="hub-btn">📖 Megabook View</a>
+    <a href="#top" style="color:#64748b;">▲ Back to Top</a>
+  </div>
+  <div><a href="course2_part3_futures_streams_chapter.html">Next: Course 2 · Part 3: Futures, Streams & Async Generators ▶</a></div>
+</div>
+</body>
+</html>

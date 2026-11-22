@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dart &amp; Flutter Masterclass — Full Desktop Architectural Textbook</title>
+<style>
+  :root {
+    --sidebar-bg: #090e1a;
+    --sidebar-surface: #1e293b;
+    --sidebar-border: #334155;
+    --sidebar-text: #f8fafc;
+    --sidebar-muted: #94a3b8;
+    --accent: #38bdf8;
+    --topbar-bg: #ffffff;
+    --topbar-border: #cbd5e1;
+    --body-bg: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background: #ffffff;
+    color: #1e293b;
+  }
+  /* Sidebar */
+  #sidebar {
+    width: 350px;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--sidebar-border);
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+    z-index: 50;
+  }
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--sidebar-border);
+    background: #050811;
+  }
+  .brand-title {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+  }
+  .brand-badge {
+    font-size: 8pt;
+    background: #2563eb;
+    color: #ffffff;
+    padding: 2pt 6pt;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .brand-desc {
+    font-size: 9pt;
+    color: var(--sidebar-muted);
+    margin-top: 4px;
+  }
+  .progress-bar-wrap {
+    margin-top: 12px;
+    background: var(--sidebar-surface);
+    border-radius: 999px;
+    height: 7px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #10b981, #38bdf8);
+    width: 100%;
+    height: 100%;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #38bdf8;
+    margin-top: 5px;
+    font-weight: 700;
+  }
+  /* Search Box */
+  .search-wrap {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--sidebar-border);
+    background: #070c16;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--sidebar-surface);
+    border: 1px solid var(--sidebar-border);
+    border-radius: 6px;
+    padding: 9px 13px;
+    color: #fff;
+    font-size: 9.5pt;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+  .search-input::placeholder {
+    color: #64748b;
+  }
+  /* Course Groups & Chapters */
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px 30px;
+  }
+  .course-group {
+    margin-bottom: 12px;
+  }
+  .course-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: var(--sidebar-surface);
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 5px;
+    font-size: 9.2pt;
+    font-weight: 700;
+    color: #e2e8f0;
+    transition: background 0.15s;
+  }
+  .course-header:hover {
+    background: #273549;
+    color: #fff;
+  }
+  .course-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .course-count {
+    background: #334155;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 8pt;
+    color: #cbd5e1;
+    margin: 0 6px;
+    font-weight: 700;
+  }
+  .accordion-arrow {
+    font-size: 7.5pt;
+    color: #94a3b8;
+    transition: transform 0.2s;
+  }
+  .course-group.collapsed .chapter-list {
+    display: none;
+  }
+  .course-group.collapsed .accordion-arrow {
+    transform: rotate(-90deg);
+  }
+  .chapter-list {
+    list-style: none;
+    padding-left: 4px;
+  }
+  .chapter-item {
+    margin: 4px 0;
+  }
+  .chapter-link {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #cbd5e1;
+    font-size: 9pt;
+    transition: all 0.15s ease;
+    border-left: 3px solid transparent;
+  }
+  .chapter-link:hover {
+    background: rgba(56, 189, 248, 0.1);
+    color: #ffffff;
+  }
+  .chapter-item.active .chapter-link {
+    background: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+    border-left-color: #38bdf8;
+    font-weight: 700;
+  }
+  .ch-badge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 7.5pt;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge-c0 { background: #2563eb; color: #ffffff; }
+  .badge-c1 { background: #7c3aed; color: #ffffff; }
+  .badge-c2 { background: #059669; color: #ffffff; }
+  .badge-c3 { background: #db2777; color: #ffffff; }
+  .ch-lessons {
+    font-size: 8pt;
+    color: #94a3b8;
+  }
+  .ch-title {
+    color: #f1f5f9;
+    font-size: 9.3pt;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .chapter-item.active .ch-title {
+    color: #38bdf8;
+  }
+  .ch-sub {
+    font-size: 8pt;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+  /* Sidebar Footer */
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--sidebar-border);
+    background: #050811;
+  }
+  .mega-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    text-decoration: none;
+    font-size: 9.2pt;
+    font-weight: 700;
+    border-radius: 6px;
+  }
+  /* Main Viewer */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .top-toolbar {
+    height: 58px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--topbar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .left-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .toggle-sidebar-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #334155;
+  }
+  .current-breadcrumb {
+    font-size: 11.5pt;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .right-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 7px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 9pt;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+  }
+  .tool-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .tool-btn.primary {
+    background: #1e40af;
+    color: #fff;
+    border-color: #1e40af;
+  }
+  /* Frame Viewport */
+  .frame-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  #book_frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #ffffff;
+  }
+  /* Portal Bottom Navigation Bar */
+  .portal-nav-bar {
+    height: 52px;
+    background: #ffffff;
+    border-top: 1px solid var(--topbar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 9.5pt;
+    flex-shrink: 0;
+    box-shadow: 0 -1px 3px rgba(0,0,0,0.03);
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 9.2pt;
+    font-weight: 700;
+    color: #1e40af;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .nav-btn:hover {
+    background: #eff6ff;
+    border-color: #3b82f6;
+  }
+  .nav-btn.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-header">
+    <div class="brand-title">
+      <span>Dart Masterclass</span>
+      <span class="brand-badge">Dart 3.x</span>
+    </div>
+    <div class="brand-desc">Master Architectural Textbook &amp; Documentation</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="progress-label">
+      <span>16 / 16 Chapters Loaded</span>
+      <span>100% COMPLETE</span>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchBox" placeholder="Search chapters, topics, lessons ( / )..." oninput="filterChapters(this.value)">
+  </div>
+
+  <div class="sidebar-content" id="sidebarChapters">
+    
+    <div class="course-group">
+      <div class="course-header" onclick="toggleCourseGroup(this)">
+        <span class="course-title">Course 0: Language Fundamentals</span>
+        <span class="course-count">1</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <ul class="chapter-list">
+        
+        <li class="chapter-item" data-id="c0" data-search="course 0: dart language fundamentals tooling, jit/aot, type soundness, null safety, collections, functions, patterns & exceptions modules 1–7">
+          <a href="course0_language_fundamentals_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c0');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c0">Language Core</span>
+              <span class="ch-lessons">Modules 1–7</span>
+            </div>
+            <div class="ch-title">Course 0: Fundamentals</div>
+            <div class="ch-sub">Tooling, JIT/AOT, Type Soundness, Null Safety, Collections, Funct...</div>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="course-group">
+      <div class="course-header" onclick="toggleCourseGroup(this)">
+        <span class="course-title">Course 1: Object-Oriented Programming</span>
+        <span class="course-count">9</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <ul class="chapter-list">
+        
+        <li class="chapter-item" data-id="c1_p1" data-search="course 1 · part 1: classes, objects & members classes, object state, identity, instance vs static, dot & cascade operators lessons 1–8">
+          <a href="part1_classes_objects_members.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p1');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 1–8</span>
+            </div>
+            <div class="ch-title">Part 1: Classes & Objects</div>
+            <div class="ch-sub">Classes, Object State, Identity, Instance vs Static, Dot & Cascad...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p2_ch" data-search="course 1 · part 2: constructors & object initialization default, parameterized, named, factory, const, chaining & initializer lists lessons 9–19">
+          <a href="part2_constructors_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p2_ch');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 9–19</span>
+            </div>
+            <div class="ch-title">Part 2: Constructors</div>
+            <div class="ch-sub">Default, Parameterized, Named, Factory, const, Chaining & Initial...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p2_rev" data-search="course 1 · part 2 revision: constructors & traps deep dive, edge cases, late fields & initialization traps revision & traps">
+          <a href="part2_constructors_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p2_rev');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Revision & Traps</span>
+            </div>
+            <div class="ch-title">Part 2: Revision & Traps</div>
+            <div class="ch-sub">Deep Dive, Edge Cases, Late Fields & Initialization Traps...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p3" data-search="course 1 · part 3: fields, getters, setters & methods encapsulation, computed properties, library privacy, == and hashcode lessons 20–28">
+          <a href="part3_fields_methods_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p3');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 20–28</span>
+            </div>
+            <div class="ch-title">Part 3: Fields & Getters</div>
+            <div class="ch-sub">Encapsulation, Computed Properties, Library Privacy, == and hashC...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p4" data-search="course 1 · part 4: operators & advanced features operator overloading, generics, class modifiers & immutability lessons 29–34">
+          <a href="part4_advanced_features_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p4');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 29–34</span>
+            </div>
+            <div class="ch-title">Part 4: Operators & Generics</div>
+            <div class="ch-sub">Operator Overloading, Generics, Class Modifiers & Immutability...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p5" data-search="course 1 · part 5: inheritance & polymorphism extends, super, dynamic dispatch, object hierarchy & covariant lessons 35–42">
+          <a href="part5_inheritance_polymorphism_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p5');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 35–42</span>
+            </div>
+            <div class="ch-title">Part 5: Inheritance</div>
+            <div class="ch-sub">extends, super, Dynamic Dispatch, Object Hierarchy & covariant...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p6" data-search="course 1 · part 6: abstraction & interfaces abstract classes, implicit interfaces, multiple interfaces & clean architecture lessons 43–50">
+          <a href="part6_abstraction_interfaces_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p6');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 43–50</span>
+            </div>
+            <div class="ch-title">Part 6: Abstraction</div>
+            <div class="ch-sub">Abstract Classes, Implicit Interfaces, Multiple Interfaces & Clea...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p7" data-search="course 1 · part 7: mixins, extensions & diamond problem with, on constraints, extension methods & diamond resolution order lessons 51–59">
+          <a href="part7_mixins_extensions_diamond_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p7');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 51–59</span>
+            </div>
+            <div class="ch-title">Part 7: Mixins & Extensions</div>
+            <div class="ch-sub">with, on Constraints, Extension Methods & Diamond Resolution Orde...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c1_p8" data-search="course 1 · part 8: singletons, patterns & architecture singletons, getit di, composition vs inheritance, 4 pillars & real flutter layers lessons 60–67">
+          <a href="part8_singleton_patterns_architecture_revision.html" target="book_frame" class="chapter-link" onclick="selectChapter('c1_p8');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c1">OOP Core</span>
+              <span class="ch-lessons">Lessons 60–67</span>
+            </div>
+            <div class="ch-title">Part 8: Architecture & Patterns</div>
+            <div class="ch-sub">Singletons, GetIt DI, Composition vs Inheritance, 4 Pillars & Rea...</div>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="course-group">
+      <div class="course-header" onclick="toggleCourseGroup(this)">
+        <span class="course-title">Course 2: Async, Iterables & Concurrency</span>
+        <span class="course-count">3</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <ul class="chapter-list">
+        
+        <li class="chapter-item" data-id="c2_p1" data-search="course 2 · part 1: concurrency, event loop & isolates single-threaded model, microtask queue, isolate handshakes, isolate.run & background workers lessons 68–74">
+          <a href="course2_part1_concurrency_isolates_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c2_p1');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c2">Concurrency</span>
+              <span class="ch-lessons">Lessons 68–74</span>
+            </div>
+            <div class="ch-title">Part 1: Event Loop & Isolates</div>
+            <div class="ch-sub">Single-Threaded Model, Microtask Queue, Isolate Handshakes, Isola...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c2_p2" data-search="course 2 · part 2: synchronous iterables & generators iterable vs iterator, collection pipelines, custom sequences, sync* & yield* lessons 75–79">
+          <a href="course2_part2_iterables_generators_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c2_p2');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c2">Concurrency</span>
+              <span class="ch-lessons">Lessons 75–79</span>
+            </div>
+            <div class="ch-title">Part 2: Iterables & Generators</div>
+            <div class="ch-sub">Iterable vs Iterator, Collection Pipelines, Custom Sequences, syn...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c2_p3" data-search="course 2 · part 3: futures, streams & async generators future scheduling, async/await desugaring, streams, controllers, subscriptions, async* & yield* lessons 80–87">
+          <a href="course2_part3_futures_streams_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c2_p3');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c2">Concurrency</span>
+              <span class="ch-lessons">Lessons 80–87</span>
+            </div>
+            <div class="ch-title">Part 3: Futures & Streams</div>
+            <div class="ch-sub">Future Scheduling, async/await Desugaring, Streams, Controllers, ...</div>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+    <div class="course-group">
+      <div class="course-header" onclick="toggleCourseGroup(this)">
+        <span class="course-title">Course 3: Professional Testing in Dart & Flutter</span>
+        <span class="course-count">3</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <ul class="chapter-list">
+        
+        <li class="chapter-item" data-id="c3_p1" data-search="course 3 · part 1: testing fundamentals, unit & mocks testing pyramid, test(), expect(), matchers, async testing, mocktail & test doubles lessons 88–90">
+          <a href="course3_part1_testing_fundamentals_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c3_p1');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c3">Testing</span>
+              <span class="ch-lessons">Lessons 88–90</span>
+            </div>
+            <div class="ch-title">Part 1: Unit Testing & Mocks</div>
+            <div class="ch-sub">Testing Pyramid, test(), expect(), Matchers, async testing, mockt...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c3_p2" data-search="course 3 · part 2: state management & widget testing bloc_test, pure state transitions, testwidgets, finders, pump vs pumpandsettle, mock di lessons 91–93">
+          <a href="course3_part2_bloc_widget_testing_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c3_p2');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c3">Testing</span>
+              <span class="ch-lessons">Lessons 91–93</span>
+            </div>
+            <div class="ch-title">Part 2: BLoC & Widget Testing</div>
+            <div class="ch-sub">bloc_test, Pure State Transitions, testWidgets, Finders, pump vs ...</div>
+          </a>
+        </li>
+        
+        <li class="chapter-item" data-id="c3_p3" data-search="course 3 · part 3: integration, e2e & code coverage multi-screen integration, e2e workflows, lcov coverage, line vs branch gates & ci/cd lessons 94–96">
+          <a href="course3_part3_integration_e2e_coverage_chapter.html" target="book_frame" class="chapter-link" onclick="selectChapter('c3_p3');">
+            <div class="ch-badge-row">
+              <span class="badge badge-c3">Testing</span>
+              <span class="ch-lessons">Lessons 94–96</span>
+            </div>
+            <div class="ch-title">Part 3: Integration & Coverage</div>
+            <div class="ch-sub">Multi-Screen Integration, E2E Workflows, LCOV Coverage, Line vs B...</div>
+          </a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+  <div class="sidebar-footer">
+    <a href="all_in_one_master_textbook.html" class="mega-btn">
+      <span>📖 Open All-In-One Megabook</span>
+    </a>
+  </div>
+</div>
+
+<div id="main">
+  <div class="top-toolbar">
+    <div class="left-tools">
+      <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Sidebar">☰ Menu</button>
+      <div class="current-breadcrumb" id="currentBreadcrumb">Course 0: Dart Language Fundamentals</div>
+    </div>
+    <div class="right-tools">
+      <a href="all_in_one_master_textbook.html" class="tool-btn">📖 Megabook</a>
+      <a href="#" id="newTabBtn" target="_blank" class="tool-btn">🗗 Open Tab</a>
+      <button class="tool-btn" onclick="printFrame()">🖨️ Print / PDF</button>
+      <button class="tool-btn primary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+  </div>
+
+  <div class="frame-container">
+    <iframe id="book_frame" name="book_frame" src="course0_language_fundamentals_chapter.html" onload="onFrameLoad(this)"></iframe>
+  </div>
+
+  <div class="portal-nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="navigateChapter(-1)">◀ Previous Chapter</button>
+    <span id="navPosition" style="color: #64748b; font-size: 9pt; font-weight: 700;">Chapter 1 of 16</span>
+    <button class="nav-btn" id="nextBtn" onclick="navigateChapter(1)">Next Chapter ▶</button>
+  </div>
+</div>
+
+<script>
+  const chapters = [{"id": "c0", "course_num": 0, "course": "Course 0: Language Fundamentals", "badge": "Language Core", "title": "Course 0: Dart Language Fundamentals", "short_title": "Course 0: Fundamentals", "subtitle": "Tooling, JIT/AOT, Type Soundness, Null Safety, Collections, Functions, Patterns & Exceptions", "filename": "course0_language_fundamentals_chapter.html", "lessons": "Modules 1–7"}, {"id": "c1_p1", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 1: Classes, Objects & Members", "short_title": "Part 1: Classes & Objects", "subtitle": "Classes, Object State, Identity, Instance vs Static, Dot & Cascade Operators", "filename": "part1_classes_objects_members.html", "lessons": "Lessons 1–8"}, {"id": "c1_p2_ch", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 2: Constructors & Object Initialization", "short_title": "Part 2: Constructors", "subtitle": "Default, Parameterized, Named, Factory, const, Chaining & Initializer Lists", "filename": "part2_constructors_chapter.html", "lessons": "Lessons 9–19"}, {"id": "c1_p2_rev", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 2 Revision: Constructors & Traps", "short_title": "Part 2: Revision & Traps", "subtitle": "Deep Dive, Edge Cases, Late Fields & Initialization Traps", "filename": "part2_constructors_revision.html", "lessons": "Revision & Traps"}, {"id": "c1_p3", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 3: Fields, Getters, Setters & Methods", "short_title": "Part 3: Fields & Getters", "subtitle": "Encapsulation, Computed Properties, Library Privacy, == and hashCode", "filename": "part3_fields_methods_revision.html", "lessons": "Lessons 20–28"}, {"id": "c1_p4", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 4: Operators & Advanced Features", "short_title": "Part 4: Operators & Generics", "subtitle": "Operator Overloading, Generics, Class Modifiers & Immutability", "filename": "part4_advanced_features_revision.html", "lessons": "Lessons 29–34"}, {"id": "c1_p5", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 5: Inheritance & Polymorphism", "short_title": "Part 5: Inheritance", "subtitle": "extends, super, Dynamic Dispatch, Object Hierarchy & covariant", "filename": "part5_inheritance_polymorphism_revision.html", "lessons": "Lessons 35–42"}, {"id": "c1_p6", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 6: Abstraction & Interfaces", "short_title": "Part 6: Abstraction", "subtitle": "Abstract Classes, Implicit Interfaces, Multiple Interfaces & Clean Architecture", "filename": "part6_abstraction_interfaces_revision.html", "lessons": "Lessons 43–50"}, {"id": "c1_p7", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 7: Mixins, Extensions & Diamond Problem", "short_title": "Part 7: Mixins & Extensions", "subtitle": "with, on Constraints, Extension Methods & Diamond Resolution Order", "filename": "part7_mixins_extensions_diamond_revision.html", "lessons": "Lessons 51–59"}, {"id": "c1_p8", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 8: Singletons, Patterns & Architecture", "short_title": "Part 8: Architecture & Patterns", "subtitle": "Singletons, GetIt DI, Composition vs Inheritance, 4 Pillars & Real Flutter Layers", "filename": "part8_singleton_patterns_architecture_revision.html", "lessons": "Lessons 60–67"}, {"id": "c2_p1", "course_num": 2, "course": "Course 2: Async, Iterables & Concurrency", "badge": "Concurrency", "title": "Course 2 · Part 1: Concurrency, Event Loop & Isolates", "short_title": "Part 1: Event Loop & Isolates", "subtitle": "Single-Threaded Model, Microtask Queue, Isolate Handshakes, Isolate.run & Background Workers", "filename": "course2_part1_concurrency_isolates_chapter.html", "lessons": "Lessons 68–74"}, {"id": "c2_p2", "course_num": 2, "course": "Course 2: Async, Iterables & Concurrency", "badge": "Concurrency", "title": "Course 2 · Part 2: Synchronous Iterables & Generators", "short_title": "Part 2: Iterables & Generators", "subtitle": "Iterable vs Iterator, Collection Pipelines, Custom Sequences, sync* & yield*", "filename": "course2_part2_iterables_generators_chapter.html", "lessons": "Lessons 75–79"}, {"id": "c2_p3", "course_num": 2, "course": "Course 2: Async, Iterables & Concurrency", "badge": "Concurrency", "title": "Course 2 · Part 3: Futures, Streams & Async Generators", "short_title": "Part 3: Futures & Streams", "subtitle": "Future Scheduling, async/await Desugaring, Streams, Controllers, Subscriptions, async* & yield*", "filename": "course2_part3_futures_streams_chapter.html", "lessons": "Lessons 80–87"}, {"id": "c3_p1", "course_num": 3, "course": "Course 3: Professional Testing in Dart & Flutter", "badge": "Testing", "title": "Course 3 · Part 1: Testing Fundamentals, Unit & Mocks", "short_title": "Part 1: Unit Testing & Mocks", "subtitle": "Testing Pyramid, test(), expect(), Matchers, async testing, mocktail & Test Doubles", "filename": "course3_part1_testing_fundamentals_chapter.html", "lessons": "Lessons 88–90"}, {"id": "c3_p2", "course_num": 3, "course": "Course 3: Professional Testing in Dart & Flutter", "badge": "Testing", "title": "Course 3 · Part 2: State Management & Widget Testing", "short_title": "Part 2: BLoC & Widget Testing", "subtitle": "bloc_test, Pure State Transitions, testWidgets, Finders, pump vs pumpAndSettle, Mock DI", "filename": "course3_part2_bloc_widget_testing_chapter.html", "lessons": "Lessons 91–93"}, {"id": "c3_p3", "course_num": 3, "course": "Course 3: Professional Testing in Dart & Flutter", "badge": "Testing", "title": "Course 3 · Part 3: Integration, E2E & Code Coverage", "short_title": "Part 3: Integration & Coverage", "subtitle": "Multi-Screen Integration, E2E Workflows, LCOV Coverage, Line vs Branch Gates & CI/CD", "filename": "course3_part3_integration_e2e_coverage_chapter.html", "lessons": "Lessons 94–96"}];
+  let currentIndex = 0;
+
+  function selectChapter(id) {
+    const idx = chapters.findIndex(c => c.id === id);
+    if (idx !== -1) {
+      currentIndex = idx;
+      updateUI();
+    }
+  }
+
+  function navigateChapter(direction) {
+    const targetIdx = currentIndex + direction;
+    if (targetIdx >= 0 && targetIdx < chapters.length) {
+      currentIndex = targetIdx;
+      const targetCh = chapters[currentIndex];
+      const frame = document.getElementById('book_frame');
+      frame.src = targetCh.filename;
+      updateUI();
+    }
+  }
+
+  function onFrameLoad(iframe) {
+    try {
+      if (iframe.contentWindow && iframe.contentWindow.document && iframe.contentWindow.document.body) {
+        iframe.contentWindow.document.body.classList.add('in-portal');
+      }
+    } catch (e) {}
+  }
+
+  function updateUI() {
+    const ch = chapters[currentIndex];
+    document.getElementById('currentBreadcrumb').innerText = ch.title;
+    document.getElementById('newTabBtn').href = ch.filename;
+    document.getElementById('navPosition').innerText = `Chapter ${currentIndex + 1} of ${chapters.length} · ${ch.badge}`;
+    
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    if (currentIndex === 0) {
+      prevBtn.classList.add('disabled');
+      prevBtn.innerText = '◀ First Chapter';
+    } else {
+      prevBtn.classList.remove('disabled');
+      prevBtn.innerText = `◀ ${chapters[currentIndex - 1].short_title}`;
+    }
+
+    if (currentIndex === chapters.length - 1) {
+      nextBtn.classList.add('disabled');
+      nextBtn.innerText = 'Final Chapter ▶';
+    } else {
+      nextBtn.classList.remove('disabled');
+      nextBtn.innerText = `${chapters[currentIndex + 1].short_title} ▶`;
+    }
+
+    document.querySelectorAll('.chapter-item').forEach(el => el.classList.remove('active'));
+    const activeEl = document.querySelector(`.chapter-item[data-id="${ch.id}"]`);
+    if (activeEl) {
+      activeEl.classList.add('active');
+      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function toggleCourseGroup(el) {
+    el.parentElement.classList.toggle('collapsed');
+  }
+
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    sb.style.display = (sb.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function printFrame() {
+    const frame = document.getElementById('book_frame');
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  }
+
+  function filterChapters(q) {
+    const query = q.trim().toLowerCase();
+    const items = document.querySelectorAll('.chapter-item');
+    items.forEach(it => {
+      const searchData = it.getAttribute('data-search') || '';
+      if (query === '' || searchData.includes(query)) {
+        it.style.display = 'block';
+      } else {
+        it.style.display = 'none';
+      }
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === '[') navigateChapter(-1);
+    if (e.key === ']') navigateChapter(1);
+    if (e.key === '/') {
+      e.preventDefault();
+      document.getElementById('searchBox').focus();
+    }
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>

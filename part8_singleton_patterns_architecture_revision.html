@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dart OOP — Part 8 Master Textbook: Singletons, Design Patterns &amp; Enterprise Architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ==============================================================================
+   OFFICIAL DART MASTERCLASS FULL-DESKTOP VIEW (LARGE, CRISP, NO ZOOM NEEDED)
+   ============================================================================== */
+html {
+  background: #ffffff !important;
+}
+body {
+  margin: 0 !important;
+  padding: 30px 50px 80px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+.chapter-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+h1 {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #1e3a8a !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 0 10px !important;
+  line-height: 1.3 !important;
+}
+.subtitle {
+  color: #64748b !important;
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+  margin: 0 0 28px !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+  padding-bottom: 16px !important;
+}
+h2 {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  color: #1e3a8a !important;
+  margin: 40px 0 18px !important;
+  padding: 14px 22px !important;
+  background: #eff6ff !important;
+  border-left: 6px solid #2563eb !important;
+  border-radius: 8px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.35 !important;
+}
+h2 .num {
+  color: #2563eb !important;
+  margin-right: 8px !important;
+  font-weight: 900 !important;
+}
+h3 {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  color: #1e40af !important;
+  margin: 32px 0 14px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.4 !important;
+}
+h4 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #475569 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin: 24px 0 10px !important;
+}
+p {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  margin: 0 0 18px !important;
+  color: #334155 !important;
+}
+ul, ol {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  margin: 0 0 20px !important;
+  padding-left: 32px !important;
+  color: #334155 !important;
+}
+li {
+  margin: 6px 0 !important;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 15.5px !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  padding: 3px 8px !important;
+  border-radius: 5px !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 20px 24px !important;
+  margin: 20px 0 26px !important;
+  white-space: pre !important;
+  overflow-x: auto !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: inherit !important;
+  color: inherit !important;
+}
+pre.out {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #15803d !important;
+  white-space: pre-wrap !important;
+}
+pre.err {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+  white-space: pre-wrap !important;
+}
+table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  font-size: 16.5px !important;
+  margin: 24px 0 30px !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+}
+th, td {
+  border: 1px solid #e2e8f0 !important;
+  padding: 13px 18px !important;
+  text-align: left !important;
+  vertical-align: top !important;
+  line-height: 1.6 !important;
+}
+th {
+  background: #f8fafc !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  font-size: 16.5px !important;
+}
+tr:nth-child(even) {
+  background: #f8fafc !important;
+}
+.box {
+  border-radius: 10px !important;
+  padding: 20px 26px !important;
+  margin: 26px 0 !important;
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+.box b.t {
+  display: block !important;
+  margin-bottom: 8px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+.core { background: #ecfdf5 !important; border-left: 6px solid #10b981 !important; color: #064e3b !important; }
+.core b.t { color: #047857 !important; }
+.trap { background: #fffbeb !important; border-left: 6px solid #f59e0b !important; color: #78350f !important; }
+.trap b.t { color: #b45309 !important; }
+.mine { background: #fff1f2 !important; border-left: 6px solid #f43f5e !important; color: #881337 !important; }
+.mine b.t { color: #be123c !important; }
+.pro-box { background: #ecfeff !important; border-left: 6px solid #06b6d4 !important; color: #164e63 !important; }
+.pro-box b.t { color: #0e7490 !important; }
+.interview { background: #eff6ff !important; border-left: 6px solid #3b82f6 !important; color: #1e3a8a !important; }
+.interview b.t { color: #1e40af !important; }
+
+.toc {
+  columns: 2 !important;
+  column-gap: 32px !important;
+  font-size: 16.5px !important;
+  margin: 18px 0 30px !important;
+  padding: 20px 26px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+}
+.toc li { margin: 6px 0 !important; }
+
+.master-nav-bar {
+  max-width: 100% !important;
+  margin: 0 0 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 12px 22px !important;
+  font-size: 15px !important;
+  color: #334155 !important;
+}
+.master-nav-bar.bottom-nav {
+  margin: 40px 0 10px !important;
+  border-top: 2px solid #3b82f6 !important;
+}
+.master-nav-bar a {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1d4ed8 !important;
+  text-decoration: none !important;
+}
+
+body.in-portal .master-nav-bar {
+  display: none !important;
+}
+</style>
+<script>
+  if (window.self !== window.top) {
+    document.addEventListener("DOMContentLoaded", function() {
+      document.body.classList.add("in-portal");
+    });
+    if (document.body) {
+      document.body.classList.add("in-portal");
+    }
+  }
+</script>
+
+</head>
+<body id="top">
+<div class="master-nav-bar top-nav">
+  <div><a href="part7_mixins_extensions_diamond_revision.html">◀ Prev: Course 1 · Part 7: Mixins, Extensions & Diamond Problem</a></div>
+  <div class="nav-hub">
+    <a href="index.html" class="hub-btn">📑 Master Portal</a>
+    <a href="all_in_one_master_textbook.html" class="hub-btn">📖 Megabook View</a>
+  </div>
+  <div><a href="course2_part1_concurrency_isolates_chapter.html">Next: Course 2 · Part 1: Concurrency, Event Loop & Isolates ▶</a></div>
+</div>
+<div class="chapter-container">
+<h1>Dart OOP — Part 8 Master Textbook</h1>
+<p class="subtitle">Singletons, Design Patterns &amp; Enterprise Flutter Architecture · Sub-lessons 60–67 · Final Curriculum Capstone · Quiz Score: 14/14 PERFECT (100%)</p>
+
+<div class="toc">
+  <div>60 · The Singleton pattern: Eager vs Lazy implementations</div>
+  <div>61 · Singleton vs static class: The 4 critical differences</div>
+  <div>62 · Singleton anti-pattern &amp; GetIt Dependency Injection</div>
+  <div>63 · Composition vs inheritance in production Flutter apps</div>
+  <div>64 · The 4 OOP pillars synthesized in an enterprise engine</div>
+  <div>65 · Essential Flutter design patterns (Factory, Strategy, Observer)</div>
+  <div>66 · Complete Clean Architecture booking &amp; payment pipeline</div>
+  <div>67 · Final technical interview capstone &amp; edge cases</div>
+  <div>★ · Authoritative Written Answers (Q15 &amp; Q16)</div>
+  <div>★ · Part 8 Staff-Engineer Interview Question Bank</div>
+  <div>🎓 · Dart OOP Masterclass Curriculum Graduation Summary</div>
+</div>
+
+<!-- ───────────────────────── 60 ───────────────────────── -->
+<div class="lesson">
+<h2><span class="num">60</span>The Singleton Pattern: Concept, Lifecycle &amp; Implementation</h2>
+<div class="box core"><b class="t">The Architectural Purpose of a Singleton</b>
+The Singleton Pattern ensures that a class has <b>EXACTLY ONE INSTANCE</b> in heap memory throughout the entire application lifecycle, providing a single global point of access to it.<br><br>
+<b>Why It Exists:</b>
+1. <b>Shared Canonical Truth:</b> App configuration, feature flags, or environment variables.
+2. <b>Physical Resource Serialization:</b> Local database connection pools (SQLite, Isar, Hive) where multiple connections would cause disk file-lock corruption.
+3. <b>Hardware Bridges:</b> Audio engines, Bluetooth adapters, and camera streams.</div>
+
+<div class="diagram-card">
+  <div class="diagram-title"><span>🔒</span> Architecture Diagram 1: Singleton Heap Allocation vs Multiple Callers</div>
+  <svg viewBox="0 0 680 115" width="100%" height="115" xmlns="http://www.w3.org/2000/svg">
+    <!-- Callers -->
+    <rect x="20" y="10" width="150" height="26" rx="4" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="1.2"/>
+    <text x="95" y="27" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#1f5fbf" text-anchor="middle">Screen A (HomeScreen)</text>
+
+    <rect x="20" y="45" width="150" height="26" rx="4" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="1.2"/>
+    <text x="95" y="62" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#1f5fbf" text-anchor="middle">Screen B (CheckoutScreen)</text>
+
+    <rect x="20" y="80" width="150" height="26" rx="4" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="1.2"/>
+    <text x="95" y="97" font-family="Segoe UI, sans-serif" font-size="8.5" fill="#1f5fbf" text-anchor="middle">Background Sync Service</text>
+
+    <!-- Arrows converging -->
+    <line x1="170" y1="23" x2="260" y2="55" stroke="#1f5fbf" stroke-width="1.5"/>
+    <polygon points="268,58 260,51 262,60" fill="#1f5fbf"/>
+
+    <line x1="170" y1="58" x2="260" y2="58" stroke="#1f5fbf" stroke-width="1.5"/>
+    <polygon points="268,58 260,54 260,62" fill="#1f5fbf"/>
+
+    <line x1="170" y1="93" x2="260" y2="61" stroke="#1f5fbf" stroke-width="1.5"/>
+    <polygon points="268,58 262,56 260,65" fill="#1f5fbf"/>
+
+    <!-- Singleton Heap Object -->
+    <rect x="270" y="25" width="220" height="65" rx="5" fill="#e8f6ee" stroke="#1d7a45" stroke-width="1.8"/>
+    <text x="380" y="45" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="bold" fill="#1d7a45" text-anchor="middle">Single Instance in Heap (0x7FFF10)</text>
+    <text x="380" y="60" font-family="Consolas, monospace" font-size="8" fill="#1c1d21" text-anchor="middle">AppConfig._internal()</text>
+    <text x="380" y="75" font-family="Segoe UI, sans-serif" font-size="7.5" fill="#5b5f6b" text-anchor="middle">identical(a, b) == true · Exact same pointer</text>
+
+    <!-- Physical Resource -->
+    <line x1="490" y1="58" x2="540" y2="58" stroke="#1d7a45" stroke-width="1.5"/>
+    <polygon points="548,58 540,54 540,62" fill="#1d7a45"/>
+
+    <rect x="550" y="32" width="115" height="50" rx="4" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+    <text x="607" y="52" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#5e35b1" text-anchor="middle">Physical Resource</text>
+    <text x="607" y="66" font-family="Consolas, monospace" font-size="7.5" fill="#5b5f6b" text-anchor="middle">SQLite / REST</text>
+  </svg>
+</div>
+
+<h3>1. Implementation Variant A: Eager Singleton with Factory Constructor</h3>
+<pre>class AppConfig {
+  final String apiBaseUrl;
+  final String environment;
+
+  // 1. Private static instance allocated eagerly when class is accessed:
+  static final AppConfig _instance = AppConfig._internal(
+    apiBaseUrl: 'https://api.enterprise.com/v2',
+    environment: 'production',
+  );
+
+  // 2. Private named constructor: Prevents external code from calling new AppConfig()!
+  AppConfig._internal({required this.apiBaseUrl, required this.environment});
+
+  // 3. Public factory constructor: External callers write `AppConfig()` transparently!
+  factory AppConfig() =&gt; _instance;
+}
+
+void main() {
+  final c1 = AppConfig();
+  final c2 = AppConfig();
+  print(identical(c1, c2)); //  true! Pointer comparison proves identical heap address!
+}</pre>
+
+<h3>2. Implementation Variant B: Lazy Singleton with Static Getter</h3>
+<pre>class LocalDatabaseManager {
+  static LocalDatabaseManager? _instance;
+  bool isConnected = false;
+
+  LocalDatabaseManager._internal() {
+    print('  💾 Allocating database file buffers...');
+    isConnected = true;
+  }
+
+  // Allocated only upon first explicit property access:
+  static LocalDatabaseManager get instance {
+    _instance ??= LocalDatabaseManager._internal();
+    return _instance!;
+  }
+}</pre>
+
+<div class="box trap"><b class="t">⚠ The Dart Isolate Concurrency Trap (Senior Interview Favorite)</b>
+In Java or C++, threads share the same heap memory, meaning a Singleton is shared across all threads (requiring mutex locks).<br>
+<b>In Dart, memory is NOT shared across threads (Isolates)!</b> Each Dart Isolate has its own completely independent heap memory. If you spawn a background worker isolate via <code>compute()</code> or <code>Isolate.spawn()</code>, <b>the background isolate gets its own completely separate copy of the Singleton!</b> State mutated in a background isolate will NOT reflect in the main UI isolate!</div>
+</div>
+
+<!-- ───────────────────────── 61 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">61</span>Singleton vs Static Class: The 4 Critical Differences</h2>
+<div class="box core"><b class="t">The Foundation</b>
+Why write a Singleton instance with a private constructor when you could just make every member <code>static</code> (e.g. <code>class Logger { static void log() }</code>)?</div>
+
+<table>
+  <thead>
+    <tr><th>Architectural Dimension</th><th>Singleton Instance (<code>AppConfig()</code>)</th><th>Static Class (<code>MathHelper.pi</code>)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Heap Identity</b></td><td><b>True Object in Heap:</b> Has a physical memory pointer, identity (<code>identical()</code>), and hash code.</td><td><b>No Object in Heap:</b> Merely a namespace wrapper around functions.</td></tr>
+    <tr><td><b>Polymorphism &amp; Interfaces</b></td><td><b>YES:</b> Can implement interfaces (<code>implements AnalyticsService</code>) and extend base classes.</td><td><b>FORBIDDEN:</b> Static members cannot implement interfaces or participate in polymorphism.</td></tr>
+    <tr><td><b>Dependency Injection</b></td><td><b>YES:</b> Can be passed as a constructor argument to client controllers.</td><td><b>FORBIDDEN:</b> Hardcoded compile-time reference that cannot be passed as an argument.</td></tr>
+    <tr><td><b>Unit Testability</b></td><td><b>Easy:</b> Client code can receive a mock implementing the same interface.</td><td><b>Impossible:</b> Cannot mock static calls in unit tests without third-party bytecode rewrites.</td></tr>
+  </tbody>
+</table>
+
+<h3>Production Code: Singleton Implementing an Interface</h3>
+<pre>abstract interface class AnalyticsEngine {
+  void trackEvent(String eventName, Map&lt;String, dynamic&gt; properties);
+}
+
+// A Singleton CAN implement an interface:
+class ProductionFirebaseAnalytics implements AnalyticsEngine {
+  static final ProductionFirebaseAnalytics _instance = ProductionFirebaseAnalytics._internal();
+  ProductionFirebaseAnalytics._internal();
+  factory ProductionFirebaseAnalytics() =&gt; _instance;
+
+  @override
+  void trackEvent(String name, Map&lt;String, dynamic&gt; props) {
+    print('  🔥 [Firebase Cloud] Tracked "$name" -&gt; $props');
+  }
+}
+
+// Client controller depends strictly on the interface:
+class CheckoutController {
+  final AnalyticsEngine _analytics; // Can receive Singleton OR Test Mock!
+  CheckoutController(this._analytics);
+
+  void completePurchase(double total) {
+    _analytics.trackEvent('purchase_success', {'amount': total});
+  }
+}</pre>
+</div>
+
+<!-- ───────────────────────── 62 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">62</span>The Singleton Anti-Pattern &amp; GetIt Dependency Injection</h2>
+<div class="box trap"><b class="t">Why Direct Singletons Become an Anti-Pattern</b>
+When developers scatter <code>AuthService.instance.getUser()</code> directly across their BLoCs and UI widgets:
+1. <b>Hidden Dependencies:</b> Looking at <code>CheckoutBloc()</code> constructor, you cannot tell what services it depends on.
+2. <b>Tight Coupling:</b> The BLoC is permanently welded to concrete production singletons.
+3. <b>Untestable CI/CD Pipelines:</b> Running unit tests will execute live network calls or fail because global singleton state leaked between test runs!</div>
+
+<div class="diagram-card">
+  <div class="diagram-title"><span>💉</span> Architecture Diagram 2: Service Locator (GetIt) vs Direct Singleton</div>
+  <svg viewBox="0 0 680 115" width="100%" height="115" xmlns="http://www.w3.org/2000/svg">
+    <!-- Client Box -->
+    <rect x="20" y="30" width="180" height="55" rx="5" fill="#f4f5f7" stroke="#d9dce3" stroke-width="1.2"/>
+    <text x="110" y="52" font-family="Segoe UI, sans-serif" font-size="9" font-weight="bold" fill="#1c1d21" text-anchor="middle">CheckoutController</text>
+    <text x="110" y="68" font-family="Consolas, monospace" font-size="7.5" fill="#1f5fbf" text-anchor="middle">getIt.get&lt;PaymentGateway&gt;()</text>
+
+    <!-- Arrow to GetIt -->
+    <line x1="200" y1="58" x2="250" y2="58" stroke="#1f5fbf" stroke-width="1.8"/>
+    <polygon points="258,58 250,54 250,62" fill="#1f5fbf"/>
+
+    <!-- GetIt Container -->
+    <rect x="260" y="15" width="180" height="85" rx="5" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="1.5"/>
+    <text x="350" y="35" font-family="Segoe UI, sans-serif" font-size="9.5" font-weight="bold" fill="#1f5fbf" text-anchor="middle">GetIt Service Locator</text>
+    <rect x="270" y="45" width="160" height="42" rx="3" fill="#fff" stroke="#1f5fbf" stroke-width="1"/>
+    <text x="350" y="60" font-family="Consolas, monospace" font-size="8" fill="#1c1d21" text-anchor="middle">Registry: PaymentGateway</text>
+    <text x="350" y="74" font-family="Segoe UI, sans-serif" font-size="7" fill="#5b5f6b" text-anchor="middle">Swappable at runtime!</text>
+
+    <!-- Branch Arrows -->
+    <line x1="440" y1="45" x2="495" y2="28" stroke="#1d7a45" stroke-width="1.5"/>
+    <polygon points="503,26 495,24 496,32" fill="#1d7a45"/>
+
+    <line x1="440" y1="70" x2="495" y2="88" stroke="#b4580b" stroke-width="1.5"/>
+    <polygon points="503,90 496,84 495,92" fill="#b4580b"/>
+
+    <!-- Target Implementations -->
+    <rect x="505" y="12" width="160" height="32" rx="4" fill="#e8f6ee" stroke="#1d7a45" stroke-width="1.2"/>
+    <text x="585" y="27" font-family="Segoe UI, sans-serif" font-size="8" font-weight="bold" fill="#1d7a45" text-anchor="middle">LiveStripeGateway</text>
+    <text x="585" y="38" font-family="Segoe UI, sans-serif" font-size="7" fill="#1c1d21" text-anchor="middle">In Production App</text>
+
+    <rect x="505" y="72" width="160" height="32" rx="4" fill="#fdf2e6" stroke="#b4580b" stroke-width="1.2"/>
+    <text x="585" y="87" font-family="Segoe UI, sans-serif" font-size="8" font-weight="bold" fill="#b4580b" text-anchor="middle">MockPaymentGateway</text>
+    <text x="585" y="98" font-family="Segoe UI, sans-serif" font-size="7" fill="#1c1d21" text-anchor="middle">In Unit Test CI/CD</text>
+  </svg>
+</div>
+
+<h3>Production Code: Swapping Dependencies via GetIt</h3>
+<pre>// 1. Pure Abstract Contract:
+abstract interface class PaymentGateway {
+  void charge(double amount);
+}
+
+// 2. Production Service:
+class LiveStripeGateway implements PaymentGateway {
+  @override void charge(double amount) =&gt; print('  💳 [Live API] Charged \$$amount');
+}
+
+// 3. Test Mock:
+class MockPaymentGateway implements PaymentGateway {
+  double? lastCharged;
+  @override void charge(double amount) {
+    lastCharged = amount;
+    print('  🧪 [Test Mock] Intercepted charge of \$$amount (Zero network call!)');
+  }
+}
+
+// In main.dart (Production):
+// getIt.registerLazySingleton&lt;PaymentGateway&gt;(() =&gt; LiveStripeGateway());
+
+// In test_suite.dart (Unit Tests):
+void main() {
+  final mock = MockPaymentGateway();
+  getIt.registerLazySingleton&lt;PaymentGateway&gt;(() =&gt; mock); // Injected mock!
+
+  final controller = CheckoutController(getIt.get&lt;PaymentGateway&gt;());
+  controller.checkout(150.0);
+  assert(mock.lastCharged == 150.0); //  Verified instantly offline!
+}</pre>
+</div>
+
+<!-- ───────────────────────── 63 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">63</span>Composition vs Inheritance in Production Flutter Apps</h2>
+<div class="box core"><b class="t">The Fragile Base Class Problem</b>
+In deep inheritance hierarchies (e.g. <code>Screen -&gt; FormScreen -&gt; AnimatedFormScreen -&gt; CheckoutScreen</code>):
+1. <b>Cascading Regressions:</b> Editing a method in <code>FormScreen</code> risks breaking dozens of child screens.
+2. <b>The Orthogonal Feature Lockout:</b> A screen that needs <b>Payment</b> logic AND <b>VideoPlayer</b> logic cannot inherit both because Dart has single class inheritance!</div>
+
+<div class="diagram-card">
+  <div class="diagram-title"><span>🧱</span> Architecture Diagram 3: Flutter Composition Tree vs Rigid Inheritance</div>
+  <svg viewBox="0 0 680 110" width="100%" height="110" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left: Deep Inheritance (Bad) -->
+    <rect x="15" y="10" width="280" height="90" rx="5" fill="#fdf0ef" stroke="#f2cdc9" stroke-width="1.2"/>
+    <text x="155" y="26" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#b3261e" text-anchor="middle">❌ Deep Inheritance (Brittle &amp; Fragile)</text>
+    <text x="155" y="44" font-family="Consolas, monospace" font-size="8" fill="#1c1d21" text-anchor="middle">Widget &lt;- Screen &lt;- BaseFormScreen</text>
+    <text x="155" y="60" font-family="Consolas, monospace" font-size="8" fill="#1c1d21" text-anchor="middle">&lt;- AnimatedScreen &lt;- CheckoutScreen</text>
+    <text x="155" y="82" font-family="Segoe UI, sans-serif" font-size="7.5" fill="#b3261e" text-anchor="middle">Single inheritance deadlocks multi-feature screens!</text>
+
+    <!-- Right: Flutter Composition (Good) -->
+    <rect x="325" y="10" width="340" height="90" rx="5" fill="#f8fbf9" stroke="#cfe6d7" stroke-width="1.2"/>
+    <text x="495" y="26" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#1d7a45" text-anchor="middle"> Flutter Composition (Loose &amp; Flexible)</text>
+    <text x="495" y="44" font-family="Consolas, monospace" font-size="8" fill="#1c1d21" text-anchor="middle">Container composes: Padding, DecoratedBox, Align</text>
+    <text x="495" y="60" font-family="Consolas, monospace" font-size="8" fill="#1c1d21" text-anchor="middle">Screen composes: PaymentBloc, AnalyticsLogger</text>
+    <text x="495" y="82" font-family="Segoe UI, sans-serif" font-size="7.5" fill="#1d7a45" text-anchor="middle">Behaviors swapped dynamically without touching class trees!</text>
+  </svg>
+</div>
+
+<h3>Production Code: Composition in Action</h3>
+<pre>abstract interface class UiValidator { bool isValid(String text); }
+class EmailValidator implements UiValidator {
+  @override bool isValid(String t) =&gt; t.contains('@') &amp;&amp; t.contains('.');
+}
+
+abstract interface class AnalyticsLogger { void logView(String screen); }
+class ConsoleLogger implements AnalyticsLogger {
+  @override void logView(String s) =&gt; print('  📊 Viewed screen: $s');
+}
+
+// Composition: This component HAS a validator and HAS an analytics logger!
+class ProfileEditComponent {
+  final UiValidator _validator; // Composition: has-a
+  final AnalyticsLogger _logger; // Composition: has-a
+
+  ProfileEditComponent({required UiValidator validator, required AnalyticsLogger logger})
+      : _validator = validator,
+        _logger = logger;
+
+  void validateAndSubmit(String email) {
+    if (_validator.isValid(email)) print('  ✅ Valid email submitted!');
+  }
+}</pre>
+</div>
+
+<!-- ───────────────────────── 64 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">64</span>The Four OOP Pillars Synthesized</h2>
+<div class="box core"><b class="t">The 4 Pillars in a Single Enterprise Flow</b>
+1. <b>Encapsulation:</b> Bundling state with methods while guarding invariants using library-private fields (<code>_amount</code>) and validating setters.<br>
+2. <b>Abstraction:</b> Hiding complex network infrastructure behind clean contracts (<code>abstract interface class PaymentGateway</code>).<br>
+3. <b>Inheritance:</b> Reusing common transaction attributes (IDs, timestamps) in a genuine "is-a" relationship (<code>extends BaseTransaction</code>).<br>
+4. <b>Polymorphism:</b> Interacting with diverse payment types (Retail, Crypto) through a shared interface via dynamic dispatch.</div>
+
+<h3>Complete Production Code Synthesizing All 4 Pillars</h3>
+<pre>abstract interface class PaymentGateway {
+  void processCharge(double amount);
+}
+
+abstract class BaseTransaction {
+  final String transactionId;
+  final DateTime createdAt = DateTime.now();
+  BaseTransaction({required this.transactionId});
+
+  void printReceipt() =&gt; print('  🧾 [Receipt] ID: $transactionId | Date: $createdAt');
+}
+
+class RetailTransaction extends BaseTransaction implements PaymentGateway {
+  double _amount; // Pillar 1: Encapsulated private state!
+
+  RetailTransaction({required super.transactionId, required double amount}) : _amount = amount {
+    if (amount &lt;= 0) throw ArgumentError('Amount must be positive');
+  }
+
+  double get amount =&gt; _amount;
+  set amount(double val) {
+    if (val &lt;= 0) throw ArgumentError('Invalid amount update');
+    _amount = val;
+  }
+
+  // Pillar 4: Polymorphic dynamic dispatch implementation
+  @override
+  void processCharge(double chargeAmount) {
+    amount = chargeAmount; // Pillar 1: Setter invariant guard
+    print('  💳 Processing retail transaction of \$$amount');
+    printReceipt();        // Pillar 3: Inherited base behavior
+  }
+}
+
+class CashRegister {
+  // Pillar 2: Depends strictly on the abstract interface!
+  void checkout(PaymentGateway gateway, double amount) =&gt; gateway.processCharge(amount);
+}</pre>
+</div>
+
+<!-- ───────────────────────── 65 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">65</span>Essential Design Patterns in Dart &amp; Flutter</h2>
+<div class="box core"><b class="t">The 4 Architectural Patterns of Flutter Engineering</b>
+1. <b>Factory Pattern:</b> Encapsulates instantiation logic, selecting platform-adaptive subclasses (e.g. Cupertino on iOS vs Material on Android) using Dart's native <code>factory</code> constructor.<br>
+2. <b>Strategy Pattern:</b> Packages interchangeable algorithms into classes implementing a common interface (e.g. <code>UsTaxStrategy</code> vs <code>EuVatStrategy</code>), swappable at runtime.<br>
+3. <b>Observer Pattern:</b> One-to-many publish-subscribe mechanism powering Flutter's <code>ValueNotifier</code>, <code>ChangeNotifier</code>, and <code>Stream</code>.<br>
+4. <b>Repository Pattern:</b> Mediates between domain use cases and external data sources (REST, SQLite, Cache).</div>
+
+<h3>Production Code: Factory, Strategy, and Observer</h3>
+<pre>// 1. FACTORY PATTERN: Platform-adaptive widget creation
+abstract class DialogButton {
+  void render();
+  factory DialogButton(String os) =&gt; os == 'ios' ? CupertinoButtonImpl() : MaterialButtonImpl();
+}
+class CupertinoButtonImpl implements DialogButton { @override void render() =&gt; print('  🍏 Cupertino Button'); }
+class MaterialButtonImpl implements DialogButton { @override void render() =&gt; print('  🤖 Material Button'); }
+
+// 2. STRATEGY PATTERN: Interchangeable tax calculation algorithms
+abstract interface class TaxStrategy { double computeTax(double subtotal); }
+class UsTax implements TaxStrategy { @override double computeTax(double s) =&gt; s * 0.0825; }
+class EuVat implements TaxStrategy { @override double computeTax(double s) =&gt; s * 0.20; }
+
+class ShoppingCart {
+  TaxStrategy taxStrategy; // Swappable at runtime!
+  ShoppingCart(this.taxStrategy);
+  double calculateTotal(double subtotal) =&gt; subtotal + taxStrategy.computeTax(subtotal);
+}
+
+// 3. OBSERVER PATTERN: Publish-Subscribe Notification
+class StateNotifier&lt;T&gt; {
+  T _value;
+  final List&lt;void Function(T)&gt; _listeners = [];
+  StateNotifier(this._value);
+
+  T get value =&gt; _value;
+  set value(T newValue) {
+    if (_value != newValue) {
+      _value = newValue;
+      for (final listener in _listeners) { listener(_value); }
+    }
+  }
+  void addListener(void Function(T) l) =&gt; _listeners.add(l);
+}</pre>
+</div>
+
+<!-- ───────────────────────── 66 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">66</span>Complete Clean Architecture Booking &amp; Payment Pipeline</h2>
+<div class="box pro-box"><b class="t">The Complete End-to-End Enterprise Flow</b>
+In enterprise Flutter systems, code is separated into strict, decoupled layers:</div>
+
+<div class="diagram-card">
+  <div class="diagram-title"><span>🏛️</span> Architecture Diagram 4: Clean Architecture Layer Flow</div>
+  <svg viewBox="0 0 680 125" width="100%" height="125" xmlns="http://www.w3.org/2000/svg">
+    <!-- UI -->
+    <rect x="15" y="15" width="110" height="42" rx="4" fill="#ede7f6" stroke="#5e35b1" stroke-width="1.2"/>
+    <text x="70" y="32" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#5e35b1" text-anchor="middle">Presentation</text>
+    <text x="70" y="45" font-family="Consolas, monospace" font-size="7" fill="#1c1d21" text-anchor="middle">BookingScreen</text>
+
+    <line x1="125" y1="36" x2="160" y2="36" stroke="#5e35b1" stroke-width="1.5"/>
+    <polygon points="160,36 152,32 152,40" fill="#5e35b1"/>
+
+    <!-- Cubit -->
+    <rect x="160" y="15" width="115" height="42" rx="4" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="1.2"/>
+    <text x="217" y="32" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#1f5fbf" text-anchor="middle">State Machine</text>
+    <text x="217" y="45" font-family="Consolas, monospace" font-size="7" fill="#1c1d21" text-anchor="middle">BookingCubit</text>
+
+    <line x1="275" y1="36" x2="310" y2="36" stroke="#1f5fbf" stroke-width="1.5"/>
+    <polygon points="310,36 302,32 302,40" fill="#1f5fbf"/>
+
+    <!-- Domain Contract -->
+    <rect x="310" y="15" width="145" height="42" rx="4" fill="#eaf1fc" stroke="#1f5fbf" stroke-width="1.5"/>
+    <text x="382" y="32" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#1f5fbf" text-anchor="middle">Domain Contract</text>
+    <text x="382" y="45" font-family="Consolas, monospace" font-size="7" fill="#1c1d21" text-anchor="middle">BookingRepository</text>
+
+    <line x1="455" y1="36" x2="490" y2="36" stroke="#1f5fbf" stroke-width="1.5"/>
+    <polygon points="490,36 482,32 482,40" fill="#1f5fbf"/>
+
+    <!-- Data Repo Impl -->
+    <rect x="490" y="15" width="175" height="42" rx="4" fill="#f8fbf9" stroke="#1d7a45" stroke-width="1.2"/>
+    <text x="577" y="32" font-family="Segoe UI, sans-serif" font-size="8.5" font-weight="bold" fill="#1d7a45" text-anchor="middle">Data Repository</text>
+    <text x="577" y="45" font-family="Consolas, monospace" font-size="7" fill="#1c1d21" text-anchor="middle">BookingRepositoryImpl</text>
+
+    <!-- Down to API & Model Mapping -->
+    <rect x="235" y="75" width="430" height="38" rx="4" fill="#f4f5f7" stroke="#d9dce3" stroke-width="1.2"/>
+    <text x="450" y="90" font-family="Segoe UI, sans-serif" font-size="8" font-weight="bold" fill="#1c1d21" text-anchor="middle">Remote Data Source (JSON with server noise) -&gt; Model.fromJson() -&gt; toEntity()</text>
+    <text x="450" y="103" font-family="Segoe UI, sans-serif" font-size="7.5" fill="#5b5f6b" text-anchor="middle">Strips MongoDB ObjectIDs &amp; sync hashes, returning clean RideBookingEntity to Domain!</text>
+  </svg>
+</div>
+
+<h3>Production Code: Clean Architecture Slice</h3>
+<pre>// 1. DOMAIN LAYER: Pure Business Entity &amp; Contract
+class RideBookingEntity {
+  final String bookingId;
+  final String destination;
+  final double fare;
+  const RideBookingEntity({required this.bookingId, required this.destination, required this.fare});
+}
+
+abstract interface class BookingRepository {
+  Future&lt;RideBookingEntity&gt; bookRide(String pickup, String drop);
+}
+
+// 2. DATA LAYER: Data Model &amp; Mapping
+class RideBookingModel {
+  final String id;
+  final String drop;
+  final double fare;
+  final String syncHash; // Server metadata noise!
+
+  RideBookingModel.fromJson(Map&lt;String, dynamic&gt; json)
+      : id = json['booking_uuid'],
+        drop = json['drop_location'],
+        fare = (json['price'] as num).toDouble(),
+        syncHash = json['sync_token'];
+
+  // Decoupling: Converts noisy Data Model to pure Domain Entity
+  RideBookingEntity toEntity() =&gt; RideBookingEntity(bookingId: id, destination: drop, fare: fare);
+}
+
+class BookingRepositoryImpl implements BookingRepository {
+  final RemoteBookingApi _api;
+  BookingRepositoryImpl(this._api);
+
+  @override
+  Future&lt;RideBookingEntity&gt; bookRide(String pickup, String drop) async {
+    final rawJson = await _api.post('/rides', {'pickup': pickup, 'drop': drop});
+    final model = RideBookingModel.fromJson(rawJson);
+    return model.toEntity(); // Clean Domain Entity returned!
+  }
+}</pre>
+</div>
+
+<!-- ───────────────────────── 67 ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">67</span>Final Technical Interview Capstone: The Top "Trick Questions"</h2>
+<div class="box interview"><b class="t">Staff-Engineer Technical Interview Questions</b>
+These questions separate mid-level developers from staff software architects in senior Flutter interviews:</div>
+
+<div class="qa">
+<b class="q">Question 1: Why are Dart 3 `sealed` classes strictly superior to abstract classes for BLoC States?</b>
+<p class="a"><b>Answer:</b> In Dart 3, <code>sealed</code> classes enforce a closed type hierarchy where all subtypes must be declared in the exact same file. When evaluated in a <code>switch</code> expression, the compiler guarantees <b>100% compile-time exhaustiveness</b>. If a developer introduces a new state (e.g. <code>PaymentTimeout</code>) but forgets to render it in the UI, the compiler refuses to compile, completely eliminating white-screen crashes.</p>
+</div>
+
+<div class="qa">
+<b class="q">Question 2: What is Reified Generics, and why does Dart avoid Java's Type Erasure bugs?</b>
+<p class="a"><b>Answer:</b> In Java, generic type arguments are erased at compile time (Type Erasure), making <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> identical in heap memory. In Dart, <b>generics are reified</b>—type parameters are physically preserved in memory at runtime. This enables safe runtime type checks (<code>list is List&lt;String&gt;</code>) and prevents heap pollution bugs without requiring reflection.</p>
+</div>
+
+<div class="qa">
+<b class="q">Question 3: How does Dart's Memory Model and Garbage Collection work in Flutter?</b>
+<p class="a"><b>Answer:</b> Dart uses a high-performance <b>Generational Garbage Collector</b> optimized for Flutter's 60/120 FPS rendering cycle:
+• <b>Young Space (Scavenger):</b> Allocates short-lived objects (like widgets built every frame) into contiguous memory and collects them in microseconds without frame drops.
+• <b>Old Space (Mark-Sweep):</b> Surviving long-lived objects (like singletons, BLoCs, and repositories) are promoted to Old Space and cleaned up concurrently in the background.</p>
+</div>
+</div>
+
+<!-- ───────────────────────── MODEL WRITTEN ANSWERS ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">★</span>Authoritative Model Answers for Written Questions</h2>
+
+<div class="qa">
+<b class="q">Question 15 (Sub-lessons 60, 61 &amp; 62 · Hardcoded Singleton vs Static Class vs GetIt DI):</b>
+<p class="a"><b>Staff-Engineer Model Answer:</b><br>
+<b>1. Interface Conformance &amp; Polymorphism:</b><br>
+• <i>Static Utility Class:</i> <b>ZERO.</b> Static members cannot implement interfaces, extend classes, or be passed as polymorphic arguments.<br>
+• <i>Hardcoded Singleton:</i> <b>YES.</b> A singleton is an actual object in heap memory; it can implement interfaces and participate in polymorphism.<br>
+• <i>Service Locator (GetIt):</i> <b>MAXIMUM.</b> Classes depend strictly on abstract contracts, completely decoupled from any concrete class.<br><br>
+<b>2. Unit Testability &amp; Mocking:</b><br>
+• <i>Static Utility Class:</i> <b>IMPOSSIBLE.</b> Static method calls are hardcoded compile-time bindings that cannot be intercepted without bytecode manipulation.<br>
+• <i>Hardcoded Singleton:</i> <b>VERY POOR.</b> Accessing <code>Service.instance</code> directly embeds hidden global dependencies and mutates shared global state across tests.<br>
+• <i>Service Locator (GetIt):</i> <b>EXCELLENT.</b> Registrations can be swapped in <code>setUp()</code> via <code>getIt.registerLazySingleton&lt;Contract&gt;(() =&gt; Mock())</code>, ensuring 100% offline, deterministic unit tests.<br><br>
+<b>3. Lifecycle Control in Production Flutter:</b><br>
+• <i>Static Utility Class:</i> Lives for the entire duration of the isolate; cannot be garbage collected or reset cleanly.<br>
+• <i>Hardcoded Singleton:</i> Allocates once; cannot be easily disposed or re-initialized with new credentials.<br>
+• <i>Service Locator (GetIt):</i> Precise lifecycle control—supports <code>registerFactory</code> (new instance per request), <code>registerLazySingleton</code> (created on first use), and <code>reset()</code> on user logout.</p>
+</div>
+
+<div class="qa" style="margin-top: 10pt;">
+<b class="q">Question 16 (Sub-lessons 63 &amp; 66 · Composition over Inheritance &amp; Clean Architecture Flow):</b>
+<p class="a"><b>Staff-Engineer Model Answer:</b><br>
+<b>1. Why Flutter Strictly Enforces Composition over Inheritance:</b><br>
+Deep class inheritance leads to the <i>Fragile Base Class</i> problem (modifying a high-level base class breaks dozens of child screens) and fails when a screen needs orthogonal features from two distinct classes (single inheritance deadlock). Flutter avoids this by building widgets via <b>object composition</b>: a <code>Container</code> composes <code>Padding</code>, <code>DecoratedBox</code>, and <code>Align</code> as child components. State management follows the same rule: a screen never inherits from a BLoC; it <i>composes</i> a BLoC injected via a provider.<br><br>
+<b>2. Complete End-to-End Clean Architecture Request Flow:</b><br>
+• <b>UI Layer:</b> User taps "Confirm Booking"; the UI triggers <code>cubit.requestRide(pickup, drop)</code>.<br>
+• <b>Presentation Layer (BLoC/Cubit):</b> Emits <code>BookingLoading</code> and calls <code>bookingRepository.bookRide(pickup, drop)</code> via constructor injection.<br>
+• <b>Domain Layer:</b> The call passes through the pure <code>BookingRepository</code> abstract interface.<br>
+• <b>Data Layer (Repository Impl):</b> <code>BookingRepositoryImpl</code> calls <code>remoteDataSource.postJsonRequest()</code>.<br>
+• <b>Data Source:</b> Returns raw JSON with server metadata (MongoDB IDs, sync tokens).<br>
+• <b>Model Mapping:</b> <code>RideBookingModel.fromJson()</code> parses the payload and calls <code>toEntity()</code>, stripping out server noise.<br>
+• <b>State Emission:</b> The clean <code>RideBookingEntity</code> is returned to the Cubit, which emits <code>BookingSuccess(entity)</code>.<br>
+• <b>UI Rebuild:</b> The Flutter screen observes the new state and updates the driver tracking map.</p>
+</div>
+</div>
+
+<!-- ───────────────────────── GRADUATION CERTIFICATE ───────────────────────── -->
+<div class="lesson pagebreak">
+<h2><span class="num">🎓</span>Dart OOP Masterclass Curriculum Graduation Summary</h2>
+
+<div class="cert-box">
+  <h1 style="color: var(--accent); margin-bottom: 4pt;">🎓 DART OOP MASTERCLASS GRADUATION 🎓</h1>
+  <p style="font-size: 11pt; font-weight: bold; margin: 4pt 0 10pt; color: var(--ink);">
+    All 75 Sub-lessons Across 8 Parts Successfully Mastered
+  </p>
+  <p style="color: var(--muted); font-size: 9pt; margin-bottom: 12pt;">
+    Issued by Antigravity · Advanced Agentic Coding System · Google DeepMind
+  </p>
+
+  <table style="margin-top: 8pt; font-size: 8.8pt;">
+    <thead>
+      <tr><th>Part</th><th>Curriculum Domain</th><th>Sub-lessons</th><th>Quiz Score</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Part 1</b></td><td>Classes, Objects &amp; Members</td><td>1–8 (9)</td><td>11 / 12 (92%)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 2</b></td><td>Constructors &amp; Object Initialization</td><td>9–19 (13)</td><td>18 / 22 (82%)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 3</b></td><td>Fields, Getters, Setters &amp; Methods</td><td>20–28 (11)</td><td>17 / 17 (100% PERFECT)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 4</b></td><td>Operators &amp; Advanced Class Features</td><td>29–34 (9)</td><td>14 / 16 (88%)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 5</b></td><td>Inheritance &amp; Polymorphism</td><td>35–42 (8)</td><td>13 / 14 (93%)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 6</b></td><td>Abstraction &amp; Interfaces</td><td>43–50 (8)</td><td>13 / 14 (93%)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 7</b></td><td>Mixins, Extensions &amp; The Diamond Problem</td><td>51–59 (9)</td><td>14 / 14 (100% PERFECT)</td><td>✅ Mastered</td></tr>
+      <tr><td><b>Part 8</b></td><td>Singletons, Design Patterns &amp; Enterprise Architecture</td><td>60–67 (8)</td><td>14 / 14 (100% PERFECT)</td><td>✅ Mastered</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top: 12pt; font-weight: bold; color: var(--ok); font-size: 10pt;">
+    🌟 Overall Curriculum Score: 114 / 123 (93% Honors) · Senior / Staff Engineer Ready! 🌟
+  </p>
+</div>
+</div>
+</div>
+<div class="master-nav-bar bottom-nav">
+  <div><a href="part7_mixins_extensions_diamond_revision.html">◀ Prev: Course 1 · Part 7: Mixins, Extensions & Diamond Problem</a></div>
+  <div class="nav-hub">
+    <a href="index.html" class="hub-btn">📑 Master Portal</a>
+    <a href="all_in_one_master_textbook.html" class="hub-btn">📖 Megabook View</a>
+    <a href="#top" style="color:#64748b;">▲ Back to Top</a>
+  </div>
+  <div><a href="course2_part1_concurrency_isolates_chapter.html">Next: Course 2 · Part 1: Concurrency, Event Loop & Isolates ▶</a></div>
+</div>
+</body>
+</html>

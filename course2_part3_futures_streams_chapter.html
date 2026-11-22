@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dart Masterclass — Course 2 · Part 3: Futures, Streams &amp; Asynchronous Generators</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ==============================================================================
+   OFFICIAL DART MASTERCLASS FULL-DESKTOP VIEW (LARGE, CRISP, NO ZOOM NEEDED)
+   ============================================================================== */
+html {
+  background: #ffffff !important;
+}
+body {
+  margin: 0 !important;
+  padding: 30px 50px 80px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+.chapter-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+h1 {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #1e3a8a !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 0 10px !important;
+  line-height: 1.3 !important;
+}
+.subtitle {
+  color: #64748b !important;
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+  margin: 0 0 28px !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+  padding-bottom: 16px !important;
+}
+h2 {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  color: #1e3a8a !important;
+  margin: 40px 0 18px !important;
+  padding: 14px 22px !important;
+  background: #eff6ff !important;
+  border-left: 6px solid #2563eb !important;
+  border-radius: 8px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.35 !important;
+}
+h2 .num {
+  color: #2563eb !important;
+  margin-right: 8px !important;
+  font-weight: 900 !important;
+}
+h3 {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  color: #1e40af !important;
+  margin: 32px 0 14px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.4 !important;
+}
+h4 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #475569 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin: 24px 0 10px !important;
+}
+p {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  margin: 0 0 18px !important;
+  color: #334155 !important;
+}
+ul, ol {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  margin: 0 0 20px !important;
+  padding-left: 32px !important;
+  color: #334155 !important;
+}
+li {
+  margin: 6px 0 !important;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 15.5px !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  padding: 3px 8px !important;
+  border-radius: 5px !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 20px 24px !important;
+  margin: 20px 0 26px !important;
+  white-space: pre !important;
+  overflow-x: auto !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: inherit !important;
+  color: inherit !important;
+}
+pre.out {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #15803d !important;
+  white-space: pre-wrap !important;
+}
+pre.err {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+  white-space: pre-wrap !important;
+}
+table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  font-size: 16.5px !important;
+  margin: 24px 0 30px !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+}
+th, td {
+  border: 1px solid #e2e8f0 !important;
+  padding: 13px 18px !important;
+  text-align: left !important;
+  vertical-align: top !important;
+  line-height: 1.6 !important;
+}
+th {
+  background: #f8fafc !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  font-size: 16.5px !important;
+}
+tr:nth-child(even) {
+  background: #f8fafc !important;
+}
+.box {
+  border-radius: 10px !important;
+  padding: 20px 26px !important;
+  margin: 26px 0 !important;
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+}
+.box b.t {
+  display: block !important;
+  margin-bottom: 8px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+.core { background: #ecfdf5 !important; border-left: 6px solid #10b981 !important; color: #064e3b !important; }
+.core b.t { color: #047857 !important; }
+.trap { background: #fffbeb !important; border-left: 6px solid #f59e0b !important; color: #78350f !important; }
+.trap b.t { color: #b45309 !important; }
+.mine { background: #fff1f2 !important; border-left: 6px solid #f43f5e !important; color: #881337 !important; }
+.mine b.t { color: #be123c !important; }
+.pro-box { background: #ecfeff !important; border-left: 6px solid #06b6d4 !important; color: #164e63 !important; }
+.pro-box b.t { color: #0e7490 !important; }
+.interview { background: #eff6ff !important; border-left: 6px solid #3b82f6 !important; color: #1e3a8a !important; }
+.interview b.t { color: #1e40af !important; }
+
+.toc {
+  columns: 2 !important;
+  column-gap: 32px !important;
+  font-size: 16.5px !important;
+  margin: 18px 0 30px !important;
+  padding: 20px 26px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+}
+.toc li { margin: 6px 0 !important; }
+
+.master-nav-bar {
+  max-width: 100% !important;
+  margin: 0 0 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 12px 22px !important;
+  font-size: 15px !important;
+  color: #334155 !important;
+}
+.master-nav-bar.bottom-nav {
+  margin: 40px 0 10px !important;
+  border-top: 2px solid #3b82f6 !important;
+}
+.master-nav-bar a {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1d4ed8 !important;
+  text-decoration: none !important;
+}
+
+body.in-portal .master-nav-bar {
+  display: none !important;
+}
+</style>
+<script>
+  if (window.self !== window.top) {
+    document.addEventListener("DOMContentLoaded", function() {
+      document.body.classList.add("in-portal");
+    });
+    if (document.body) {
+      document.body.classList.add("in-portal");
+    }
+  }
+</script>
+
+</head>
+<body id="top">
+<div class="master-nav-bar top-nav">
+  <div><a href="course2_part2_iterables_generators_chapter.html">◀ Prev: Course 2 · Part 2: Synchronous Iterables & Generators</a></div>
+  <div class="nav-hub">
+    <a href="index.html" class="hub-btn">📑 Master Portal</a>
+    <a href="all_in_one_master_textbook.html" class="hub-btn">📖 Megabook View</a>
+  </div>
+  <div><a href="course3_part1_testing_fundamentals_chapter.html">Next: Course 3 · Part 1: Testing Fundamentals, Unit & Mocks ▶</a></div>
+</div>
+<div class="chapter-container">
+<h1>Dart Masterclass — Course 2 · Part 3</h1>
+<div class="subtitle">Futures, The Event Loop, Completers, Streams, Flow Control &amp; Async Generators · Sub-lessons 80–87</div>
+
+<div class="score-card">
+  <h3 style="margin:0 0 4pt; color:var(--accent); font-size:13pt;">🏆 Official Examination Scorecard: 100% PERFECT SCORE!</h3>
+  <p style="margin:0; font-size:10pt; color:var(--muted);">
+    Candidate completed <b>14 / 14 MCQs Correctly (100%)</b> &bull; Staff-Engineer Written Submissions Q15 &amp; Q16 Mastered &bull; Status: <b>GRADUATED COURSE 2 (20/20 SUB-LESSONS COMPLETE)</b>
+  </p>
+</div>
+
+<div class="toc">
+  <div><b>§ 80</b> Future Fundamentals, Event Loop &amp; Queue Priorities</div>
+  <div><b>§ 81</b> async/await Mechanics, Desugaring &amp; Lifecycle</div>
+  <div><b>§ 82</b> Completer&lt;T&gt; Deep-Dive, Combinators &amp; FutureOr</div>
+  <div><b>§ 83</b> Asynchronous Error Handling &amp; runZonedGuarded</div>
+  <div><b>§ 84</b> Stream Fundamentals &amp; Single vs Broadcast Streams</div>
+  <div><b>§ 85</b> Stream Transformations, asyncMap &amp; StreamTransformer</div>
+  <div><b>§ 86</b> Subscriptions, Flow Control &amp; Flutter Memory Leaks</div>
+  <div><b>§ 87</b> Advanced Streams, async*, yield* &amp; await for</div>
+  <div><b>Model Answers</b> Staff-Engineer Written Submissions Q15 &amp; Q16</div>
+  <div><b>Staff Q&amp;A</b> 10 Production &amp; Architecture Interview Cases</div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 80 -->
+<!-- ========================================================================= -->
+<div class="lesson">
+  <h2><span class="num">80.</span> Future Fundamentals, Microtask Scheduling &amp; Queue Priority Analysis</h2>
+
+  <h3>1. Intuitive Mental Model: What is a Future?</h3>
+  <p>In Dart, a <code>Future&lt;T&gt;</code> is <b>not a background thread</b>. Dart is single-threaded within an isolate. Think of a <code>Future</code> as a <b>numbered ticket at a bakery</b>. When you walk in and take a ticket, you do not have bread immediately. The ticket is a tangible object in your hand representing a contract: <i>"Whenever the baker finishes baking bread, your ticket will be honored with the loaf (or an apology if the oven burned down)."</i></p>
+
+  <p>Internally within the Dart VM (<code>dart:async/future_impl.dart</code>), every Future exists in one of three distinct states:</p>
+  <ul>
+    <li><b>Incomplete (<code>_stateIncomplete</code>)</b>: The task is in-flight. Callbacks registered via <code>.then()</code> or <code>await</code> are queued in an internal linked list (<code>_FutureListener</code>).</li>
+    <li><b>Completed with Value (<code>_stateValue</code>)</b>: The computation finished successfully; the payload of type <code>T</code> is stored.</li>
+    <li><b>Completed with Error (<code>_stateError</code>)</b>: The computation threw an exception; an <code>AsyncError</code> containing the error object and its stack trace is stored.</li>
+  </ul>
+
+  <h3>2. The Dart Event Loop Architecture: Call Stack, Microtasks &amp; Events</h3>
+  <p>To juggle UI rendering, network responses, file I/O, and timers without multithreading race conditions, Dart relies on an <b>Event Loop</b> that continuously arbitrates between two FIFO (First-In, First-Out) queues:</p>
+
+  <div class="diagram-card">
+    <div class="diagram-title">Architecture: The Strict Priority Pipeline of the Dart Event Loop</div>
+    <svg viewBox="0 0 780 180" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-ind" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#4338ca"/>
+        </marker>
+      </defs>
+      <!-- Call stack -->
+      <rect x="15" y="20" width="220" height="140" rx="6" fill="#eff4fe" stroke="#175cd3" stroke-width="1.4"/>
+      <text x="125" y="44" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#175cd3">1. Synchronous Call Stack</text>
+      <text x="125" y="68" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" fill="#585d6e">Synchronous bytecode runs</text>
+      <text x="125" y="86" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" fill="#585d6e">strictly run-to-completion.</text>
+      <text x="125" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.8" font-weight="bold" fill="#b54708">Blocks all queues!</text>
+
+      <path d="M 235 90 L 275 90" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-ind)"/>
+
+      <!-- Microtask Queue -->
+      <rect x="280" y="20" width="225" height="140" rx="6" fill="#fdf2fa" stroke="#c11574" stroke-width="1.4"/>
+      <text x="392" y="44" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#c11574">2. Microtask Queue (High Priority)</text>
+      <text x="392" y="68" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" fill="#585d6e">scheduleMicrotask()</text>
+      <text x="392" y="86" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" fill="#585d6e">Future.microtask(), .then()</text>
+      <text x="392" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.8" font-weight="bold" fill="#c11574">Drained 100% until EMPTY!</text>
+
+      <path d="M 505 90 L 545 90" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-ind)"/>
+
+      <!-- Event Queue -->
+      <rect x="550" y="20" width="215" height="140" rx="6" fill="#ecfdf3" stroke="#027a48" stroke-width="1.4"/>
+      <text x="657" y="44" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#027a48">3. Event Queue (Normal Priority)</text>
+      <text x="657" y="68" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" fill="#585d6e">Future(), Future.delayed()</text>
+      <text x="657" y="86" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="9" fill="#585d6e">I/O, Sockets, UI VSync</text>
+      <text x="657" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="8.8" font-weight="bold" fill="#027a48">Pops 1 event, re-checks Micro!</text>
+    </svg>
+  </div>
+
+  <div class="box core">
+    <b class="t">The Absolute Golden Rule of the Event Loop:</b>
+    The Event Loop will <b>never</b> process a single item from the Event Queue as long as there is even one pending item in the Microtask Queue. Furthermore, after processing <i>one</i> event from the Event Queue, the loop immediately pauses and drains any newly scheduled microtasks before touching the next event!
+  </div>
+
+  <h3>3. The 4 Future Constructors &amp; Queue Assignment</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:25%;">Constructor</th>
+        <th style="width:25%;">Target Queue</th>
+        <th style="width:50%;">Under the Hood Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Future(computation)</code></td>
+        <td><b>Event Queue</b></td>
+        <td>Enqueues a normal task at the tail of the Event Queue. Executes only after all pending microtasks and preceding event tasks finish.</td>
+      </tr>
+      <tr>
+        <td><code>Future.delayed(duration)</code></td>
+        <td><b>Event Queue</b></td>
+        <td>Registers a timer in the VM timer wheel. When the timer expires, an event is placed into the <b>Event Queue</b>. <b>Even with <code>Duration.zero</code></b>, it enters the Event Queue, yielding to all pending microtasks!</td>
+      </tr>
+      <tr>
+        <td><code>Future.microtask()</code></td>
+        <td><b>Microtask Queue</b></td>
+        <td>Directly appends computation to the high-priority Microtask Queue. Runs immediately after the current synchronous stack frame exits.</td>
+      </tr>
+      <tr>
+        <td><code>Future.value(param)</code></td>
+        <td><b>Immediate / Microtask</b></td>
+        <td><b>Depends on parameter type!</b> (See Unwrapping Protocol below).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>4. Future.value() Parameter Unwrapping Protocol</h3>
+  <ul>
+    <li><b>Case A: Direct Value (<code>Future.value(42)</code>)</b>: Creates an already completed Future. However, when you attach a <code>.then((v) => ...)</code> listener, Dart guarantees that <b>callbacks are never executed synchronously inline</b>. Calling <code>.then()</code> on an already completed Future schedules the callback into the <b>Microtask Queue</b>.</li>
+    <li><b>Case B: Nested Future (<code>Future.value(otherFuture)</code>)</b>: If <code>param</code> implements <code>Future</code>, Dart invokes the <b>Future Unwrapping Protocol</b>. <code>Future.value</code> does <i>not</i> complete immediately; it chains an internal listener to <code>otherFuture</code>, remaining incomplete until the inner Future resolves!</li>
+  </ul>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 81 -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">81.</span> Future Handling: async/await Mechanics, Desugaring &amp; Lifecycle</h2>
+
+  <h3>1. The Synchronous Head of an async Function</h3>
+  <p>Marking a function <code>async</code> does <b>not</b> defer its body to a background thread. An <code>async</code> function executes <b>synchronously</b> on the current call stack from its opening brace until it reaches the <b>first <code>await</code> expression whose target Future is uncompleted</b>. At that exact suspension point, it captures its local execution frame, registers a continuation callback, and returns an uncompleted <code>Future</code> to the caller.</p>
+
+  <pre><code>void main() {
+  print('1. Sync Start');
+  loadData();
+  print('4. Sync End');
+}
+
+Future&lt;void&gt; loadData() async {
+  print('2. Inside loadData (Synchronous Head)');
+  await Future.delayed(Duration(milliseconds: 10)); // <-- SUSPENSION POINT
+  print('5. Resumed after await');
+}</code></pre>
+  <pre class="out">1. Sync Start
+2. Inside loadData (Synchronous Head)
+4. Sync End
+5. Resumed after await</pre>
+
+  <h3>2. Compiler Desugaring: async/await to Completer</h3>
+  <p>The Dart compiler transforms high-level <code>async/await</code> syntax into an internal state machine driven by a <code>Completer</code>, <code>.then()</code>, and <code>.catchError()</code>:</p>
+
+  <pre><code>// Developer writes:
+Future&lt;String&gt; fetchUser(int id) async {
+  final token = await authService.getToken();
+  final profile = await api.getProfile(id, token);
+  return 'User: ${profile.name}';
+}
+
+// Exactly desugared into:
+Future&lt;String&gt; fetchUserDesugared(int id) {
+  final completer = Completer&lt;String&gt;();
+
+  authService.getToken().then((token) {
+    return api.getProfile(id, token);
+  }).then((profile) {
+    completer.complete('User: ${profile.name}');
+  }).catchError((error, stackTrace) {
+    completer.completeError(error, stackTrace);
+  });
+
+  return completer.future;
+}</code></pre>
+
+  <h3>3. The Lifecycle: .then(), .catchError() &amp; whenComplete()</h3>
+  <ul>
+    <li><code>.then()</code>: Invoked on successful completion. Can return a new value or Future, transforming the type.</li>
+    <li><code>.catchError()</code>: Catches exceptions in the chain. Supports an optional <code>test: (e) => e is MyException</code> predicate to selectively handle errors. Returning a value from <code>catchError</code> recovers the pipeline.</li>
+    <li><code>.whenComplete()</code>: The asynchronous equivalent of <code>finally</code>. Always executes regardless of success or failure. Its return value is ignored, preserving the upstream completion state.</li>
+  </ul>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 82: COMPLETER DEEP-DIVE & COMBINATORS -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">82.</span> Completer&lt;T&gt; Masterclass, Combinators &amp; FutureOr&lt;T&gt;</h2>
+
+  <h3>1. What is a Completer? The Core Intuition</h3>
+  <p>To understand a <code>Completer&lt;T&gt;</code>, you must ask one fundamental question: <b>"Who controls the completion of a Future?"</b></p>
+  <ul>
+    <li>In standard code, Dart controls the Future: a timer expires, or an <code>async</code> function hits <code>return</code>.</li>
+    <li><b>A <code>Completer&lt;T&gt;</code> is a manual controller that puts the power to resolve or fail a Future directly into YOUR hands.</b></li>
+  </ul>
+
+  <div class="diagram-card">
+    <div class="diagram-title">The Food Pager Analogy: Completer (Producer) vs Future (Consumer)</div>
+    <svg viewBox="0 0 780 160" width="100%" height="160" xmlns="http://www.w3.org/2000/svg">
+      <!-- Chef / Producer -->
+      <rect x="20" y="20" width="340" height="120" rx="6" fill="#f8f9fc" stroke="#175cd3" stroke-width="1.4"/>
+      <text x="35" y="44" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#175cd3">THE PRODUCER (Chef in Kitchen)</text>
+      <text x="35" y="66" font-family="Consolas" font-size="9.5" fill="#1a1c23">final completer = Completer&lt;Pizza&gt;();</text>
+      <text x="35" y="86" font-family="Segoe UI" font-size="9" fill="#585d6e">Chef holds the remote transmitter button.</text>
+      <text x="35" y="106" font-family="Consolas" font-size="9" font-weight="bold" fill="#027a48">completer.complete(freshHotPizza);</text>
+      <text x="35" y="124" font-family="Segoe UI" font-size="8.5" fill="#585d6e">Or: completer.completeError(BurnedFoodException());</text>
+
+      <!-- Arrow -->
+      <path d="M 370 80 L 410 80" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-ind)"/>
+      <text x="390" y="72" text-anchor="middle" font-family="Segoe UI" font-size="8" font-weight="bold" fill="#4338ca">future</text>
+
+      <!-- Customer / Consumer -->
+      <rect x="420" y="20" width="340" height="120" rx="6" fill="#eff4fe" stroke="#4338ca" stroke-width="1.4"/>
+      <text x="435" y="44" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#4338ca">THE CONSUMER (Customer at Table)</text>
+      <text x="435" y="66" font-family="Consolas" font-size="9.5" fill="#1a1c23">final future = completer.future;</text>
+      <text x="435" y="86" font-family="Segoe UI" font-size="9" fill="#585d6e">Customer holds the food pager waiting:</text>
+      <text x="435" y="106" font-family="Consolas" font-size="9" font-weight="bold" fill="#4338ca">final pizza = await future;</text>
+      <text x="435" y="124" font-family="Segoe UI" font-size="8.5" fill="#027a48">Pager buzzes! Customer receives the hot pizza!</text>
+    </svg>
+  </div>
+
+  <h3>2. The Two Halves of a Completer</h3>
+  <pre><code>final completer = Completer&lt;String&gt;();</code></pre>
+  <ul>
+    <li><b>The Consumer Side (<code>completer.future</code>)</b>: A read-only <code>Future&lt;T&gt;</code> handed to callers. They can <code>await</code> it or call <code>.then()</code> on it, but they <i>cannot</i> trigger or complete it.</li>
+    <li><b>The Producer Side (<code>completer.complete(val)</code> / <code>completer.completeError(err)</code>)</b>: The private trigger held by you. Whenever your external event fires, you trigger it to resolve or fail the Future.</li>
+  </ul>
+
+  <h3>3. The 3 Primary Real-World Production Use Cases</h3>
+
+  <h4>Case 1: Bridging Legacy / Push Callback APIs to Modern async/await</h4>
+  <p>Native iOS/Android platform channels, Bluetooth hardware, and legacy SDKs communicate via callbacks (<code>onSuccess</code>, <code>onError</code>). <code>Completer</code> bridges them into clean, awaitable Dart Futures:</p>
+  <pre><code>class GpsHardwareService {
+  // Legacy native callback API converted to modern awaitable Future!
+  Future&lt;Position&gt; getCurrentLocation() {
+    final completer = Completer&lt;Position&gt;();
+
+    nativeGpsPlugin.fetchCoords(
+      onSuccess: (lat, lng) {
+        if (!completer.isCompleted) {
+          completer.complete(Position(lat, lng));
+        }
+      },
+      onError: (errMsg) {
+        if (!completer.isCompleted) {
+          completer.completeError(GpsException(errMsg));
+        }
+      },
+    );
+
+    return completer.future; // Caller writes: final pos = await gps.getCurrentLocation();
+  }
+}</code></pre>
+
+  <h4>Case 2: Awaiting User Actions in Custom UI Dialogs</h4>
+  <p>Pausing execution until a user taps "Confirm" or "Cancel" on a custom Flutter overlay:</p>
+  <pre><code>class CustomConfirmationDialog {
+  Completer&lt;bool&gt;? _completer;
+
+  Future&lt;bool&gt; askConfirmation() {
+    _completer = Completer&lt;bool&gt;();
+    _showOverlay(); // Render dialog on screen
+    return _completer!.future; // Pauses here until user taps!
+  }
+
+  void onUserTappedConfirm() {
+    _completer?.complete(true);
+    _dismissOverlay();
+  }
+
+  void onUserTappedCancel() {
+    _completer?.complete(false);
+    _dismissOverlay();
+  }
+}</code></pre>
+
+  <h4>Case 3: Request Coalescing (Single-Flight Caching)</h4>
+  <p>Preventing 5 concurrent widgets from sending 5 duplicate HTTP requests for the same user profile:</p>
+  <pre><code>class ProfileRepository {
+  Completer&lt;UserProfile&gt;? _activeRequest;
+
+  Future&lt;UserProfile&gt; getUserProfile() {
+    // If a request is already running, return the existing in-flight future!
+    if (_activeRequest != null) return _activeRequest!.future;
+
+    _activeRequest = Completer&lt;UserProfile&gt;();
+    http.get('/user').then((data) {
+      _activeRequest!.complete(UserProfile.fromJson(data));
+      _activeRequest = null;
+    }).catchError((e) {
+      _activeRequest!.completeError(e);
+      _activeRequest = null;
+    });
+
+    return _activeRequest!.future;
+  }
+}</code></pre>
+
+  <div class="box trap">
+    <b class="t">Critical Completer Safety Rule:</b>
+    A Completer can only be completed <b>once</b>. Calling <code>complete()</code> or <code>completeError()</code> a second time throws a runtime crash: <code>StateError: Bad state: Future already completed</code>. Always guard with:
+    <code>if (!completer.isCompleted) { completer.complete(val); }</code>
+  </div>
+
+  <h3>4. Future Combinators &amp; FutureOr&lt;T&gt;</h3>
+  <ul>
+    <li><code>Future.wait([f1, f2], {eagerError})</code>: Runs futures concurrently. With <code>eagerError: true</code>, it aborts immediately upon the first failure.</li>
+    <li><code>Future.any([f1, f2])</code>: Races futures; first to settle (value or error) wins.</li>
+    <li><code>Future.timeout(duration, {onTimeout})</code>: Enforces operational SLAs.</li>
+    <li><code>FutureOr&lt;T&gt;</code>: Union of <code>T | Future&lt;T&gt;</code>. Allows in-memory cache hits to return synchronously with zero allocations and zero microtask delay, falling back to <code>Future&lt;T&gt;</code> on cache misses.</li>
+  </ul>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 83 -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">83.</span> Asynchronous Error Handling &amp; runZonedGuarded</h2>
+
+  <h3>1. The Fatal Unawaited Future Error Trap</h3>
+  <p>In synchronous code, wrapping a call in <code>try-catch</code> guarantees exception interception. In asynchronous Dart, <b>if you do not await a Future, try-catch fails completely</b>:</p>
+
+  <pre><code>void dangerousFunction() {
+  try {
+    // ⚠️ FATAL BUG: Missing 'await'!
+    Future.delayed(Duration(milliseconds: 10), () {
+      throw Exception('Database Connection Lost!');
+    });
+  } catch (e) {
+    print('Caught: $e'); // NEVER REACHED!
+  }
+}</code></pre>
+
+  <div class="box trap">
+    <b class="t">Why try-catch Fails on Unawaited Futures:</b>
+    The synchronous function executes, schedules the delayed timer, and pops off the call stack in under $0.1\text{ms}$. When the timer expires $10\text{ms}$ later, the exception throws on a <b>brand-new call stack</b> from the Event Loop. Because the original <code>try-catch</code> has already exited, the exception is unhandled and crashes the isolate!
+  </div>
+
+  <h3>2. Global Error Boundaries with runZonedGuarded</h3>
+  <p>A <code>Zone</code> represents an asynchronous execution context. In production Flutter applications, <code>runZonedGuarded</code> creates a global error boundary in <code>main()</code> that catches all uncaught asynchronous exceptions across background timers, microtasks, and unawaited futures for Sentry or Firebase Crashlytics logging:</p>
+
+  <pre><code>void main() {
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    runApp(const MyApp());
+  }, (error, stackTrace) {
+    FirebaseCrashlytics.instance.recordError(error, stackTrace);
+    print('🚨 Global Error Intercepted: $error');
+  });
+}</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 84 -->
+<!-- ========================================================================= -->
+<div class="lesson">
+  <h2><span class="num">84.</span> Stream Fundamentals &amp; Subscription Architectures</h2>
+
+  <p>A <code>Stream&lt;T&gt;</code> delivers an <b>asynchronous sequence of events over time</b>. While <code>Iterable</code> is pull-based (consumer calls <code>moveNext()</code>), a <code>Stream</code> is push-based (producer pushes events to listeners when ready).</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%;">Feature</th>
+        <th style="width:35%;">Single-Subscription Stream</th>
+        <th style="width:35%;">Broadcast Stream</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Listener Count</b></td>
+        <td>Strictly <b>one</b> listener over its entire lifecycle.</td>
+        <td>Any number of concurrent listeners.</td>
+      </tr>
+      <tr>
+        <td><b>Second .listen() Call</b></td>
+        <td><b>Throws StateError:</b> <code>Stream has already been listened to</code>.</td>
+        <td>Permitted and encouraged.</td>
+      </tr>
+      <tr>
+        <td><b>Buffering Behavior</b></td>
+        <td>Buffers events until a listener subscribes.</td>
+        <td>Discards events if no listener is currently subscribed.</td>
+      </tr>
+      <tr>
+        <td><b>Typical Use Case</b></td>
+        <td>File I/O, HTTP response body streaming, DB cursors.</td>
+        <td>UI tap events, Geolocation, Sensor streams, Event buses.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 85 -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">85.</span> Stream Transformations, asyncMap &amp; Custom StreamTransformer</h2>
+
+  <h3>1. asyncMap vs map</h3>
+  <p>Calling standard <code>.map()</code> with an asynchronous function returns a nested <code>Stream&lt;Future&lt;T&gt;&gt;</code>. Conversely, <code>asyncMap&lt;T&gt;()</code> accepts an asynchronous closure <code>Future&lt;T&gt; Function(E)</code> and returns a clean, flat <code>Stream&lt;T&gt;</code>.</p>
+  <div class="box core">
+    <b class="t">Sequential Guarantee of asyncMap:</b>
+    <code>asyncMap</code> guarantees strictly sequential execution and preserves original event ordering. If events arrive rapidly, <code>asyncMap</code> buffers incoming items and waits for the current Future to resolve before invoking the closure on the next item.
+  </div>
+
+  <h3>2. Custom StreamTransformer with fromHandlers</h3>
+  <pre><code>final packetDecoder = StreamTransformer&lt;String, OrderPacket&gt;.fromHandlers(
+  handleData: (String raw, EventSink&lt;OrderPacket&gt; sink) {
+    if (raw.startsWith('ORDER:')) {
+      final parts = raw.split(':');
+      sink.add(OrderPacket(parts[1], double.parse(parts[2])));
+    } else {
+      sink.addError(FormatException('Invalid packet: $raw'));
+    }
+  },
+  handleError: (error, stackTrace, sink) {
+    sink.addError(error, stackTrace); // Forward or filter
+  },
+  handleDone: (sink) => sink.close(),
+);</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 86 -->
+<!-- ========================================================================= -->
+<div class="lesson">
+  <h2><span class="num">86.</span> Stream Subscriptions, Flow Control &amp; Memory Leaks</h2>
+
+  <h3>1. Subscription Flow Control</h3>
+  <p>Calling <code>stream.listen()</code> returns a <code>StreamSubscription&lt;T&gt;</code> providing:
+  <ul>
+    <li><code>pause([Future resumeSignal])</code> / <code>resume()</code>: Halts and resumes event delivery, providing backpressure control.</li>
+    <li><code>cancel()</code>: Detaches the listener and permanently halts event delivery.</li>
+  </ul>
+
+  <h3>2. Flutter Widget Memory Leaks</h3>
+  <p>In Flutter <code>StatefulWidget</code>s, stream listeners capture the <code>State</code> object via closure references. If a user navigates away and the subscription is not explicitly cancelled in <code>dispose()</code>, the garbage collector cannot reclaim the <code>State</code> object, leaking the widget, element, and image caches indefinitely.</p>
+
+  <pre><code>@override
+void dispose() {
+  _locationSubscription?.cancel(); // Breaks closure retention, freeing State from RAM!
+  _locationSubscription = null;
+  super.dispose();
+}</code></pre>
+</div>
+
+<!-- ========================================================================= -->
+<!-- LESSON 87 -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">87.</span> Advanced Streams: async*, yield, yield* &amp; await for</h2>
+
+  <h3>1. Asynchronous Generators (async*)</h3>
+  <p>An <code>async*</code> generator function returns a <code>Stream&lt;T&gt;</code>. Unlike <code>sync*</code>, it allows using <code>await</code> to perform asynchronous I/O while emitting data events sequentially using <code>yield</code>:</p>
+
+  <pre><code>Stream&lt;StockQuote&gt; streamQuotes(String symbol) async* {
+  while (true) {
+    final quote = await api.fetchLatestPrice(symbol);
+    yield quote; // Pushes event to stream
+    await Future.delayed(Duration(seconds: 1));
+  }
+}</code></pre>
+
+  <h3>2. yield* Delegation &amp; await for</h3>
+  <ul>
+    <li><code>yield* stream;</code>: Directly delegates stream emission to another <code>Stream&lt;T&gt;</code>.</li>
+    <li><code>await for (final item in stream)</code>: Sequentially consumes a stream until it closes. If the loop exits early via <code>break</code> or <code>return</code>, the Dart VM <b>automatically calls <code>subscription.cancel()</code></b> on the stream under the hood!</li>
+  </ul>
+</div>
+
+<!-- ========================================================================= -->
+<!-- STAFF WRITTEN MODEL ANSWERS -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">Written</span> Staff-Engineer Examination Model Answers</h2>
+  <p>Definitive architectural synthesis for Examination Questions 15 and 16.</p>
+
+  <div class="qa">
+    <b class="q">Question 15: Event Loop Queue Execution Order, Future.value() Parameter Unwrapping &amp; Completer&lt;T&gt; Bridge Pattern</b>
+    <p class="a"><b>1. Event Loop &amp; Queue Execution Priority:</b><br>
+    The Dart execution model is single-threaded per isolate and strictly priority-driven:
+    $$\text{Synchronous Call Stack} \longrightarrow \text{Microtask Queue (Drained completely)} \longrightarrow \text{Event Queue (1 Event popped)}$$
+    Synchronous bytecode runs to completion on the call stack. Once the call stack is empty, the Event Loop drains the Microtask Queue completely. Only when the Microtask Queue is 100% empty does the Event Loop pop a single event from the Event Queue. Chained <code>.then()</code> callbacks on completed futures are scheduled into the Microtask Queue. If a microtask schedules another microtask, the Event Loop stays in the microtask draining phase, starving the Event Queue.</p>
+
+    <p class="a"><b>2. Future.value() Parameter Unwrapping Mechanics:</b><br>
+    When <code>Future.value(param)</code> is called:
+    <ul>
+      <li><b>Direct Value:</b> If <code>param</code> is a non-future value (e.g. <code>Future.value(42)</code>), the Future is created in an already completed state. Attaching <code>.then((v) => ...)</code> schedules the callback as a microtask; it does not execute synchronously inline.</li>
+      <li><b>Nested Future:</b> If <code>param</code> implements <code>Future&lt;T&gt;</code> (e.g. <code>Future.value(Future.delayed(10.ms, () => 99))</code>), Dart invokes the <b>Future Unwrapping Protocol</b>. The outer Future does not complete immediately; it attaches an internal listener to the inner Future, remaining incomplete until the inner Future resolves, adopting its exact value or error.</li>
+    </ul>
+    </p>
+
+    <p class="a"><b>3. Production Completer Bridge Pattern:</b></p>
+    <pre><code>class PushNotificationService {
+  final NativePushPlugin _plugin;
+  PushNotificationService(this._plugin);
+
+  Future&lt;String&gt; registerDeviceToken() {
+    final completer = Completer&lt;String&gt;();
+
+    _plugin.requestToken(
+      onSuccess: (token) {
+        if (!completer.isCompleted) completer.complete(token);
+      },
+      onError: (errorCode, message) {
+        if (!completer.isCompleted) {
+          completer.completeError(PushRegistrationException(errorCode, message));
+        }
+      },
+    );
+
+    return completer.future; // Clean awaitable Future API
+  }
+}</code></pre>
+  </div>
+
+  <div class="qa">
+    <b class="q">Question 16: Single-Subscription vs Broadcast Streams, Custom StreamTransformer, Flutter Memory Leaks &amp; sync* vs async*</b>
+    <p class="a"><b>1. Single-Subscription vs Broadcast Streams:</b><br>
+    Single-subscription streams are designed for sequential point-to-point data delivery (file I/O, HTTP download). They can only be listened to once; calling <code>.listen()</code> a second time throws <code>StateError: Bad state: Stream has already been listened to</code>. They buffer events until a listener attaches. Broadcast streams allow multiple independent listeners simultaneously; events emitted when no listeners are active are discarded. They are used for event buses, sensor updates, and UI clicks.</p>
+
+    <p class="a"><b>2. Custom StreamTransformer Implementation:</b></p>
+    <pre><code>final cryptoTransformer = StreamTransformer&lt;List&lt;int&gt;, String&gt;.fromHandlers(
+  handleData: (List&lt;int&gt; encryptedBytes, EventSink&lt;String&gt; sink) {
+    try {
+      final decrypted = AesDecryptor.decrypt(encryptedBytes);
+      sink.add(decrypted);
+    } catch (e, st) {
+      sink.addError(DecryptionException(e), st);
+    }
+  },
+  handleError: (err, st, sink) => sink.addError(err, st),
+  handleDone: (sink) => sink.close(),
+);</code></pre>
+
+    <p class="a"><b>3. Flutter Widget Memory Leaks &amp; Prevention:</b><br>
+    Stream listener closures capture <code>this</code> (the <code>State</code> object). If a screen is popped from the Navigator without canceling the subscription, the stream source retains the closure, preventing garbage collection of the entire widget tree. To prevent this, always store the <code>StreamSubscription</code> and cancel it inside <code>dispose()</code>:</p>
+    <pre><code>@override
+void dispose() {
+  _sub?.cancel();
+  _sub = null;
+  super.dispose();
+}</code></pre>
+
+    <p class="a"><b>4. sync* vs async* Generator Architecture:</b><br>
+    <code>sync*</code> returns <code>Iterable&lt;T&gt;</code> and is pull-based; it cannot use <code>await</code>, and execution halts at <code>yield</code> until the consumer calls <code>moveNext()</code>. <code>async*</code> returns <code>Stream&lt;T&gt;</code> and is push-based; it supports asynchronous I/O with <code>await</code>, pushing values to listeners using <code>yield</code> and delegating to sub-streams using <code>yield*</code>.</p>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 10 MASTER INTERVIEW QUESTIONS & ANSWERS -->
+<!-- ========================================================================= -->
+<div class="lesson pagebreak">
+  <h2><span class="num">Q&amp;A</span> Staff-Engineer Futures &amp; Streams Interview Masterclass</h2>
+  <p>Authoritative model answers formatted in the strict 4-part structure: <b>Direct Answer $\rightarrow$ Underlying Mechanism $\rightarrow$ Concrete Code Example $\rightarrow$ Flutter/Architecture Relevance</b>.</p>
+
+  <div class="qa">
+    <b class="q">Q1. Why does Future.delayed(Duration.zero) execute after scheduleMicrotask()?</b>
+    <p class="a"><b>1. Direct Answer:</b> Because <code>Future.delayed(Duration.zero)</code> enters the Event Queue, whereas <code>scheduleMicrotask()</code> enters the Microtask Queue, which is completely drained first.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Even with a zero duration, <code>Future.delayed</code> registers an event timer. The Dart Event Loop will never pop an event from the Event Queue until the Microtask Queue is completely empty.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>scheduleMicrotask(() => print('Micro')); Future.delayed(Duration.zero, () => print('Zero'));</code> prints 'Micro' then 'Zero'.</p>
+    <p class="a"><b>4. Flutter Relevance:</b> Use <code>Future.delayed(Duration.zero)</code> when you want to schedule work to execute strictly after Flutter has completed its current frame rendering pass.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q2. What is the Synchronous Head of an async function?</b>
+    <p class="a"><b>1. Direct Answer:</b> It is the portion of code from the function start up to the first uncompleted <code>await</code> expression, which executes synchronously on the current call stack.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Marking a function <code>async</code> does not defer it to a worker thread. It executes inline run-to-completion until an uncompleted Future forces execution suspension.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>Future&lt;void&gt; foo() async { print('Sync'); await Future.delayed(10.ms); }</code> prints 'Sync' immediately when called.</p>
+    <p class="a"><b>4. Flutter Relevance:</b> Running heavy CPU calculations inside an async function before the first <code>await</code> will block the main thread and drop UI frames.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q3. Why does try-catch fail to catch errors from unawaited Futures?</b>
+    <p class="a"><b>1. Direct Answer:</b> Because the <code>try-catch</code> block finishes executing synchronously and exits long before the unawaited Future throws an exception on a future event loop tick.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> When an unawaited Future fails, the exception is raised on a separate call stack dispatched from the Event Loop. Because the original stack frame containing <code>try-catch</code> is gone, the exception becomes unhandled.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>try { unawaited(apiCall()); } catch(e) {} // Error bypasses catch!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> In BLoC / Cubit event handlers, forgetting to <code>await</code> an asynchronous repository call causes unhandled crashes that kill the app process.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q4. What is the difference between Future.wait with eagerError: true vs false?</b>
+    <p class="a"><b>1. Direct Answer:</b> <code>eagerError: true</code> causes the returned Future to reject immediately upon the first error, whereas <code>eagerError: false</code> waits for all futures to finish before rejecting.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> With <code>eagerError: true</code>, the completer triggers as soon as the first error listener fires. Note that sibling futures continue running in the background.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>await Future.wait([failingFuture(), slowFuture()], eagerError: true);</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Use <code>eagerError: true</code> on screen load when a critical API failure renders all subsequent data useless, failing fast to display an error UI.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q5. When would you choose FutureOr&lt;T&gt; over Future&lt;T&gt; in an architecture?</b>
+    <p class="a"><b>1. Direct Answer:</b> When a method might return data synchronously from an in-memory cache, eliminating unnecessary Future allocations and microtask scheduling latency.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Returning a plain <code>T</code> from a <code>FutureOr&lt;T&gt;</code> method executes with zero async overhead, while cache misses return an asynchronous <code>Future&lt;T&gt;</code>.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>FutureOr&lt;Config&gt; getConfig() => _cache ?? fetchFromDisk();</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Critical in high-frequency state management selectors and authentication interceptors to avoid UI micro-delays on cached states.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q6. What happens if you call stream.listen() twice on a single-subscription stream?</b>
+    <p class="a"><b>1. Direct Answer:</b> The Dart VM throws a runtime <code>StateError: Bad state: Stream has already been listened to</code>.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Single-subscription streams enforce a strict 1-to-1 producer-consumer contract. The controller tracks a boolean listener flag; a second subscription attempt violates this invariant.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>final s = controller.stream; s.listen(...); s.listen(...); // 💥 Crashes!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> If multiple widgets need to listen to the same stream, always convert it with <code>stream.asBroadcastStream()</code> or use a broadcast controller.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q7. Why is asyncMap guaranteed to be sequential?</b>
+    <p class="a"><b>1. Direct Answer:</b> Because <code>asyncMap</code> buffers incoming stream events and waits for each returned Future to complete before invoking the callback on the next event.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Unlike manual Future mapping, <code>asyncMap</code> uses an internal queue to preserve the strict causal ordering of stream events.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>stream.asyncMap((id) => api.fetchDetails(id));</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Prevents race conditions when processing chat messages, financial transactions, or database write logs over a stream.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q8. How does an uncancelled StreamSubscription leak memory in Flutter?</b>
+    <p class="a"><b>1. Direct Answer:</b> The subscription's listener closure holds a strong reference to the widget's <code>State</code> object, preventing the garbage collector from reclaiming it after the widget is popped.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> Long-lived stream sources (singletons, services) retain the subscription listener in their observer lists. Because the listener references <code>this</code>, the entire State and element tree remain in RAM.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>void dispose() { _sub?.cancel(); super.dispose(); }</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Eliminates the single most common cause of memory bloat, background battery drain, and crashed Flutter apps in production.</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q9. What is the difference between yield and yield* in an async* function?</b>
+    <p class="a"><b>1. Direct Answer:</b> <code>yield x;</code> emits a single event of type <code>T</code>; <code>yield* stream;</code> delegates emission directly to another <code>Stream&lt;T&gt;</code>.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> <code>yield*</code> attaches an internal listener to the target stream and forwards data, errors, and done events without creating intermediate generator frames.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>Stream&lt;int&gt; gen() async* { yield 1; yield* otherStream; }</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Seamlessly composes multi-source streams (e.g. streaming cached local database records first, followed by live WebSocket events).</p>
+  </div>
+
+  <div class="qa">
+    <b class="q">Q10. What safety feature does await for provide when broken early?</b>
+    <p class="a"><b>1. Direct Answer:</b> Breaking out of an <code>await for</code> loop automatically calls <code>subscription.cancel()</code> on the underlying stream.</p>
+    <p class="a"><b>2. Underlying Mechanism:</b> The compiler wraps the desugared subscription loop in a try-finally block. A <code>break</code> or <code>return</code> triggers the finally block, executing <code>cancel()</code> immediately.</p>
+    <p class="a"><b>3. Concrete Code Example:</b> <code>await for (final x in stream) { if (x == 5) break; } // Stream canceled!</code></p>
+    <p class="a"><b>4. Flutter Relevance:</b> Ensures background network sockets, file descriptors, and sensors are immediately closed when the consumer has received enough data.</p>
+  </div>
+</div>
+</div>
+<div class="master-nav-bar bottom-nav">
+  <div><a href="course2_part2_iterables_generators_chapter.html">◀ Prev: Course 2 · Part 2: Synchronous Iterables & Generators</a></div>
+  <div class="nav-hub">
+    <a href="index.html" class="hub-btn">📑 Master Portal</a>
+    <a href="all_in_one_master_textbook.html" class="hub-btn">📖 Megabook View</a>
+    <a href="#top" style="color:#64748b;">▲ Back to Top</a>
+  </div>
+  <div><a href="course3_part1_testing_fundamentals_chapter.html">Next: Course 3 · Part 1: Testing Fundamentals, Unit & Mocks ▶</a></div>
+</div>
+</body>
+</html>
