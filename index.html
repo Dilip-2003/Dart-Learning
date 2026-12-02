@@ -17,13 +17,20 @@
     --body-bg: #ffffff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     display: flex;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: #ffffff;
     color: #1e293b;
+    -webkit-text-size-adjust: 100%;
   }
   /* Sidebar */
   #sidebar {
@@ -34,13 +41,42 @@
     flex-direction: column;
     border-right: 1px solid var(--sidebar-border);
     flex-shrink: 0;
-    transition: transform 0.25s ease;
-    z-index: 50;
+    transition: transform 0.25s ease, margin-left 0.25s ease;
+    z-index: 200;
+  }
+  body.sidebar-collapsed #sidebar {
+    display: none;
+  }
+  #sidebarBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 150;
   }
   .sidebar-header {
     padding: 20px 20px 16px;
     border-bottom: 1px solid var(--sidebar-border);
     background: #050811;
+    position: relative;
+  }
+  .sidebar-close-btn {
+    display: none;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--sidebar-surface);
+    border: 1px solid var(--sidebar-border);
+    color: #f8fafc;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
   }
   .brand-title {
     font-size: 14pt;
@@ -245,46 +281,59 @@
   /* Main Viewer */
   #main {
     flex: 1;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     background: #ffffff;
   }
   .top-toolbar {
-    height: 58px;
+    min-height: 54px;
     background: #ffffff;
     border-bottom: 1px solid var(--topbar-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 24px;
+    gap: 12px;
+    padding: 6px 20px;
+    padding-top: max(6px, env(safe-area-inset-top));
     flex-shrink: 0;
     box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   }
   .left-tools {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
   }
   .toggle-sidebar-btn {
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 9.5pt;
     font-weight: 700;
     color: #334155;
+    flex-shrink: 0;
+    touch-action: manipulation;
   }
   .current-breadcrumb {
-    font-size: 11.5pt;
+    font-size: 11pt;
     font-weight: 800;
     color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .right-tools {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-shrink: 0;
   }
   .tool-btn {
     display: inline-flex;
@@ -292,13 +341,15 @@
     gap: 6px;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    padding: 7px 14px;
+    padding: 7px 12px;
     border-radius: 6px;
     text-decoration: none;
     font-size: 9pt;
     font-weight: 700;
     color: #334155;
     cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
   }
   .tool-btn:hover {
     background: #e2e8f0;
@@ -312,8 +363,12 @@
   /* Frame Viewport */
   .frame-container {
     flex: 1;
+    min-height: 0;
+    min-width: 0;
     position: relative;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     background: #ffffff;
   }
   #book_frame {
@@ -325,13 +380,15 @@
   }
   /* Portal Bottom Navigation Bar */
   .portal-nav-bar {
-    height: 52px;
+    min-height: 50px;
     background: #ffffff;
     border-top: 1px solid var(--topbar-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 24px;
+    gap: 10px;
+    padding: 6px 20px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
     font-size: 9.5pt;
     flex-shrink: 0;
     box-shadow: 0 -1px 3px rgba(0,0,0,0.03);
@@ -339,16 +396,21 @@
   .nav-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: 6px;
-    font-size: 9.2pt;
+    font-size: 9pt;
     font-weight: 700;
     color: #1e40af;
     cursor: pointer;
     text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 42%;
+    touch-action: manipulation;
   }
   .nav-btn:hover {
     background: #eff6ff;
@@ -359,12 +421,94 @@
     cursor: not-allowed;
     pointer-events: none;
   }
+  #navPosition {
+    color: #64748b;
+    font-size: 9pt;
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  /* Mobile & WebView Responsive Layout */
+  @media (max-width: 900px) {
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(86vw, 340px);
+      max-width: 340px;
+      transform: translateX(-105%);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+      display: flex !important;
+    }
+    body.mobile-sidebar-open #sidebar {
+      transform: translateX(0);
+    }
+    body.mobile-sidebar-open #sidebarBackdrop {
+      display: block;
+    }
+    .sidebar-close-btn {
+      display: inline-flex;
+    }
+    .sidebar-header {
+      padding: 16px 48px 14px 16px;
+    }
+    .top-toolbar {
+      padding: 6px 10px;
+      padding-top: max(6px, env(safe-area-inset-top));
+      gap: 8px;
+      min-height: 50px;
+    }
+    .left-tools {
+      gap: 8px;
+    }
+    .toggle-sidebar-btn {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .current-breadcrumb {
+      font-size: 13.5px;
+    }
+    .tool-btn {
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .hide-on-mobile {
+      display: none !important;
+    }
+    .portal-nav-bar {
+      padding: 6px 10px;
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+      gap: 6px;
+      min-height: 48px;
+    }
+    .nav-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+      max-width: 39%;
+    }
+    #navPosition {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 480px) {
+    .btn-label-mobile-hide {
+      display: none;
+    }
+    .current-breadcrumb {
+      font-size: 13px;
+    }
+  }
 </style>
 </head>
 <body>
 
+<div id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
 <div id="sidebar">
   <div class="sidebar-header">
+    <button class="sidebar-close-btn" onclick="closeMobileSidebar()" aria-label="Close menu" title="Close menu">✕</button>
     <div class="brand-title">
       <span>Dart Masterclass</span>
       <span class="brand-badge">Dart 3.x</span>
@@ -617,25 +761,25 @@
 <div id="main">
   <div class="top-toolbar">
     <div class="left-tools">
-      <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Sidebar">☰ Menu</button>
+      <button class="toggle-sidebar-btn" onclick="toggleSidebar()" aria-label="Toggle chapters menu" title="Toggle Sidebar">☰ <span class="btn-label-mobile-hide">Menu</span></button>
       <div class="current-breadcrumb" id="currentBreadcrumb">Course 0: Dart Language Fundamentals</div>
     </div>
     <div class="right-tools">
-      <a href="all_in_one_master_textbook.html" class="tool-btn">📖 Megabook</a>
-      <a href="#" id="newTabBtn" target="_blank" class="tool-btn">🗗 Open Tab</a>
-      <button class="tool-btn" onclick="printFrame()">🖨️ Print / PDF</button>
-      <button class="tool-btn primary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      <a href="all_in_one_master_textbook.html" class="tool-btn" title="All-In-One Megabook">📖 <span class="btn-label-mobile-hide">Megabook</span></a>
+      <a href="course0_language_fundamentals_chapter.html" id="newTabBtn" target="_blank" rel="noopener" class="tool-btn" title="Open chapter in full page">↗ <span class="btn-label-mobile-hide">Open Tab</span></a>
+      <button class="tool-btn hide-on-mobile" onclick="printFrame()">🖨️ Print / PDF</button>
+      <button class="tool-btn primary hide-on-mobile" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
   </div>
 
-  <div class="frame-container">
+  <div class="frame-container" id="frameContainer">
     <iframe id="book_frame" name="book_frame" src="course0_language_fundamentals_chapter.html" onload="onFrameLoad(this)"></iframe>
   </div>
 
   <div class="portal-nav-bar">
-    <button class="nav-btn" id="prevBtn" onclick="navigateChapter(-1)">◀ Previous Chapter</button>
-    <span id="navPosition" style="color: #64748b; font-size: 9pt; font-weight: 700;">Chapter 1 of 16</span>
-    <button class="nav-btn" id="nextBtn" onclick="navigateChapter(1)">Next Chapter ▶</button>
+    <button class="nav-btn" id="prevBtn" onclick="navigateChapter(-1)">◀ Previous</button>
+    <span id="navPosition">Chapter 1 of 16</span>
+    <button class="nav-btn" id="nextBtn" onclick="navigateChapter(1)">Next ▶</button>
   </div>
 </div>
 
@@ -643,11 +787,25 @@
   const chapters = [{"id": "c0", "course_num": 0, "course": "Course 0: Language Fundamentals", "badge": "Language Core", "title": "Course 0: Dart Language Fundamentals", "short_title": "Course 0: Fundamentals", "subtitle": "Tooling, JIT/AOT, Type Soundness, Null Safety, Collections, Functions, Patterns & Exceptions", "filename": "course0_language_fundamentals_chapter.html", "lessons": "Modules 1–7"}, {"id": "c1_p1", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 1: Classes, Objects & Members", "short_title": "Part 1: Classes & Objects", "subtitle": "Classes, Object State, Identity, Instance vs Static, Dot & Cascade Operators", "filename": "part1_classes_objects_members.html", "lessons": "Lessons 1–8"}, {"id": "c1_p2_ch", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 2: Constructors & Object Initialization", "short_title": "Part 2: Constructors", "subtitle": "Default, Parameterized, Named, Factory, const, Chaining & Initializer Lists", "filename": "part2_constructors_chapter.html", "lessons": "Lessons 9–19"}, {"id": "c1_p2_rev", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 2 Revision: Constructors & Traps", "short_title": "Part 2: Revision & Traps", "subtitle": "Deep Dive, Edge Cases, Late Fields & Initialization Traps", "filename": "part2_constructors_revision.html", "lessons": "Revision & Traps"}, {"id": "c1_p3", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 3: Fields, Getters, Setters & Methods", "short_title": "Part 3: Fields & Getters", "subtitle": "Encapsulation, Computed Properties, Library Privacy, == and hashCode", "filename": "part3_fields_methods_revision.html", "lessons": "Lessons 20–28"}, {"id": "c1_p4", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 4: Operators & Advanced Features", "short_title": "Part 4: Operators & Generics", "subtitle": "Operator Overloading, Generics, Class Modifiers & Immutability", "filename": "part4_advanced_features_revision.html", "lessons": "Lessons 29–34"}, {"id": "c1_p5", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 5: Inheritance & Polymorphism", "short_title": "Part 5: Inheritance", "subtitle": "extends, super, Dynamic Dispatch, Object Hierarchy & covariant", "filename": "part5_inheritance_polymorphism_revision.html", "lessons": "Lessons 35–42"}, {"id": "c1_p6", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 6: Abstraction & Interfaces", "short_title": "Part 6: Abstraction", "subtitle": "Abstract Classes, Implicit Interfaces, Multiple Interfaces & Clean Architecture", "filename": "part6_abstraction_interfaces_revision.html", "lessons": "Lessons 43–50"}, {"id": "c1_p7", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 7: Mixins, Extensions & Diamond Problem", "short_title": "Part 7: Mixins & Extensions", "subtitle": "with, on Constraints, Extension Methods & Diamond Resolution Order", "filename": "part7_mixins_extensions_diamond_revision.html", "lessons": "Lessons 51–59"}, {"id": "c1_p8", "course_num": 1, "course": "Course 1: Object-Oriented Programming", "badge": "OOP Core", "title": "Course 1 · Part 8: Singletons, Patterns & Architecture", "short_title": "Part 8: Architecture & Patterns", "subtitle": "Singletons, GetIt DI, Composition vs Inheritance, 4 Pillars & Real Flutter Layers", "filename": "part8_singleton_patterns_architecture_revision.html", "lessons": "Lessons 60–67"}, {"id": "c2_p1", "course_num": 2, "course": "Course 2: Async, Iterables & Concurrency", "badge": "Concurrency", "title": "Course 2 · Part 1: Concurrency, Event Loop & Isolates", "short_title": "Part 1: Event Loop & Isolates", "subtitle": "Single-Threaded Model, Microtask Queue, Isolate Handshakes, Isolate.run & Background Workers", "filename": "course2_part1_concurrency_isolates_chapter.html", "lessons": "Lessons 68–74"}, {"id": "c2_p2", "course_num": 2, "course": "Course 2: Async, Iterables & Concurrency", "badge": "Concurrency", "title": "Course 2 · Part 2: Synchronous Iterables & Generators", "short_title": "Part 2: Iterables & Generators", "subtitle": "Iterable vs Iterator, Collection Pipelines, Custom Sequences, sync* & yield*", "filename": "course2_part2_iterables_generators_chapter.html", "lessons": "Lessons 75–79"}, {"id": "c2_p3", "course_num": 2, "course": "Course 2: Async, Iterables & Concurrency", "badge": "Concurrency", "title": "Course 2 · Part 3: Futures, Streams & Async Generators", "short_title": "Part 3: Futures & Streams", "subtitle": "Future Scheduling, async/await Desugaring, Streams, Controllers, Subscriptions, async* & yield*", "filename": "course2_part3_futures_streams_chapter.html", "lessons": "Lessons 80–87"}, {"id": "c3_p1", "course_num": 3, "course": "Course 3: Professional Testing in Dart & Flutter", "badge": "Testing", "title": "Course 3 · Part 1: Testing Fundamentals, Unit & Mocks", "short_title": "Part 1: Unit Testing & Mocks", "subtitle": "Testing Pyramid, test(), expect(), Matchers, async testing, mocktail & Test Doubles", "filename": "course3_part1_testing_fundamentals_chapter.html", "lessons": "Lessons 88–90"}, {"id": "c3_p2", "course_num": 3, "course": "Course 3: Professional Testing in Dart & Flutter", "badge": "Testing", "title": "Course 3 · Part 2: State Management & Widget Testing", "short_title": "Part 2: BLoC & Widget Testing", "subtitle": "bloc_test, Pure State Transitions, testWidgets, Finders, pump vs pumpAndSettle, Mock DI", "filename": "course3_part2_bloc_widget_testing_chapter.html", "lessons": "Lessons 91–93"}, {"id": "c3_p3", "course_num": 3, "course": "Course 3: Professional Testing in Dart & Flutter", "badge": "Testing", "title": "Course 3 · Part 3: Integration, E2E & Code Coverage", "short_title": "Part 3: Integration & Coverage", "subtitle": "Multi-Screen Integration, E2E Workflows, LCOV Coverage, Line vs Branch Gates & CI/CD", "filename": "course3_part3_integration_e2e_coverage_chapter.html", "lessons": "Lessons 94–96"}];
   let currentIndex = 0;
 
-  function selectChapter(id) {
+  function isMobileViewport() {
+    return window.innerWidth <= 900;
+  }
+
+  function closeMobileSidebar() {
+    document.body.classList.remove('mobile-sidebar-open');
+  }
+
+  function selectChapter(id, loadInFrame = false) {
     const idx = chapters.findIndex(c => c.id === id);
     if (idx !== -1) {
       currentIndex = idx;
+      if (loadInFrame) {
+        document.getElementById('book_frame').src = chapters[currentIndex].filename;
+      }
       updateUI();
+      if (isMobileViewport()) {
+        closeMobileSidebar();
+      }
     }
   }
 
@@ -659,40 +817,51 @@
       const frame = document.getElementById('book_frame');
       frame.src = targetCh.filename;
       updateUI();
+      if (isMobileViewport()) {
+        closeMobileSidebar();
+      }
     }
   }
 
   function onFrameLoad(iframe) {
+    const fc = document.getElementById('frameContainer');
+    if (fc) fc.scrollTop = 0;
     try {
-      if (iframe.contentWindow && iframe.contentWindow.document && iframe.contentWindow.document.body) {
-        iframe.contentWindow.document.body.classList.add('in-portal');
+      if (iframe.contentWindow) {
+        iframe.contentWindow.scrollTo(0, 0);
+        if (iframe.contentWindow.document && iframe.contentWindow.document.body) {
+          iframe.contentWindow.document.body.classList.add('in-portal');
+        }
       }
     } catch (e) {}
   }
 
   function updateUI() {
     const ch = chapters[currentIndex];
-    document.getElementById('currentBreadcrumb').innerText = ch.title;
+    const compact = window.innerWidth <= 640;
+    document.getElementById('currentBreadcrumb').innerText = compact ? ch.short_title : ch.title;
     document.getElementById('newTabBtn').href = ch.filename;
-    document.getElementById('navPosition').innerText = `Chapter ${currentIndex + 1} of ${chapters.length} · ${ch.badge}`;
-    
+    document.getElementById('navPosition').innerText = compact
+      ? `${currentIndex + 1} / ${chapters.length}`
+      : `Chapter ${currentIndex + 1} of ${chapters.length} · ${ch.badge}`;
+
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
-    
+
     if (currentIndex === 0) {
       prevBtn.classList.add('disabled');
-      prevBtn.innerText = '◀ First Chapter';
+      prevBtn.innerText = compact ? '◀ Start' : '◀ First Chapter';
     } else {
       prevBtn.classList.remove('disabled');
-      prevBtn.innerText = `◀ ${chapters[currentIndex - 1].short_title}`;
+      prevBtn.innerText = compact ? '◀ Prev' : `◀ ${chapters[currentIndex - 1].short_title}`;
     }
 
     if (currentIndex === chapters.length - 1) {
       nextBtn.classList.add('disabled');
-      nextBtn.innerText = 'Final Chapter ▶';
+      nextBtn.innerText = compact ? 'End ▶' : 'Final Chapter ▶';
     } else {
       nextBtn.classList.remove('disabled');
-      nextBtn.innerText = `${chapters[currentIndex + 1].short_title} ▶`;
+      nextBtn.innerText = compact ? 'Next ▶' : `${chapters[currentIndex + 1].short_title} ▶`;
     }
 
     document.querySelectorAll('.chapter-item').forEach(el => el.classList.remove('active'));
@@ -701,6 +870,13 @@
       activeEl.classList.add('active');
       activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+
+    try {
+      localStorage.setItem('dart_masterclass_ch', ch.id);
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + ch.id);
+      }
+    } catch (e) {}
   }
 
   function toggleCourseGroup(el) {
@@ -708,8 +884,11 @@
   }
 
   function toggleSidebar() {
-    const sb = document.getElementById('sidebar');
-    sb.style.display = (sb.style.display === 'none') ? 'flex' : 'none';
+    if (isMobileViewport()) {
+      document.body.classList.toggle('mobile-sidebar-open');
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
   }
 
   function printFrame() {
@@ -720,11 +899,11 @@
 
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
       }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
     }
   }
 
@@ -745,13 +924,37 @@
     if (e.target.tagName === 'INPUT') return;
     if (e.key === '[') navigateChapter(-1);
     if (e.key === ']') navigateChapter(1);
+    if (e.key === 'Escape') closeMobileSidebar();
     if (e.key === '/') {
       e.preventDefault();
       document.getElementById('searchBox').focus();
     }
   });
 
-  updateUI();
+  window.addEventListener('resize', () => {
+    if (!isMobileViewport()) {
+      closeMobileSidebar();
+    }
+    updateUI();
+  });
+
+  (function initChapter() {
+    let initialId = '';
+    try {
+      const hashId = (window.location.hash || '').replace(/^#/, '');
+      const paramId = new URLSearchParams(window.location.search).get('ch') || '';
+      const savedId = localStorage.getItem('dart_masterclass_ch') || '';
+      initialId = hashId || paramId || savedId;
+    } catch (e) {}
+    if (initialId) {
+      const idx = chapters.findIndex(c => c.id === initialId);
+      if (idx !== -1) {
+        currentIndex = idx;
+        document.getElementById('book_frame').src = chapters[currentIndex].filename;
+      }
+    }
+    updateUI();
+  })();
 </script>
 
 </body>
