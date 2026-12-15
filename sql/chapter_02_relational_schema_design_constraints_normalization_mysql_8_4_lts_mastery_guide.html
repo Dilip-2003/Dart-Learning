@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 02: Relational Schema Design, Constraints &amp; Normalization — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 850px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 02 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Professor's Textbook &bull; MySQL 8.4 LTS</span>
+    <h2>Chapter 02: Schema, Constraints &amp; NF</h2>
+    <p>Relational Design &amp; Normalization</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter sections or topics..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">2.0 Runnable Lab Setup Script</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; Lab Dataset Preview</a>
+
+  <div class="nav-group-label">Schema &amp; Keys</div>
+  <a href="#sec-schema">2.1 Master Course Schema &amp; ER</a>
+  <a href="#sec-keys">2.2 Relational Keys &amp; InnoDB PK</a>
+
+  <div class="nav-group-label">Integrity Constraints</div>
+  <a href="#sec-constraints">2.3 All 6 MySQL 8.4 Constraints</a>
+  <a href="#c-fk" class="sub">&#8627; Foreign Keys &amp; Actions</a>
+  <a href="#c-alter" class="sub">&#8627; ALTER TABLE &amp; PG Diffs</a>
+
+  <div class="nav-group-label">Normalization Mastery</div>
+  <a href="#sec-norm">2.4 Anomalies &amp; 0NF &rarr; BCNF</a>
+  <a href="#nf-1" class="sub">&#8627; 1NF, 2NF &amp; 3NF Decomp</a>
+  <a href="#nf-bcnf" class="sub">&#8627; BCNF Paradox &amp; Summary</a>
+  <a href="#sec-denorm">2.5 Denormalization (OLTP vs OLAP)</a>
+
+  <div class="nav-group-label">Exam &amp; Interview</div>
+  <a href="#sec-qa">2.6 Chapter 02 Practice Q&amp;A</a>
+  <a href="#q2-1" class="sub">&#8627; Q2.1 – Q2.5 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Chapter 02 of 12 &bull; MySQL 8.4 LTS Edition</span>
+    <h1>Chapter 02: Relational Schema Design, Constraints &amp; Normalization</h1>
+    <p class="subtitle">
+      Master the structural backbone of relational databases in <strong>MySQL 8.4 LTS</strong>. Explore the complete 11-table course ER architecture, InnoDB's Clustered Primary Key internals, all 6 integrity constraints with exact MySQL error codes, step-by-step decomposition from <strong>0NF to BCNF</strong>, and intentional production denormalization.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">11 Course Tables Mapped</span>
+      <span class="hero-pill">3 Custom Inline SVG Diagrams</span>
+      <span class="hero-pill">6 MySQL 8.4 Constraints &amp; FK Actions</span>
+      <span class="hero-pill">0NF &rarr; 1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF</span>
+      <span class="hero-pill">5 Solved Exam &amp; Interview Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.0: COMPLETE RUNNABLE LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 2.0</span>
+      <h2>Complete Runnable Lab Setup Script (<code>mysql_mastery_ch02</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; Practice Q&amp;A Live in MySQL Workbench</span>
+      Click <strong>Copy</strong> below and execute the script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It builds all 13 lab tables covering constraints, <code>CASCADE</code>/<code>RESTRICT</code>/<code>SET NULL</code> behaviors, 0NF anomalies, 1NF/2NF/3NF decompositions, the BCNF paradox, and controlled denormalization.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 02 Lab Setup (mysql_mastery_ch02)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 02 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch02;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch02;
+<span class="kw">USE</span> mysql_mastery_ch02;
+
+<span class="cmt">-- 1. CONSTRAINTS &amp; ON DELETE SET NULL / ON UPDATE CASCADE</span>
+<span class="kw">CREATE TABLE</span> dept_lab (
+    dept_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL UNIQUE</span>,
+    location  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="str">'Bengaluru'</span>
+);
+
+<span class="kw">CREATE TABLE</span> emp_lab (
+    emp_id     <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    emp_name   <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">NOT NULL</span>,
+    email      <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE</span>,
+    salary     <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    dept_id    <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NULL</span>,
+    created_on <span class="kw">DATE DEFAULT</span> (<span class="fn">CURRENT_DATE</span>),
+    <span class="kw">CONSTRAINT</span> chk_emp_salary <span class="kw">CHECK</span> (salary &gt; <span class="num">0</span>),
+    <span class="kw">CONSTRAINT</span> fk_emp_dept <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> dept_lab(dept_id)
+        <span class="kw">ON DELETE SET NULL</span>
+        <span class="kw">ON UPDATE CASCADE</span>
+);
+
+<span class="kw">INSERT INTO</span> dept_lab <span class="kw">VALUES</span> (<span class="str">'D1'</span>, <span class="str">'IT'</span>, <span class="str">'Bengaluru'</span>), (<span class="str">'D2'</span>, <span class="str">'HR'</span>, <span class="str">'Mumbai'</span>);
+<span class="kw">INSERT INTO</span> emp_lab (emp_name, email, salary, dept_id) <span class="kw">VALUES</span>
+(<span class="str">'Rahul'</span>, <span class="str">'rahul@corp.in'</span>, <span class="num">55000.00</span>, <span class="str">'D1'</span>),
+(<span class="str">'Manoj'</span>, <span class="kw">NULL</span>,            <span class="num">42000.00</span>, <span class="str">'D1'</span>),
+(<span class="str">'Priya'</span>, <span class="kw">NULL</span>,            <span class="num">38000.00</span>, <span class="str">'D2'</span>); <span class="cmt">-- Multiple NULLs allowed in UNIQUE!</span>
+
+<span class="cmt">-- 2. FOREIGN KEY ACTION DEMOS: CASCADE &amp; RESTRICT</span>
+<span class="kw">CREATE TABLE</span> orders_cascade_parent (
+    order_id   <span class="kw">INT PRIMARY KEY</span>,
+    cust_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">CREATE TABLE</span> order_items_cascade_child (
+    item_id    <span class="kw">INT PRIMARY KEY</span>,
+    order_id   <span class="kw">INT NOT NULL</span>,
+    prod_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> fk_item_order <span class="kw">FOREIGN KEY</span> (order_id) <span class="kw">REFERENCES</span> orders_cascade_parent(order_id)
+        <span class="kw">ON DELETE CASCADE</span>
+);
+<span class="kw">INSERT INTO</span> orders_cascade_parent <span class="kw">VALUES</span> (<span class="num">101</span>, <span class="str">'Aarav'</span>), (<span class="num">102</span>, <span class="str">'Meera'</span>);
+<span class="kw">INSERT INTO</span> order_items_cascade_child <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">101</span>, <span class="str">'Keyboard'</span>), (<span class="num">2</span>, <span class="num">101</span>, <span class="str">'Mouse'</span>), (<span class="num">3</span>, <span class="num">102</span>, <span class="str">'Monitor'</span>);
+
+<span class="kw">CREATE TABLE</span> dept_restrict_parent (dept_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, dept_name <span class="kw">VARCHAR</span>(<span class="num">40</span>));
+<span class="kw">CREATE TABLE</span> emp_restrict_child (
+    emp_id  <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    dept_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> fk_res_dept <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> dept_restrict_parent(dept_id)
+        <span class="kw">ON DELETE RESTRICT</span>
+);
+<span class="kw">INSERT INTO</span> dept_restrict_parent <span class="kw">VALUES</span> (<span class="str">'D1'</span>, <span class="str">'IT'</span>), (<span class="str">'D3'</span>, <span class="str">'Finance'</span>);
+<span class="kw">INSERT INTO</span> emp_restrict_child <span class="kw">VALUES</span> (<span class="str">'E1'</span>, <span class="str">'D1'</span>);
+
+<span class="cmt">-- 3. UNNORMALIZED 0NF TABLE (Multi-valued projects + Redundant dept_location)</span>
+<span class="kw">CREATE TABLE</span> emp_project_0nf (
+    emp_id        <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    emp_name      <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    dept_id       <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    dept_location <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    projects      <span class="kw">VARCHAR</span>(<span class="num">100</span>),
+    hours_logged  <span class="kw">INT</span>
+);
+<span class="kw">INSERT INTO</span> emp_project_0nf <span class="kw">VALUES</span>
+(<span class="str">'E1'</span>, <span class="str">'Rahul'</span>, <span class="str">'D1'</span>, <span class="str">'Bengaluru'</span>, <span class="str">'P1, P2'</span>, <span class="num">45</span>),
+(<span class="str">'E2'</span>, <span class="str">'Manoj'</span>, <span class="str">'D1'</span>, <span class="str">'Bengaluru'</span>, <span class="str">'P1'</span>,     <span class="num">20</span>),
+(<span class="str">'E3'</span>, <span class="str">'Priya'</span>, <span class="str">'D2'</span>, <span class="str">'Mumbai'</span>,    <span class="str">'P3'</span>,     <span class="num">30</span>),
+(<span class="str">'E4'</span>, <span class="str">'Ali'</span>,   <span class="str">'D1'</span>, <span class="str">'Bengaluru'</span>, <span class="str">'P2, P3'</span>, <span class="num">35</span>);
+
+<span class="cmt">-- 4. DECOMPOSED 3NF TABLES</span>
+<span class="kw">CREATE TABLE</span> norm_department (dept_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, dept_location <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>);
+<span class="kw">CREATE TABLE</span> norm_employee (
+    emp_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    emp_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    dept_id  <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">REFERENCES</span> norm_department(dept_id)
+);
+<span class="kw">CREATE TABLE</span> norm_project (project_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, project_name <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>);
+<span class="kw">CREATE TABLE</span> norm_emp_project (
+    emp_id       <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    project_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    hours_logged <span class="kw">INT NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (emp_id, project_id),
+    <span class="kw">FOREIGN KEY</span> (emp_id) <span class="kw">REFERENCES</span> norm_employee(emp_id),
+    <span class="kw">FOREIGN KEY</span> (project_id) <span class="kw">REFERENCES</span> norm_project(project_id)
+);
+<span class="kw">INSERT INTO</span> norm_department <span class="kw">VALUES</span> (<span class="str">'D1'</span>, <span class="str">'Bengaluru'</span>), (<span class="str">'D2'</span>, <span class="str">'Mumbai'</span>), (<span class="str">'D4'</span>, <span class="str">'Pune'</span>);
+<span class="kw">INSERT INTO</span> norm_employee <span class="kw">VALUES</span> (<span class="str">'E1'</span>, <span class="str">'Rahul'</span>, <span class="str">'D1'</span>), (<span class="str">'E2'</span>, <span class="str">'Manoj'</span>, <span class="str">'D1'</span>), (<span class="str">'E3'</span>, <span class="str">'Priya'</span>, <span class="str">'D2'</span>);
+<span class="kw">INSERT INTO</span> norm_project <span class="kw">VALUES</span> (<span class="str">'P1'</span>, <span class="str">'Data Migration'</span>), (<span class="str">'P2'</span>, <span class="str">'ETL Tool'</span>), (<span class="str">'P3'</span>, <span class="str">'HR Portal'</span>);
+<span class="kw">INSERT INTO</span> norm_emp_project <span class="kw">VALUES</span> (<span class="str">'E1'</span>, <span class="str">'P1'</span>, <span class="num">25</span>), (<span class="str">'E1'</span>, <span class="str">'P2'</span>, <span class="num">20</span>), (<span class="str">'E2'</span>, <span class="str">'P1'</span>, <span class="num">20</span>), (<span class="str">'E3'</span>, <span class="str">'P3'</span>, <span class="num">30</span>);
+
+<span class="cmt">-- 5. BCNF PARADOX TABLE (3NF but NOT BCNF) &amp; BCNF DECOMPOSITION</span>
+<span class="kw">CREATE TABLE</span> bcnf_enrollment (
+    student_id <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    subject    <span class="kw">VARCHAR</span>(<span class="num">30</span>),
+    professor  <span class="kw">VARCHAR</span>(<span class="num">40</span>),
+    <span class="kw">PRIMARY KEY</span> (student_id, subject)
+);
+<span class="kw">INSERT INTO</span> bcnf_enrollment <span class="kw">VALUES</span>
+(<span class="str">'S1'</span>, <span class="str">'DBMS'</span>, <span class="str">'Prof. Roy'</span>),
+(<span class="str">'S1'</span>, <span class="str">'OS'</span>,   <span class="str">'Prof. Das'</span>),
+(<span class="str">'S2'</span>, <span class="str">'DBMS'</span>, <span class="str">'Prof. Sen'</span>);
+
+<span class="kw">CREATE TABLE</span> bcnf_prof_subject (
+    professor <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">PRIMARY KEY</span>,
+    subject   <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">CREATE TABLE</span> bcnf_student_prof (
+    student_id <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    professor  <span class="kw">VARCHAR</span>(<span class="num">40</span>),
+    <span class="kw">PRIMARY KEY</span> (student_id, professor),
+    <span class="kw">FOREIGN KEY</span> (professor) <span class="kw">REFERENCES</span> bcnf_prof_subject(professor)
+);
+<span class="kw">INSERT INTO</span> bcnf_prof_subject <span class="kw">VALUES</span> (<span class="str">'Prof. Roy'</span>, <span class="str">'DBMS'</span>), (<span class="str">'Prof. Das'</span>, <span class="str">'OS'</span>), (<span class="str">'Prof. Sen'</span>, <span class="str">'DBMS'</span>);
+<span class="kw">INSERT INTO</span> bcnf_student_prof <span class="kw">VALUES</span> (<span class="str">'S1'</span>, <span class="str">'Prof. Roy'</span>), (<span class="str">'S1'</span>, <span class="str">'Prof. Das'</span>), (<span class="str">'S2'</span>, <span class="str">'Prof. Sen'</span>);
+
+<span class="cmt">-- 6. CONTROLLED DENORMALIZATION (Historical Price Snapshot)</span>
+<span class="kw">CREATE TABLE</span> order_invoice_items (
+    invoice_id             <span class="kw">INT PRIMARY KEY</span>,
+    prod_id                <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    qty                    <span class="kw">INT NOT NULL CHECK</span> (qty &gt; <span class="num">0</span>),
+    unit_price_at_purchase <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> order_invoice_items <span class="kw">VALUES</span> (<span class="num">501</span>, <span class="str">'P1'</span>, <span class="num">2</span>, <span class="num">150.00</span>), (<span class="num">502</span>, <span class="str">'P2'</span>, <span class="num">1</span>, <span class="num">400.00</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-lab-preview">Lab Dataset Preview</h3>
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">emp_lab (3 Rows — Multiple NULL Emails Allowed)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>email</th><th>salary</th><th>dept_id</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Rahul</td><td>rahul@corp.in</td><td>55000.00</td><td>D1</td></tr>
+              <tr><td>2</td><td>Manoj</td><td class="null-cell">NULL</td><td>42000.00</td><td>D1</td></tr>
+              <tr><td>3</td><td>Priya</td><td class="null-cell">NULL</td><td>38000.00</td><td>D2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">emp_project_0nf (4 Rows — Multi-Valued &amp; Redundant)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_id</th><th>dept_location</th><th>projects</th></tr></thead>
+            <tbody>
+              <tr><td>E1</td><td>Rahul</td><td>D1</td><td class="hl-cell">Bengaluru</td><td class="null-cell">P1, P2</td></tr>
+              <tr><td>E2</td><td>Manoj</td><td>D1</td><td class="hl-cell">Bengaluru</td><td>P1</td></tr>
+              <tr><td>E3</td><td>Priya</td><td>D2</td><td>Mumbai</td><td>P3</td></tr>
+              <tr><td>E4</td><td>Ali</td><td>D1</td><td class="hl-cell">Bengaluru</td><td class="null-cell">P2, P3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.1: MASTER COURSE SCHEMA REFERENCE & ER ARCHITECTURE -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-schema">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 2.1</span>
+      <h2>Master Course Schema Reference &amp; ER Architecture</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Relational Terminology &amp; The 3 Pillars of Data Integrity</span>
+      In relational theory, a <strong>Relation</strong> is a table, a <strong>Tuple</strong> is a row, and an <strong>Attribute</strong> is a column. Every production schema enforces three pillars of integrity:
+      <ul style="margin:6px 0 0;">
+        <li><strong>Entity Integrity:</strong> Every table has a Primary Key, and no part of a Primary Key can be <code>NULL</code>.</li>
+        <li><strong>Referential Integrity:</strong> Every non-NULL Foreign Key value in a child table must match an existing Primary/Unique Key in its parent table (preventing orphan records).</li>
+        <li><strong>Domain Integrity:</strong> Every column restricts values to a valid data type, format, range, or set (via data types, <code>NOT NULL</code>, <code>CHECK</code>, and <code>DEFAULT</code>).</li>
+      </ul>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #1: 11-TABLE ER ARCHITECTURE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 320" width="880" height="320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="11-Table Course ER Architecture Map">
+        <defs>
+          <marker id="er-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+          </marker>
+          <marker id="er-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+          </marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Master Course Schema Map — 11 Tables Across 3 Domain Clusters</text>
+
+        <!-- CLUSTER A: HR & ORG -->
+        <rect x="10" y="30" width="540" height="278" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="24" y="48" font-size="11" font-weight="800" fill="#1e3a8a">CLUSTER A: HR &amp; ORGANIZATION (7 Tables — Ch 3, 4, 5, 6, 9, 10)</text>
+
+        <!-- department -->
+        <rect x="24" y="60" width="145" height="62" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="24" y="60" width="145" height="20" rx="6" fill="#1d4ed8"/>
+        <text x="96" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">department</text>
+        <text x="32" y="95" font-size="9.5" font-weight="700" fill="#1e3a8a">PK: dept_id</text>
+        <text x="32" y="110" font-size="9.5" fill="#475569">dept_name, location</text>
+
+        <!-- employee -->
+        <rect x="210" y="60" width="160" height="74" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+        <rect x="210" y="60" width="160" height="20" rx="6" fill="#1e3a8a"/>
+        <text x="290" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">employee</text>
+        <text x="218" y="95" font-size="9.5" font-weight="700" fill="#1e3a8a">PK: emp_id</text>
+        <text x="218" y="109" font-size="9.5" fill="#0f766e">FK: dept_id, manager_id</text>
+        <text x="218" y="123" font-size="9.5" fill="#475569">emp_name, salary</text>
+
+        <!-- Line dept 1---N emp -->
+        <line x1="169" y1="90" x2="206" y2="90" stroke="#1d4ed8" stroke-width="2" marker-end="url(#er-arr)"/>
+        <text x="188" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">1 : N</text>
+
+        <!-- manager -->
+        <rect x="24" y="144" width="145" height="58" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+        <rect x="24" y="144" width="145" height="20" rx="6" fill="#334155"/>
+        <text x="96" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">manager</text>
+        <text x="32" y="178" font-size="9.5" font-weight="700" fill="#0f172a">PK: manager_id</text>
+        <text x="32" y="192" font-size="9.5" fill="#475569">manager_name, FK: dept_id</text>
+        <line x1="169" y1="162" x2="210" y2="115" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#er-arr)"/>
+
+        <!-- projects -->
+        <rect x="398" y="60" width="138" height="62" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+        <rect x="398" y="60" width="138" height="20" rx="6" fill="#334155"/>
+        <text x="467" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">projects</text>
+        <text x="406" y="95" font-size="9.5" font-weight="700" fill="#0f172a">PK: project_id</text>
+        <text x="406" y="110" font-size="9.5" fill="#475569">FK: team_member_id</text>
+        <line x1="370" y1="90" x2="394" y2="90" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#er-arr)"/>
+
+        <!-- emp_details (Self-FK) -->
+        <rect x="24" y="220" width="160" height="72" rx="7" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8"/>
+        <rect x="24" y="220" width="160" height="20" rx="6" fill="#6d28d9"/>
+        <text x="104" y="234" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">emp_details (Recursive)</text>
+        <text x="32" y="254" font-size="9.5" font-weight="700" fill="#5b21b6">PK: id | Self-FK: manager_id</text>
+        <text x="32" y="268" font-size="9.5" fill="#475569">name, salary, designation</text>
+        <path d="M 184 246 C 202 246, 202 276, 184 276" fill="none" stroke="#6d28d9" stroke-width="1.6"/>
+
+        <!-- family (Self-FK) -->
+        <rect x="215" y="220" width="155" height="72" rx="7" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+        <rect x="215" y="220" width="155" height="20" rx="6" fill="#6d28d9"/>
+        <text x="292" y="234" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">family (Self-Join)</text>
+        <text x="223" y="254" font-size="9.5" font-weight="700" fill="#5b21b6">PK: member_id</text>
+        <text x="223" y="268" font-size="9.5" fill="#475569">name, age, Self-FK: parent_id</text>
+
+        <!-- company -->
+        <rect x="398" y="220" width="138" height="72" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="398" y="220" width="138" height="20" rx="6" fill="#475569"/>
+        <text x="467" y="234" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">company (Cross)</text>
+        <text x="406" y="254" font-size="9.5" font-weight="700" fill="#0f172a">PK: company_id</text>
+        <text x="406" y="268" font-size="9.5" fill="#475569">company_name, location</text>
+
+        <!-- CLUSTER B: E-COMMERCE & VIEWS -->
+        <rect x="564" y="30" width="306" height="162" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="576" y="48" font-size="11" font-weight="800" fill="#0f766e">CLUSTER B: E-COMMERCE &amp; VIEWS (Ch 8, 9)</text>
+
+        <rect x="576" y="60" width="132" height="52" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+        <rect x="576" y="60" width="132" height="18" rx="6" fill="#0d9488"/>
+        <text x="642" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">tb_customer_data</text>
+        <text x="584" y="92" font-size="9.5" font-weight="700" fill="#0f766e">PK: cust_id</text>
+        <text x="584" y="104" font-size="9" fill="#475569">cust_name, email</text>
+
+        <rect x="726" y="60" width="132" height="52" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+        <rect x="726" y="60" width="132" height="18" rx="6" fill="#0d9488"/>
+        <text x="792" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">tb_product_info</text>
+        <text x="734" y="92" font-size="9.5" font-weight="700" fill="#0f766e">PK: prod_id</text>
+        <text x="734" y="104" font-size="9" fill="#475569">prod_name, price</text>
+
+        <rect x="615" y="128" width="204" height="54" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <rect x="615" y="128" width="204" height="18" rx="6" fill="#0f766e"/>
+        <text x="717" y="141" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">tb_order_details (Bridge)</text>
+        <text x="623" y="159" font-size="9.5" font-weight="700" fill="#0f766e">PK: ord_id | FK: cust_id, prod_id</text>
+        <text x="623" y="173" font-size="9" fill="#475569">order_date, quantity, disc_percent</text>
+        <line x1="642" y1="112" x2="665" y2="126" stroke="#0d9488" stroke-width="1.8" marker-end="url(#er-teal)"/>
+        <line x1="792" y1="112" x2="770" y2="126" stroke="#0d9488" stroke-width="1.8" marker-end="url(#er-teal)"/>
+
+        <!-- CLUSTER C: ANALYTICS & WINDOWS -->
+        <rect x="564" y="204" width="306" height="104" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="576" y="222" font-size="11" font-weight="800" fill="#92400e">CLUSTER C: ANALYTICS &amp; WINDOWS (Ch 4, 5, 6)</text>
+
+        <rect x="576" y="232" width="132" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+        <rect x="576" y="232" width="132" height="18" rx="6" fill="#d97706"/>
+        <text x="642" y="245" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">sales</text>
+        <text x="584" y="264" font-size="9.5" fill="#475569">store_id, store_name</text>
+        <text x="584" y="278" font-size="9.5" fill="#475569">product, quantity, cost</text>
+
+        <rect x="726" y="232" width="132" height="64" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+        <rect x="726" y="232" width="132" height="18" rx="6" fill="#d97706"/>
+        <text x="792" y="245" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">product</text>
+        <text x="734" y="264" font-size="9.5" fill="#475569">product_category, brand</text>
+        <text x="734" y="278" font-size="9.5" fill="#475569">product_name, price</text>
+      </svg>
+      <div class="diagram-caption">Diagram 2.1: Complete Entity-Relationship overview of all 11 course tables across HR, E-Commerce, and Analytics domains.</div>
+    </div>
+
+    <h3>Complete 11-Table Course Schema Reference</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Table Name</th><th>Primary Key</th><th>Foreign Key(s)</th><th>All Columns</th><th>Chapters Used</th></tr></thead>
+        <tbody>
+          <tr><td><code>department</code></td><td><code>dept_id</code></td><td>&mdash;</td><td><code>dept_id, dept_name, location</code></td><td>Ch 3, 4, 5, 9, 10</td></tr>
+          <tr><td><code>employee</code></td><td><code>emp_id</code></td><td><code>dept_id, manager_id</code></td><td><code>emp_id, emp_name, salary, dept_id, dept_name, manager_id</code></td><td>Ch 1, 3, 4, 5, 6, 9, 10, 11</td></tr>
+          <tr><td><code>manager</code></td><td><code>manager_id</code></td><td><code>dept_id</code></td><td><code>manager_id, manager_name, dept_id</code></td><td>Ch 3</td></tr>
+          <tr><td><code>projects</code></td><td><code>project_id</code></td><td><code>team_member_id</code></td><td><code>project_id, project_name, team_member_id</code></td><td>Ch 3</td></tr>
+          <tr><td><code>company</code></td><td><code>company_id</code></td><td>&mdash;</td><td><code>company_id, company_name, location</code></td><td>Ch 3 (<code>CROSS JOIN</code>)</td></tr>
+          <tr><td><code>family</code></td><td><code>member_id</code></td><td><code>parent_id</code> (self)</td><td><code>member_id, name, age, parent_id</code></td><td>Ch 3 (<code>SELF JOIN</code>)</td></tr>
+          <tr><td><code>emp_details</code></td><td><code>id</code></td><td><code>manager_id</code> (self)</td><td><code>id, name, manager_id, salary, designation</code></td><td>Ch 5 (<code>WITH RECURSIVE</code>), Ch 11</td></tr>
+          <tr><td><code>tb_customer_data</code></td><td><code>cust_id</code></td><td>&mdash;</td><td><code>cust_id, cust_name, email</code></td><td>Ch 8 (Views), Ch 9</td></tr>
+          <tr><td><code>tb_product_info</code></td><td><code>prod_id</code></td><td>&mdash;</td><td><code>prod_id, prod_name, price, is_active</code></td><td>Ch 8 (Views), Ch 9</td></tr>
+          <tr><td><code>tb_order_details</code></td><td><code>ord_id</code></td><td><code>cust_id, prod_id</code></td><td><code>ord_id, order_date, cust_id, prod_id, quantity, disc_percent</code></td><td>Ch 8, Ch 9, Ch 10</td></tr>
+          <tr><td><code>sales</code> &amp; <code>product</code></td><td><code>sale_id</code> / <code>product_id</code></td><td>&mdash;</td><td><code>sales(store_id, store_name, product, qty, cost)</code>; <code>product(cat, brand, name, price)</code></td><td>Ch 4, 5, 6, 11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.2: RELATIONAL KEYS & INNODB CLUSTERED INDEX -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-keys">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 2.2</span>
+      <h2>Relational Keys Deep-Dive &amp; InnoDB Clustered Index Architecture</h2>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #2: SUPER KEYS -> CANDIDATE -> PRIMARY -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 220" width="860" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Relational Key Set Hierarchy Diagram">
+        <text x="430" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Relational Key Hierarchy: Super Keys &sup; Candidate Keys &sup; Primary Key</text>
+
+        <!-- Left: Concentric Set Diagram -->
+        <ellipse cx="215" cy="122" rx="190" ry="86" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="215" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">SUPER KEYS (Any unique column set)</text>
+        <text x="215" y="70" text-anchor="middle" font-size="10" fill="#475569">e.g. {emp_id, emp_name}, {email, dept_id}</text>
+
+        <ellipse cx="215" cy="138" rx="142" ry="58" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="215" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">CANDIDATE KEYS (Minimal Super Keys)</text>
+
+        <rect x="100" y="114" width="104" height="58" rx="8" fill="#1d4ed8"/>
+        <text x="152" y="136" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">PRIMARY KEY</text>
+        <text x="152" y="155" text-anchor="middle" font-size="10.5" fill="#dbeafe">{emp_id}</text>
+
+        <rect x="218" y="114" width="118" height="58" rx="8" fill="#6d28d9"/>
+        <text x="277" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">ALTERNATE KEYS</text>
+        <text x="277" y="155" text-anchor="middle" font-size="10" fill="#ede9fe">{email}, {pan_no}</text>
+
+        <!-- Right: Concrete Classification Card -->
+        <rect x="440" y="38" width="404" height="168" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+        <rect x="440" y="38" width="404" height="28" rx="8" fill="#0f172a"/>
+        <text x="642" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Example: employee(emp_id, email, pan_no, emp_name, dept_id)</text>
+
+        <text x="456" y="88" font-size="11" font-weight="700" fill="#1e3a8a">&bull; Super Key (not Candidate):</text>
+        <text x="615" y="88" font-size="11" fill="#334155">{emp_id, emp_name} — removable col!</text>
+
+        <text x="456" y="114" font-size="11" font-weight="700" fill="#0f766e">&bull; Candidate Keys (Minimal):</text>
+        <text x="615" y="114" font-size="11" fill="#334155">{emp_id}, {email}, {pan_no}</text>
+
+        <text x="456" y="140" font-size="11" font-weight="700" fill="#1d4ed8">&bull; Primary Key (Chosen 1):</text>
+        <text x="615" y="140" font-size="11" fill="#0f172a" font-weight="700">{emp_id} (InnoDB Clustered PK)</text>
+
+        <text x="456" y="166" font-size="11" font-weight="700" fill="#6d28d9">&bull; Alternate Keys (Remaining):</text>
+        <text x="615" y="166" font-size="11" fill="#334155">{email}, {pan_no} (UNIQUE indexes)</text>
+
+        <text x="456" y="192" font-size="11" font-weight="700" fill="#b45309">&bull; Foreign Key (Link):</text>
+        <text x="615" y="192" font-size="11" fill="#334155">{dept_id} &rarr; department(dept_id)</text>
+      </svg>
+      <div class="diagram-caption">Diagram 2.2: Every Primary Key is a Candidate Key, and every Candidate Key is a minimal Super Key — never the reverse.</div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Key Type</th><th>Formal Definition</th><th>NULL Allowed?</th><th>Count Per Table</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Super Key</strong></td><td>Any set of 1 or more attributes that uniquely identifies a row (may contain extra redundant columns).</td><td>Depends</td><td>Many</td></tr>
+          <tr><td><strong>Candidate Key</strong></td><td>A <em>minimal</em> Super Key — removing any attribute destroys uniqueness.</td><td>No (if PK)</td><td>1 or more</td></tr>
+          <tr><td><strong>Primary Key</strong></td><td>The single Candidate Key chosen by the DBA to uniquely identify rows.</td><td class="null-cell">NEVER</td><td><strong>Exactly 1</strong></td></tr>
+          <tr><td><strong>Alternate Key</strong></td><td>All Candidate Keys <em>not</em> chosen as Primary Key (enforced via <code>UNIQUE</code>).</td><td>Yes (in MySQL)</td><td>0 or more</td></tr>
+          <tr><td><strong>Composite Key</strong></td><td>A Primary or Candidate Key formed by combining 2+ columns (e.g., <code>(emp_id, project_id)</code>).</td><td class="null-cell">NEVER (for PK)</td><td>As needed</td></tr>
+          <tr><td><strong>Foreign Key</strong></td><td>Column(s) referencing a Primary or Unique Key in another (or same) table.</td><td>Yes (unless <code>NOT NULL</code>)</td><td>0 or more</td></tr>
+          <tr><td><strong>Surrogate vs. Natural</strong></td><td><strong>Surrogate:</strong> System-generated meaningless ID (<code>BIGINT AUTO_INCREMENT</code>). <strong>Natural:</strong> Real business value (<code>email</code>, <code>pan_no</code>).</td><td>No</td><td>Design choice</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">MySQL InnoDB Secret — The Clustered Primary Key</span>
+      In MySQL's default <strong>InnoDB</strong> engine, the Primary Key is not a separate lookup structure—it <strong>IS the table</strong>. InnoDB physically stores full row data inside the leaf nodes of the Primary Key B+Tree (called the <strong>Clustered Index</strong>). If you omit a Primary Key, InnoDB promotes the first <code>UNIQUE NOT NULL</code> index; if none exists, InnoDB creates a hidden 6-byte <code>GEN_CLUST_INDEX</code> row ID that you cannot query or index!
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>Surrogate Keys (<code>BIGINT AUTO_INCREMENT</code>)</h5>
+        <ul>
+          <li><strong>Immutable:</strong> Never changes even if a user changes their email or legal name.</li>
+          <li><strong>Compact InnoDB Secondary Indexes:</strong> Every secondary index appends the PK—an 8-byte <code>BIGINT</code> is far smaller and faster than a 100-byte <code>VARCHAR</code> email!</li>
+          <li><strong>Sequential Inserts:</strong> Appends cleanly to the right edge of the B+Tree with minimal page splits.</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>Natural Keys (<code>email</code>, <code>pan_no</code>, <code>dept_code</code>)</h5>
+        <ul>
+          <li><strong>Business Meaning:</strong> Human-readable without extra joins.</li>
+          <li><strong>Cascading Update Pain:</strong> If a user updates their email, every child table referencing it must cascade-update.</li>
+          <li><strong>B+Tree Fragmentation:</strong> Random strings or UUIDv4 values cause frequent InnoDB page splits.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.3: ALL 6 INTEGRITY CONSTRAINTS & REFERENTIAL ACTIONS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-constraints">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 2.3</span>
+      <h2>All 6 Integrity Constraints &amp; Referential Actions in MySQL 8.4 LTS</h2>
+    </div>
+
+    <!-- 1. PRIMARY KEY -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Constraint 1: <code>PRIMARY KEY</code> &amp; <code>AUTO_INCREMENT</code></h4><span class="tag">Entity Integrity</span></div>
+      <p>Guarantees uniqueness and non-nullability. Violating uniqueness throws <strong>MySQL Error 1062 (<code>Duplicate entry</code>)</strong>; inserting <code>NULL</code> throws <strong>MySQL Error 1048 (<code>Column cannot be null</code>)</strong>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Single AUTO_INCREMENT PK vs. Composite PK</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Single Surrogate PK</span>
+<span class="kw">CREATE TABLE</span> invoices (invoice_id <span class="kw">BIGINT AUTO_INCREMENT PRIMARY KEY</span>, total <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>));
+
+<span class="cmt">-- Composite PK (Junction Table)</span>
+<span class="kw">CREATE TABLE</span> emp_skills (
+    emp_id <span class="kw">VARCHAR</span>(<span class="num">10</span>), skill_name <span class="kw">VARCHAR</span>(<span class="num">40</span>),
+    <span class="kw">PRIMARY KEY</span> (emp_id, skill_name)
+);</code></pre>
+      </div>
+    </div>
+
+    <!-- 2. UNIQUE -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Constraint 2: <code>UNIQUE</code> &amp; The MySQL Multiple-<code>NULL</code> Rule</h4><span class="tag purple">Alternate Key</span></div>
+      <p>Prevents duplicate non-NULL values. Because SQL treats <code>NULL != NULL</code>, <strong>MySQL 8.4 allows unlimited <code>NULL</code> rows</strong> in a <code>UNIQUE</code> column (just like <code>Manoj</code> and <code>Priya</code> both having <code>email = NULL</code> in <code>emp_lab</code>!). Even in a composite <code>UNIQUE(dept_id, project_code)</code>, multiple rows with <code>('D1', NULL)</code> are permitted.</p>
+    </div>
+
+    <!-- 3. NOT NULL & DEFAULT -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Constraint 3 &amp; 4: <code>NOT NULL</code> &amp; <code>DEFAULT</code> (Expression Defaults)</h4><span class="tag teal">Domain Integrity</span></div>
+      <p><code>NOT NULL</code> blocks missing values. Since MySQL 8.0.13 (and in 8.4 LTS), <code>DEFAULT</code> supports dynamic expressions like <code>CURRENT_DATE</code> or <code>UUID()</code>—<strong>provided you wrap the expression in parentheses</strong>: <code>created_on DATE DEFAULT (CURRENT_DATE)</code>.</p>
+    </div>
+
+    <!-- 4. CHECK -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Constraint 5: <code>CHECK</code> Constraints (Enforced in MySQL 8.0.16+ / 8.4 LTS)</h4><span class="tag amber">Error 3819</span></div>
+      <p>Legacy MySQL 5.7 parsed and silently ignored <code>CHECK</code> constraints. <strong>MySQL 8.4 LTS strictly enforces them</strong> and rejects invalid rows with <strong>Error 3819 (<code>Check constraint 'chk_emp_salary' is violated</code>)</strong>. Note: <code>CHECK</code> expressions cannot contain subqueries or non-deterministic functions like <code>NOW()</code> or <code>RAND()</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Test CHECK Constraint Violation on emp_lab</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Fails immediately with Error 3819: Check constraint 'chk_emp_salary' is violated</span>
+<span class="kw">INSERT INTO</span> emp_lab (emp_name, email, salary, dept_id)
+<span class="kw">VALUES</span> (<span class="str">'TestUser'</span>, <span class="str">'test@corp.in'</span>, <span class="num">-5000.00</span>, <span class="str">'D1'</span>);</code></pre>
+      </div>
+    </div>
+
+    <!-- 5. FOREIGN KEY -->
+    <div class="subtype-card" id="c-fk">
+      <div class="subtype-header"><h4>Constraint 6: <code>FOREIGN KEY</code> &amp; Referential Integrity Actions</h4><span class="tag rose">Referential Integrity</span></div>
+      <div class="table-scroll">
+        <table class="cmp-tbl">
+          <thead><tr><th>Action</th><th>Behavior When Parent Row Is Deleted / Updated</th><th>MySQL 8.4 LTS Support &amp; Nuance</th></tr></thead>
+          <tbody>
+            <tr><td><code>RESTRICT</code> <em>(default)</em></td><td>Blocks parent delete/update if any child references it (<strong>Error 1451</strong>).</td><td class="ok-cell">Supported (Immediate check)</td></tr>
+            <tr><td><code>NO ACTION</code></td><td>In standard SQL, deferred to end of statement; in InnoDB, identical to immediate <code>RESTRICT</code>.</td><td class="hl-cell">Same as <code>RESTRICT</code> in MySQL (unlike PG <code>DEFERRABLE</code>)</td></tr>
+            <tr><td><code>CASCADE</code></td><td>Automatically deletes or updates all matching child rows.</td><td class="ok-cell">Supported (Use carefully!)</td></tr>
+            <tr><td><code>SET NULL</code></td><td>Sets child FK column to <code>NULL</code> (child column <strong>must allow NULL</strong>!).</td><td class="ok-cell">Supported (Fails if child is <code>NOT NULL</code>)</td></tr>
+            <tr><td><code>SET DEFAULT</code></td><td>Sets child FK column to its default value.</td><td class="null-cell">REJECTED by MySQL InnoDB!</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-label out">Concrete Trace: Deleting Parent <code>dept_id = 'D1'</code> (or <code>order_id = 101</code>) Under Each Action</div>
+      <div class="table-scroll">
+        <table class="out-tbl">
+          <thead><tr><th>Table Pair</th><th>FK Action</th><th>Command Executed</th><th>Result in Child Table</th></tr></thead>
+          <tbody>
+            <tr><td><code>dept_restrict_parent</code> &rarr; <code>emp_restrict_child</code></td><td><code>ON DELETE RESTRICT</code></td><td><code>DELETE FROM dept_restrict_parent WHERE dept_id = 'D1';</code></td><td class="null-cell">Error 1451 — Delete blocked; E1 remains intact.</td></tr>
+            <tr><td><code>dept_lab</code> &rarr; <code>emp_lab</code></td><td><code>ON DELETE SET NULL</code></td><td><code>DELETE FROM dept_lab WHERE dept_id = 'D1';</code></td><td class="hl-cell">D1 deleted; Rahul &amp; Manoj survive with <code>dept_id = NULL</code>.</td></tr>
+            <tr><td><code>orders_cascade_parent</code> &rarr; <code>order_items_cascade_child</code></td><td><code>ON DELETE CASCADE</code></td><td><code>DELETE FROM orders_cascade_parent WHERE order_id = 101;</code></td><td class="ok-cell">Order 101 AND items 1 &amp; 2 (Keyboard, Mouse) auto-deleted!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. ALTER TABLE & PG MIGRATION -->
+    <div class="subtype-card" id="c-alter">
+      <div class="subtype-header"><h4>Inspecting &amp; Modifying Constraints (<code>ALTER TABLE</code> &amp; <code>SHOW CREATE TABLE</code>)</h4><span class="tag">DDL Management</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Inspecting &amp; Dropping Named Constraints</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Inspect exact constraint names created by InnoDB</span>
+<span class="kw">SHOW CREATE TABLE</span> emp_lab;
+
+<span class="cmt">-- Query INFORMATION_SCHEMA for all constraints in current database</span>
+<span class="kw">SELECT</span> TABLE_NAME, CONSTRAINT_NAME, CONSTRAINT_TYPE
+<span class="kw">FROM</span>   INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+<span class="kw">WHERE</span>  TABLE_SCHEMA = <span class="str">'mysql_mastery_ch02'</span>;
+
+<span class="cmt">-- Drop constraints in MySQL 8.4 (Note: UNIQUE is dropped via DROP INDEX!)</span>
+<span class="kw">ALTER TABLE</span> emp_lab <span class="kw">DROP CHECK</span> chk_emp_salary;
+<span class="kw">ALTER TABLE</span> emp_lab <span class="kw">DROP FOREIGN KEY</span> fk_emp_dept;
+<span class="kw">ALTER TABLE</span> emp_lab <span class="kw">DROP INDEX</span> email;</code></pre>
+      </div>
+      <div class="box warn">
+        <span class="box-title">PostgreSQL-to-MySQL 8.4 DDL Migration Notes</span>
+        <ul>
+          <li>PostgreSQL <code>SERIAL</code> / <code>BIGSERIAL</code> &rarr; MySQL <code>INT AUTO_INCREMENT</code> / <code>BIGINT AUTO_INCREMENT</code>.</li>
+          <li>PostgreSQL supports <code>DEFERRABLE INITIALLY DEFERRED</code> foreign keys; MySQL InnoDB checks foreign keys immediately per row.</li>
+          <li>In PostgreSQL, dropping a <code>UNIQUE</code> constraint uses <code>DROP CONSTRAINT</code>; in MySQL, it uses <code>DROP INDEX index_name</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.4: DATA ANOMALIES & NORMALIZATION (0NF -> BCNF) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-norm">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 2.4</span>
+      <h2>Data Anomalies &amp; Complete Normalization Mastery (0NF &rarr; 1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Functional Dependencies (X &rarr; Y)</span>
+      A <strong>Functional Dependency ($X \rightarrow Y$)</strong> means that knowing the value of Determinant $X$ uniquely determines the value of Dependent $Y$ (e.g., <code>emp_id &rarr; emp_name</code>).
+      <ul style="margin:6px 0 0;">
+        <li><strong>Full Dependency:</strong> $Y$ depends on the <em>entire</em> composite key (e.g., <code>(emp_id, project_id) &rarr; hours_logged</code>).</li>
+        <li><strong>Partial Dependency (Breaks 2NF):</strong> $Y$ depends on only <em>part</em> of a composite key (e.g., <code>emp_id &rarr; emp_name</code>).</li>
+        <li><strong>Transitive Dependency (Breaks 3NF):</strong> A non-key column determines another non-key column (<code>emp_id &rarr; dept_id &rarr; dept_location</code>).</li>
+      </ul>
+    </div>
+
+    <h3>The 3 Data Anomalies Demonstrated on <code>emp_project_0nf</code></h3>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>Anomaly Type</th><th>Concrete Failure on <code>emp_project_0nf</code></th><th>Root Cause</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Insertion Anomaly</strong></td><td>Cannot record new department <code>(D4, 'Pune')</code> until at least one employee is hired into it.</td><td>Department facts are trapped inside an employee-keyed table.</td></tr>
+          <tr><td><strong>2. Update Anomaly</strong></td><td>Updating <code>D1</code>'s location to <code>'Hyderabad'</code> on E1 but missing E2 &amp; E4 leaves conflicting locations for <code>D1</code>!</td><td>Redundant repetition of <code>'Bengaluru'</code> across 3 rows.</td></tr>
+          <tr><td><strong>3. Deletion Anomaly</strong></td><td>Deleting E3 (<code>Priya</code>, the sole HR employee) permanently erases the fact that <code>D2</code> is in <code>Mumbai</code>.</td><td>Entity lifecycle of Department is coupled to Employee.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #3: 0NF -> 1NF -> 2NF -> 3NF -> BCNF PIPELINE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 260" width="880" height="260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step-by-Step Normalization Pipeline from 0NF to BCNF">
+        <defs>
+          <marker id="nf-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+          </marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Step-by-Step Normalization Pipeline (0NF &rarr; 1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF)</text>
+
+        <!-- 0NF -->
+        <rect x="10" y="36" width="152" height="195" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <rect x="10" y="36" width="152" height="24" rx="7" fill="#be123c"/>
+        <text x="86" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">0NF (Unnormalized)</text>
+        <text x="86" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">emp_project_0nf</text>
+        <text x="86" y="98" text-anchor="middle" font-size="9.5" fill="#be123c">projects = 'P1, P2'</text>
+        <text x="86" y="114" text-anchor="middle" font-size="9.5" fill="#475569">Repeated Bengaluru</text>
+        <text x="86" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="#9f1239">Fix: Split multi-valued</text>
+        <text x="86" y="162" text-anchor="middle" font-size="9" font-weight="700" fill="#9f1239">cells into atomic rows</text>
+
+        <line x1="162" y1="130" x2="184" y2="130" stroke="#1e3a8a" stroke-width="2" marker-end="url(#nf-ar)"/>
+
+        <!-- 1NF -->
+        <rect x="188" y="36" width="152" height="195" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <rect x="188" y="36" width="152" height="24" rx="7" fill="#d97706"/>
+        <text x="264" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">1NF (Atomic Cells)</text>
+        <text x="264" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">PK: (emp_id, proj_id)</text>
+        <text x="264" y="98" text-anchor="middle" font-size="9.5" fill="#475569">E1 | P1 | 25 hrs</text>
+        <text x="264" y="114" text-anchor="middle" font-size="9.5" fill="#475569">E1 | P2 | 20 hrs</text>
+        <text x="264" y="146" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">Partial Dep Found:</text>
+        <text x="264" y="162" text-anchor="middle" font-size="9" fill="#92400e">emp_id &rarr; emp_name</text>
+        <text x="264" y="176" text-anchor="middle" font-size="9" fill="#92400e">proj_id &rarr; proj_name</text>
+
+        <line x1="340" y1="130" x2="362" y2="130" stroke="#1e3a8a" stroke-width="2" marker-end="url(#nf-ar)"/>
+
+        <!-- 2NF -->
+        <rect x="366" y="36" width="152" height="195" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="366" y="36" width="152" height="24" rx="7" fill="#1d4ed8"/>
+        <text x="442" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">2NF (No Partial Dep)</text>
+        <text x="442" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">employee(emp_id PK)</text>
+        <text x="442" y="96" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">project(proj_id PK)</text>
+        <text x="442" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">emp_proj(PK, hrs)</text>
+        <text x="442" y="146" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Transitive Dep Found:</text>
+        <text x="442" y="162" text-anchor="middle" font-size="9" fill="#1e3a8a">emp_id &rarr; dept_id</text>
+        <text x="442" y="176" text-anchor="middle" font-size="9" fill="#1e3a8a">&rarr; dept_location</text>
+
+        <line x1="518" y1="130" x2="540" y2="130" stroke="#1e3a8a" stroke-width="2" marker-end="url(#nf-ar)"/>
+
+        <!-- 3NF -->
+        <rect x="544" y="36" width="152" height="195" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <rect x="544" y="36" width="152" height="24" rx="7" fill="#0d9488"/>
+        <text x="620" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">3NF (No Transitive)</text>
+        <text x="620" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">+ norm_department</text>
+        <text x="620" y="94" text-anchor="middle" font-size="9" fill="#334155">(dept_id PK, location)</text>
+        <text x="620" y="118" text-anchor="middle" font-size="9" fill="#0f766e">All 3 anomalies eliminated</text>
+        <text x="620" y="132" text-anchor="middle" font-size="9" fill="#0f766e">for standard OLTP schemas!</text>
+        <text x="620" y="166" text-anchor="middle" font-size="9" font-weight="700" fill="#5b21b6">Rare Edge Case:</text>
+        <text x="620" y="180" text-anchor="middle" font-size="9" fill="#5b21b6">professor &rarr; subject</text>
+
+        <line x1="696" y1="130" x2="718" y2="130" stroke="#1e3a8a" stroke-width="2" marker-end="url(#nf-ar)"/>
+
+        <!-- BCNF -->
+        <rect x="722" y="36" width="148" height="195" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <rect x="722" y="36" width="148" height="24" rx="7" fill="#6d28d9"/>
+        <text x="796" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">BCNF (Strict 3NF)</text>
+        <text x="796" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b21b6">Every determinant</text>
+        <text x="796" y="94" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b21b6">MUST be a Superkey!</text>
+        <text x="796" y="124" text-anchor="middle" font-size="9" fill="#334155">bcnf_prof_subject</text>
+        <text x="796" y="138" text-anchor="middle" font-size="9" fill="#334155">(professor PK, subject)</text>
+        <text x="796" y="160" text-anchor="middle" font-size="9" fill="#334155">bcnf_student_prof</text>
+        <text x="796" y="174" text-anchor="middle" font-size="9" fill="#334155">(stud_id, professor)</text>
+      </svg>
+      <div class="diagram-caption">Diagram 2.3: Each Normal Form removes a specific class of functional dependency without losing any information (Lossless-Join Decomposition).</div>
+    </div>
+
+    <!-- 1NF, 2NF, 3NF Subtype Card -->
+    <div class="subtype-card" id="nf-1">
+      <div class="subtype-header"><h4>1NF, 2NF &amp; 3NF Decomposition + Lossless Reconstruction Query</h4><span class="tag teal">3NF Standard</span></div>
+      <ul>
+        <li><strong>1NF:</strong> Split <code>'P1, P2'</code> into atomic rows <code>(E1, P1, 25)</code> and <code>(E1, P2, 20)</code> with composite key <code>(emp_id, project_id)</code>.</li>
+        <li><strong>2NF:</strong> Extract partial dependencies into <code>norm_employee(emp_id PK, emp_name, dept_id)</code> and <code>norm_project(project_id PK, project_name)</code>, leaving only <code>hours_logged</code> in <code>norm_emp_project</code>.</li>
+        <li><strong>3NF:</strong> Extract transitive dependency <code>dept_id &rarr; dept_location</code> into <code>norm_department(dept_id PK, dept_location)</code>. Now <code>D4 (Pune)</code> can exist with 0 employees!</li>
+      </ul>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Reconstruct Full Report from 3NF Tables (Lossless Join)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_id, d.dept_location, p.project_name, ep.hours_logged
+<span class="kw">FROM</span>   norm_emp_project ep
+<span class="kw">JOIN</span>   norm_employee e   <span class="kw">ON</span> ep.emp_id = e.emp_id
+<span class="kw">JOIN</span>   norm_department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">JOIN</span>   norm_project p    <span class="kw">ON</span> ep.project_id = p.project_id;</code></pre>
+      </div>
+    </div>
+
+    <!-- BCNF Subtype Card -->
+    <div class="subtype-card" id="nf-bcnf">
+      <div class="subtype-header"><h4>BCNF (Boyce-Codd Normal Form) — The Classic Exam &amp; Interview Separator</h4><span class="tag purple">3NF &ne; BCNF</span></div>
+      <p>Consider <code>bcnf_enrollment(student_id, subject, professor)</code> with rules: (1) a student takes multiple subjects; (2) for each subject, a student has 1 professor (<code>(student_id, subject) &rarr; professor</code>); (3) each professor teaches <strong>only 1 subject</strong> (<code>professor &rarr; subject</code>); (4) multiple professors can teach the same subject.</p>
+      <ul>
+        <li><strong>Why it IS in 3NF:</strong> For <code>professor &rarr; subject</code>, 3NF allows a non-superkey determinant <em>if</em> the right-hand side (<code>subject</code>) is a <strong>prime attribute</strong> (part of Candidate Key <code>(student_id, subject)</code>).</li>
+        <li><strong>Why it FAILS BCNF:</strong> BCNF removes that loophole—for <em>every</em> non-trivial dependency $X \rightarrow Y$, $X$ <strong>must be a superkey</strong>. Here <code>professor</code> is NOT a superkey (Prof. Roy can teach 50 students)!</li>
+        <li><strong>The Anomaly:</strong> If student <code>S2</code> drops out, deleting <code>('S2', 'DBMS', 'Prof. Sen')</code> erases the fact that Prof. Sen teaches DBMS!</li>
+      </ul>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Lossless BCNF Reconstruction Query</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> sp.student_id, ps.subject, sp.professor
+<span class="kw">FROM</span>   bcnf_student_prof sp
+<span class="kw">JOIN</span>   bcnf_prof_subject ps <span class="kw">ON</span> sp.professor = ps.professor;</code></pre>
+      </div>
+    </div>
+
+    <h3>Master Summary: 1NF vs. 2NF vs. 3NF vs. BCNF</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Normal Form</th><th>Prerequisite</th><th>Dependency Eliminated</th><th>Quick Interview Check ("The Key, Whole Key...")</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1NF</strong></td><td>None</td><td>Multi-valued cells &amp; repeating groups</td><td>Are all cells atomic with a unique Primary Key?</td></tr>
+          <tr><td><strong>2NF</strong></td><td>1NF</td><td>Partial Dependencies</td><td>Does every non-key depend on the <strong>whole key</strong>?</td></tr>
+          <tr><td><strong>3NF</strong></td><td>2NF</td><td>Transitive Dependencies</td><td>Does every non-key depend on <strong>nothing but the key</strong>?</td></tr>
+          <tr><td><strong>BCNF</strong></td><td>3NF</td><td>Non-superkey determinants of prime attributes</td><td>Is <strong>every</strong> determinant $X$ in $X \rightarrow Y$ a superkey?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.5: NORMALIZATION VS DENORMALIZATION -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-denorm">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 2.5</span>
+      <h2>Normalization vs. Denormalization (OLTP vs. OLAP &amp; Controlled Snapshots)</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Dimension</th><th>Normalized (3NF / BCNF — OLTP)</th><th>Denormalized (Star Schema — OLAP / BI)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Primary Workload</strong></td><td>High-frequency <code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code> (Banking, Orders)</td><td>Heavy analytical <code>SELECT</code> / <code>GROUP BY</code> dashboards</td></tr>
+          <tr><td><strong>Data Redundancy</strong></td><td>Minimal (single source of truth)</td><td>Intentional duplication to eliminate expensive joins</td></tr>
+          <tr><td><strong>Write Speed vs. Read Speed</strong></td><td>Fast, anomaly-free writes; reads require joins</td><td>Blazing-fast reads; slower, complex writes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box use">
+      <span class="box-title">Real-World Controlled Denormalization: Why Invoices Must Store <code>unit_price_at_purchase</code></span>
+      Strict 3NF says: <em>"Never store product price inside <code>order_invoice_items</code>—join <code>tb_product_info.price</code> instead."</em> <strong>Trap!</strong> If a Mechanical Keyboard costs $150 today when Aarav buys 2 units ($300 invoice), and next month the catalog price rises to $180, a strict 3NF join retroactively changes Aarav's past invoice to $360—corrupting financial audits! Storing <code>unit_price_at_purchase</code> in <code>order_invoice_items</code> is <strong>intentional, controlled denormalization</strong>.
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2.6: CHAPTER 02 PRACTICE — 5 EXAM & INTERVIEW Q&A -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 2.6</span>
+      <h2>Chapter 02 Practice — 5 Exam &amp; Interview Q&amp;A</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q2.1 -->
+      <div class="q-card" id="q2-1">
+        <div class="q-header"><span class="q-num">Q2.1</span><span class="q-title">The MySQL <code>UNIQUE</code> Constraint &amp; Multiple <code>NULL</code>s Trap</span></div>
+        <p>Why did <code>emp_lab</code> allow both Manoj and Priya to have <code>email = NULL</code> despite <code>email VARCHAR(100) UNIQUE</code>? How do you enforce uniqueness on <code>(dept_id, project_code)</code> when <code>project_code</code> can be <code>NULL</code> in MySQL 8.4?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>In SQL Three-Valued Logic, <code>NULL</code> is unknown, so <code>NULL = NULL</code> is never <code>TRUE</code>. MySQL 8.4 follows ANSI SQL by treating every <code>NULL</code> as distinct inside a <code>UNIQUE</code> index—allowing unlimited <code>NULL</code> rows. In a composite <code>UNIQUE(dept_id, project_code)</code>, two rows <code>('D1', NULL)</code> and <code>('D1', NULL)</code> are both permitted!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution (Generated Column Workaround)</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Enforcing Single NULL Per Dept via Virtual Generated Column</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CREATE TABLE</span> dept_projects_strict (
+    id           <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    dept_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    project_code <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NULL</span>,
+    proj_norm    <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">GENERATED ALWAYS AS</span> (<span class="fn">IFNULL</span>(project_code, <span class="str">'__NONE__'</span>)) <span class="kw">VIRTUAL</span>,
+    <span class="kw">UNIQUE KEY</span> uq_dept_proj (dept_id, proj_norm)
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Step-by-Step Trace</span>
+              <p>First insert <code>('D1', NULL)</code> computes <code>proj_norm = '__NONE__'</code> &rarr; succeeds. Second insert <code>('D1', NULL)</code> also computes <code>('D1', '__NONE__')</code> &rarr; rejected with <strong>Error 1062 (Duplicate entry)</strong>!</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming MySQL behaves like SQL Server (where <code>UNIQUE</code> allows only one <code>NULL</code>) or trying PostgreSQL 15's <code>UNIQUE NULLS NOT DISTINCT</code> syntax (not supported in MySQL 8.4).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>MySQL <code>UNIQUE</code> allows multiple <code>NULL</code>s; use <code>NOT NULL</code> or a <code>VIRTUAL</code> generated column with <code>IFNULL()</code> to prevent duplicate NULL combinations.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q2.2 -->
+      <div class="q-card" id="q2-2">
+        <div class="q-header"><span class="q-num">Q2.2</span><span class="q-title">Foreign Key Conflict: Why <code>ON DELETE SET NULL</code> + <code>NOT NULL</code> Crashes</span></div>
+        <p>Why does creating a child table with <code>dept_id VARCHAR(10) NOT NULL</code> and <code>ON DELETE SET NULL</code> fail in MySQL 8.4 (Error 1830 / 3734), and how do you fix it?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>NOT NULL</code> forbids the column from ever holding <code>NULL</code>, while <code>ON DELETE SET NULL</code> instructs InnoDB to write <code>NULL</code> into that exact column whenever a parent row is deleted. Because the two rules directly contradict each other, MySQL 8.4 rejects the DDL at table creation time.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Make FK Nullable for SET NULL, OR Switch to RESTRICT / CASCADE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Fix A: Allow NULL on dept_id if children can become unassigned</span>
+<span class="kw">CREATE TABLE</span> emp_nullable (
+    emp_id <span class="kw">INT PRIMARY KEY</span>, dept_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NULL</span>,
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> dept_lab(dept_id) <span class="kw">ON DELETE SET NULL</span>
+);
+
+<span class="cmt">-- Fix B: Keep NOT NULL and use ON DELETE RESTRICT (or CASCADE)</span>
+<span class="kw">CREATE TABLE</span> emp_strict (
+    emp_id <span class="kw">INT PRIMARY KEY</span>, dept_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> dept_lab(dept_id) <span class="kw">ON DELETE RESTRICT</span>
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Comparison Trace</span>
+              <p><code>RESTRICT</code> &rarr; Error 1451 (parent protected); <code>SET NULL</code> &rarr; child survives with <code>NULL</code>; <code>CASCADE</code> &rarr; child auto-deleted.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Blindly putting <code>ON DELETE CASCADE</code> on financial/audit tables—deleting one customer accidentally wipes out years of legal tax invoices!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p><code>ON DELETE SET NULL</code> requires a nullable FK column; for critical records, prefer <code>RESTRICT</code> or soft deletes (<code>is_deleted = 1</code>).</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q2.3 -->
+      <div class="q-card" id="q2-3">
+        <div class="q-header"><span class="q-num">Q2.3</span><span class="q-title">Schema Audit Challenge: Decomposing <code>student_course</code> to 3NF</span></div>
+        <p>Given <code>student_course(stud_id, course_id, stud_name, course_title, instructor_id, instructor_office, grade)</code> with PK <code>(stud_id, course_id)</code>, identify every 2NF and 3NF violation and write the clean MySQL 8.4 DDL.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><strong>2NF Violations (Partial Dependencies):</strong> <code>stud_id &rarr; stud_name</code> (depends only on <code>stud_id</code>); <code>course_id &rarr; course_title, instructor_id, instructor_office</code> (depends only on <code>course_id</code>). Only <code>grade</code> depends on the full key <code>(stud_id, course_id)</code>.<br>
+              <strong>3NF Violation (Transitive Dependency):</strong> Inside courses, <code>course_id &rarr; instructor_id &rarr; instructor_office</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS 3NF Decomposition</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — 4 Clean 3NF Tables</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CREATE TABLE</span> students_3nf (stud_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, stud_name <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>);
+<span class="kw">CREATE TABLE</span> instructors_3nf (instructor_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, instructor_office <span class="kw">VARCHAR</span>(<span class="num">30</span>));
+<span class="kw">CREATE TABLE</span> courses_3nf (
+    course_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, course_title <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">NOT NULL</span>,
+    instructor_id <span class="kw">VARCHAR</span>(<span class="num">10</span>), <span class="kw">FOREIGN KEY</span> (instructor_id) <span class="kw">REFERENCES</span> instructors_3nf(instructor_id)
+);
+<span class="kw">CREATE TABLE</span> enrollments_3nf (
+    stud_id <span class="kw">VARCHAR</span>(<span class="num">10</span>), course_id <span class="kw">VARCHAR</span>(<span class="num">10</span>), grade <span class="kw">CHAR</span>(<span class="num">2</span>),
+    <span class="kw">PRIMARY KEY</span> (stud_id, course_id),
+    <span class="kw">FOREIGN KEY</span> (stud_id) <span class="kw">REFERENCES</span> students_3nf(stud_id),
+    <span class="kw">FOREIGN KEY</span> (course_id) <span class="kw">REFERENCES</span> courses_3nf(course_id)
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Dependency Verification Trace</span>
+              <p>Every non-key column now depends on the key, the whole key, and nothing but the key—0 partial dependencies and 0 transitive dependencies.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Stopping at 2NF and leaving <code>instructor_office</code> inside <code>courses_3nf</code>—if an instructor teaches 4 courses and moves offices, you still hit an update anomaly!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always list all Functional Dependencies first—2NF splits partial dependencies on composite keys; 3NF splits non-key &rarr; non-key chains.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q2.4 -->
+      <div class="q-card" id="q2-4">
+        <div class="q-header"><span class="q-num">Q2.4</span><span class="q-title">The BCNF Paradox &amp; Lossless Reconstruction</span></div>
+        <p>Prove why <code>bcnf_enrollment(student_id, subject, professor)</code> is in 3NF yet fails BCNF, show what breaks when student <code>S2</code> drops Prof. Sen's class, and verify lossless reconstruction in MySQL 8.4.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Candidate Key is <code>(student_id, subject)</code>. In <code>professor &rarr; subject</code>, <code>subject</code> is a prime attribute (part of the CK), so 3NF permits it. BCNF requires <code>professor</code> itself to be a superkey, which it is not—causing a deletion anomaly when the last student drops Prof. Sen.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Verification</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Safe Delete in BCNF &amp; Lossless Join Check</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Deleting S2's enrollment does NOT erase Prof. Sen's subject!</span>
+<span class="kw">DELETE FROM</span> bcnf_student_prof <span class="kw">WHERE</span> student_id = <span class="str">'S2'</span> <span class="kw">AND</span> professor = <span class="str">'Prof. Sen'</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> bcnf_prof_subject; <span class="cmt">-- ('Prof. Sen', 'DBMS') is STILL safely preserved!</span></code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>bcnf_prof_subject</code> still retains all 3 rows (<code>Prof. Roy | DBMS</code>, <code>Prof. Das | OS</code>, <code>Prof. Sen | DBMS</code>).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Claiming "3NF and BCNF are the same." They are identical <em>only</em> when there are no overlapping candidate keys or non-superkey determinants of prime attributes.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>BCNF = "Every determinant must be a superkey"—zero loopholes for prime attributes.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q2.5 -->
+      <div class="q-card" id="q2-5">
+        <div class="q-header"><span class="q-num">Q2.5</span><span class="q-title">Intentional Denormalization in Production Invoices</span></div>
+        <p>Why does strictly normalizing <code>tb_order_details</code> without storing a price snapshot break historical financial reporting, and how should you query <code>order_invoice_items</code>?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Product catalog prices change over time (inflation, promotions). An invoice is an immutable historical legal record. Relying solely on a live join to <code>tb_product_info.price</code> retroactively rewrites past revenue every time a product's price is updated.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Query Using Price Snapshot</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Audit-Safe Historical Revenue Calculation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> invoice_id, prod_id, qty, unit_price_at_purchase,
+       (qty * unit_price_at_purchase) <span class="kw">AS</span> historical_line_total
+<span class="kw">FROM</span>   order_invoice_items;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Invoice 501 remains permanently locked at <code>2 * 150.00 = 300.00</code> regardless of future catalog price changes.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Treating 3NF as a blind religion—forgetting that temporal/historical attributes (price at checkout, shipping address at delivery) are distinct facts from current master data.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Normalize by default to 3NF/BCNF, and denormalize intentionally for <strong>historical immutability</strong> (price/address snapshots) or <strong>verified OLAP read bottlenecks</strong>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

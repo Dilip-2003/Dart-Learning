@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 05: Common Table Expressions (WITH) &amp; Recursive SQL — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 05 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">MySQL 8.4 LTS &bull; Ch 05</span>
+    <h2>CTEs &amp; Recursive SQL</h2>
+    <p>Professor's Visual Reference</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter CTEs, Q1–Q3, errors..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#lab">5.0 Runnable Lab Setup Script</a>
+
+  <div class="nav-group-label">Standard &amp; Chained CTEs</div>
+  <a href="#sec5-1">5.1 Standard CTEs (WITH)</a>
+  <a href="#sec5-2">5.2 Chained Multi-Step CTEs</a>
+
+  <div class="nav-group-label">Recursive SQL Mastery</div>
+  <a href="#sec5-3">5.3 Recursive CTEs (while-Loop)</a>
+  <a href="#sec5-3-q1" class="sub">&#8627; Q1: Numbers 1 to 10 Trace</a>
+  <a href="#sec5-3-warmups" class="sub">&#8627; Easy Warm-Ups (Evens &amp; Dates)</a>
+  <a href="#sec5-4">5.4 Org-Tree Traversal (Q2 &amp; Q3)</a>
+  <a href="#sec5-4-q2" class="sub">&#8627; Q2: Downward Under 'Asha'</a>
+  <a href="#sec5-4-q3" class="sub">&#8627; Q3: Upward Above 'David'</a>
+
+  <div class="nav-group-label">Internals &amp; Practice</div>
+  <a href="#sec5-5">5.5 MySQL 8.4 Traps &amp; Guardrails</a>
+  <a href="#sec5-6">5.6 Chapter 05 Practice Q&amp;A</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Professor's Visual Reference Textbook &bull; MySQL 8.4 LTS</span>
+    <h1>Chapter 05: Common Table Expressions (<code>WITH</code>) &amp; Recursive SQL</h1>
+    <p class="subtitle">
+      Eliminate duplicated subqueries and conquer hierarchical data in <strong>MySQL 8.4 LTS</strong>. Master single and chained <code>WITH</code> CTEs, demystify <code>WITH RECURSIVE</code> through the simple <strong><code>while</code>-loop mental model</strong>, trace Course Q1, Q2 (Downward Tree), and Q3 (Upward Manager Chain) round by round, and guard against MySQL Error 3636, Error 1406, and graph cycles.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">MySQL 8.4 LTS Strict</span>
+      <span class="hero-pill">Runnable 6-Table Lab Script</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">Q1–Q3 Full Round-by-Round Traces</span>
+      <span class="hero-pill">6 Solved 5-Part Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.0: COMPLETE RUNNABLE LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 5.0</span>
+      <h2>Complete Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch05</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; All 6 Practice Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It initializes all 6 tables—including the exact 10-row <code>emp_details</code> org chart, the 11-row <code>sales</code> dataset, sparse <code>daily_orders</code>, <code>category_tree</code>, and cyclic <code>route_graph</code>.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 05 Lab Setup (6 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 05 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch05;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch05;
+<span class="kw">USE</span> mysql_mastery_ch05;
+
+<span class="cmt">-- 1. EMPLOYEE (8 rows: Sum = 320,000 | Exact AVG = 40,000)</span>
+<span class="kw">CREATE TABLE</span> employee (
+    emp_id    <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    emp_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    salary    <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span>
+(<span class="str">'E1'</span>, <span class="str">'Rahul'</span>,   <span class="str">'IT'</span>,      <span class="num">55000</span>),
+(<span class="str">'E2'</span>, <span class="str">'Manoj'</span>,   <span class="str">'IT'</span>,      <span class="num">40000</span>),
+(<span class="str">'E3'</span>, <span class="str">'James'</span>,   <span class="str">'HR'</span>,      <span class="num">35000</span>),
+(<span class="str">'E4'</span>, <span class="str">'Michael'</span>, <span class="str">'HR'</span>,      <span class="num">25000</span>),
+(<span class="str">'E5'</span>, <span class="str">'Ali'</span>,     <span class="str">'Finance'</span>, <span class="num">60000</span>),
+(<span class="str">'E6'</span>, <span class="str">'Robin'</span>,   <span class="str">'Finance'</span>, <span class="num">45000</span>),
+(<span class="str">'E7'</span>, <span class="str">'Priya'</span>,   <span class="str">'Admin'</span>,   <span class="num">30000</span>),
+(<span class="str">'E8'</span>, <span class="str">'Neha'</span>,    <span class="str">'IT'</span>,      <span class="num">30000</span>);
+
+<span class="cmt">-- 2. SALES (11 rows across 4 stores: Store SUM(cost) = 3280, 2000, 5380, 4000)</span>
+<span class="cmt">-- Total across 4 stores = 14,660 | Exact Store AVG = 14660 / 4 = 3665.00</span>
+<span class="kw">CREATE TABLE</span> sales (
+    store_id   <span class="kw">INT NOT NULL</span>,
+    store_name <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    product    <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    quantity   <span class="kw">INT NOT NULL</span>,
+    cost       <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> sales <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Apple Originals 1'</span>, <span class="str">'iPhone 12 Pro'</span>,  <span class="num">1</span>, <span class="num">1000</span>),
+(<span class="num">1</span>, <span class="str">'Apple Originals 1'</span>, <span class="str">'MacBook Pro 13'</span>, <span class="num">3</span>, <span class="num">2000</span>),
+(<span class="num">1</span>, <span class="str">'Apple Originals 1'</span>, <span class="str">'AirPods Pro'</span>,    <span class="num">2</span>,  <span class="num">280</span>),
+(<span class="num">2</span>, <span class="str">'Apple Originals 2'</span>, <span class="str">'iPhone 12 Pro'</span>,  <span class="num">2</span>, <span class="num">2000</span>),
+(<span class="num">3</span>, <span class="str">'Apple Originals 3'</span>, <span class="str">'iPhone 12 Pro'</span>,  <span class="num">1</span>, <span class="num">1000</span>),
+(<span class="num">3</span>, <span class="str">'Apple Originals 3'</span>, <span class="str">'MacBook Pro 13'</span>, <span class="num">1</span>, <span class="num">2000</span>),
+(<span class="num">3</span>, <span class="str">'Apple Originals 3'</span>, <span class="str">'MacBook Air'</span>,    <span class="num">4</span>, <span class="num">1100</span>),
+(<span class="num">3</span>, <span class="str">'Apple Originals 3'</span>, <span class="str">'iPhone 12'</span>,      <span class="num">2</span>, <span class="num">1000</span>),
+(<span class="num">3</span>, <span class="str">'Apple Originals 3'</span>, <span class="str">'AirPods Pro'</span>,    <span class="num">3</span>,  <span class="num">280</span>),
+(<span class="num">4</span>, <span class="str">'Apple Originals 4'</span>, <span class="str">'iPhone 12 Pro'</span>,  <span class="num">2</span>, <span class="num">2000</span>),
+(<span class="num">4</span>, <span class="str">'Apple Originals 4'</span>, <span class="str">'MacBook Pro 13'</span>, <span class="num">1</span>, <span class="num">2000</span>);
+
+<span class="cmt">-- 3. EMP_DETAILS (Exact 10-row Org Hierarchy for Recursive Q2 &amp; Q3)</span>
+<span class="kw">CREATE TABLE</span> emp_details (
+    id          <span class="kw">INT PRIMARY KEY</span>,
+    name        <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    manager_id  <span class="kw">INT NULL</span>,
+    salary      <span class="kw">INT NOT NULL</span>,
+    designation <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> emp_details <span class="kw">VALUES</span>
+(<span class="num">1</span>,  <span class="str">'Shripadh'</span>, <span class="kw">NULL</span>, <span class="num">10000</span>, <span class="str">'CEO'</span>),
+(<span class="num">2</span>,  <span class="str">'Satya'</span>,    <span class="num">5</span>,     <span class="num">1400</span>, <span class="str">'Software Engineer'</span>),
+(<span class="num">3</span>,  <span class="str">'Jia'</span>,      <span class="num">5</span>,      <span class="num">500</span>, <span class="str">'Data Analyst'</span>),
+(<span class="num">4</span>,  <span class="str">'David'</span>,    <span class="num">5</span>,     <span class="num">1800</span>, <span class="str">'Data Scientist'</span>),
+(<span class="num">5</span>,  <span class="str">'Michael'</span>,  <span class="num">7</span>,     <span class="num">3000</span>, <span class="str">'Manager'</span>),
+(<span class="num">6</span>,  <span class="str">'Arvind'</span>,   <span class="num">7</span>,     <span class="num">2400</span>, <span class="str">'Architect'</span>),
+(<span class="num">7</span>,  <span class="str">'Asha'</span>,     <span class="num">1</span>,     <span class="num">4200</span>, <span class="str">'CTO'</span>),
+(<span class="num">8</span>,  <span class="str">'Maryam'</span>,   <span class="num">1</span>,     <span class="num">3500</span>, <span class="str">'Manager'</span>),
+(<span class="num">9</span>,  <span class="str">'Reshma'</span>,   <span class="num">8</span>,     <span class="num">2000</span>, <span class="str">'Business Analyst'</span>),
+(<span class="num">10</span>, <span class="str">'Akshay'</span>,   <span class="num">8</span>,     <span class="num">2500</span>, <span class="str">'Java Developer'</span>);
+
+<span class="cmt">-- 4. DAILY_ORDERS (Sparse dates: Jan 2 and Jan 4 intentionally missing!)</span>
+<span class="kw">CREATE TABLE</span> daily_orders (order_date <span class="kw">DATE NOT NULL</span>, revenue <span class="kw">INT NOT NULL</span>);
+<span class="kw">INSERT INTO</span> daily_orders <span class="kw">VALUES</span>
+(<span class="str">'2026-01-01'</span>, <span class="num">1200</span>), (<span class="str">'2026-01-01'</span>, <span class="num">800</span>),
+(<span class="str">'2026-01-03'</span>, <span class="num">1500</span>), (<span class="str">'2026-01-05'</span>, <span class="num">2100</span>);
+
+<span class="cmt">-- 5. CATEGORY_TREE (Breadcrumb Path &amp; MySQL Error 1406 Prevention)</span>
+<span class="kw">CREATE TABLE</span> category_tree (
+    cat_id    <span class="kw">INT PRIMARY KEY</span>,
+    cat_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    parent_id <span class="kw">INT NULL</span>
+);
+<span class="kw">INSERT INTO</span> category_tree <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Electronics'</span>,    <span class="kw">NULL</span>),
+(<span class="num">2</span>, <span class="str">'Computers'</span>,      <span class="num">1</span>),
+(<span class="num">3</span>, <span class="str">'Phones'</span>,         <span class="num">1</span>),
+(<span class="num">4</span>, <span class="str">'Laptops'</span>,        <span class="num">2</span>),
+(<span class="num">5</span>, <span class="str">'Gaming Laptops'</span>, <span class="num">4</span>),
+(<span class="num">6</span>, <span class="str">'Smartphones'</span>,    <span class="num">3</span>);
+
+<span class="cmt">-- 6. ROUTE_GRAPH (Directed Graph with Cycle A -> B -> C -> A)</span>
+<span class="kw">CREATE TABLE</span> route_graph (src <span class="kw">VARCHAR</span>(<span class="num">10</span>), dst <span class="kw">VARCHAR</span>(<span class="num">10</span>));
+<span class="kw">INSERT INTO</span> route_graph <span class="kw">VALUES</span> (<span class="str">'A'</span>,<span class="str">'B'</span>), (<span class="str">'B'</span>,<span class="str">'C'</span>), (<span class="str">'C'</span>,<span class="str">'A'</span>), (<span class="str">'B'</span>,<span class="str">'D'</span>);</code></pre>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">Preview: sales (11 Rows &rarr; 4 Stores)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>store_id</th><th>store_name</th><th>product</th><th>qty</th><th>cost</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Apple Originals 1</td><td>iPhone 12 Pro</td><td>1</td><td>1000</td></tr>
+              <tr><td>1</td><td>Apple Originals 1</td><td>MacBook Pro 13</td><td>3</td><td>2000</td></tr>
+              <tr><td>1</td><td>Apple Originals 1</td><td>AirPods Pro</td><td>2</td><td>280</td></tr>
+              <tr><td>2</td><td>Apple Originals 2</td><td>iPhone 12 Pro</td><td>2</td><td>2000</td></tr>
+              <tr><td>3</td><td>Apple Originals 3</td><td>iPhone 12 Pro</td><td>1</td><td>1000</td></tr>
+              <tr><td>3</td><td>Apple Originals 3</td><td>MacBook Pro 13</td><td>1</td><td>2000</td></tr>
+              <tr><td>3</td><td>Apple Originals 3</td><td>MacBook Air</td><td>4</td><td>1100</td></tr>
+              <tr><td>3</td><td>Apple Originals 3</td><td>iPhone 12</td><td>2</td><td>1000</td></tr>
+              <tr><td>3</td><td>Apple Originals 3</td><td>AirPods Pro</td><td>3</td><td>280</td></tr>
+              <tr><td>4</td><td>Apple Originals 4</td><td>iPhone 12 Pro</td><td>2</td><td>2000</td></tr>
+              <tr><td>4</td><td>Apple Originals 4</td><td>MacBook Pro 13</td><td>1</td><td>2000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">Preview: emp_details (10 Rows — Org Hierarchy)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>name</th><th>mgr_id</th><th>salary</th><th>designation</th></tr></thead>
+            <tbody>
+              <tr><td class="hl-cell">1</td><td class="hl-cell">Shripadh</td><td class="null-cell">NULL</td><td>10000</td><td>CEO</td></tr>
+              <tr><td>2</td><td>Satya</td><td>5</td><td>1400</td><td>Software Engineer</td></tr>
+              <tr><td>3</td><td>Jia</td><td>5</td><td>500</td><td>Data Analyst</td></tr>
+              <tr><td class="ok-cell">4</td><td class="ok-cell">David</td><td>5</td><td>1800</td><td>Data Scientist</td></tr>
+              <tr><td>5</td><td>Michael</td><td>7</td><td>3000</td><td>Manager</td></tr>
+              <tr><td>6</td><td>Arvind</td><td>7</td><td>2400</td><td>Architect</td></tr>
+              <tr><td class="hl-cell">7</td><td class="hl-cell">Asha</td><td>1</td><td>4200</td><td>CTO</td></tr>
+              <tr><td>8</td><td>Maryam</td><td>1</td><td>3500</td><td>Manager</td></tr>
+              <tr><td>9</td><td>Reshma</td><td>8</td><td>2000</td><td>Business Analyst</td></tr>
+              <tr><td>10</td><td>Akshay</td><td>8</td><td>2500</td><td>Java Developer</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.1: STANDARD CTEs (WITH CLAUSE) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec5-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 5.1</span>
+      <h2>Standard CTEs (<code>WITH</code> Clause) &mdash; Mental Model, Anatomy &amp; Comparisons</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — What Is a Common Table Expression (CTE)?</span>
+      A <strong>Common Table Expression (CTE)</strong> is a temporary, named result set defined at the top of a query using the <strong><code>WITH</code></strong> clause. It exists <strong>only for the duration of the single SQL statement</strong> immediately following it (<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code>)—once that statement finishes, the CTE vanishes automatically. Think of it as assigning a clean variable name to a complex subquery so you can read and reuse it effortlessly.
+    </div>
+
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Example 1 (Beginner): Employees Earning Above Average Salary</h4><span class="tag">Single CTE</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Single CTE with Column Alias List</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH</span> average_salary (avg_sal) <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="fn">AVG</span>(salary) <span class="kw">AS SIGNED</span>) <span class="kw">FROM</span> employee
+)
+<span class="kw">SELECT</span> e.emp_id, e.emp_name, e.dept_name, e.salary, av.avg_sal
+<span class="kw">FROM</span>   employee e
+<span class="kw">JOIN</span>   average_salary av <span class="kw">ON</span> e.salary &gt; av.avg_sal;</code></pre>
+      </div>
+      <div class="box warn">
+        <span class="box-title">PostgreSQL Video &rarr; MySQL 8.4 Syntax Note</span>
+        PostgreSQL videos write <code>CAST(AVG(salary) AS INT)</code>. In <strong>MySQL 8.4 LTS</strong>, <code>AS INT</code> throws a syntax error—always use <code>CAST(... AS SIGNED)</code> for integers or <code>CAST(... AS DECIMAL(10,2))</code> for decimals.
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="table-label">Step 1: Intermediate CTE (<code>average_salary</code>)</div>
+          <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>avg_sal</th></tr></thead><tbody><tr><td class="hl-cell">40000</td></tr></tbody></table></div>
+        </div>
+        <div>
+          <div class="table-label out">Step 2: Final Output (3 Rows &gt; 40000)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>dept</th><th>salary</th><th>avg_sal</th></tr></thead>
+            <tbody>
+              <tr><td>E1</td><td>Rahul</td><td>IT</td><td class="ok-cell">55000</td><td>40000</td></tr>
+              <tr><td>E5</td><td>Ali</td><td>Finance</td><td class="ok-cell">60000</td><td>40000</td></tr>
+              <tr><td>E6</td><td>Robin</td><td>Finance</td><td class="ok-cell">45000</td><td>40000</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>4-Way Architecture Comparison: CTE vs. Derived Table vs. View vs. Temporary Table</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Feature</th><th>CTE (<code>WITH</code>)</th><th>Derived Table (<code>FROM (...)</code>)</th><th>View (<code>CREATE VIEW</code>)</th><th>Temporary Table</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Persistence</strong></td><td>Single statement only</td><td>Single statement only</td><td>Permanent (in catalog)</td><td>Entire DB session</td></tr>
+          <tr><td><strong>Reusable in Same Query?</strong></td><td class="ok-cell">YES (multiple times)</td><td class="null-cell">NO (must copy-paste)</td><td class="ok-cell">YES</td><td class="ok-cell">YES (across statements)</td></tr>
+          <tr><td><strong>Custom Indexes?</strong></td><td>No (optimizer may auto-index)</td><td>No</td><td>Uses base table indexes</td><td class="ok-cell">YES (<code>CREATE INDEX</code>)</td></tr>
+          <tr><td><strong>Supports Recursion?</strong></td><td class="ok-cell">YES (<code>WITH RECURSIVE</code>)</td><td class="null-cell">NO</td><td class="null-cell">NO</td><td class="null-cell">NO</td></tr>
+          <tr><td><strong>Best Use Case</strong></td><td>Readable multi-step logic &amp; trees</td><td>Quick 1-time inline filter</td><td>Shared reporting / security</td><td>Heavy multi-query ETL pipelines</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>Advantages of CTEs</h5>
+        <ul>
+          <li><strong>Top-to-Bottom Readability:</strong> Reads like clean modular code instead of inside-out nested subqueries.</li>
+          <li><strong>Zero Duplication:</strong> Define once, reference multiple times in the same query.</li>
+          <li><strong>Unlocks Recursion:</strong> The only standard SQL way to traverse arbitrary-depth trees and graphs.</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>Limitations of CTEs</h5>
+        <ul>
+          <li><strong>Single-Statement Scope:</strong> Cannot be referenced by a second <code>SELECT</code> after the semicolon.</li>
+          <li><strong>No Manual Indexes:</strong> For million-row intermediate tables reused across 5 queries, a <code>TEMPORARY TABLE</code> with an index is faster.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.2: CHAINED / MULTI-STEP CTEs -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec5-2">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 5.2</span>
+      <h2>Chained / Multi-Step CTEs &mdash; Solving "Aggregate of an Aggregate"</h2>
+    </div>
+
+    <p><strong>Course Problem:</strong> Find stores whose total sales (<code>SUM(cost)</code>) are strictly better than the average total sales across all stores.</p>
+
+    <!-- INLINE SVG DIAGRAM #1: CHAINED CTE PIPELINE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 150" width="880" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chained CTE 4-Stage Pipeline Diagram">
+        <defs><marker id="ch5-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/></marker></defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Chained CTE Pipeline: <code>sales</code> &rarr; <code>total_sales</code> &rarr; <code>avg_sales</code> &rarr; Final Output</text>
+
+        <rect x="12" y="36" width="186" height="96" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+        <text x="105" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">1. Base Table: sales</text>
+        <text x="105" y="76" text-anchor="middle" font-size="10" fill="#475569">11 raw product rows</text>
+        <text x="105" y="94" text-anchor="middle" font-size="10" fill="#475569">across 4 Apple stores</text>
+        <text x="105" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">GROUP BY store_id</text>
+        <line x1="198" y1="84" x2="228" y2="84" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ch5-a)"/>
+
+        <rect x="232" y="36" width="194" height="96" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="329" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">2. CTE 1: total_sales</text>
+        <text x="329" y="76" text-anchor="middle" font-size="10" fill="#0f172a">Store 1: 3280 | Store 2: 2000</text>
+        <text x="329" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">Store 3: 5380 | Store 4: 4000</text>
+        <text x="329" y="116" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Computed ONCE, reused twice!</text>
+        <line x1="426" y1="84" x2="456" y2="84" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ch5-a)"/>
+
+        <rect x="460" y="36" width="184" height="96" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="552" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">3. CTE 2: avg_sales</text>
+        <text x="552" y="78" text-anchor="middle" font-size="10" fill="#334155">AVG(total_sales_per_store)</text>
+        <text x="552" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#5b21b6">14660 / 4 = 3665.00</text>
+        <text x="552" y="118" text-anchor="middle" font-size="9.5" fill="#475569">Reads directly from CTE 1</text>
+        <line x1="644" y1="84" x2="674" y2="84" stroke="#1e3a8a" stroke-width="2" marker-end="url(#ch5-a)"/>
+
+        <rect x="678" y="36" width="190" height="96" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="773" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">4. Final SELECT</text>
+        <text x="773" y="76" text-anchor="middle" font-size="10" fill="#166534">JOIN CTE 1 &amp; CTE 2</text>
+        <text x="773" y="96" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Store 3 (5380)</text>
+        <text x="773" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Store 4 (4000)</text>
+      </svg>
+      <div class="diagram-caption">Diagram 5.1: Chained CTEs eliminate the duplicated GROUP BY subquery required in Chapter 04.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Chained Multi-CTE (Zero Duplicated Subqueries)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">WITH</span> total_sales (store_id, store_name, total_sales_per_store) <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> store_id, store_name, <span class="fn">SUM</span>(cost)
+    <span class="kw">FROM</span>   sales
+    <span class="kw">GROUP BY</span> store_id, store_name
+),
+avg_sales (avg_sales_for_all_stores) <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="fn">AVG</span>(total_sales_per_store) <span class="kw">AS DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>))
+    <span class="kw">FROM</span>   total_sales
+)
+<span class="kw">SELECT</span> ts.store_id, ts.store_name, ts.total_sales_per_store, av.avg_sales_for_all_stores
+<span class="kw">FROM</span>   total_sales ts
+<span class="kw">JOIN</span>   avg_sales av <span class="kw">ON</span> ts.total_sales_per_store &gt; av.avg_sales_for_all_stores;</code></pre>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <div class="table-label">CTE 1: total_sales (4 Rows)</div>
+        <div class="table-scroll"><table class="cmp-tbl">
+          <thead><tr><th>store_id</th><th>total_sales</th></tr></thead>
+          <tbody>
+            <tr><td>1 (Originals 1)</td><td>3280</td></tr>
+            <tr><td>2 (Originals 2)</td><td>2000</td></tr>
+            <tr><td class="ok-cell">3 (Originals 3)</td><td class="ok-cell">5380</td></tr>
+            <tr><td class="ok-cell">4 (Originals 4)</td><td class="ok-cell">4000</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <div class="table-label">CTE 2: avg_sales (1 Row)</div>
+        <div class="table-scroll"><table class="cmp-tbl">
+          <thead><tr><th>avg_sales_for_all_stores</th></tr></thead>
+          <tbody><tr><td class="hl-cell">3665.00</td></tr></tbody>
+        </table></div>
+      </div>
+      <div>
+        <div class="table-label out">Final Output (2 Stores)</div>
+        <div class="table-scroll"><table class="out-tbl">
+          <thead><tr><th>store_name</th><th>total</th><th>avg</th></tr></thead>
+          <tbody>
+            <tr><td>Apple Originals 3</td><td class="ok-cell">5380</td><td>3665.00</td></tr>
+            <tr><td>Apple Originals 4</td><td class="ok-cell">4000</td><td>3665.00</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Common Mistake: Never Repeat the <code>WITH</code> Keyword!</span>
+      Writing <code>WITH cte1 AS (...), WITH cte2 AS (...)</code> throws <strong>Error 1064</strong>. Write <code>WITH</code> <strong>once</strong> at the very top and separate additional CTEs with a comma (<code>,</code>).
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.3: RECURSIVE CTEs (WITH RECURSIVE) — THE WHILE-LOOP MODEL -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec5-3">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 5.3</span>
+      <h2>Recursive CTEs (<code>WITH RECURSIVE</code>) &mdash; The <code>while</code>-Loop Mental Model</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Why Recursive SQL Feels Hard (And How to Make It Instant)</span>
+      Recursive queries look scary only because SQL writes a <strong><code>while</code> loop</strong> using <code>SELECT</code> statements. Every recursive CTE has just <strong>3 simple parts</strong>:
+      <ol style="margin:6px 0 0;">
+        <li><strong>Anchor / Base Query (Starter):</strong> Runs <strong>once</strong> to produce Round 1 rows.</li>
+        <li><strong><code>UNION ALL</code> / <code>UNION</code>:</strong> Stacks each new round onto the final output.</li>
+        <li><strong>Recursive Member (Repeater):</strong> Takes <strong>only the fresh rows from the previous round</strong>, generates the next round, and stops automatically the moment a round produces <strong>0 rows</strong>.</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div class="code-wrap" style="margin:0;">
+        <div class="code-bar"><span>Normal Programming Mental Model (while Loop)</span></div>
+        <pre><code>working_table = run_base_query()   <span class="cmt">// Round 1</span>
+final_result  = working_table
+
+<span class="kw">while</span> (working_table is NOT empty):
+    next_round    = run_recursive(working_table)
+    final_result += next_round
+    working_table = next_round
+
+<span class="kw">return</span> final_result</code></pre>
+      </div>
+      <div class="code-wrap" style="margin:0;">
+        <div class="code-bar"><span>Exact MySQL 8.4 LTS Syntax</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH RECURSIVE</span> cte_name <span class="kw">AS</span> (
+    <span class="cmt">-- Part 1: Anchor / Base Query (runs once)</span>
+    <span class="kw">SELECT</span> ...
+    <span class="kw">UNION ALL</span>   <span class="cmt">-- Part 2: Stack rounds</span>
+    <span class="cmt">-- Part 3: Recursive Member (reads previous round)</span>
+    <span class="kw">SELECT</span> ... <span class="kw">FROM</span> cte_name <span class="kw">WHERE</span> &lt;stop_condition&gt;
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> cte_name;</code></pre>
+      </div>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">The Crucial Golden Rule of Recursive CTEs</span>
+      Inside the Recursive Member (Part 3), referencing <code>cte_name</code> does <strong>NOT</strong> read the entire accumulated table—it reads <strong>ONLY the fresh rows generated in the immediately preceding round</strong> (the <em>Working Table</em>). The moment a round produces 0 rows, the loop terminates automatically!
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #2: RECURSIVE EXECUTION ENGINE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 185" width="880" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MySQL Recursive CTE Execution Engine Flowchart">
+        <defs>
+          <marker id="rec-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="rec-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          <marker id="rec-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">MySQL 8.4 Recursive Execution Engine (Working Table Loop)</text>
+
+        <rect x="14" y="48" width="142" height="58" rx="8" fill="#1e3a8a"/>
+        <text x="85" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1. Anchor Query</text>
+        <text x="85" y="90" text-anchor="middle" font-size="9.5" fill="#bfdbfe">Runs ONCE (Round 1)</text>
+        <line x1="156" y1="77" x2="188" y2="77" stroke="#1d4ed8" stroke-width="2" marker-end="url(#rec-b)"/>
+
+        <rect x="192" y="48" width="150" height="58" rx="8" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+        <text x="267" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">2. Working Table</text>
+        <text x="267" y="90" text-anchor="middle" font-size="9.5" fill="#78350f">Latest round rows ONLY</text>
+        <line x1="342" y1="77" x2="376" y2="77" stroke="#1d4ed8" stroke-width="2" marker-end="url(#rec-b)"/>
+
+        <rect x="380" y="48" width="166" height="58" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="463" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">3. Recursive Member</text>
+        <text x="463" y="90" text-anchor="middle" font-size="9.5" fill="#4c1d95">Reads Working Table</text>
+        <line x1="546" y1="77" x2="582" y2="77" stroke="#6d28d9" stroke-width="2" marker-end="url(#rec-p)"/>
+
+        <!-- Decision Diamond -->
+        <polygon points="642,40 700,77 642,114 584,77" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="642" y="74" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">New Rows</text>
+        <text x="642" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">&gt; 0 ?</text>
+
+        <!-- YES Loop back -->
+        <path d="M 642 114 L 642 152 L 267 152 L 267 110" fill="none" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#rec-p)"/>
+        <text x="454" y="145" text-anchor="middle" font-size="10" font-weight="800" fill="#6d28d9">YES &rarr; Append to Final Result &amp; Replace Working Table</text>
+
+        <!-- NO Exit -->
+        <line x1="700" y1="77" x2="736" y2="77" stroke="#15803d" stroke-width="2.2" marker-end="url(#rec-g)"/>
+        <text x="718" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">NO</text>
+
+        <rect x="740" y="48" width="126" height="58" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="803" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">4. Return</text>
+        <text x="803" y="90" text-anchor="middle" font-size="9.5" fill="#15803d">Final Result Set</text>
+      </svg>
+    </div>
+
+    <!-- Q1 -->
+    <div class="subtype-card" id="sec5-3-q1">
+      <div class="subtype-header"><h4>Course Q1: Display Numbers 1 to 10 Without Built-In Functions</h4><span class="tag">Counter Loop</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Recursive Number Series 1 to 10</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH RECURSIVE</span> numbers <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">AS</span> n          <span class="cmt">-- Part 1 (Starter): creates n = 1</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> n + <span class="num">1</span>           <span class="cmt">-- Part 3 (Repeater): adds 1 to previous round's n</span>
+    <span class="kw">FROM</span>   numbers
+    <span class="kw">WHERE</span>  n &lt; <span class="num">10</span>          <span class="cmt">-- Stop rule: stops before generating 11!</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> numbers;</code></pre>
+      </div>
+      <div class="table-label out">Complete Round-by-Round Execution Trace</div>
+      <div class="table-scroll">
+        <table class="out-tbl">
+          <thead><tr><th>Round</th><th>Working Table (<code>n</code>)</th><th>Check <code>WHERE n &lt; 10</code></th><th>New Row Created (<code>n + 1</code>)</th><th>Accumulated Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 (Base)</strong></td><td><em>(start)</em></td><td>&mdash;</td><td class="ok-cell">1</td><td><code>1</code></td></tr>
+            <tr><td><strong>2</strong></td><td><code>1</code></td><td><code>1 &lt; 10</code> (TRUE)</td><td class="ok-cell">2</td><td><code>1, 2</code></td></tr>
+            <tr><td><strong>3</strong></td><td><code>2</code></td><td><code>2 &lt; 10</code> (TRUE)</td><td class="ok-cell">3</td><td><code>1, 2, 3</code></td></tr>
+            <tr><td><strong>&hellip;</strong></td><td>&hellip;</td><td>&hellip;</td><td>&hellip;</td><td>&hellip;</td></tr>
+            <tr><td><strong>10</strong></td><td><code>9</code></td><td><code>9 &lt; 10</code> (TRUE)</td><td class="ok-cell">10</td><td><code>1, 2, ..., 10</code></td></tr>
+            <tr><td><strong>11</strong></td><td><code>10</code></td><td class="null-cell"><code>10 &lt; 10</code> (FALSE!)</td><td class="null-cell">0 rows &rarr; LOOP STOPS!</td><td class="ok-cell">Returns 1..10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box danger">
+        <span class="box-title">Off-By-One Bug: Why <code>WHERE n &lt;= 10</code> Returns 11 Rows!</span>
+        Because <code>WHERE</code> checks the <em>previous</em> round's value before computing <code>n + 1</code>, writing <code>WHERE n &lt;= 10</code> lets <code>n = 10</code> pass and emits <code>10 + 1 = 11</code>!
+      </div>
+    </div>
+
+    <!-- WARM-UPS -->
+    <div class="subtype-card" id="sec5-3-warmups">
+      <div class="subtype-header"><h4>Two Extra Easy Warm-Ups (Locking In the Pattern)</h4><span class="tag teal">Even Numbers &amp; Date Spine</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Warm-Up A (Evens 2..10) &amp; Warm-Up B (5-Day Calendar Spine)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Warm-Up A: Print even numbers 2, 4, 6, 8, 10</span>
+<span class="kw">WITH RECURSIVE</span> evens <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="num">2</span> <span class="kw">AS</span> n
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> n + <span class="num">2</span> <span class="kw">FROM</span> evens <span class="kw">WHERE</span> n &lt; <span class="num">10</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> evens;
+
+<span class="cmt">-- Warm-Up B (Real-World): Generate 5-day calendar spine (2026-01-01 to 2026-01-05)</span>
+<span class="cmt">-- Note: PostgreSQL uses (dt + INTERVAL '1 day')::DATE; MySQL 8.4 uses DATE_ADD()</span>
+<span class="kw">WITH RECURSIVE</span> cal <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="kw">DATE</span>(<span class="str">'2026-01-01'</span>) <span class="kw">AS</span> dt
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> <span class="fn">DATE_ADD</span>(dt, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>) <span class="kw">FROM</span> cal <span class="kw">WHERE</span> dt &lt; <span class="kw">DATE</span>(<span class="str">'2026-01-05'</span>)
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> cal;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.4: HIERARCHICAL ORG-TREE TRAVERSAL (Q2 & Q3) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec5-4">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 5.4</span>
+      <h2>Hierarchical Org-Tree Traversal &mdash; Q2 (Going DOWN) &amp; Q3 (Going UP)</h2>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #3: 10-EMPLOYEE ORG TREE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 265" width="880" height="265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="10-Employee Org Tree Highlighting Q2 Downward and Q3 Upward">
+        <defs>
+          <marker id="ot-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="ot-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a"><code>emp_details</code> Org Tree (10 Staff): Q2 Subtree Under Asha (Blue) vs. Q3 Chain Above David (Green)</text>
+
+        <!-- Q2 Subtree Dashed Box -->
+        <rect x="20" y="84" width="490" height="168" rx="12" fill="#eff6ff" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="6,4"/>
+        <text x="34" y="102" font-size="10" font-weight="800" fill="#1d4ed8">Q2 SUBTREE UNDER ASHA (6 People)</text>
+
+        <!-- CEO: Shripadh -->
+        <rect x="345" y="30" width="190" height="36" rx="8" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+        <text x="440" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">1: Shripadh (CEO) [mgr=NULL]</text>
+
+        <!-- Lines CEO -> Asha & Maryam -->
+        <line x1="395" y1="66" x2="265" y2="96" stroke="#15803d" stroke-width="2.2"/>
+        <line x1="485" y1="66" x2="675" y2="96" stroke="#64748b" stroke-width="1.6"/>
+
+        <!-- Asha -->
+        <rect x="175" y="96" width="180" height="36" rx="8" fill="#1d4ed8"/>
+        <text x="265" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">7: Asha (CTO) [Q2 Root]</text>
+
+        <!-- Maryam -->
+        <rect x="595" y="96" width="160" height="36" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+        <text x="675" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">8: Maryam (Manager)</text>
+
+        <!-- Lines Asha -> Michael & Arvind -->
+        <line x1="230" y1="132" x2="165" y2="156" stroke="#15803d" stroke-width="2.2"/>
+        <line x1="300" y1="132" x2="395" y2="156" stroke="#1d4ed8" stroke-width="1.8"/>
+
+        <!-- Michael -->
+        <rect x="85" y="156" width="160" height="34" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+        <text x="165" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">5: Michael (Manager)</text>
+
+        <!-- Arvind -->
+        <rect x="325" y="156" width="150" height="34" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="400" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">6: Arvind (Architect)</text>
+
+        <!-- Lines Michael -> Satya, Jia, David -->
+        <line x1="125" y1="190" x2="75" y2="212" stroke="#1d4ed8" stroke-width="1.6"/>
+        <line x1="165" y1="190" x2="175" y2="212" stroke="#1d4ed8" stroke-width="1.6"/>
+        <line x1="205" y1="190" x2="295" y2="212" stroke="#15803d" stroke-width="2.2"/>
+
+        <rect x="30" y="212" width="90" height="30" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+        <text x="75" y="231" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">2: Satya</text>
+        <rect x="130" y="212" width="90" height="30" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+        <text x="175" y="231" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">3: Jia</text>
+        <rect x="230" y="212" width="145" height="30" rx="6" fill="#15803d"/>
+        <text x="302" y="231" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">4: David [Q3 Start]</text>
+
+        <!-- Maryam's reports -->
+        <line x1="640" y1="132" x2="600" y2="158" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="710" y1="132" x2="750" y2="158" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="545" y="158" width="110" height="30" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+        <text x="600" y="177" text-anchor="middle" font-size="10" fill="#475569">9: Reshma</text>
+        <rect x="695" y="158" width="110" height="30" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+        <text x="750" y="177" text-anchor="middle" font-size="10" fill="#475569">10: Akshay</text>
+      </svg>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">The Golden Join Trick (The ONLY Difference Between Q2 &amp; Q3!)</span>
+      Let <strong><code>H</code></strong> = the person(s) we <em>already found</em> in the previous round (<code>emp_hierarchy</code>), and <strong><code>E</code></strong> = the full <code>emp_details</code> table where we search next:
+      <ul style="margin:6px 0 0;">
+        <li><strong>Going DOWN (Q2 — Subordinates UNDER <code>H</code>):</strong> <em>"Find people <code>E</code> whose manager is <code>H</code>"</em> &rArr; <strong><code>H.id = E.manager_id</code></strong></li>
+        <li><strong>Going UP (Q3 — Managers ABOVE <code>H</code>):</strong> <em>"Find the boss <code>E</code> whose id is <code>H</code>'s manager"</em> &rArr; <strong><code>H.manager_id = E.id</code></strong></li>
+      </ul>
+    </div>
+
+    <!-- Q2 -->
+    <div class="subtype-card" id="sec5-4-q2">
+      <div class="subtype-header"><h4>Course Q2: Hierarchy of Employees Under Manager <code>'Asha'</code> (Going DOWN)</h4><span class="tag">H.id = E.manager_id</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Q2 Downward Hierarchy (+ Optional manager_name Join)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH RECURSIVE</span> emp_hierarchy <span class="kw">AS</span> (
+    <span class="cmt">-- Starter: Pick Asha at Level 1</span>
+    <span class="kw">SELECT</span> id, name, manager_id, designation, <span class="num">1</span> <span class="kw">AS</span> lvl
+    <span class="kw">FROM</span>   emp_details <span class="kw">WHERE</span> name = <span class="str">'Asha'</span>
+    <span class="kw">UNION ALL</span>
+    <span class="cmt">-- Repeater: Find everyone in E whose manager_id matches previous round's H.id</span>
+    <span class="kw">SELECT</span> E.id, E.name, E.manager_id, E.designation, H.lvl + <span class="num">1</span> <span class="kw">AS</span> lvl
+    <span class="kw">FROM</span>   emp_hierarchy H
+    <span class="kw">JOIN</span>   emp_details E <span class="kw">ON</span> H.id = E.manager_id
+)
+<span class="kw">SELECT</span> H.id, H.name, H.manager_id, M.name <span class="kw">AS</span> manager_name, H.designation, H.lvl
+<span class="kw">FROM</span>   emp_hierarchy H
+<span class="kw">LEFT JOIN</span> emp_details M <span class="kw">ON</span> H.manager_id = M.id;</code></pre>
+      </div>
+      <div class="table-label out">Q2 Round-by-Round Trace &amp; Exact 6-Row Output</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>Round</th><th>id</th><th>name</th><th>manager_id</th><th>manager_name</th><th>designation</th><th>lvl</th></tr></thead>
+        <tbody>
+          <tr><td>Round 1 (Base)</td><td>7</td><td>Asha</td><td>1</td><td>Shripadh</td><td>CTO</td><td class="hl-cell">1</td></tr>
+          <tr><td>Round 2 (<code>mgr=7</code>)</td><td>5</td><td>Michael</td><td>7</td><td>Asha</td><td>Manager</td><td>2</td></tr>
+          <tr><td>Round 2 (<code>mgr=7</code>)</td><td>6</td><td>Arvind</td><td>7</td><td>Asha</td><td>Architect</td><td>2</td></tr>
+          <tr><td>Round 3 (<code>mgr=5</code>)</td><td>2</td><td>Satya</td><td>5</td><td>Michael</td><td>Software Engineer</td><td>3</td></tr>
+          <tr><td>Round 3 (<code>mgr=5</code>)</td><td>3</td><td>Jia</td><td>5</td><td>Michael</td><td>Data Analyst</td><td>3</td></tr>
+          <tr><td>Round 3 (<code>mgr=5</code>)</td><td>4</td><td>David</td><td>5</td><td>Michael</td><td>Data Scientist</td><td>3</td></tr>
+          <tr><td>Round 4 (<code>mgr IN 2,3,4</code>)</td><td colspan="6" class="drop-cell">0 rows matched &rarr; INNER JOIN stops loop automatically!</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="subtype-card" id="sec5-4-q3">
+      <div class="subtype-header"><h4>Course Q3 (Solved in Full): Hierarchy of Managers for Employee <code>'David'</code> (Going UP)</h4><span class="tag teal">H.manager_id = E.id</span></div>
+      <p>Start at <strong>David</strong> (<code>id = 4, manager_id = 5</code>). Each round climbs one rung upward until reaching CEO Shripadh (<code>manager_id = NULL</code>), where <code>NULL = E.id</code> yields <code>UNKNOWN</code> and terminates cleanly! <em>(Tip: Add <code>WHERE H.lvl &gt; 1</code> at the bottom to exclude David himself.)</em></p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Q3 Upward Manager Chain for 'David'</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH RECURSIVE</span> mgr_hierarchy <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, name, manager_id, designation, <span class="num">1</span> <span class="kw">AS</span> lvl
+    <span class="kw">FROM</span>   emp_details <span class="kw">WHERE</span> name = <span class="str">'David'</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> E.id, E.name, E.manager_id, E.designation, H.lvl + <span class="num">1</span> <span class="kw">AS</span> lvl
+    <span class="kw">FROM</span>   mgr_hierarchy H
+    <span class="kw">JOIN</span>   emp_details E <span class="kw">ON</span> H.manager_id = E.id
+)
+<span class="kw">SELECT</span> H.id <span class="kw">AS</span> emp_id, H.name <span class="kw">AS</span> emp_name, H.designation, M.name <span class="kw">AS</span> reports_to, H.lvl
+<span class="kw">FROM</span>   mgr_hierarchy H
+<span class="kw">LEFT JOIN</span> emp_details M <span class="kw">ON</span> H.manager_id = M.id;</code></pre>
+      </div>
+      <div class="table-label out">Q3 Round-by-Round Trace &amp; Exact 4-Row Output</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>Round</th><th>emp_id</th><th>emp_name</th><th>designation</th><th>reports_to</th><th>lvl</th></tr></thead>
+        <tbody>
+          <tr><td>Round 1 (Base)</td><td>4</td><td>David</td><td>Data Scientist</td><td>Michael</td><td class="ok-cell">1</td></tr>
+          <tr><td>Round 2 (<code>E.id = 5</code>)</td><td>5</td><td>Michael</td><td>Manager</td><td>Asha</td><td>2</td></tr>
+          <tr><td>Round 3 (<code>E.id = 7</code>)</td><td>7</td><td>Asha</td><td>CTO</td><td>Shripadh</td><td>3</td></tr>
+          <tr><td>Round 4 (<code>E.id = 1</code>)</td><td>1</td><td>Shripadh</td><td>CEO</td><td class="null-cell">NULL</td><td class="hl-cell">4</td></tr>
+          <tr><td>Round 5 (<code>E.id = NULL</code>)</td><td colspan="5" class="drop-cell">0 rows matched &rarr; LOOP STOPS!</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <h3>Q2 vs. Q3 Master Cheat Sheet</h3>
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Direction</th><th>Goal</th><th>Base Filter</th><th>Recursive <code>JOIN ... ON</code></th><th>Stops Automatically When...</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Going DOWN (Q2)</strong></td><td>Subordinates under a manager</td><td><code>WHERE name = 'Asha'</code></td><td><code>H.id = E.manager_id</code></td><td>Leaf employees have 0 direct reports</td></tr>
+        <tr><td><strong>Going UP (Q3)</strong></td><td>Managers above an employee</td><td><code>WHERE name = 'David'</code></td><td><code>H.manager_id = E.id</code></td><td>Top boss has <code>manager_id IS NULL</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.5: MYSQL 8.4 INTERNALS, GUARDRAILS & CRITICAL TRAPS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec5-5">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 5.5</span>
+      <h2>MySQL 8.4 Internals, Guardrails &amp; 4 Critical Recursive Traps</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="box danger" style="margin:0;">
+        <span class="box-title">Trap 1: Infinite Loops &amp; Error 3636 (<code>cte_max_recursion_depth</code>)</span>
+        MySQL 8.4 defaults to <code>cte_max_recursion_depth = 1000</code>. Exceeding 1,000 rounds aborts with <strong>Error 3636 (<code>Recursive query aborted after 1001 iterations</code>)</strong>. Inspect or raise per-session:<br>
+        <code>SHOW VARIABLES LIKE 'cte_max_recursion_depth';</code><br>
+        <code>SET SESSION cte_max_recursion_depth = 5000;</code>
+      </div>
+      <div class="box danger" style="margin:0;">
+        <span class="box-title">Trap 2: Recursive String Truncation (MySQL Error 1406)</span>
+        MySQL fixes every recursive CTE column's max width from the <strong>Anchor Query</strong>! If the anchor selects <code>cat_name</code> (11 chars `'Electronics'`), concatenating `'Electronics &gt; Computers'` crashes with <strong>Error 1406 (Data too long)</strong>! Always widen in the anchor: <code>CAST(cat_name AS CHAR(255)) AS path</code>.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box warn" style="margin:0;">
+        <span class="box-title">Trap 3: <code>UNION</code> vs. <code>UNION ALL</code> in Recursive CTEs</span>
+        Prefer <strong><code>UNION ALL</code></strong> on clean trees (faster—no duplicate sort/hash). Use <strong><code>UNION</code></strong> only on finite cyclic graphs to drop duplicate nodes and prevent infinite loops.
+      </div>
+      <div class="box warn" style="margin:0;">
+        <span class="box-title">Trap 4: Forbidden Clauses Inside the Recursive Member</span>
+        MySQL 8.4 forbids <code>SUM/COUNT</code> aggregates, <code>GROUP BY</code>, <code>ORDER BY</code>, <code>DISTINCT</code>, and Window Functions inside the recursive <code>SELECT</code> branch. Apply them in the <strong>outer</strong> <code>SELECT</code> instead!
+      </div>
+    </div>
+
+    <h3>Cross-Database Recursive CTE Dialect Comparison</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Feature</th><th>MySQL 8.4 LTS</th><th>PostgreSQL</th><th>SQL Server</th><th>Oracle</th></tr></thead>
+        <tbody>
+          <tr><td><strong><code>RECURSIVE</code> Keyword</strong></td><td class="ok-cell">Mandatory</td><td class="ok-cell">Mandatory</td><td>Omitted (<code>WITH</code> only)</td><td>Omitted (<code>WITH</code> only)</td></tr>
+          <tr><td><strong>Max Depth Guard</strong></td><td><code>cte_max_recursion_depth</code> (1000)</td><td>No default cap (use <code>LIMIT</code>)</td><td><code>OPTION (MAXRECURSION 100)</code></td><td>Cycle detection</td></tr>
+          <tr><td><strong>String Width Rule</strong></td><td class="hl-cell">Fixed by Anchor (use <code>CAST(... AS CHAR(255))</code>)</td><td>Flexible <code>TEXT</code></td><td>Fixed by Anchor (<code>CAST</code>)</td><td><code>CAST</code> recommended</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5.6: CHAPTER 05 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec5-6">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 5.6</span>
+      <h2>Chapter 05 Practice &mdash; 6 Exam &amp; Interview Q&amp;A (All Runnable on Section 5.0 Tables)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q5.1 -->
+      <div class="q-card">
+        <div class="q-header"><span class="q-num">Q5.1</span><span class="q-title">Fill Missing Calendar Dates with <code>$0</code> Revenue on <code>daily_orders</code></span></div>
+        <p>Generate every date from <code>2026-01-01</code> to <code>2026-01-05</code> and display total daily revenue, showing <code>0</code> for missing days (Jan 2 and Jan 4).</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Grouping <code>daily_orders</code> directly omits Jan 2 and Jan 4 because no rows exist for those dates. Building a continuous 5-day date spine via <code>WITH RECURSIVE</code> and <code>LEFT JOIN</code>ing <code>daily_orders</code> preserves every date, while <code>COALESCE(SUM(revenue), 0)</code> converts <code>NULL</code> gaps into <code>0</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Recursive Date Spine + LEFT JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH RECURSIVE</span> cal <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="kw">DATE</span>(<span class="str">'2026-01-01'</span>) <span class="kw">AS</span> dt
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> <span class="fn">DATE_ADD</span>(dt, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>) <span class="kw">FROM</span> cal <span class="kw">WHERE</span> dt &lt; <span class="kw">DATE</span>(<span class="str">'2026-01-05'</span>)
+)
+<span class="kw">SELECT</span> c.dt <span class="kw">AS</span> order_date, <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(d.revenue), <span class="num">0</span>) <span class="kw">AS</span> daily_revenue
+<span class="kw">FROM</span>   cal c
+<span class="kw">LEFT JOIN</span> daily_orders d <span class="kw">ON</span> c.dt = d.order_date
+<span class="kw">GROUP BY</span> c.dt
+<span class="kw">ORDER BY</span> c.dt;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Exact 5-Row Output Table</span>
+              <div class="table-scroll"><table class="out-tbl">
+                <thead><tr><th>order_date</th><th>daily_revenue</th></tr></thead>
+                <tbody>
+                  <tr><td>2026-01-01</td><td>2000</td></tr>
+                  <tr><td>2026-01-02</td><td class="hl-cell">0 (Gap filled!)</td></tr>
+                  <tr><td>2026-01-03</td><td>1500</td></tr>
+                  <tr><td>2026-01-04</td><td class="hl-cell">0 (Gap filled!)</td></tr>
+                  <tr><td>2026-01-05</td><td>2100</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>INNER JOIN</code> instead of <code>LEFT JOIN</code> (drops Jan 2 and Jan 4 again!) or forgetting <code>COALESCE</code> (leaves <code>NULL</code> instead of <code>0</code>).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Recursive date spine + <code>LEFT JOIN</code> + <code>COALESCE(SUM(...), 0)</code> is the #1 BI/Analytics SQL pattern for zero-sales reporting.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q5.2 -->
+      <div class="q-card">
+        <div class="q-header"><span class="q-num">Q5.2</span><span class="q-title">E-Commerce Category Breadcrumb Path (Preventing MySQL Error 1406)</span></div>
+        <p>Build full breadcrumb paths (e.g., <code>Electronics &gt; Computers &gt; Laptops &gt; Gaming Laptops</code>) from <code>category_tree</code> without triggering MySQL Error 1406.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL locks the <code>path</code> column's max length to the Anchor Query's type. Casting the anchor's <code>cat_name</code> with <code>CAST(cat_name AS CHAR(255))</code> gives plenty of room for recursive <code>CONCAT()</code> growth.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Breadcrumb Path with CAST(... AS CHAR(255))</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH RECURSIVE</span> cat_path <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> cat_id, cat_name, <span class="fn">CAST</span>(cat_name <span class="kw">AS CHAR</span>(<span class="num">255</span>)) <span class="kw">AS</span> breadcrumb
+    <span class="kw">FROM</span>   category_tree <span class="kw">WHERE</span> parent_id <span class="kw">IS NULL</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> c.cat_id, c.cat_name, <span class="fn">CONCAT</span>(p.breadcrumb, <span class="str">' &gt; '</span>, c.cat_name)
+    <span class="kw">FROM</span>   cat_path p <span class="kw">JOIN</span> category_tree c <span class="kw">ON</span> c.parent_id = p.cat_id
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> cat_path <span class="kw">ORDER BY</span> cat_id;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Exact 6-Row Output Table</span>
+              <div class="table-scroll"><table class="out-tbl">
+                <thead><tr><th>cat_id</th><th>cat_name</th><th>breadcrumb</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Electronics</td><td>Electronics</td></tr>
+                  <tr><td>2</td><td>Computers</td><td>Electronics &gt; Computers</td></tr>
+                  <tr><td>3</td><td>Phones</td><td>Electronics &gt; Phones</td></tr>
+                  <tr><td>4</td><td>Laptops</td><td>Electronics &gt; Computers &gt; Laptops</td></tr>
+                  <tr><td>5</td><td>Gaming Laptops</td><td class="ok-cell">Electronics &gt; Computers &gt; Laptops &gt; Gaming Laptops</td></tr>
+                  <tr><td>6</td><td>Smartphones</td><td>Electronics &gt; Phones &gt; Smartphones</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>CAST(... AS CHAR(255))</code> in the anchor throws <strong>Error 1406: Data too long for column 'breadcrumb'</strong>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Whenever concatenating strings in a MySQL recursive CTE, always widen the anchor column with <code>CAST(col AS CHAR(255))</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q5.3 -->
+      <div class="q-card">
+        <div class="q-header"><span class="q-num">Q5.3</span><span class="q-title">Subtree Rollup: Total Headcount &amp; Team Payroll Under <code>'Asha'</code></span></div>
+        <p>Calculate total headcount and combined salary under <code>'Asha'</code> in <code>emp_details</code>—both (a) including Asha and (b) strictly excluding Asha.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Since aggregates are forbidden inside the recursive member, collect Asha's entire subtree rows first (including <code>salary</code> and <code>lvl</code>), then run <code>COUNT(*)</code> and <code>SUM(salary)</code> in the outer <code>SELECT</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Recursive Subtree Payroll Rollup</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH RECURSIVE</span> team <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, name, salary, <span class="num">1</span> <span class="kw">AS</span> lvl <span class="kw">FROM</span> emp_details <span class="kw">WHERE</span> name = <span class="str">'Asha'</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> e.id, e.name, e.salary, t.lvl + <span class="num">1</span>
+    <span class="kw">FROM</span>   team t <span class="kw">JOIN</span> emp_details e <span class="kw">ON</span> t.id = e.manager_id
+)
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_headcount_incl_asha,
+       <span class="fn">SUM</span>(salary) <span class="kw">AS</span> total_payroll_incl_asha,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> lvl &gt; <span class="num">1</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> reports_only_cnt,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> lvl &gt; <span class="num">1</span> <span class="kw">THEN</span> salary <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> reports_only_payroll
+<span class="kw">FROM</span>   team;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Exact Math Trace</span>
+              <p>Including Asha (6 staff): <code>4200 + 3000 + 2400 + 1400 + 500 + 1800 = 13,300</code>.<br>Reports only (<code>lvl &gt; 1</code>, 5 staff): <code>13300 - 4200 = 9,100</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Trying to write <code>SELECT SUM(e.salary)</code> inside the recursive branch—throws MySQL syntax/grouping error.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Traverse rows inside <code>WITH RECURSIVE</code>; aggregate them in the outer <code>SELECT</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q5.4 -->
+      <div class="q-card">
+        <div class="q-header"><span class="q-num">Q5.4</span><span class="q-title">Debugging Off-By-One (<code>WHERE n &lt;= 10</code>) &amp; Error 3636</span></div>
+        <p>Why does <code>WITH RECURSIVE t AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM t WHERE n &lt;= 10)</code> return 11 rows, and what happens if you omit <code>WHERE</code> completely?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>WHERE</code> tests the previous round's <code>n</code> before computing <code>n + 1</code>. When <code>n = 10</code>, <code>10 &lt;= 10</code> is TRUE, so it generates <code>11</code>. Omitting <code>WHERE</code> entirely causes an infinite loop until MySQL's guardrail <code>cte_max_recursion_depth = 1000</code> aborts it with <strong>Error 3636</strong>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Strict &lt; 10 Bound &amp; Guardrail Check</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH RECURSIVE</span> t <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">AS</span> n <span class="kw">UNION ALL SELECT</span> n + <span class="num">1</span> <span class="kw">FROM</span> t <span class="kw">WHERE</span> n &lt; <span class="num">10</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> t;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Returns exactly 10 rows (1..10).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>&lt;= target</code> instead of <code>&lt; target</code> on additive counters.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always trace the final boundary iteration by hand: when <code>n = 10</code>, should <code>n + 1</code> be emitted? No &rarr; use <code>n &lt; 10</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q5.5 -->
+      <div class="q-card">
+        <div class="q-header"><span class="q-num">Q5.5</span><span class="q-title">Cycle Detection in Directed Graphs (<code>route_graph</code> Loop <code>A &rarr; B &rarr; C &rarr; A</code>)</span></div>
+        <p>Find all reachable nodes and acyclic paths starting from <code>'A'</code> in <code>route_graph</code> without hitting Error 3636.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>With <code>UNION ALL</code>, <code>A &rarr; B &rarr; C &rarr; A &rarr; B...</code> spins forever until Error 3636. For simple node reachability, <code>UNION</code> drops already-seen nodes and stops. For full <strong>path tracking</strong>, maintain a comma-separated <code>visited</code> string and guard with <code>FIND_IN_SET(r.dst, p.visited) = 0</code>!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution (Path-Tracking Cycle Guard)</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Acyclic Path Traversal with FIND_IN_SET()</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH RECURSIVE</span> paths <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'A'</span> <span class="kw">AS CHAR</span>(<span class="num">200</span>)) <span class="kw">AS</span> node, <span class="fn">CAST</span>(<span class="str">'A'</span> <span class="kw">AS CHAR</span>(<span class="num">200</span>)) <span class="kw">AS</span> visited
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> r.dst, <span class="fn">CONCAT</span>(p.visited, <span class="str">','</span>, r.dst)
+    <span class="kw">FROM</span>   paths p
+    <span class="kw">JOIN</span>   route_graph r <span class="kw">ON</span> p.node = r.src
+    <span class="kw">WHERE</span>  <span class="fn">FIND_IN_SET</span>(r.dst, p.visited) = <span class="num">0</span>   <span class="cmt">-- Blocks revisiting 'A'!</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> paths;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Exact 4-Row Output</span>
+              <p><code>A | A</code>, <code>B | A,B</code>, <code>C | A,B,C</code>, <code>D | A,B,D</code> — cleanly stops before <code>C &rarr; A</code>!</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>UNION</code> when selecting the growing <code>visited</code> path string—every cycle produces a longer unique string (<code>A,B,C,A</code>), so <code>UNION</code> cannot stop it! You need <code>FIND_IN_SET()</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>For cyclic graphs with path strings in MySQL 8.4, track visited nodes and filter with <code>FIND_IN_SET(next_node, visited) = 0</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q5.6 -->
+      <div class="q-card">
+        <div class="q-header"><span class="q-num">Q5.6</span><span class="q-title">CTE Lifetime Scope Error &amp; Choosing CTE vs. Temp Table vs. View</span></div>
+        <p>Why does running two separate <code>SELECT</code> statements after one <code>WITH cte AS (...)</code> fail with <code>Table 'cte' doesn't exist</code>, and how should you design it?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>A CTE is scoped strictly to the <strong>single SQL statement</strong> immediately following it. The moment the semicolon <code>;</code> ends the first <code>SELECT</code>, the CTE is destroyed.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Alternatives</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Temporary Table for Multi-Statement Reuse</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CREATE TEMPORARY TABLE</span> tmp_store_totals <span class="kw">AS</span>
+<span class="kw">SELECT</span> store_id, <span class="fn">SUM</span>(cost) <span class="kw">AS</span> total_sales <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> store_id;
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> tmp_store_totals;                <span class="cmt">-- Statement 1: works!</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(total_sales) <span class="kw">FROM</span> tmp_store_totals; <span class="cmt">-- Statement 2: works!</span></code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Decision Guide</span>
+              <p>1 statement &rarr; <strong>CTE</strong>; multiple statements in 1 session &rarr; <strong>Temporary Table</strong>; shared across all users/apps &rarr; <strong>View</strong>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming a CTE persists for the whole script like a temporary table.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>One <code>WITH</code> = one statement. Use <code>CREATE TEMPORARY TABLE</code> when multiple separate queries need the same intermediate dataset.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

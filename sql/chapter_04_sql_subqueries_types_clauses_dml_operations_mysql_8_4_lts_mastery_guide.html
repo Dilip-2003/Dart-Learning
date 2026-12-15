@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 04: SQL Subqueries — Types, Clauses &amp; DML Operations (MySQL 8.4 LTS Mastery Guide)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 04 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">MySQL 8.4 LTS Textbook</span>
+    <h2>Chapter 04: Subqueries</h2>
+    <p>Types, Clauses &amp; DML Ops</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter subqueries, errors, Q&amp;A..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">4.0 Runnable Lab Setup Script</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; Dataset Preview Tables</a>
+
+  <div class="nav-group-label">Engine &amp; Subquery Types</div>
+  <a href="#sec-arch">4.1 Subquery Fundamentals</a>
+  <a href="#sec-types">4.2 All 4 Subquery Types</a>
+  <a href="#t-scalar" class="sub">&#8627; 1. Scalar Subquery</a>
+  <a href="#t-multirow" class="sub">&#8627; 2. Multi-Row / Tuple / ANY-ALL</a>
+  <a href="#t-corr" class="sub">&#8627; 3. Correlated &amp; EXISTS</a>
+  <a href="#t-nested" class="sub">&#8627; 4. Nested Multi-Stage</a>
+
+  <div class="nav-group-label">Clauses &amp; DML Mastery</div>
+  <a href="#sec-clauses">4.3 The 4 SQL Clauses</a>
+  <a href="#sec-dml">4.4 Subqueries in DML</a>
+  <a href="#dml-insert" class="sub">&#8627; INSERT &amp; UPDATE</a>
+  <a href="#dml-delete" class="sub">&#8627; DELETE &amp; MySQL Error 1093</a>
+
+  <div class="nav-group-label">Performance &amp; Practice</div>
+  <a href="#sec-perf">4.5 NOT IN vs. NOT EXISTS</a>
+  <a href="#sec-qa">4.6 Chapter 04 Practice Q&amp;A</a>
+  <a href="#q4-1" class="sub">&#8627; Q4.1 – Q4.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">MySQL 8.4 LTS Visual Reference &mdash; Chapter 04</span>
+    <h1>Chapter 04: SQL Subqueries &mdash; Types, Clauses &amp; DML Operations</h1>
+    <p class="subtitle">
+      Master nested queries from first principles in <strong>MySQL 8.4 LTS</strong>. Learn how the InnoDB optimizer handles Materialization vs. Semi-Join conversion, conquer all 4 subquery types (Scalar, Multi-Row/Tuple, Correlated/EXISTS, Nested), embed subqueries across <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, and <code>HAVING</code>, and execute production-safe <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> operations—including solving the notorious <strong>MySQL Error 1093</strong>.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">Runnable MySQL 8.4 Lab</span>
+      <span class="hero-pill">All 4 Subquery Types</span>
+      <span class="hero-pill">SELECT / FROM / WHERE / HAVING</span>
+      <span class="hero-pill">DML + Error 1093 Fix</span>
+      <span class="hero-pill">3 Custom SVG Diagrams</span>
+      <span class="hero-pill">6 Solved 5-Part Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.0: COMPLETE RUNNABLE MYSQL 8.4 LTS LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 4.0</span>
+      <h2>Complete Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch04</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; All 6 Practice Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It initializes all 5 tables (<code>department</code>, <code>employee</code>, <code>employee_history</code>, <code>sales</code>, and <code>project_assignments</code>) with exact math pre-verified for every trace table below.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 04 Lab Setup (mysql_mastery_ch04)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 04 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch04;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch04;
+<span class="kw">USE</span> mysql_mastery_ch04;
+
+<span class="cmt">-- 1. DEPARTMENT (Marketing &amp; Sales have 0 employees — essential for NOT EXISTS &amp; DELETE!)</span>
+<span class="kw">CREATE TABLE</span> department (
+    dept_id   <span class="kw">INT PRIMARY KEY</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    location  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> department <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Admin'</span>,     <span class="str">'Bangalore'</span>),
+(<span class="num">2</span>, <span class="str">'HR'</span>,        <span class="str">'Bangalore'</span>),
+(<span class="num">3</span>, <span class="str">'IT'</span>,        <span class="str">'Bangalore'</span>),
+(<span class="num">4</span>, <span class="str">'Finance'</span>,   <span class="str">'Mumbai'</span>),
+(<span class="num">5</span>, <span class="str">'Marketing'</span>, <span class="str">'Bangalore'</span>),
+(<span class="num">6</span>, <span class="str">'Sales'</span>,     <span class="str">'Mumbai'</span>);
+
+<span class="cmt">-- 2. EMPLOYEE (12 rows: Sum = 68,000 | Overall AVG = 5666.67)</span>
+<span class="cmt">-- Dept AVGs: Admin=4000, HR=4333.33, IT=7100, Finance=5750</span>
+<span class="cmt">-- Dept MAXs: Admin=4000 (tie: 101 &amp; 108), HR=7000, IT=10000, Finance=6500</span>
+<span class="kw">CREATE TABLE</span> employee (
+    emp_id    <span class="kw">INT PRIMARY KEY</span>,
+    emp_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    salary    <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'Mohan'</span>,    <span class="str">'Admin'</span>,   <span class="num">4000</span>),
+(<span class="num">102</span>, <span class="str">'Rajkumar'</span>, <span class="str">'HR'</span>,      <span class="num">3000</span>),
+(<span class="num">103</span>, <span class="str">'Akbar'</span>,    <span class="str">'IT'</span>,      <span class="num">4000</span>),
+(<span class="num">104</span>, <span class="str">'Dorvin'</span>,   <span class="str">'Finance'</span>, <span class="num">6500</span>),
+(<span class="num">105</span>, <span class="str">'Rohit'</span>,    <span class="str">'HR'</span>,      <span class="num">3000</span>),
+(<span class="num">106</span>, <span class="str">'Rajesh'</span>,   <span class="str">'Finance'</span>, <span class="num">5000</span>),
+(<span class="num">107</span>, <span class="str">'Preet'</span>,    <span class="str">'HR'</span>,      <span class="num">7000</span>),
+(<span class="num">108</span>, <span class="str">'Maryam'</span>,   <span class="str">'Admin'</span>,   <span class="num">4000</span>),
+(<span class="num">109</span>, <span class="str">'Sanjay'</span>,   <span class="str">'IT'</span>,      <span class="num">6500</span>),
+(<span class="num">110</span>, <span class="str">'Vasudha'</span>,  <span class="str">'IT'</span>,      <span class="num">7000</span>),
+(<span class="num">111</span>, <span class="str">'Melinda'</span>,  <span class="str">'IT'</span>,      <span class="num">8000</span>),
+(<span class="num">112</span>, <span class="str">'Komal'</span>,    <span class="str">'IT'</span>,     <span class="num">10000</span>);
+
+<span class="cmt">-- 3. EMPLOYEE_HISTORY (Pre-seeded with 101 &amp; 102 so INSERT WHERE NOT EXISTS skips duplicates!)</span>
+<span class="kw">CREATE TABLE</span> employee_history (
+    emp_id    <span class="kw">INT PRIMARY KEY</span>,
+    emp_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    salary    <span class="kw">INT</span>,
+    location  <span class="kw">VARCHAR</span>(<span class="num">50</span>)
+);
+<span class="kw">INSERT INTO</span> employee_history <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'Mohan'</span>,    <span class="str">'Admin'</span>, <span class="num">4000</span>, <span class="str">'Bangalore'</span>),
+(<span class="num">102</span>, <span class="str">'Rajkumar'</span>, <span class="str">'HR'</span>,    <span class="num">3000</span>, <span class="str">'Bangalore'</span>);
+
+<span class="cmt">-- 4. SALES (10 rows across 4 stores: Store Totals = 7500, 2250, 5400, 900 -> Store AVG = 4012.50)</span>
+<span class="cmt">-- Note: Raw transaction AVG(price) = 16050 / 10 = 1605.00; Store Qty AVG = 18 / 4 = 4.50</span>
+<span class="kw">CREATE TABLE</span> sales (
+    store_id     <span class="kw">INT</span>,
+    store_name   <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    product_name <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    quantity     <span class="kw">INT</span>,
+    price        <span class="kw">INT</span>
+);
+<span class="kw">INSERT INTO</span> sales <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Apple Store 1'</span>, <span class="str">'iPhone 13 Pro'</span>,  <span class="num">1</span>, <span class="num">1000</span>),
+(<span class="num">1</span>, <span class="str">'Apple Store 1'</span>, <span class="str">'MacBook Pro 14'</span>, <span class="num">3</span>, <span class="num">6000</span>),
+(<span class="num">1</span>, <span class="str">'Apple Store 1'</span>, <span class="str">'AirPods Pro 2'</span>,  <span class="num">2</span>,  <span class="num">500</span>),
+(<span class="num">2</span>, <span class="str">'Apple Store 2'</span>, <span class="str">'iPhone 13 Pro'</span>,  <span class="num">2</span>, <span class="num">2000</span>),
+(<span class="num">2</span>, <span class="str">'Apple Store 2'</span>, <span class="str">'AirPods Pro 2'</span>,  <span class="num">1</span>,  <span class="num">250</span>),
+(<span class="num">3</span>, <span class="str">'Apple Store 3'</span>, <span class="str">'iPhone 13 Pro'</span>,  <span class="num">1</span>, <span class="num">1000</span>),
+(<span class="num">3</span>, <span class="str">'Apple Store 3'</span>, <span class="str">'MacBook Pro 14'</span>, <span class="num">1</span>, <span class="num">2000</span>),
+(<span class="num">3</span>, <span class="str">'Apple Store 3'</span>, <span class="str">'iPad Air'</span>,       <span class="num">4</span>, <span class="num">2400</span>),
+(<span class="num">4</span>, <span class="str">'Apple Store 4'</span>, <span class="str">'AirPods Pro 2'</span>,  <span class="num">2</span>,  <span class="num">500</span>),
+(<span class="num">4</span>, <span class="str">'Apple Store 4'</span>, <span class="str">'Apple Watch'</span>,    <span class="num">1</span>,  <span class="num">400</span>);
+
+<span class="cmt">-- 5. PROJECT_ASSIGNMENTS (Contains NULL emp_id to prove the NOT IN + NULL trap!)</span>
+<span class="kw">CREATE TABLE</span> project_assignments (
+    proj_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    emp_id  <span class="kw">INT NULL</span>
+);
+<span class="kw">INSERT INTO</span> project_assignments <span class="kw">VALUES</span> (<span class="str">'P1'</span>, <span class="num">101</span>), (<span class="str">'P2'</span>, <span class="num">103</span>), (<span class="str">'P3'</span>, <span class="kw">NULL</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-lab-preview">Visual Preview of Core Lab Datasets</h3>
+    <div class="grid-3">
+      <div>
+        <div class="table-label in">department (6 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>dept_name</th><th>location</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Admin</td><td>Bangalore</td></tr>
+              <tr><td>2</td><td>HR</td><td>Bangalore</td></tr>
+              <tr><td>3</td><td>IT</td><td>Bangalore</td></tr>
+              <tr><td>4</td><td>Finance</td><td>Mumbai</td></tr>
+              <tr><td class="hl-cell">5</td><td class="hl-cell">Marketing</td><td>Bangalore</td></tr>
+              <tr><td class="hl-cell">6</td><td class="hl-cell">Sales</td><td>Mumbai</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">employee (12 Rows — AVG = 5666.67)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>emp_name</th><th>dept</th><th>salary</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Mohan</td><td>Admin</td><td>4000</td></tr>
+              <tr><td>102</td><td>Rajkumar</td><td>HR</td><td>3000</td></tr>
+              <tr><td>103</td><td>Akbar</td><td>IT</td><td>4000</td></tr>
+              <tr><td>104</td><td>Dorvin</td><td>Finance</td><td class="ok-cell">6500</td></tr>
+              <tr><td>105</td><td>Rohit</td><td>HR</td><td>3000</td></tr>
+              <tr><td>106</td><td>Rajesh</td><td>Finance</td><td>5000</td></tr>
+              <tr><td>107</td><td>Preet</td><td>HR</td><td class="ok-cell">7000</td></tr>
+              <tr><td>108</td><td>Maryam</td><td>Admin</td><td>4000</td></tr>
+              <tr><td>109</td><td>Sanjay</td><td>IT</td><td class="ok-cell">6500</td></tr>
+              <tr><td>110</td><td>Vasudha</td><td>IT</td><td class="ok-cell">7000</td></tr>
+              <tr><td>111</td><td>Melinda</td><td>IT</td><td class="ok-cell">8000</td></tr>
+              <tr><td>112</td><td>Komal</td><td>IT</td><td class="ok-cell">10000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">sales (10 Rows &rarr; 4 Store Totals)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>store</th><th>product</th><th>qty</th><th>price</th></tr></thead>
+            <tbody>
+              <tr><td>Store 1</td><td>iPhone 13 Pro</td><td>1</td><td>1000</td></tr>
+              <tr><td>Store 1</td><td>MacBook Pro 14</td><td>3</td><td>6000</td></tr>
+              <tr><td>Store 1</td><td>AirPods Pro 2</td><td>2</td><td>500</td></tr>
+              <tr><td>Store 2</td><td>iPhone 13 Pro</td><td>2</td><td>2000</td></tr>
+              <tr><td>Store 2</td><td>AirPods Pro 2</td><td>1</td><td>250</td></tr>
+              <tr><td>Store 3</td><td>iPhone 13 Pro</td><td>1</td><td>1000</td></tr>
+              <tr><td>Store 3</td><td>MacBook Pro 14</td><td>1</td><td>2000</td></tr>
+              <tr><td>Store 3</td><td>iPad Air</td><td>4</td><td>2400</td></tr>
+              <tr><td>Store 4</td><td>AirPods Pro 2</td><td>2</td><td>500</td></tr>
+              <tr><td>Store 4</td><td>Apple Watch</td><td>1</td><td>400</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.1: SUBQUERY FUNDAMENTALS & ENGINE EXECUTION ARCHITECTURE -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-arch">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 4.1</span>
+      <h2>Subquery Fundamentals &amp; MySQL 8.4 Execution Architecture</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Materialization vs. Semi-Join Conversion vs. Correlated Evaluation</span>
+      A <strong>Subquery</strong> (Inner Query / Nested Query) is a complete <code>SELECT</code> statement enclosed in parentheses <code>(...)</code> embedded inside another SQL statement. In <strong>MySQL 8.4 LTS</strong>, the InnoDB Cost-Based Optimizer executes subqueries using three main physical strategies:
+      <ul style="margin:6px 0 0;">
+        <li><strong>Materialization (Non-Correlated):</strong> Executes the inner query <em>once</em>, stores the result in an in-memory temporary hash table, and probes it for the outer query.</li>
+        <li><strong>Semi-Join Optimization (<code>IN</code> / <code>EXISTS</code>):</strong> Automatically rewrites many <code>WHERE x IN (SELECT ...)</code> and <code>EXISTS</code> subqueries into fast internal semi-joins—checking only for the <em>first</em> match without multiplying outer rows.</li>
+        <li><strong>Correlated Row-by-Row Evaluation:</strong> When the inner query references an outer column (e.g., <code>e2.dept_name = e1.dept_name</code>), MySQL conceptually evaluates the inner query per outer row (or transforms it into a hash/index lookup when possible).</li>
+      </ul>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #1: NON-CORRELATED VS CORRELATED ARCHITECTURE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 230" width="880" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Non-Correlated vs Correlated Subquery Execution Architecture">
+        <defs>
+          <marker id="sq-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="sq-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+          <marker id="sq-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">MySQL 8.4 Subquery Execution Architecture: Non-Correlated vs. Correlated</text>
+
+        <!-- LEFT PANEL: NON-CORRELATED -->
+        <rect x="14" y="32" width="415" height="184" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="221" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">A. NON-CORRELATED (Independent — Runs ONCE)</text>
+
+        <rect x="34" y="66" width="175" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+        <text x="121" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">1. Inner Query Runs First</text>
+        <text x="121" y="102" text-anchor="middle" font-size="9.5" fill="#334155">SELECT AVG(salary)</text>
+        <text x="121" y="116" text-anchor="middle" font-size="9.5" fill="#334155">FROM employee</text>
+
+        <line x1="209" y1="97" x2="245" y2="97" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sq-b)"/>
+
+        <rect x="250" y="66" width="160" height="62" rx="8" fill="#fef9c3" stroke="#d97706" stroke-width="1.6"/>
+        <text x="330" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">2. Materialized Result</text>
+        <text x="330" y="108" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">5666.67</text>
+
+        <line x1="330" y1="128" x2="330" y2="150" stroke="#0d9488" stroke-width="2" marker-end="url(#sq-t)"/>
+
+        <rect x="34" y="154" width="376" height="46" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+        <text x="222" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">3. Outer Query Probes Materialized Value</text>
+        <text x="222" y="190" text-anchor="middle" font-size="9.5" fill="#15803d">SELECT * FROM employee WHERE salary &gt; 5666.67 &rarr; 6 Rows</text>
+
+        <!-- RIGHT PANEL: CORRELATED -->
+        <rect x="451" y="32" width="415" height="184" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+        <text x="658" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">B. CORRELATED (Dependent — References Outer Row)</text>
+
+        <rect x="470" y="66" width="166" height="72" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.6"/>
+        <text x="553" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">1. Outer Row (e1)</text>
+        <text x="553" y="103" text-anchor="middle" font-size="9.5" fill="#0f172a">e1 = (104, Dorvin,</text>
+        <text x="553" y="117" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d28d9">Finance, 6500)</text>
+
+        <path d="M 636 86 L 678 86" stroke="#6d28d9" stroke-width="2" fill="none" marker-end="url(#sq-p)"/>
+        <text x="657" y="79" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6d28d9">passes</text>
+
+        <rect x="682" y="66" width="166" height="72" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="765" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">2. Inner Query (e2)</text>
+        <text x="765" y="102" text-anchor="middle" font-size="9.5" fill="#334155">WHERE e2.dept_name</text>
+        <text x="765" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">= 'Finance' &rarr; 5750</text>
+
+        <path d="M 682 120 L 640 120" stroke="#0d9488" stroke-width="2" fill="none" marker-end="url(#sq-t)"/>
+        <text x="661" y="133" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f766e">returns</text>
+
+        <rect x="470" y="154" width="378" height="46" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="659" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">3. Evaluate Per Outer Row (6500 &gt; 5750 = TRUE)</text>
+        <text x="659" y="190" text-anchor="middle" font-size="9.5" fill="#115e59">Repeats for each department / short-circuits on EXISTS</text>
+      </svg>
+      <div class="diagram-caption">Diagram 4.1: Non-correlated subqueries can run standalone; correlated subqueries depend on an outer alias (e1) and cannot execute independently.</div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.2: ALL 4 SUBQUERY TYPES -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-types">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 4.2</span>
+      <h2>All 4 Subquery Types (Scalar, Multi-Row/Tuple, Correlated &amp; Nested)</h2>
+    </div>
+
+    <!-- TYPE 1: SCALAR -->
+    <div class="subtype-card" id="t-scalar">
+      <div class="subtype-header"><h4>Type 1: Scalar Subquery (Returns Strictly 1 Row &times; 1 Column)</h4><span class="tag">=, &gt;, &lt;, &gt;=, &lt;=</span></div>
+      <p><strong>Question:</strong> Find all employees whose salary is strictly greater than the average salary earned by all employees.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Scalar Subquery in WHERE vs. Derived-Table JOIN Equivalent</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Method A: Scalar Subquery in WHERE</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  salary &gt; (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> employee);
+
+<span class="cmt">-- Method B: Derived Table in FROM (exposes avg_sal column in output too!)</span>
+<span class="kw">SELECT</span> e.*, <span class="fn">ROUND</span>(avg_sal.sal, <span class="num">2</span>) <span class="kw">AS</span> company_avg
+<span class="kw">FROM</span>   employee e
+<span class="kw">JOIN</span>  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">AS</span> sal <span class="kw">FROM</span> employee) avg_sal
+  <span class="kw">ON</span>   e.salary &gt; avg_sal.sal;</code></pre>
+      </div>
+      <div class="table-label out">Execution Trace: Inner <code>AVG(salary)</code> = 68,000 / 12 = <strong>5666.67</strong> &rarr; 6 Qualifying Rows</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_name</th><th>salary</th><th>Comparison</th></tr></thead>
+        <tbody>
+          <tr><td>104</td><td>Dorvin</td><td>Finance</td><td>6500</td><td class="ok-cell">6500 &gt; 5666.67</td></tr>
+          <tr><td>107</td><td>Preet</td><td>HR</td><td>7000</td><td class="ok-cell">7000 &gt; 5666.67</td></tr>
+          <tr><td>109</td><td>Sanjay</td><td>IT</td><td>6500</td><td class="ok-cell">6500 &gt; 5666.67</td></tr>
+          <tr><td>110</td><td>Vasudha</td><td>IT</td><td>7000</td><td class="ok-cell">7000 &gt; 5666.67</td></tr>
+          <tr><td>111</td><td>Melinda</td><td>IT</td><td>8000</td><td class="ok-cell">8000 &gt; 5666.67</td></tr>
+          <tr><td>112</td><td>Komal</td><td>IT</td><td>10000</td><td class="ok-cell">10000 &gt; 5666.67</td></tr>
+        </tbody>
+      </table></div>
+      <div class="box danger">
+        <span class="box-title">Runtime Crash: MySQL Error 1242 (<code>Subquery returns more than 1 row</code>)</span>
+        Pairing a single-value operator (<code>=</code>, <code>&gt;</code>, <code>&lt;</code>) with a subquery that returns 2+ rows immediately crashes with <strong>Error 1242</strong>. Use <code>IN</code>, <code>ANY</code>, or <code>ALL</code> whenever multiple rows are possible.
+      </div>
+    </div>
+
+    <!-- TYPE 2: MULTI-ROW & MULTI-COLUMN -->
+    <div class="subtype-card" id="t-multirow">
+      <div class="subtype-header"><h4>Type 2: Multi-Row &amp; Multi-Column Subqueries (<code>IN</code>, <code>NOT IN</code>, <code>ANY</code>, <code>ALL</code>)</h4><span class="tag teal">Tuples &amp; Quantifiers</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — 2A Tuple IN, 2B Single-Col NOT IN &amp; 2C ALL Quantifier</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 2A. Multi-Column Tuple IN: Highest-paid employee(s) in EACH department (handles ties!)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span> (dept_name, salary) <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> dept_name, <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_name
+);
+
+<span class="cmt">-- 2B. Single-Column NOT IN: Departments with ZERO employees (NULL-safe filter)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> department
+<span class="kw">WHERE</span>  dept_name <span class="kw">NOT IN</span> (<span class="kw">SELECT DISTINCT</span> dept_name <span class="kw">FROM</span> employee <span class="kw">WHERE</span> dept_name <span class="kw">IS NOT NULL</span>);
+
+<span class="cmt">-- 2C. ALL Quantifier: Employees earning more than ALL HR employees (&gt; MAX HR = 7000)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  salary &gt; <span class="kw">ALL</span> (<span class="kw">SELECT</span> salary <span class="kw">FROM</span> employee <span class="kw">WHERE</span> dept_name = <span class="str">'HR'</span>);</code></pre>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="table-label out">2A Output (5 Rows — Admin Tie Preserved!)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_name</th><th>salary</th></tr></thead>
+            <tbody>
+              <tr><td class="hl-cell">101</td><td class="hl-cell">Mohan</td><td>Admin</td><td>4000</td></tr>
+              <tr><td class="hl-cell">108</td><td class="hl-cell">Maryam</td><td>Admin</td><td>4000</td></tr>
+              <tr><td>104</td><td>Dorvin</td><td>Finance</td><td>6500</td></tr>
+              <tr><td>107</td><td>Preet</td><td>HR</td><td>7000</td></tr>
+              <tr><td>112</td><td>Komal</td><td>IT</td><td>10000</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <div class="table-label"><code>ANY</code> / <code>ALL</code> Quantifier Equivalence Table</div>
+          <div class="table-scroll"><table class="cmp-tbl">
+            <thead><tr><th>Expression</th><th>Exact Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>x &gt; ANY (sub)</code></td><td><code>x &gt; MIN(sub)</code> (beats at least one)</td></tr>
+              <tr><td><code>x &gt; ALL (sub)</code></td><td><code>x &gt; MAX(sub)</code> (beats every value)</td></tr>
+              <tr><td><code>x = ANY (sub)</code></td><td>Identical to <code>x IN (sub)</code></td></tr>
+              <tr><td><code>x &lt;&gt; ALL (sub)</code></td><td>Identical to <code>x NOT IN (sub)</code></td></tr>
+            </tbody>
+          </table></div>
+          <p style="font-size:12.5px; color:#475569; margin-top:6px;"><em>Query 2C returns <strong>111 Melinda (8000)</strong> and <strong>112 Komal (10000)</strong>. Query 2B returns <strong>Marketing</strong> &amp; <strong>Sales</strong>.</em></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TYPE 3: CORRELATED & EXISTS -->
+    <div class="subtype-card" id="t-corr">
+      <div class="subtype-header"><h4>Type 3: Correlated Subquery &amp; <code>EXISTS</code> / <code>NOT EXISTS</code></h4><span class="tag purple">Row-Dependent</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — 3A Above Own Department Average &amp; 3B NOT EXISTS Empty Departments</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 3A. Correlated Scalar: Employees earning more than THEIR OWN department's average</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee e1
+<span class="kw">WHERE</span>  e1.salary &gt; (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(e2.salary) <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.dept_name = e1.dept_name
+);
+
+<span class="cmt">-- 3B. Correlated NOT EXISTS: Departments with zero employees (short-circuits on 1st match!)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> department d
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_name = d.dept_name
+);</code></pre>
+      </div>
+      <div class="table-label out">3A Trace Table (Dept AVGs: Admin=4000, HR=4333.33, IT=7100, Finance=5750 &rarr; 4 Surviving Rows)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_name</th><th>salary</th><th>Dept AVG</th><th>Kept?</th></tr></thead>
+        <tbody>
+          <tr><td>104</td><td>Dorvin</td><td>Finance</td><td>6500</td><td>5750.00</td><td class="ok-cell">YES (6500 &gt; 5750)</td></tr>
+          <tr><td>107</td><td>Preet</td><td>HR</td><td>7000</td><td>4333.33</td><td class="ok-cell">YES (7000 &gt; 4333.33)</td></tr>
+          <tr><td>111</td><td>Melinda</td><td>IT</td><td>8000</td><td>7100.00</td><td class="ok-cell">YES (8000 &gt; 7100)</td></tr>
+          <tr><td>112</td><td>Komal</td><td>IT</td><td>10000</td><td>7100.00</td><td class="ok-cell">YES (10000 &gt; 7100)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13px; color:#475569; margin-top:6px;"><em>Why <code>SELECT 1</code> inside <code>EXISTS</code>? <code>EXISTS</code> ignores the selected columns and tests only whether at least one row matches—short-circuiting immediately on the very first match.</em></p>
+    </div>
+
+    <!-- TYPE 4: NESTED MULTI-STAGE -->
+    <div class="subtype-card" id="t-nested">
+      <div class="subtype-header"><h4>Type 4: Nested Subquery (Multi-Stage Aggregation on <code>sales</code>)</h4><span class="tag amber">Aggregate of Aggregate</span></div>
+      <p><strong>Question:</strong> Find stores whose total sales were better than the average sales across all stores. Break into 3 logical stages: (1) Total sales per store &rarr; <code>7500, 2250, 5400, 900</code>; (2) Average of those 4 store totals &rarr; <strong><code>4012.50</code></strong>; (3) Filter stores &gt; <code>4012.50</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Nested Subquery (Notice the Duplicated GROUP BY That Motivates Chapter 5 CTEs!)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> *
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> store_name, <span class="fn">SUM</span>(price) <span class="kw">AS</span> total_sales
+    <span class="kw">FROM</span>   sales <span class="kw">GROUP BY</span> store_name
+) store_totals
+<span class="kw">JOIN</span> (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(total_sales) <span class="kw">AS</span> avg_store_sales
+    <span class="kw">FROM</span> (
+        <span class="kw">SELECT</span> store_name, <span class="fn">SUM</span>(price) <span class="kw">AS</span> total_sales
+        <span class="kw">FROM</span>   sales <span class="kw">GROUP BY</span> store_name  <span class="cmt">-- Duplicated! Chapter 5 WITH CTE solves this!</span>
+    ) x
+) avg_tbl
+  <span class="kw">ON</span> store_totals.total_sales &gt; avg_tbl.avg_store_sales;</code></pre>
+      </div>
+      <div class="box warn">
+        <span class="box-title">Classic Granularity Mistake: <code>AVG(price)</code> vs. <code>AVG(total_sales)</code></span>
+        Running <code>AVG(price)</code> directly on <code>sales</code> computes <code>16050 / 10 = 1605.00</code> (average <strong>per transaction</strong>), which would wrongly include Store 2 (<code>2250</code>)! Aggregating per store first yields the true per-store average of <strong><code>4012.50</code></strong>, returning only <strong>Apple Store 1 (7500)</strong> and <strong>Apple Store 3 (5400)</strong>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.3: THE 4 CLAUSES WHERE SUBQUERIES LIVE -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-clauses">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 4.3</span>
+      <h2>The 4 SQL Clauses Where Subqueries Live (<code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>HAVING</code>)</h2>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #2: 4-CLAUSE MATRIX -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 220" width="880" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matrix of 4 SQL Clauses Supporting Subqueries">
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Where Subqueries Live: Allowed Return Shapes &amp; MySQL 8.4 Rules</text>
+
+        <!-- SELECT -->
+        <rect x="14" y="34" width="202" height="170" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="14" y="34" width="202" height="26" rx="8" fill="#1d4ed8"/>
+        <text x="115" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">1. SELECT Clause</text>
+        <text x="115" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Shape: Strictly SCALAR</text>
+        <text x="115" y="98" text-anchor="middle" font-size="9.5" fill="#334155">(1 row &times; 1 column)</text>
+        <text x="115" y="124" text-anchor="middle" font-size="9.5" fill="#475569">Use: Inline CASE tagging,</text>
+        <text x="115" y="138" text-anchor="middle" font-size="9.5" fill="#475569">scalar benchmark column.</text>
+        <text x="115" y="168" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">2+ rows &rarr; Error 1242</text>
+        <text x="115" y="186" text-anchor="middle" font-size="9" fill="#0f766e">Tip: Prefer AVG() OVER()</text>
+
+        <!-- FROM -->
+        <rect x="230" y="34" width="202" height="170" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <rect x="230" y="34" width="202" height="26" rx="8" fill="#0d9488"/>
+        <text x="331" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2. FROM Clause</text>
+        <text x="331" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Shape: FULL TABLE</text>
+        <text x="331" y="98" text-anchor="middle" font-size="9.5" fill="#334155">(Derived Table / Inline View)</text>
+        <text x="331" y="124" text-anchor="middle" font-size="9.5" fill="#475569">Use: Multi-stage grouping,</text>
+        <text x="331" y="138" text-anchor="middle" font-size="9.5" fill="#475569">filtering Window Functions.</text>
+        <text x="331" y="168" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">No alias &rarr; Error 1248</text>
+        <text x="331" y="186" text-anchor="middle" font-size="9" fill="#0f766e">Always add AS alias!</text>
+
+        <!-- WHERE -->
+        <rect x="446" y="34" width="202" height="170" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+        <rect x="446" y="34" width="202" height="26" rx="8" fill="#6d28d9"/>
+        <text x="547" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">3. WHERE Clause</text>
+        <text x="547" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">Shape: Scalar / List / Bool</text>
+        <text x="547" y="98" text-anchor="middle" font-size="9.5" fill="#334155">(=, &gt;, IN, Tuple IN, EXISTS)</text>
+        <text x="547" y="124" text-anchor="middle" font-size="9.5" fill="#475569">Use: Row-level filtering</text>
+        <text x="547" y="138" text-anchor="middle" font-size="9.5" fill="#475569">before GROUP BY runs.</text>
+        <text x="547" y="168" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">IN + LIMIT &rarr; Error 1235</text>
+        <text x="547" y="186" text-anchor="middle" font-size="9" fill="#0f766e">Semi-Join optimized!</text>
+
+        <!-- HAVING -->
+        <rect x="662" y="34" width="204" height="170" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <rect x="662" y="34" width="204" height="26" rx="8" fill="#d97706"/>
+        <text x="764" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">4. HAVING Clause</text>
+        <text x="764" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Shape: Scalar / List / Bool</text>
+        <text x="764" y="98" text-anchor="middle" font-size="9.5" fill="#334155">(Compares Group Totals)</text>
+        <text x="764" y="124" text-anchor="middle" font-size="9.5" fill="#475569">Use: Comparing SUM/COUNT</text>
+        <text x="764" y="138" text-anchor="middle" font-size="9.5" fill="#475569">of buckets vs. overall AVG.</text>
+        <text x="764" y="168" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">Watch granularity trap!</text>
+        <text x="764" y="186" text-anchor="middle" font-size="9" fill="#0f766e">Runs AFTER GROUP BY</text>
+      </svg>
+      <div class="diagram-caption">Diagram 4.2: Each SQL clause dictates the exact return shape permitted from a nested subquery.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 — Subqueries in SELECT, FROM (Derived Table), and HAVING</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. SELECT Clause: Tag each employee against company AVG (Tip: AVG(salary) OVER() is faster!)</span>
+<span class="kw">SELECT</span> emp_id, emp_name, salary,
+       <span class="kw">CASE WHEN</span> salary &gt; (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> employee)
+            <span class="kw">THEN</span> <span class="str">'Higher than Avg'</span>
+            <span class="kw">ELSE</span> <span class="str">'Below/Equal Avg'</span>
+       <span class="kw">END AS</span> sal_status
+<span class="kw">FROM</span>   employee;
+
+<span class="cmt">-- 2. HAVING Clause: Stores selling MORE total units than the average units sold per store (4.50)</span>
+<span class="kw">SELECT</span> store_name, <span class="fn">SUM</span>(quantity) <span class="kw">AS</span> total_units
+<span class="kw">FROM</span>   sales
+<span class="kw">GROUP BY</span> store_name
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(quantity) &gt; (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(store_qty)
+    <span class="kw">FROM</span> (<span class="kw">SELECT</span> <span class="fn">SUM</span>(quantity) <span class="kw">AS</span> store_qty <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> store_name) <span class="kw">AS</span> sq
+);</code></pre>
+    </div>
+
+    <div class="table-label out">HAVING Query Output Trace (Store Units: 6, 3, 6, 3 &rarr; AVG = 4.50)</div>
+    <div class="table-scroll"><table class="out-tbl">
+      <thead><tr><th>store_name</th><th>total_units</th><th>Threshold (4.50)</th></tr></thead>
+      <tbody>
+        <tr><td>Apple Store 1</td><td class="ok-cell">6</td><td>Kept (6 &gt; 4.50)</td></tr>
+        <tr><td>Apple Store 3</td><td class="ok-cell">6</td><td>Kept (6 &gt; 4.50)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.4: SUBQUERIES IN DML (INSERT, UPDATE, DELETE) & ERROR 1093 -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-dml">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 4.4</span>
+      <h2>Subqueries in DML Statements (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) &amp; MySQL Error 1093</h2>
+    </div>
+
+    <!-- 1. INSERT & 2. UPDATE -->
+    <div class="subtype-card" id="dml-insert">
+      <div class="subtype-header"><h4>1. Subquery in <code>INSERT</code> &amp; 2. Subquery in <code>UPDATE</code></h4><span class="tag teal">Idempotent Load &amp; Cross-Table Update</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — INSERT WHERE NOT EXISTS (No Duplicates) &amp; Correlated UPDATE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 1. INSERT: Load employee_history without duplicating pre-seeded 101 &amp; 102 (Inserts 10 rows!)</span>
+<span class="kw">INSERT INTO</span> employee_history (emp_id, emp_name, dept_name, salary, location)
+<span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name, e.salary, d.location
+<span class="kw">FROM</span>   employee e
+<span class="kw">JOIN</span>   department d <span class="kw">ON</span> d.dept_name = e.dept_name
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee_history eh <span class="kw">WHERE</span> eh.emp_id = e.emp_id
+);
+
+<span class="cmt">-- 2. UPDATE: 10% increment over dept MAX in employee_history for Bangalore staff in history</span>
+<span class="cmt">-- (Workbench users: run SET SQL_SAFE_UPDATES = 0; first if Safe Updates is enabled)</span>
+<span class="kw">SET</span> SQL_SAFE_UPDATES = <span class="num">0</span>;
+
+<span class="kw">UPDATE</span> employee e
+<span class="kw">SET</span> salary = (
+    <span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) + (<span class="fn">MAX</span>(salary) * <span class="num">0.1</span>)
+    <span class="kw">FROM</span>   employee_history eh
+    <span class="kw">WHERE</span>  eh.dept_name = e.dept_name
+)
+<span class="kw">WHERE</span> e.dept_name <span class="kw">IN</span> (<span class="kw">SELECT</span> dept_name <span class="kw">FROM</span> department <span class="kw">WHERE</span> location = <span class="str">'Bangalore'</span>)
+  <span class="kw">AND</span> e.emp_id <span class="kw">IN</span> (<span class="kw">SELECT</span> emp_id <span class="kw">FROM</span> employee_history);</code></pre>
+      </div>
+
+      <div class="box warn">
+        <span class="box-title">Two Crucial Details About This <code>UPDATE</code> Query</span>
+        <ol style="margin:6px 0 0;">
+          <li><strong>Subtle Business Logic Check:</strong> Notice that <code>MAX(salary) + (MAX(salary) * 0.1)</code> sets every qualifying Bangalore employee's salary to <strong>110% of their department's maximum salary</strong> (Admin &rarr; <code>4400</code>, HR &rarr; <code>7700</code>, IT &rarr; <code>11000</code>), <em>not</em> 110% of each employee's own individual salary! (Finance in Mumbai is untouched.)</li>
+          <li><strong>Why This <code>UPDATE</code> Avoids Error 1093:</strong> Because the subqueries read from <code>employee_history</code> and <code>department</code>—<em>not</em> from the target table <code>employee</code>—MySQL 8.4 executes it without Error 1093.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 3. DELETE & ERROR 1093 -->
+    <div class="subtype-card" id="dml-delete">
+      <div class="subtype-header"><h4>3. Subquery in <code>DELETE</code> &amp; The Famous MySQL Error 1093 Trap</h4><span class="tag rose">Error 1093</span></div>
+
+      <!-- INLINE SVG DIAGRAM #3: MYSQL ERROR 1093 -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 880 215" width="880" height="215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MySQL Error 1093 Cause and Derived Table Fix">
+          <defs>
+            <marker id="e10-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+            <marker id="e10-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          </defs>
+          <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">MySQL Error 1093: Why Self-Referencing DELETE/UPDATE Crashes &amp; How to Fix It</text>
+
+          <!-- LEFT: CRASH -->
+          <rect x="14" y="34" width="410" height="166" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+          <text x="219" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be123c">&#10060; CRASHES in MySQL 8.4 (Error 1093)</text>
+          <rect x="34" y="68" width="160" height="54" rx="7" fill="#ffffff" stroke="#be123c"/>
+          <text x="114" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">Target: DELETE FROM</text>
+          <text x="114" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">department</text>
+          <line x1="194" y1="95" x2="238" y2="95" stroke="#be123c" stroke-width="2" marker-end="url(#e10-r)"/>
+          <rect x="242" y="68" width="164" height="54" rx="7" fill="#ffffff" stroke="#be123c"/>
+          <text x="324" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">Direct Subquery Reads</text>
+          <text x="324" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">FROM department d</text>
+          <text x="219" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">InnoDB blocks reading &amp; modifying the same</text>
+          <text x="219" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">table simultaneously in a direct subquery!</text>
+
+          <!-- RIGHT: FIX -->
+          <rect x="456" y="34" width="410" height="166" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+          <text x="661" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">&#9989; WORKS in MySQL 8.4 (Materialized Temp Wrapper)</text>
+          <rect x="474" y="68" width="120" height="54" rx="7" fill="#ffffff" stroke="#15803d"/>
+          <text x="534" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">1. Inner Query</text>
+          <text x="534" y="106" text-anchor="middle" font-size="9.5" fill="#0f172a">Reads dept</text>
+          <line x1="594" y1="95" x2="618" y2="95" stroke="#15803d" stroke-width="2" marker-end="url(#e10-g)"/>
+          <rect x="622" y="68" width="114" height="54" rx="7" fill="#fef9c3" stroke="#d97706"/>
+          <text x="679" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">2. Temp AS tmp</text>
+          <text x="679" y="106" text-anchor="middle" font-size="9.5" fill="#0f172a">('Mktg','Sales')</text>
+          <line x1="736" y1="95" x2="760" y2="95" stroke="#15803d" stroke-width="2" marker-end="url(#e10-g)"/>
+          <rect x="764" y="68" width="88" height="54" rx="7" fill="#dcfce7" stroke="#15803d"/>
+          <text x="808" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">3. DELETE</text>
+          <text x="808" y="106" text-anchor="middle" font-size="9.5" fill="#0f172a">2 rows!</text>
+          <text x="661" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Or even cleaner: direct WHERE NOT EXISTS</text>
+          <text x="661" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">or multi-table DELETE d FROM department d LEFT JOIN!</text>
+        </svg>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — The Error 1093 Query &amp; All 3 Production-Ready MySQL Fixes</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- ❌ PostgreSQL Video Query — CRASHES in MySQL 8.4 with Error 1093!</span>
+<span class="cmt">-- DELETE FROM department WHERE dept_name IN (SELECT dept_name FROM department d WHERE NOT EXISTS (...));</span>
+
+<span class="cmt">-- ✅ FIX 1 (Cleanest): Direct Correlated NOT EXISTS (no self-reference in FROM!)</span>
+<span class="kw">DELETE FROM</span> department d
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_name = d.dept_name);
+
+<span class="cmt">-- ✅ FIX 2 (Idiomatic MySQL Multi-Table DELETE):</span>
+<span class="kw">DELETE</span> d <span class="kw">FROM</span> department d
+<span class="kw">LEFT JOIN</span> employee e <span class="kw">ON</span> d.dept_name = e.dept_name
+<span class="kw">WHERE</span> e.emp_id <span class="kw">IS NULL</span>;
+
+<span class="cmt">-- ✅ FIX 3 (Universal Derived-Table Materialization Wrapper for ANY self-referencing UPDATE/DELETE):</span>
+<span class="kw">DELETE FROM</span> department
+<span class="kw">WHERE</span> dept_name <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> dept_name <span class="kw">FROM</span> (
+        <span class="kw">SELECT</span> d.dept_name <span class="kw">FROM</span> department d
+        <span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_name = d.dept_name)
+    ) <span class="kw">AS</span> empty_depts
+);</code></pre>
+      </div>
+      <div class="table-label out">Before &rarr; After Trace: <code>department</code> After Running Any Fix</div>
+      <p style="font-size:13.5px; color:#0f766e;"><strong>Marketing (5)</strong> and <strong>Sales (6)</strong> are deleted; 4 active departments (Admin, HR, IT, Finance) remain.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.5: PERFORMANCE, NOT IN VS NOT EXISTS & ANTI-PATTERNS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-perf">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 4.5</span>
+      <h2>Performance, <code>NOT IN</code> vs. <code>NOT EXISTS</code> &amp; Subquery Anti-Patterns</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Pattern</th><th>NULL-Safe?</th><th>Duplicate Risk?</th><th>MySQL 8.4 Optimizer Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>IN (subquery)</code></td><td class="ok-cell">Yes</td><td class="ok-cell">No</td><td>Auto-converted to Semi-Join / Materialized Hash</td></tr>
+          <tr><td><code>EXISTS (subquery)</code></td><td class="ok-cell">Yes</td><td class="ok-cell">No</td><td>Short-circuits on 1st match; Semi-Join optimized</td></tr>
+          <tr><td><code>INNER JOIN</code></td><td class="ok-cell">Yes</td><td class="null-cell">YES (1:N multiplies rows!)</td><td>Fastest when you need columns from both tables</td></tr>
+          <tr><td><code>NOT IN (subquery)</code></td><td class="null-cell">NO! (1 NULL = 0 rows)</td><td class="ok-cell">No</td><td>Cannot use anti-join cleanly if column is nullable</td></tr>
+          <tr><td><code>NOT EXISTS</code></td><td class="ok-cell">100% Safe</td><td class="ok-cell">No</td><td>MySQL 8.4 Anti-Join optimized; industry standard</td></tr>
+          <tr><td><code>LEFT JOIN ... IS NULL</code></td><td class="ok-cell">100% Safe</td><td class="ok-cell">No</td><td>Excellent anti-join alternative</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 — Live Proof of NOT IN + NULL Wipeout on project_assignments</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ❌ Returns 0 ROWS because project_assignments contains ('P3', NULL)!</span>
+<span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  emp_id <span class="kw">NOT IN</span> (<span class="kw">SELECT</span> emp_id <span class="kw">FROM</span> project_assignments);
+
+<span class="cmt">-- ✅ Returns all 10 unassigned employees cleanly!</span>
+<span class="kw">SELECT</span> e.emp_id, e.emp_name <span class="kw">FROM</span> employee e
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> project_assignments p <span class="kw">WHERE</span> p.emp_id = e.emp_id);</code></pre>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>When Subqueries Shine</h5>
+        <ul>
+          <li>Existence checks (<code>EXISTS</code> / <code>NOT EXISTS</code>) without multiplying outer rows.</li>
+          <li>Comparing against scalar aggregates (<code>salary &gt; (SELECT AVG...)</code>).</li>
+          <li>Idempotent DML loads (<code>INSERT ... WHERE NOT EXISTS</code>).</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>When to Prefer JOINs or CTEs (Ch 5)</h5>
+        <ul>
+          <li>When you need to display columns from both tables (use <code>JOIN</code>).</li>
+          <li>When the same subquery is copy-pasted twice (use <code>WITH</code> CTE).</li>
+          <li>When comparing every row to a partition aggregate (use Window <code>OVER()</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4.6: CHAPTER 04 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 4.6</span>
+      <h2>Chapter 04 Practice &mdash; 6 Exam &amp; Interview Q&amp;A (All Runnable on Section 4.0 Tables)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q4.1 -->
+      <div class="q-card" id="q4-1">
+        <div class="q-header"><span class="q-num">Q4.1</span><span class="q-title">Multi-Column Tuple <code>IN</code> vs. Separate <code>IN</code> Clauses Bug</span></div>
+        <p>Why does <code>WHERE dept_name IN (SELECT dept_name ...) AND salary IN (SELECT MAX(salary) ...)</code> return <strong>wrong extra rows</strong> on <code>employee</code> compared to Tuple <code>WHERE (dept_name, salary) IN (...)</code>?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Splitting into two separate <code>IN</code> lists breaks the pairing between a department and its own maximum salary! The salary list becomes <code>(4000, 6500, 7000, 10000)</code>—so IT employees <code>Akbar (4000)</code>, <code>Sanjay (6500)</code>, and <code>Vasudha (7000)</code> falsely match because their salaries happen to equal Admin's, Finance's, and HR's maximums!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Paired Multi-Column Tuple IN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span> (dept_name, salary) <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> dept_name, <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_name
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Comparison Trace</span>
+              <p>Tuple <code>IN</code> returns the exact <strong>5</strong> department top earners; separate <code>IN</code> clauses wrongly return <strong>8</strong> rows (leaking Akbar, Sanjay, and Vasudha).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming two independent <code>IN</code> predicates stay row-aligned—they never do; they evaluate independently.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Whenever two columns must match <em>as a pair</em>, use tuple syntax <code>(col1, col2) IN (...)</code> or a <code>JOIN</code> on both columns.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q4.2 -->
+      <div class="q-card" id="q4-2">
+        <div class="q-header"><span class="q-num">Q4.2</span><span class="q-title">2nd Highest Salary &amp; MySQL Error 1235 (<code>LIMIT</code> Inside <code>IN</code> Subquery)</span></div>
+        <p>Why does <code>WHERE salary IN (SELECT DISTINCT salary FROM employee ORDER BY salary DESC LIMIT 2)</code> crash in MySQL 8.4 (Error 1235), and how do you fix it?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL 8.4 explicitly forbids <code>LIMIT</code> directly inside an <code>IN / ALL / ANY / SOME</code> subquery (throwing <strong>Error 1235: This version of MySQL doesn't yet support 'LIMIT &amp; IN/ALL/ANY/SOME subquery'</strong>). Wrapping the <code>LIMIT</code> query inside a derived table (or joining it) bypasses the restriction cleanly.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solutions</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Derived Table Wrapper &amp; Portable 2nd Highest Salary</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Fix A: Wrap LIMIT subquery in a derived table (Top 2 distinct salaries -> 10000, 8000)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  salary <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> salary <span class="kw">FROM</span> (<span class="kw">SELECT DISTINCT</span> salary <span class="kw">FROM</span> employee <span class="kw">ORDER BY</span> salary <span class="kw">DESC LIMIT</span> <span class="num">2</span>) <span class="kw">AS</span> top2
+);
+
+<span class="cmt">-- Fix B: 2nd Highest Salary via Portable Scalar Subquery (-> 8000)</span>
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">AS</span> second_highest_salary
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  salary &lt; (<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Fix A returns <strong>111 Melinda (8000)</strong> and <strong>112 Komal (10000)</strong>. Fix B returns <strong><code>8000</code></strong>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>LIMIT</code> directly inside <code>IN (...)</code> without a derived table wrapper.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>For Top-N filtering in MySQL, prefer <code>JOIN (SELECT ... LIMIT N)</code> or Window <code>DENSE_RANK()</code> (Chapter 6).</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q4.3 -->
+      <div class="q-card" id="q4-3">
+        <div class="q-header"><span class="q-num">Q4.3</span><span class="q-title">Fixing MySQL Error 1093 on a Self-Referencing <code>UPDATE</code></span></div>
+        <p>Give a 500 bonus to all employees in <code>employee</code> who earn below the overall company average salary—without triggering MySQL Error 1093.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>UPDATE employee SET salary = salary + 500 WHERE salary &lt; (SELECT AVG(salary) FROM employee);</code> crashes with <strong>Error 1093</strong> because it reads from <code>employee</code> inside a direct subquery while updating <code>employee</code>. Wrapping the scalar average in a derived table (or joining it) materializes <code>5666.67</code> first.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Error 1093-Safe Self-Referencing UPDATE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">UPDATE</span> employee e
+<span class="kw">JOIN</span>  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal <span class="kw">FROM</span> employee) <span class="kw">AS</span> tmp
+<span class="kw">SET</span>    e.salary = e.salary + <span class="num">500</span>
+<span class="kw">WHERE</span>  e.salary &lt; tmp.avg_sal;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Updates the 6 employees earning below <code>5666.67</code> (101, 102, 103, 105, 106, 108) cleanly with 0 errors.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Forgetting the derived-table alias (<code>AS tmp</code>), which causes Error 1248.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>In MySQL 8.4, <code>UPDATE tbl JOIN (SELECT ... FROM tbl) AS tmp</code> is the cleanest, fastest way to avoid Error 1093.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q4.4 -->
+      <div class="q-card" id="q4-4">
+        <div class="q-header"><span class="q-num">Q4.4</span><span class="q-title"><code>NOT IN</code> Returning 0 Rows on <code>project_assignments</code> (NULL 3VL Proof)</span></div>
+        <p>Find all employees not assigned to any project in <code>project_assignments</code>, and prove why <code>NOT IN</code> fails.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>project_assignments</code> contains <code>('P3', NULL)</code>. <code>emp_id NOT IN (101, 103, NULL)</code> expands to <code>emp_id &lt;&gt; 101 AND emp_id &lt;&gt; 103 AND emp_id &lt;&gt; NULL</code>. Since <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, <code>WHERE</code> drops every row!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — NULL-Safe NOT EXISTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> e.emp_id, e.emp_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> project_assignments p <span class="kw">WHERE</span> p.emp_id = e.emp_id
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Returns all <strong>10 unassigned employees</strong> (102, 104, 105, 106, 107, 108, 109, 110, 111, 112).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>NOT IN</code> on any nullable foreign key column without <code>WHERE col IS NOT NULL</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always default to <code>NOT EXISTS</code> for anti-joins in production SQL.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q4.5 -->
+      <div class="q-card" id="q4-5">
+        <div class="q-header"><span class="q-num">Q4.5</span><span class="q-title">Transaction-Level Average (<code>1605.00</code>) vs. Store-Level Average (<code>4012.50</code>)</span></div>
+        <p>Write a <code>HAVING</code> query on <code>sales</code> that correctly finds stores beating the <strong>average store revenue</strong> (<code>4012.50</code>) rather than the average transaction price (<code>1605.00</code>).</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Comparing a store's <code>SUM(price)</code> against <code>AVG(price)</code> compares apples (store totals) to oranges (single line-item prices = <code>1605.00</code>). You must aggregate per store inside the subquery first, then take <code>AVG()</code> of those store totals (<code>4012.50</code>).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Correct Per-Store Average in HAVING</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> store_name, <span class="fn">SUM</span>(price) <span class="kw">AS</span> total_sales
+<span class="kw">FROM</span>   sales
+<span class="kw">GROUP BY</span> store_name
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(price) &gt; (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(s_total)
+    <span class="kw">FROM</span>  (<span class="kw">SELECT</span> <span class="fn">SUM</span>(price) <span class="kw">AS</span> s_total <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> store_name) <span class="kw">AS</span> t
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Returns <strong>Apple Store 1 (7500)</strong> and <strong>Apple Store 3 (5400)</strong>; correctly excludes Apple Store 2 (2250) and Apple Store 4 (900).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>HAVING SUM(price) &gt; (SELECT AVG(price) FROM sales)</code> wrongly returns Store 2 (<code>2250 &gt; 1605</code>)!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always verify that both sides of a <code>HAVING</code> comparison operate at the exact same grain (store-level vs. store-level).</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q4.6 -->
+      <div class="q-card" id="q4-6">
+        <div class="q-header"><span class="q-num">Q4.6</span><span class="q-title"><code>ANY</code> vs. <code>ALL</code> Quantifiers &amp; The Empty-Subquery Edge Case</span></div>
+        <p>On <code>employee</code>, compare employees earning <code>&gt; ANY</code> HR salary vs. <code>&gt; ALL</code> HR salaries. Also explain what <code>salary &gt; ALL (SELECT salary FROM employee WHERE dept_name = 'Marketing')</code> returns!</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>HR salaries are <code>{3000, 3000, 7000}</code>. <code>&gt; ANY</code> means <code>&gt; 3000</code> (10 employees); <code>&gt; ALL</code> means <code>&gt; 7000</code> (2 employees: Melinda 8000, Komal 10000). For an <strong>empty</strong> subquery (Marketing has 0 rows), <code>&gt; ALL (empty)</code> is vacuously <strong><code>TRUE</code></strong> (returns all 12 employees!), whereas <code>&gt; ANY (empty)</code> is <strong><code>FALSE</code></strong> (returns 0 rows).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Queries</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Testing ANY, ALL &amp; Empty-Set Behavior</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> emp_id, emp_name, salary <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  salary &gt; <span class="kw">ANY</span> (<span class="kw">SELECT</span> salary <span class="kw">FROM</span> employee <span class="kw">WHERE</span> dept_name = <span class="str">'HR'</span>); <span class="cmt">-- 10 rows (&gt; 3000)</span>
+
+<span class="kw">SELECT</span> emp_id, emp_name, salary <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  salary &gt; <span class="kw">ALL</span> (<span class="kw">SELECT</span> salary <span class="kw">FROM</span> employee <span class="kw">WHERE</span> dept_name = <span class="str">'HR'</span>); <span class="cmt">-- 2 rows (&gt; 7000)</span></code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>&gt; ANY</code> = 10 rows; <code>&gt; ALL</code> = 2 rows (111 Melinda, 112 Komal); <code>&gt; ALL (Marketing)</code> = all 12 rows.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming <code>&gt; ALL (empty set)</code> returns 0 rows—in mathematical logic and SQL, universal quantification over an empty set is always <code>TRUE</code>!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p><code>&gt; ANY</code> = <code>&gt; MIN</code>; <code>&gt; ALL</code> = <code>&gt; MAX</code>; and always guard <code>&gt; ALL</code> if the inner set can be empty.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 07: Data Pivoting (Rows ↔ Columns) &amp; WITH ROLLUP Reporting — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 07 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">MySQL 8.4 LTS Mastery</span>
+    <h2>Chapter 07</h2>
+    <p>Pivoting &amp; WITH ROLLUP</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter pivots, rollup, Q&amp;A..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-7-0">7.0 Runnable Lab Setup Script</a>
+  <a href="#sec-7-0-preview" class="sub">&#8627; 4 Core Table Previews</a>
+
+  <div class="nav-group-label">Rows to Columns</div>
+  <a href="#sec-7-1">7.1 Spread &amp; Squash Model</a>
+  <a href="#sec-7-2">7.2 The 4 Pivot Patterns</a>
+  <a href="#p-sum" class="sub">&#8627; 1. Numerical SUM() Pivot</a>
+  <a href="#p-count" class="sub">&#8627; 2. COUNT() vs SUM() Trap</a>
+  <a href="#p-eav" class="sub">&#8627; 3. Text/EAV MAX() Pivot</a>
+  <a href="#p-rn" class="sub">&#8627; 4. No-Key ROW_NUMBER()</a>
+  <a href="#sec-7-3">7.3 UNPIVOT &amp; Cross-Platform</a>
+  <a href="#p-dyn" class="sub">&#8627; Dynamic Pivot Reality</a>
+
+  <div class="nav-group-label">Hierarchical Subtotals</div>
+  <a href="#sec-7-4">7.4 WITH ROLLUP &amp; GROUPING()</a>
+  <a href="#r-null" class="sub">&#8627; Real NULL vs Rollup NULL</a>
+  <a href="#sec-7-5">7.5 5 Common Mistakes</a>
+
+  <div class="nav-group-label">Exam &amp; Interview</div>
+  <a href="#sec-7-6">7.6 Chapter 07 Practice Q&amp;A</a>
+  <a href="#q7-1" class="sub">&#8627; Q7.1 – Q7.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Professor's Visual Reference Textbook &bull; MySQL 8.4 LTS</span>
+    <h1>Chapter 07: Data Pivoting (Rows &harr; Columns) &amp; <code>WITH ROLLUP</code> Reporting</h1>
+    <p class="subtitle">
+      Eliminate multi-platform tutorial confusion by mastering the single universal SQL pivoting technique—<strong>Conditional Aggregation (<code>CASE WHEN</code> + <code>GROUP BY</code>)</strong>—alongside <code>UNION ALL</code> unpivoting and hierarchical subtotal reporting with <strong><code>GROUP BY ... WITH ROLLUP</code></strong> and <strong><code>GROUPING()</code></strong> in MySQL 8.4 LTS.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">7 Sections</span>
+      <span class="hero-pill">3 Custom SVG Diagrams</span>
+      <span class="hero-pill">7 Runnable Lab Tables</span>
+      <span class="hero-pill">4 Pivot Patterns + UNPIVOT</span>
+      <span class="hero-pill">WITH ROLLUP + GROUPING()</span>
+      <span class="hero-pill">6 Solved 5-Part Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.0: RUNNABLE LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-0">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 7.0</span>
+      <h2>Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch07</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; All 6 Practice Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It initializes all 7 tables—including multi-year rows in <code>monthly_sales</code>, real <code>NULL</code>s in <code>regional_revenue</code>, and Rohan's missing CS mark in <code>student_marks</code>—so you can test every query and edge case manually.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 07 Lab Setup (7 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 07 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch07;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch07;
+<span class="kw">USE</span> mysql_mastery_ch07;
+
+<span class="cmt">-- 1. MONTHLY_SALES (Includes 2026 &amp; 2025 rows to demonstrate Multi-Year Collision!)</span>
+<span class="kw">CREATE TABLE</span> monthly_sales (
+    id        <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    store     <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    sale_year <span class="kw">INT NOT NULL</span>,
+    month     <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    amount    <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> monthly_sales (store, sale_year, month, amount) <span class="kw">VALUES</span>
+(<span class="str">'Store A'</span>, <span class="num">2026</span>, <span class="str">'Jan'</span>, <span class="num">100</span>),
+(<span class="str">'Store A'</span>, <span class="num">2026</span>, <span class="str">'Jan'</span>,  <span class="num">50</span>),
+(<span class="str">'Store A'</span>, <span class="num">2026</span>, <span class="str">'Feb'</span>, <span class="num">200</span>),
+(<span class="str">'Store B'</span>, <span class="num">2026</span>, <span class="str">'Jan'</span>, <span class="num">150</span>),
+(<span class="str">'Store B'</span>, <span class="num">2026</span>, <span class="str">'Mar'</span>, <span class="num">300</span>),
+(<span class="str">'Store A'</span>, <span class="num">2025</span>, <span class="str">'Jan'</span>, <span class="num">400</span>),
+(<span class="str">'Store B'</span>, <span class="num">2025</span>, <span class="str">'Jan'</span>, <span class="num">250</span>);
+
+<span class="cmt">-- 2. ORDER_LOGS (Status Counting &amp; COUNT(... ELSE 0) Trap)</span>
+<span class="kw">CREATE TABLE</span> order_logs (
+    order_id    <span class="kw">INT PRIMARY KEY</span>,
+    order_month <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    status      <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> order_logs <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'Jan'</span>, <span class="str">'Delivered'</span>), (<span class="num">102</span>, <span class="str">'Jan'</span>, <span class="str">'Cancelled'</span>), (<span class="num">103</span>, <span class="str">'Jan'</span>, <span class="str">'Delivered'</span>),
+(<span class="num">104</span>, <span class="str">'Feb'</span>, <span class="str">'Delivered'</span>), (<span class="num">105</span>, <span class="str">'Feb'</span>, <span class="str">'Pending'</span>),   (<span class="num">106</span>, <span class="str">'Feb'</span>, <span class="str">'Cancelled'</span>);
+
+<span class="cmt">-- 3. EMP_ATTRIBUTES (Key-Value / EAV Text Pivoting with MAX)</span>
+<span class="kw">CREATE TABLE</span> emp_attributes (
+    emp_id     <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    attr_name  <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    attr_value <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> emp_attributes <span class="kw">VALUES</span>
+(<span class="str">'E1'</span>, <span class="str">'Email'</span>, <span class="str">'rahul@mail.com'</span>), (<span class="str">'E1'</span>, <span class="str">'City'</span>, <span class="str">'Kolkata'</span>), (<span class="str">'E1'</span>, <span class="str">'Phone'</span>, <span class="str">'9876543210'</span>),
+(<span class="str">'E2'</span>, <span class="str">'Email'</span>, <span class="str">'manoj@mail.com'</span>), (<span class="str">'E2'</span>, <span class="str">'City'</span>, <span class="str">'Bengaluru'</span>);
+
+<span class="cmt">-- 4. DEPT_STAFF (Pivoting Without a Grouping Key via ROW_NUMBER)</span>
+<span class="kw">CREATE TABLE</span> dept_staff (
+    emp_name <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    dept     <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> dept_staff <span class="kw">VALUES</span>
+(<span class="str">'Rahul'</span>, <span class="str">'IT'</span>), (<span class="str">'Manoj'</span>, <span class="str">'IT'</span>), (<span class="str">'Ali'</span>, <span class="str">'IT'</span>), (<span class="str">'James'</span>, <span class="str">'HR'</span>), (<span class="str">'Michael'</span>, <span class="str">'HR'</span>);
+
+<span class="cmt">-- 5. SALES_PIVOT (Wide Table for UNPIVOT via UNION ALL)</span>
+<span class="kw">CREATE TABLE</span> sales_pivot (
+    store     <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">PRIMARY KEY</span>,
+    jan_sales <span class="kw">INT NOT NULL</span>,
+    feb_sales <span class="kw">INT NOT NULL</span>,
+    mar_sales <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> sales_pivot <span class="kw">VALUES</span>
+(<span class="str">'Store A'</span>, <span class="num">150</span>, <span class="num">200</span>,   <span class="num">0</span>),
+(<span class="str">'Store B'</span>, <span class="num">150</span>,   <span class="num">0</span>, <span class="num">300</span>);
+
+<span class="cmt">-- 6. REGIONAL_REVENUE (Contains REAL NULLs to prove GROUPING() disambiguation!)</span>
+<span class="kw">CREATE TABLE</span> regional_revenue (
+    id      <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    region  <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NULL</span>,
+    dept    <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NULL</span>,
+    revenue <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> regional_revenue (region, dept, revenue) <span class="kw">VALUES</span>
+(<span class="str">'East'</span>, <span class="str">'IT'</span>, <span class="num">500</span>),
+(<span class="str">'East'</span>, <span class="str">'HR'</span>, <span class="num">300</span>),
+(<span class="str">'East'</span>, <span class="kw">NULL</span>, <span class="num">100</span>),  <span class="cmt">-- Real NULL dept (unassigned East revenue!)</span>
+(<span class="str">'West'</span>, <span class="str">'IT'</span>, <span class="num">400</span>),
+(<span class="str">'West'</span>, <span class="str">'HR'</span>, <span class="num">200</span>),
+(<span class="kw">NULL</span>,   <span class="str">'IT'</span>, <span class="num">150</span>);  <span class="cmt">-- Real NULL region (unassigned IT revenue!)</span>
+
+<span class="cmt">-- 7. STUDENT_MARKS (Report Card Pivot + NULL Mark Handling)</span>
+<span class="kw">CREATE TABLE</span> student_marks (
+    student_name <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    subject      <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    marks        <span class="kw">INT NULL</span>
+);
+<span class="kw">INSERT INTO</span> student_marks <span class="kw">VALUES</span>
+(<span class="str">'Aarav'</span>, <span class="str">'Math'</span>, <span class="num">90</span>), (<span class="str">'Aarav'</span>, <span class="str">'Physics'</span>, <span class="num">85</span>), (<span class="str">'Aarav'</span>, <span class="str">'CS'</span>, <span class="num">95</span>),
+(<span class="str">'Diya'</span>,  <span class="str">'Math'</span>, <span class="num">80</span>), (<span class="str">'Diya'</span>,  <span class="str">'Physics'</span>, <span class="num">88</span>), (<span class="str">'Diya'</span>,  <span class="str">'CS'</span>, <span class="num">92</span>),
+(<span class="str">'Rohan'</span>, <span class="str">'Math'</span>, <span class="num">70</span>), (<span class="str">'Rohan'</span>, <span class="str">'Physics'</span>, <span class="num">75</span>), (<span class="str">'Rohan'</span>, <span class="str">'CS'</span>, <span class="kw">NULL</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-7-0-preview">Visual Preview of 4 Core Lab Datasets</h3>
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">1. monthly_sales (2026 Subset — 5 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>store</th><th>sale_year</th><th>month</th><th>amount</th></tr></thead>
+            <tbody>
+              <tr><td>Store A</td><td>2026</td><td>Jan</td><td>100</td></tr>
+              <tr><td>Store A</td><td>2026</td><td>Jan</td><td>50</td></tr>
+              <tr><td>Store A</td><td>2026</td><td>Feb</td><td>200</td></tr>
+              <tr><td>Store B</td><td>2026</td><td>Jan</td><td>150</td></tr>
+              <tr><td>Store B</td><td>2026</td><td>Mar</td><td>300</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. order_logs (6 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>order_id</th><th>order_month</th><th>status</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Jan</td><td>Delivered</td></tr>
+              <tr><td>102</td><td>Jan</td><td>Cancelled</td></tr>
+              <tr><td>103</td><td>Jan</td><td>Delivered</td></tr>
+              <tr><td>104</td><td>Feb</td><td>Delivered</td></tr>
+              <tr><td>105</td><td>Feb</td><td>Pending</td></tr>
+              <tr><td>106</td><td>Feb</td><td>Cancelled</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">3. emp_attributes (5 Rows — EAV)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>emp_id</th><th>attr_name</th><th>attr_value</th></tr></thead>
+            <tbody>
+              <tr><td>E1</td><td>Email</td><td>rahul@mail.com</td></tr>
+              <tr><td>E1</td><td>City</td><td>Kolkata</td></tr>
+              <tr><td>E1</td><td>Phone</td><td>9876543210</td></tr>
+              <tr><td>E2</td><td>Email</td><td>manoj@mail.com</td></tr>
+              <tr><td>E2</td><td>City</td><td>Bengaluru</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">4. regional_revenue (6 Rows — Real NULLs!)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>region</th><th>dept</th><th>revenue</th></tr></thead>
+            <tbody>
+              <tr><td>East</td><td>IT</td><td>500</td></tr>
+              <tr><td>East</td><td>HR</td><td>300</td></tr>
+              <tr><td>East</td><td class="null-cell">NULL</td><td class="hl-cell">100</td></tr>
+              <tr><td>West</td><td>IT</td><td>400</td></tr>
+              <tr><td>West</td><td>HR</td><td>200</td></tr>
+              <tr><td class="null-cell">NULL</td><td>IT</td><td class="hl-cell">150</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.1: THE UNIVERSAL PIVOT MENTAL MODEL ("SPREAD & SQUASH") -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 7.1</span>
+      <h2>The Universal Pivot Mental Model (&ldquo;Spread &amp; Squash&rdquo;)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Why Multi-Platform Tutorials Confuse Learners</span>
+      PostgreSQL has <code>crosstab()</code> (requiring the <code>tablefunc</code> extension) and <code>FILTER (WHERE ...)</code>; SQL Server and Oracle have proprietary <code>PIVOT</code> operators; and <strong>MySQL 8.4 LTS has no <code>PIVOT</code> keyword at all</strong>. Instead of memorizing 4 incompatible dialects, master the <strong>single universal ANSI SQL pattern</strong>: <strong>Conditional Aggregation (<code>CASE WHEN</code> + <code>GROUP BY</code>)</strong>. It runs identically in MySQL, PostgreSQL, Oracle, SQL Server, and SQLite with zero extensions.
+    </div>
+
+    <!-- CUSTOM INLINE SVG #1: SPREAD & SQUASH 2-STAGE PIPELINE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 210" width="880" height="210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2-Stage Spread and Squash Pivoting Pipeline">
+        <defs>
+          <marker id="pv-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="pv-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">The 2-Stage &ldquo;Spread &amp; Squash&rdquo; Pivoting Pipeline (<code>monthly_sales</code>, 2026)</text>
+
+        <!-- Box 1: Long Input Table -->
+        <rect x="12" y="34" width="215" height="162" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="12" y="34" width="215" height="24" rx="7" fill="#1d4ed8"/>
+        <text x="119" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">1. Long Table (5 Rows)</text>
+        <text x="119" y="76" text-anchor="middle" font-size="10" fill="#0f172a">Store A | Jan | 100</text>
+        <text x="119" y="96" text-anchor="middle" font-size="10" fill="#0f172a">Store A | Jan | 50</text>
+        <text x="119" y="116" text-anchor="middle" font-size="10" fill="#0f172a">Store A | Feb | 200</text>
+        <text x="119" y="136" text-anchor="middle" font-size="10" fill="#0f172a">Store B | Jan | 150</text>
+        <text x="119" y="156" text-anchor="middle" font-size="10" fill="#0f172a">Store B | Mar | 300</text>
+        <text x="119" y="182" text-anchor="middle" font-size="9" font-style="italic" fill="#1e3a8a">Normalized vertical rows</text>
+
+        <!-- Arrow 1 -->
+        <line x1="227" y1="115" x2="294" y2="115" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#pv-b)"/>
+        <text x="260" y="96" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">Stage 1:</text>
+        <text x="260" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">SPREAD</text>
+        <text x="260" y="130" text-anchor="middle" font-size="8.8" fill="#475569">CASE WHEN</text>
+
+        <!-- Box 2: Spread Grid -->
+        <rect x="298" y="34" width="256" height="162" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <rect x="298" y="34" width="256" height="24" rx="7" fill="#d97706"/>
+        <text x="426" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">2. Intermediate Buckets (5 Rows)</text>
+        <text x="426" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Store | Jan | Feb | Mar</text>
+        <text x="426" y="94" text-anchor="middle" font-size="10" fill="#0f172a">A | 100 | 0 | 0</text>
+        <text x="426" y="114" text-anchor="middle" font-size="10" fill="#0f172a">A | 50 | 0 | 0</text>
+        <text x="426" y="134" text-anchor="middle" font-size="10" fill="#0f172a">A | 0 | 200 | 0</text>
+        <text x="426" y="154" text-anchor="middle" font-size="10" fill="#0f172a">B | 150 | 0 | 0</text>
+        <text x="426" y="174" text-anchor="middle" font-size="10" fill="#0f172a">B | 0 | 0 | 300</text>
+
+        <!-- Arrow 2 -->
+        <line x1="554" y1="115" x2="621" y2="115" stroke="#0d9488" stroke-width="2.2" marker-end="url(#pv-t)"/>
+        <text x="587" y="96" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f766e">Stage 2:</text>
+        <text x="587" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f766e">SQUASH</text>
+        <text x="587" y="130" text-anchor="middle" font-size="8.8" fill="#475569">GROUP BY+SUM</text>
+
+        <!-- Box 3: Wide Output -->
+        <rect x="625" y="54" width="243" height="122" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <rect x="625" y="54" width="243" height="24" rx="7" fill="#0d9488"/>
+        <text x="746" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">3. Wide Output (2 Rows)</text>
+        <text x="746" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Store | Jan | Feb | Mar | Total</text>
+        <text x="746" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Store A | 150 | 200 | 0 | 350</text>
+        <text x="746" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Store B | 150 | 0 | 300 | 450</text>
+      </svg>
+      <div class="diagram-caption">Diagram 7.1: Conditional aggregation spreads categories into columns with CASE WHEN, then squashes rows per entity with GROUP BY.</div>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>Static SQL Conditional Aggregation</h5>
+        <ul>
+          <li><strong>100% Portable:</strong> Works identically across MySQL, PostgreSQL, Oracle, SQL Server, and SQLite.</li>
+          <li><strong>Single Table Scan:</strong> Computes all pivoted columns and grand totals in one pass.</li>
+          <li><strong>Ideal For:</strong> Fixed categories (Months Jan–Dec, Order Statuses, Q1–Q4, known attributes).</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>BI / Application-Layer Pivoting</h5>
+        <ul>
+          <li><strong>Handles Unknown Columns:</strong> Automatically creates columns when new products/tags appear dynamically.</li>
+          <li><strong>Cleaner SQL Maintenance:</strong> Keep database queries normalized/vertical and let Power BI, Tableau, Excel, or React pivot the UI grid.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.2: THE 4 UNIVERSAL MYSQL 8.4 LTS PIVOTING PATTERNS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-2">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 7.2</span>
+      <h2>The 4 Universal MySQL 8.4 LTS Pivoting Patterns</h2>
+    </div>
+
+    <!-- PATTERN 1 -->
+    <div class="subtype-card" id="p-sum">
+      <div class="subtype-header"><h4>Pattern 1: Numerical Pivoting with <code>SUM()</code> (Monthly Sales Report)</h4><span class="tag">SUM + ELSE 0</span></div>
+      <p>Convert 2026 monthly sales rows into horizontal columns (<code>jan_sales</code>, <code>feb_sales</code>, <code>mar_sales</code>) plus a <code>grand_total</code>. Including <code>ELSE 0</code> guarantees missing months show <code>0</code> instead of <code>NULL</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Pattern 1: Monthly Store Sales Pivot (2026)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> store,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Jan'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> jan_sales,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Feb'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> feb_sales,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Mar'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> mar_sales,
+       <span class="fn">SUM</span>(amount) <span class="kw">AS</span> grand_total
+<span class="kw">FROM</span>   monthly_sales
+<span class="kw">WHERE</span>  sale_year = <span class="num">2026</span>
+<span class="kw">GROUP BY</span> store
+<span class="kw">ORDER BY</span> store;</code></pre>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="table-label">Step 1: Intermediate Spread (After CASE, Before GROUP BY)</div>
+          <div class="table-scroll"><table class="cmp-tbl">
+            <thead><tr><th>store</th><th>jan</th><th>feb</th><th>mar</th><th>amt</th></tr></thead>
+            <tbody>
+              <tr><td>Store A</td><td>100</td><td>0</td><td>0</td><td>100</td></tr>
+              <tr><td>Store A</td><td>50</td><td>0</td><td>0</td><td>50</td></tr>
+              <tr><td>Store A</td><td>0</td><td>200</td><td>0</td><td>200</td></tr>
+              <tr><td>Store B</td><td>150</td><td>0</td><td>0</td><td>150</td></tr>
+              <tr><td>Store B</td><td>0</td><td>0</td><td>300</td><td>300</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <div class="table-label out">Step 2: Final Squashed Output (2 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>store</th><th>jan_sales</th><th>feb_sales</th><th>mar_sales</th><th>grand_total</th></tr></thead>
+            <tbody>
+              <tr><td>Store A</td><td class="ok-cell">150</td><td>200</td><td>0</td><td class="hl-cell">350</td></tr>
+              <tr><td>Store B</td><td>150</td><td>0</td><td class="ok-cell">300</td><td class="hl-cell">450</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATTERN 2 -->
+    <div class="subtype-card" id="p-count">
+      <div class="subtype-header"><h4>Pattern 2: Status Counting with <code>COUNT()</code> vs. <code>SUM()</code> (Order Status Dashboard)</h4><span class="tag rose">Deadly COUNT Trap</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Pattern 2: Two Valid Ways to Pivot Counts on order_logs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> order_month,
+       <span class="cmt">-- Way A: COUNT ignores NULLs (MUST omit ELSE 0!)</span>
+       <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Delivered'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>) <span class="kw">AS</span> delivered_cnt,
+       <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Pending'</span>   <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>) <span class="kw">AS</span> pending_cnt,
+       <span class="cmt">-- Way B: SUM with 1 and 0 (clean &amp; readable)</span>
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Cancelled'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> cancelled_cnt,
+       <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_orders
+<span class="kw">FROM</span>   order_logs
+<span class="kw">GROUP BY</span> order_month
+<span class="kw">ORDER BY</span> order_month;</code></pre>
+      </div>
+      <div class="box danger">
+        <span class="box-title">#1 Interview Trap: Never Write <code>COUNT(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END)</code>!</span>
+        <code>COUNT()</code> counts <strong>every non-NULL value</strong>—and <code>0</code> is NOT <code>NULL</code>! For <code>Jan</code> (which has 0 Pending orders), <code>ELSE 0</code> produces <code>[0, 0, 0]</code>, so <code>COUNT()</code> wrongly returns <strong><code>3</code></strong> instead of <strong><code>0</code></strong>!
+      </div>
+      <div class="table-label out">Output Comparison: Correct vs. Buggy <code>COUNT(... ELSE 0)</code></div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>order_month</th><th>delivered_cnt</th><th>pending_cnt (Correct)</th><th>Buggy <code>COUNT(... ELSE 0)</code></th><th>cancelled_cnt</th><th>total_orders</th></tr></thead>
+        <tbody>
+          <tr><td>Feb</td><td>1</td><td class="ok-cell">1</td><td class="null-cell">3 (WRONG!)</td><td>1</td><td>3</td></tr>
+          <tr><td>Jan</td><td>2</td><td class="ok-cell">0</td><td class="null-cell">3 (WRONG!)</td><td>1</td><td>3</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- PATTERN 3 -->
+    <div class="subtype-card" id="p-eav">
+      <div class="subtype-header"><h4>Pattern 3: Text &amp; Key-Value (EAV) Pivoting with <code>MAX()</code> / <code>MIN()</code></h4><span class="tag teal">Strings &amp; Profiles</span></div>
+      <p>You cannot <code>SUM()</code> text strings. Wrapping <code>CASE WHEN attr_name = 'City' THEN attr_value END</code> inside <code>MAX()</code> (or <code>MIN()</code>) ignores <code>NULL</code>s—collapsing <code>(NULL, 'Kolkata', NULL)</code> cleanly into <code>'Kolkata'</code> while leaving missing attributes (<code>E2</code>'s Phone) as <code>NULL</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Pattern 3: Employee EAV Profile Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> emp_id,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> attr_name = <span class="str">'Email'</span> <span class="kw">THEN</span> attr_value <span class="kw">END</span>) <span class="kw">AS</span> email,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> attr_name = <span class="str">'City'</span>  <span class="kw">THEN</span> attr_value <span class="kw">END</span>) <span class="kw">AS</span> city,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> attr_name = <span class="str">'Phone'</span> <span class="kw">THEN</span> attr_value <span class="kw">END</span>) <span class="kw">AS</span> phone
+<span class="kw">FROM</span>   emp_attributes
+<span class="kw">GROUP BY</span> emp_id
+<span class="kw">ORDER BY</span> emp_id;</code></pre>
+      </div>
+      <div class="table-label out">Exact Output (2 Profile Rows)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>email</th><th>city</th><th>phone</th></tr></thead>
+        <tbody>
+          <tr><td>E1</td><td>rahul@mail.com</td><td>Kolkata</td><td>9876543210</td></tr>
+          <tr><td>E2</td><td>manoj@mail.com</td><td>Bengaluru</td><td class="null-cell">NULL</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- PATTERN 4 -->
+    <div class="subtype-card" id="p-rn">
+      <div class="subtype-header"><h4>Pattern 4: Classic Interview Twist &mdash; Pivoting Without a Grouping Key (<code>ROW_NUMBER()</code> + <code>CASE</code>)</h4><span class="tag purple">Artificial Grouping Key</span></div>
+      <p>On <code>dept_staff</code>, there is <strong>no common ID</strong> linking IT employees to HR employees. Running <code>MAX(CASE ...)</code> without <code>GROUP BY</code> collapses the whole table into 1 row and loses 3 employees! <strong>Solution:</strong> Assign an artificial row index <code>rn</code> per department with <code>ROW_NUMBER()</code>, then <code>GROUP BY rn</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Pattern 4: Side-by-Side Uneven Lists via ROW_NUMBER()</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_name, dept,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept <span class="kw">ORDER BY</span> emp_name) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span>   dept_staff
+)
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> dept = <span class="str">'IT'</span> <span class="kw">THEN</span> emp_name <span class="kw">END</span>) <span class="kw">AS</span> it_employees,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> dept = <span class="str">'HR'</span> <span class="kw">THEN</span> emp_name <span class="kw">END</span>) <span class="kw">AS</span> hr_employees
+<span class="kw">FROM</span>   ranked
+<span class="kw">GROUP BY</span> rn
+<span class="kw">ORDER BY</span> rn;</code></pre>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="table-label">Intermediate CTE: <code>ranked</code></div>
+          <div class="table-scroll"><table class="cmp-tbl">
+            <thead><tr><th>emp_name</th><th>dept</th><th>rn</th></tr></thead>
+            <tbody>
+              <tr><td>Ali</td><td>IT</td><td>1</td></tr>
+              <tr><td>Manoj</td><td>IT</td><td>2</td></tr>
+              <tr><td>Rahul</td><td>IT</td><td>3</td></tr>
+              <tr><td>James</td><td>HR</td><td>1</td></tr>
+              <tr><td>Michael</td><td>HR</td><td>2</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <div class="table-label out">Final Aligned Output (3 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>it_employees</th><th>hr_employees</th></tr></thead>
+            <tbody>
+              <tr><td>Ali</td><td>James</td></tr>
+              <tr><td>Manoj</td><td>Michael</td></tr>
+              <tr><td>Rahul</td><td class="null-cell">NULL</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.3: UNPIVOT, DYNAMIC PIVOTING & CROSS-PLATFORM DE-CONFUSION -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-3">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 7.3</span>
+      <h2>Reverse Operation (<code>UNPIVOT</code>), Dynamic Pivoting &amp; Cross-Platform De-Confusion</h2>
+    </div>
+
+    <!-- CUSTOM INLINE SVG #2: UNPIVOT FLOW -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 185" width="880" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UNPIVOT Columns Back to Rows via UNION ALL">
+        <defs>
+          <marker id="up-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="up-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a"><code>UNPIVOT</code> in MySQL 8.4 LTS: Turning Wide Columns Back Into Tall Rows via <code>UNION ALL</code></text>
+
+        <rect x="14" y="46" width="236" height="106" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="14" y="46" width="236" height="24" rx="7" fill="#1d4ed8"/>
+        <text x="132" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Wide Table: sales_pivot</text>
+        <text x="132" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">store | jan | feb | mar</text>
+        <text x="132" y="110" text-anchor="middle" font-size="10" fill="#0f172a">Store A | 150 | 200 | 0</text>
+        <text x="132" y="132" text-anchor="middle" font-size="10" fill="#0f172a">Store B | 150 | 0 | 300</text>
+
+        <line x1="250" y1="99" x2="318" y2="54" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#up-b)"/>
+        <line x1="250" y1="99" x2="318" y2="99" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#up-b)"/>
+        <line x1="250" y1="99" x2="318" y2="144" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#up-b)"/>
+
+        <rect x="322" y="36" width="218" height="34" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="431" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">SELECT store, 'Jan', jan_sales</text>
+        <rect x="322" y="82" width="218" height="34" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="431" y="103" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">SELECT store, 'Feb', feb_sales</text>
+        <rect x="322" y="128" width="218" height="34" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="431" y="149" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">SELECT store, 'Mar', mar_sales</text>
+
+        <line x1="540" y1="53" x2="626" y2="99" stroke="#0d9488" stroke-width="1.8" marker-end="url(#up-t)"/>
+        <line x1="540" y1="99" x2="626" y2="99" stroke="#0d9488" stroke-width="1.8" marker-end="url(#up-t)"/>
+        <line x1="540" y1="145" x2="626" y2="99" stroke="#0d9488" stroke-width="1.8" marker-end="url(#up-t)"/>
+        <text x="583" y="88" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f766e">UNION ALL</text>
+
+        <rect x="630" y="34" width="236" height="136" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <rect x="630" y="34" width="236" height="24" rx="7" fill="#0d9488"/>
+        <text x="748" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Normalized Tall Table</text>
+        <text x="748" y="76" text-anchor="middle" font-size="10" fill="#0f172a">Store A | Jan | 150</text>
+        <text x="748" y="96" text-anchor="middle" font-size="10" fill="#0f172a">Store A | Feb | 200</text>
+        <text x="748" y="116" text-anchor="middle" font-size="10" fill="#0f172a">Store B | Jan | 150</text>
+        <text x="748" y="136" text-anchor="middle" font-size="10" fill="#0f172a">Store B | Mar | 300</text>
+        <text x="748" y="158" text-anchor="middle" font-size="8.8" fill="#0f766e" font-style="italic">(WHERE amount &gt; 0 drops 0s)</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — UNPIVOT Columns Back to Rows Using UNION ALL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">SELECT</span> store, <span class="str">'Jan'</span> <span class="kw">AS</span> month, jan_sales <span class="kw">AS</span> amount <span class="kw">FROM</span> sales_pivot <span class="kw">WHERE</span> jan_sales &gt; <span class="num">0</span>
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> store, <span class="str">'Feb'</span> <span class="kw">AS</span> month, feb_sales <span class="kw">AS</span> amount <span class="kw">FROM</span> sales_pivot <span class="kw">WHERE</span> feb_sales &gt; <span class="num">0</span>
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> store, <span class="str">'Mar'</span> <span class="kw">AS</span> month, mar_sales <span class="kw">AS</span> amount <span class="kw">FROM</span> sales_pivot <span class="kw">WHERE</span> mar_sales &gt; <span class="num">0</span>
+<span class="kw">ORDER BY</span> store, month;</code></pre>
+    </div>
+
+    <h3>Cross-Platform De-Confusion Cheat Sheet (Same Example 1 Query)</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Database</th><th>Native Shortcut</th><th>Syntax on Example 1</th><th>1–3 YOE Interview Verdict</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MySQL 8.4 LTS</strong> <em>(Universal)</em></td><td>Conditional Aggregation</td><td><code>SUM(CASE WHEN month = 'Jan' THEN amount ELSE 0 END) AS jan</code></td><td class="ok-cell">Master 100% — works everywhere</td></tr>
+          <tr><td><strong>PostgreSQL</strong></td><td><code>FILTER (WHERE ...)</code> / <code>crosstab()</code></td><td><code>SUM(amount) FILTER (WHERE month = 'Jan') AS jan</code></td><td><code>FILTER</code> is nice; skip memorizing <code>crosstab()</code></td></tr>
+          <tr><td><strong>SQL Server</strong></td><td><code>PIVOT</code> / <code>UNPIVOT</code></td><td><code>... PIVOT (SUM(amount) FOR month IN ([Jan],[Feb],[Mar])) p</code></td><td>Know it exists; <code>CASE WHEN</code> is accepted</td></tr>
+          <tr><td><strong>Oracle</strong></td><td><code>PIVOT</code> / <code>UNPIVOT</code></td><td><code>... PIVOT (SUM(amount) FOR month IN ('Jan','Feb','Mar'))</code></td><td>Know it exists; <code>CASE WHEN</code> is accepted</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subtype-card" id="p-dyn">
+      <div class="subtype-header"><h4>Dynamic Pivoting in MySQL 8.4 LTS (When Columns Are Unknown Ahead of Time)</h4><span class="tag amber">Prepared SQL</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Compact Dynamic Pivot via GROUP_CONCAT + PREPARE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SET SESSION</span> group_concat_max_len = <span class="num">1000000</span>; <span class="cmt">-- Default 1024 truncates wide pivots!</span>
+
+<span class="kw">SELECT</span> <span class="fn">GROUP_CONCAT</span>(
+    <span class="kw">DISTINCT</span> <span class="fn">CONCAT</span>(<span class="str">'SUM(CASE WHEN month = '''</span>, month, <span class="str">''' THEN amount ELSE 0 END) AS `'</span>, month, <span class="str">'`'</span>)
+) <span class="kw">INTO</span> @pivot_cols
+<span class="kw">FROM</span> monthly_sales <span class="kw">WHERE</span> sale_year = <span class="num">2026</span>;
+
+<span class="kw">SET</span> @sql = <span class="fn">CONCAT</span>(<span class="str">'SELECT store, '</span>, @pivot_cols, <span class="str">' FROM monthly_sales WHERE sale_year = 2026 GROUP BY store'</span>);
+<span class="kw">PREPARE</span> stmt <span class="kw">FROM</span> @sql;
+<span class="kw">EXECUTE</span> stmt;
+<span class="kw">DEALLOCATE PREPARE</span> stmt;</code></pre>
+      </div>
+      <div class="box warn">
+        <span class="box-title">Production Reality Check</span>
+        Dynamic SQL strings are harder to debug, cache, and secure against SQL injection. In real production backends, teams keep SQL output vertical and let the frontend/BI layer (React, Power BI, Tableau) render dynamic columns.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.4: SUBTOTALS & GRAND TOTALS (WITH ROLLUP & GROUPING()) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 7.4</span>
+      <h2>Subtotals &amp; Grand Totals: <code>GROUP BY ... WITH ROLLUP</code> &amp; <code>GROUPING()</code></h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Right-to-Left Hierarchical Rollup</span>
+      Adding <strong><code>WITH ROLLUP</code></strong> to <code>GROUP BY region, dept</code> instructs MySQL 8.4 to walk right-to-left up the grouping hierarchy in a single pass—emitting: (1) Detail rows <code>(region, dept)</code>, (2) Per-region subtotals <code>(region, NULL)</code>, and (3) One final Grand Total <code>(NULL, NULL)</code>.
+    </div>
+
+    <!-- CUSTOM INLINE SVG #3: ROLLUP HIERARCHY TREE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 225" width="880" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WITH ROLLUP Hierarchy Tree with GROUPING flags">
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a"><code>GROUP BY region, dept WITH ROLLUP</code> Hierarchy &amp; <code>GROUPING(region), GROUPING(dept)</code> Flags</text>
+
+        <!-- Level 2: Grand Total -->
+        <rect x="290" y="32" width="300" height="40" rx="8" fill="#1e3a8a"/>
+        <text x="440" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Level 2: GRAND TOTAL = 1650</text>
+        <text x="440" y="65" text-anchor="middle" font-size="9.5" fill="#bfdbfe">(NULL, NULL) &rarr; GROUPING = (1, 1)</text>
+
+        <!-- Connectors L2 -> L1 -->
+        <line x1="360" y1="72" x2="180" y2="102" stroke="#1d4ed8" stroke-width="1.8"/>
+        <line x1="440" y1="72" x2="530" y2="102" stroke="#1d4ed8" stroke-width="1.8"/>
+        <line x1="520" y1="72" x2="770" y2="102" stroke="#1d4ed8" stroke-width="1.8"/>
+
+        <!-- Level 1: Region Subtotals -->
+        <rect x="40" y="102" width="280" height="38" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="180" y="118" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">Level 1: East Subtotal = 900</text>
+        <text x="180" y="133" text-anchor="middle" font-size="9.2" fill="#115e59">(East, NULL) &rarr; GROUPING = (0, 1)</text>
+
+        <rect x="405" y="102" width="250" height="38" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="530" y="118" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">Level 1: West Subtotal = 600</text>
+        <text x="530" y="133" text-anchor="middle" font-size="9.2" fill="#115e59">(West, NULL) &rarr; GROUPING = (0, 1)</text>
+
+        <rect x="680" y="102" width="184" height="38" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="772" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">Unassigned Reg = 150</text>
+        <text x="772" y="133" text-anchor="middle" font-size="9" fill="#b45309">(NULL, NULL) &rarr; (0, 1)!</text>
+
+        <!-- Connectors L1 -> L0 -->
+        <line x1="90" y1="140" x2="70" y2="168" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="180" y1="140" x2="180" y2="168" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="270" y1="140" x2="300" y2="168" stroke="#be123c" stroke-width="1.8"/>
+        <line x1="480" y1="140" x2="465" y2="168" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="580" y1="140" x2="590" y2="168" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="772" y1="140" x2="772" y2="168" stroke="#64748b" stroke-width="1.5"/>
+
+        <!-- Level 0: Detail Rows -->
+        <rect x="16" y="168" width="108" height="40" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="70" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">East | IT: 500</text><text x="70" y="200" text-anchor="middle" font-size="8.8" fill="#475569">GRP = (0, 0)</text>
+        <rect x="130" y="168" width="106" height="40" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="183" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">East | HR: 300</text><text x="183" y="200" text-anchor="middle" font-size="8.8" fill="#475569">GRP = (0, 0)</text>
+        <rect x="242" y="168" width="128" height="40" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/><text x="306" y="185" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be123c">East | NULL: 100</text><text x="306" y="200" text-anchor="middle" font-size="8.8" font-weight="700" fill="#be123c">Real NULL! (0, 0)</text>
+
+        <rect x="412" y="168" width="110" height="40" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="467" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">West | IT: 400</text><text x="467" y="200" text-anchor="middle" font-size="8.8" fill="#475569">GRP = (0, 0)</text>
+        <rect x="530" y="168" width="110" height="40" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="585" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">West | HR: 200</text><text x="585" y="200" text-anchor="middle" font-size="8.8" fill="#475569">GRP = (0, 0)</text>
+        <rect x="702" y="168" width="142" height="40" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/><text x="773" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">NULL | IT: 150</text><text x="773" y="200" text-anchor="middle" font-size="8.8" fill="#be123c">Real NULL! (0, 0)</text>
+      </svg>
+    </div>
+
+    <div class="subtype-card" id="r-null">
+      <div class="subtype-header"><h4>Solving the Real <code>NULL</code> vs. Rollup <code>NULL</code> Ambiguity with <code>GROUPING()</code></h4><span class="tag teal">MySQL 8.4 Native</span></div>
+      <p>Without <code>GROUPING()</code>, raw <code>WITH ROLLUP</code> prints <strong>two indistinguishable <code>(East, NULL)</code> rows</strong>: <code>100</code> (real unassigned department) and <code>900</code> (East subtotal). <code>GROUPING(col)</code> returns <strong><code>1</code></strong> when <code>NULL</code> is a generated subtotal and <strong><code>0</code></strong> when it is real data—and MySQL 8.0.12+ / 8.4 LTS lets you combine <code>WITH ROLLUP</code> with <code>ORDER BY</code> directly!</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Clean Labeled Rollup Report with GROUPING() &amp; ORDER BY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span>
+    <span class="kw">CASE WHEN</span> <span class="fn">GROUPING</span>(region) = <span class="num">1</span> <span class="kw">THEN</span> <span class="str">'GRAND TOTAL'</span>
+         <span class="kw">ELSE</span> <span class="fn">COALESCE</span>(region, <span class="str">'Unassigned Region'</span>)
+    <span class="kw">END AS</span> region_label,
+    <span class="kw">CASE WHEN</span> <span class="fn">GROUPING</span>(region) = <span class="num">1</span> <span class="kw">THEN</span> <span class="str">'ALL DEPTS'</span>
+         <span class="kw">WHEN</span> <span class="fn">GROUPING</span>(dept)   = <span class="num">1</span> <span class="kw">THEN</span> <span class="str">'REGION SUBTOTAL'</span>
+         <span class="kw">ELSE</span> <span class="fn">COALESCE</span>(dept, <span class="str">'Unassigned Dept'</span>)
+    <span class="kw">END AS</span> dept_label,
+    <span class="fn">SUM</span>(revenue) <span class="kw">AS</span> total_revenue
+<span class="kw">FROM</span>   regional_revenue
+<span class="kw">GROUP BY</span> region, dept <span class="kw">WITH ROLLUP</span>
+<span class="kw">ORDER BY</span> <span class="fn">GROUPING</span>(region), region <span class="kw">IS NULL</span>, region, <span class="fn">GROUPING</span>(dept), dept <span class="kw">IS NULL</span>, dept;</code></pre>
+      </div>
+      <div class="table-label out">Exact 10-Row Disambiguated Output Table</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>region_label</th><th>dept_label</th><th>total_revenue</th></tr></thead>
+        <tbody>
+          <tr><td>East</td><td>HR</td><td>300</td></tr>
+          <tr><td>East</td><td>IT</td><td>500</td></tr>
+          <tr><td>East</td><td class="null-cell">Unassigned Dept</td><td>100</td></tr>
+          <tr><td class="ok-cell">East</td><td class="ok-cell">REGION SUBTOTAL</td><td class="ok-cell">900</td></tr>
+          <tr><td>West</td><td>HR</td><td>200</td></tr>
+          <tr><td>West</td><td>IT</td><td>400</td></tr>
+          <tr><td class="ok-cell">West</td><td class="ok-cell">REGION SUBTOTAL</td><td class="ok-cell">600</td></tr>
+          <tr><td class="null-cell">Unassigned Region</td><td>IT</td><td>150</td></tr>
+          <tr><td class="ok-cell">Unassigned Region</td><td class="ok-cell">REGION SUBTOTAL</td><td class="ok-cell">150</td></tr>
+          <tr><td class="hl-cell">GRAND TOTAL</td><td class="hl-cell">ALL DEPTS</td><td class="hl-cell">1650</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Critical MySQL 8.4 LTS Dialect Alert: No <code>CUBE</code> or <code>GROUPING SETS</code></span>
+      MySQL 8.4 supports <code>GROUP BY ... WITH ROLLUP</code> and <code>GROUPING()</code>, <strong>NOT</strong> <code>CUBE</code> or <code>GROUPING SETS</code> (those are PostgreSQL/Oracle/SQL Server syntax). Also remember <strong>Column-Order Sensitivity</strong>: <code>GROUP BY region, dept WITH ROLLUP</code> produces <em>region</em> subtotals, NOT department subtotals! (See Q7.6 for the MySQL <code>UNION ALL</code> emulation.)
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.5: 5 COMMON MISTAKES & PRODUCTION BEST PRACTICES -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-5">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 7.5</span>
+      <h2>5 Common Mistakes &amp; Production Best Practices</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>#</th><th>Common Mistake</th><th>Why It Breaks</th><th>MySQL 8.4 Best Practice Fix</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Forgetting <code>GROUP BY</code> on a Pivot</td><td>Outputs 1 sparse row per raw record instead of 1 consolidated row per entity.</td><td>Always pair <code>SUM/MAX/COUNT(CASE ...)</code> with <code>GROUP BY entity_key</code>.</td></tr>
+          <tr><td>2</td><td>Writing <code>COUNT(CASE ... THEN 1 ELSE 0 END)</code></td><td><code>0</code> is non-NULL, so <code>COUNT()</code> counts non-matching rows too.</td><td>Omit <code>ELSE</code> inside <code>COUNT()</code>, or use <code>SUM(... THEN 1 ELSE 0 END)</code>.</td></tr>
+          <tr><td>3</td><td>Pivoting <code>month</code> Without Filtering <code>sale_year</code></td><td>Silently adds Jan 2025 + Jan 2026 together!</td><td>Always filter <code>WHERE sale_year = 2026</code> or include <code>sale_year</code> in <code>GROUP BY</code>.</td></tr>
+          <tr><td>4</td><td>Assuming <code>WITH ROLLUP</code> Equals <code>CUBE</code></td><td><code>ROLLUP(a, b)</code> skips <code>(NULL, b)</code> subtotals.</td><td>Emulate <code>CUBE</code> / <code>GROUPING SETS</code> via <code>UNION ALL</code> (Q7.6).</td></tr>
+          <tr><td>5</td><td>Using <code>IFNULL(dept, 'Subtotal')</code> on Rollup</td><td>Mislabels real <code>NULL</code> data rows as <code>'Subtotal'</code>!</td><td>Always test <code>GROUPING(dept) = 1</code> first, then <code>COALESCE()</code> for real <code>NULL</code>s.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 7.6: CHAPTER 07 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-7-6">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 7.6</span>
+      <h2>Chapter 07 Practice &mdash; 6 Exam &amp; Interview Q&amp;A (All Runnable on Section 7.0 Tables)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q7.1 -->
+      <div class="q-card" id="q7-1">
+        <div class="q-header"><span class="q-num">Q7.1</span><span class="q-title">The <code>COUNT(CASE ... ELSE 0)</code> Bug Hunt on <code>order_logs</code></span></div>
+        <p>A junior developer wrote <code>COUNT(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END)</code> on <code>order_logs</code> and got <code>3</code> for Jan instead of <code>0</code>. Explain why and write both valid MySQL 8.4 fixes.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>COUNT(expr)</code> counts every row where <code>expr IS NOT NULL</code>. Because <code>0</code> is a non-NULL integer, <code>ELSE 0</code> causes every Delivered and Cancelled row to be counted as <code>1</code>!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Both Valid Conditional Count Forms</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> order_month,
+       <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Pending'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>)            <span class="kw">AS</span> pending_via_count,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Pending'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)       <span class="kw">AS</span> pending_via_sum
+<span class="kw">FROM</span>   order_logs <span class="kw">GROUP BY</span> order_month;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>Jan &rarr; 0 | 0</code>; <code>Feb &rarr; 1 | 1</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Combining <code>COUNT()</code> with <code>ELSE 0</code>—always omit <code>ELSE</code> inside <code>COUNT()</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p><code>COUNT(CASE ... THEN 1 END)</code> or <code>SUM(CASE ... THEN 1 ELSE 0 END)</code>—never mix them.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q7.2 -->
+      <div class="q-card" id="q7-2">
+        <div class="q-header"><span class="q-num">Q7.2</span><span class="q-title">The Multi-Year Month Collision Trap on <code>monthly_sales</code></span></div>
+        <p>If you pivot <code>monthly_sales</code> by <code>store</code> without filtering <code>sale_year</code>, Store A's <code>jan_sales</code> becomes <code>550</code> instead of <code>150</code>. Fix it to show separate rows per <code>(store, sale_year)</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Without <code>sale_year</code> in <code>WHERE</code> or <code>GROUP BY</code>, Jan 2025 (<code>400</code>) and Jan 2026 (<code>100 + 50</code>) collide into one <code>'Jan'</code> bucket (<code>550</code>).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Multi-Year Safe Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> store, sale_year,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Jan'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> jan_sales,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Feb'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> feb_sales,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Mar'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> mar_sales
+<span class="kw">FROM</span>   monthly_sales
+<span class="kw">GROUP BY</span> store, sale_year
+<span class="kw">ORDER BY</span> store, sale_year;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>Store A 2025: 400, 0, 0</code>; <code>Store A 2026: 150, 200, 0</code>; <code>Store B 2025: 250, 0, 0</code>; <code>Store B 2026: 150, 0, 300</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Grouping only by <code>store</code> when multi-year history exists in the table.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always include the time-period grain (<code>sale_year</code>) in either <code>WHERE</code> or <code>GROUP BY</code> when pivoting months.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q7.3 -->
+      <div class="q-card" id="q7-3">
+        <div class="q-header"><span class="q-num">Q7.3</span><span class="q-title">Pivoted Student Report Card on <code>student_marks</code> (Handling Rohan's <code>NULL</code>)</span></div>
+        <p>Pivot <code>student_marks</code> into <code>math_marks</code>, <code>physics_marks</code>, <code>cs_marks</code>, <code>total_marks</code>, and <code>avg_attempted</code> (ignoring Rohan's NULL CS mark).</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Using <code>MAX(CASE WHEN subject = 'CS' THEN marks END)</code> preserves Rohan's missing CS exam as <code>NULL</code> (distinguishing absent from scoring 0), while <code>AVG(marks)</code> divides Rohan's 145 by 2 attempted exams (<code>72.50</code>).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Student Report Card Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> student_name,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> subject = <span class="str">'Math'</span>    <span class="kw">THEN</span> marks <span class="kw">END</span>) <span class="kw">AS</span> math_marks,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> subject = <span class="str">'Physics'</span> <span class="kw">THEN</span> marks <span class="kw">END</span>) <span class="kw">AS</span> physics_marks,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> subject = <span class="str">'CS'</span>      <span class="kw">THEN</span> marks <span class="kw">END</span>) <span class="kw">AS</span> cs_marks,
+       <span class="fn">SUM</span>(marks) <span class="kw">AS</span> total_marks,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(marks), <span class="num">2</span>) <span class="kw">AS</span> avg_attempted
+<span class="kw">FROM</span>   student_marks
+<span class="kw">GROUP BY</span> student_name
+<span class="kw">ORDER BY</span> student_name;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Aarav: <code>90 | 85 | 95 | 270 | 90.00</code>; Diya: <code>80 | 88 | 92 | 260 | 86.67</code>; Rohan: <code>70 | 75 | NULL | 145 | 72.50</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>ELSE 0</code> inside <code>SUM()</code> turns Rohan's absent CS exam into a <code>0</code> score.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Omit <code>ELSE 0</code> when <code>NULL</code> carries business meaning ("absent / not applicable").</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q7.4 -->
+      <div class="q-card" id="q7-4">
+        <div class="q-header"><span class="q-num">Q7.4</span><span class="q-title">Side-by-Side Uneven List Pivot on <code>dept_staff</code></span></div>
+        <p>Display IT and HR employees side-by-side sorted alphabetically without losing rows despite IT having 3 staff and HR having 2.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>ROW_NUMBER() OVER(PARTITION BY dept ORDER BY emp_name)</code> creates a shared alignment key <code>rn = 1, 2, 3</code> so <code>GROUP BY rn</code> aligns row 1 with row 1 and pads row 3's HR cell with <code>NULL</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Uneven Side-by-Side Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> r <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_name, dept, <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept <span class="kw">ORDER BY</span> emp_name) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span>   dept_staff
+)
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> dept = <span class="str">'IT'</span> <span class="kw">THEN</span> emp_name <span class="kw">END</span>) <span class="kw">AS</span> it_staff,
+       <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> dept = <span class="str">'HR'</span> <span class="kw">THEN</span> emp_name <span class="kw">END</span>) <span class="kw">AS</span> hr_staff
+<span class="kw">FROM</span>   r <span class="kw">GROUP BY</span> rn <span class="kw">ORDER BY</span> rn;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>(Ali, James)</code>, <code>(Manoj, Michael)</code>, <code>(Rahul, NULL)</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>RANK()</code> instead of <code>ROW_NUMBER()</code> if duplicate names exist—causes ties to collide into the same <code>rn</code> bucket.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Whenever pivoting without a natural grouping key, synthesize one with <code>ROW_NUMBER()</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q7.5 -->
+      <div class="q-card" id="q7-5">
+        <div class="q-header"><span class="q-num">Q7.5</span><span class="q-title">Disambiguating Real <code>NULL</code> vs. Rollup <code>NULL</code> &amp; Pinning <code>GRAND TOTAL</code> to the Bottom</span></div>
+        <p>Write a <code>WITH ROLLUP</code> query on <code>regional_revenue</code> that cleanly labels real <code>NULL</code>s as <code>'Unassigned'</code>, subtotals as <code>'REGION SUBTOTAL'</code>, and pins <code>'GRAND TOTAL'</code> (<code>1650</code>) at the very bottom.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>GROUPING(col)</code> returns <code>1</code> exclusively for rollup-generated <code>NULL</code>s and <code>0</code> for real data (including real <code>NULL</code>s). Sorting by <code>GROUPING(region) ASC</code> puts all regular rows (<code>0</code>) before <code>GRAND TOTAL</code> (<code>1</code>).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Disambiguated Rollup with Pinned Grand Total</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span>
+    <span class="kw">IF</span>(<span class="fn">GROUPING</span>(region), <span class="str">'GRAND TOTAL'</span>, <span class="fn">COALESCE</span>(region, <span class="str">'Unassigned Region'</span>)) <span class="kw">AS</span> region_lbl,
+    <span class="kw">IF</span>(<span class="fn">GROUPING</span>(dept),   <span class="str">'REGION SUBTOTAL'</span>, <span class="fn">COALESCE</span>(dept, <span class="str">'Unassigned Dept'</span>)) <span class="kw">AS</span> dept_lbl,
+    <span class="fn">SUM</span>(revenue) <span class="kw">AS</span> total_rev
+<span class="kw">FROM</span>   regional_revenue
+<span class="kw">GROUP BY</span> region, dept <span class="kw">WITH ROLLUP</span>
+<span class="kw">ORDER BY</span> <span class="fn">GROUPING</span>(region), region <span class="kw">IS NULL</span>, region, <span class="fn">GROUPING</span>(dept), dept <span class="kw">IS NULL</span>, dept;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>East detail rows (300, 500, 100) &rarr; East Subtotal (900) &rarr; West (600) &rarr; Unassigned Region (150) &rarr; <strong>GRAND TOTAL (1650)</strong> pinned last.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>IFNULL(dept, 'SUBTOTAL')</code> instead of <code>GROUPING(dept)</code> wrongly labels East's real <code>NULL</code> dept (<code>100</code>) as <code>'SUBTOTAL'</code>!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always use <code>GROUPING(col)</code>—never <code>IS NULL</code> or <code>IFNULL()</code>—to detect rollup summary rows.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q7.6 -->
+      <div class="q-card" id="q7-6">
+        <div class="q-header"><span class="q-num">Q7.6</span><span class="q-title">Emulating <code>GROUPING SETS</code> / <code>CUBE</code> in MySQL 8.4 LTS via <code>UNION ALL</code></span></div>
+        <p>Because MySQL 8.4 lacks <code>CUBE</code> / <code>GROUPING SETS</code>, write a runnable query on <code>regional_revenue</code> that outputs detail rows, region subtotals, <strong>department subtotals</strong> (IT=1050, HR=500, Unassigned=100), and the grand total (1650).</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>GROUP BY region, dept WITH ROLLUP</code> already produces detail rows, region subtotals, and the grand total—the <em>only</em> missing slice of a full 2D <code>CUBE</code> is the department-level subtotals <code>(ALL REGIONS, dept)</code>. Appending one <code>GROUP BY dept</code> branch via <code>UNION ALL</code> completes the full <code>CUBE</code> cleanly in MySQL 8.4!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Full 2D CUBE Emulation (WITH ROLLUP + UNION ALL)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Part 1: Detail + Region Subtotals + Grand Total</span>
+<span class="kw">SELECT</span> <span class="kw">IF</span>(<span class="fn">GROUPING</span>(region), <span class="str">'ALL REGIONS'</span>, <span class="fn">COALESCE</span>(region, <span class="str">'Unassigned Reg'</span>)) <span class="kw">AS</span> region_lbl,
+       <span class="kw">IF</span>(<span class="fn">GROUPING</span>(dept),   <span class="str">'ALL DEPTS'</span>,   <span class="fn">COALESCE</span>(dept,   <span class="str">'Unassigned Dept'</span>)) <span class="kw">AS</span> dept_lbl,
+       <span class="fn">SUM</span>(revenue) <span class="kw">AS</span> total_rev
+<span class="kw">FROM</span>   regional_revenue
+<span class="kw">GROUP BY</span> region, dept <span class="kw">WITH ROLLUP</span>
+
+<span class="kw">UNION ALL</span>
+
+<span class="cmt">-- Part 2: Missing Department-Only Subtotals (IT=1050, HR=500, Unassigned=100)</span>
+<span class="kw">SELECT</span> <span class="str">'ALL REGIONS'</span> <span class="kw">AS</span> region_lbl,
+       <span class="fn">COALESCE</span>(dept, <span class="str">'Unassigned Dept'</span>) <span class="kw">AS</span> dept_lbl,
+       <span class="fn">SUM</span>(revenue) <span class="kw">AS</span> total_rev
+<span class="kw">FROM</span>   regional_revenue
+<span class="kw">GROUP BY</span> dept;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Outputs all 10 rollup rows + the 3 department subtotals: <code>(ALL REGIONS, IT, 1050)</code>, <code>(ALL REGIONS, HR, 500)</code>, <code>(ALL REGIONS, Unassigned Dept, 100)</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>GROUP BY CUBE(region, dept)</code> directly in MySQL Workbench—throws <strong>Error 1064</strong>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>In MySQL 8.4, <code>WITH ROLLUP</code> handles hierarchical subtotals natively; add <code>UNION ALL</code> branches to emulate <code>CUBE</code> or <code>GROUPING SETS</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

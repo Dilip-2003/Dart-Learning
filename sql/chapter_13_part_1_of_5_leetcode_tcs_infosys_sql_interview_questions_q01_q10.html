@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 13 (Part 1 of 5): LeetCode + TCS/Infosys SQL Interview Questions (Q01–Q10) — MySQL 8.4 LTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 286px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+    background: rgba(15, 23, 42, 0.08); z-index: 300;
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed; top: 4px; left: 0; width: var(--sidebar-w);
+    height: calc(100vh - 4px); background: #0f172a; color: #cbd5e1;
+    overflow-y: auto; padding: 20px 16px 36px; border-right: 1px solid #1e293b; z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand { padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; }
+  .sidebar-brand .badge {
+    display: inline-block; background: #2563eb; color: #ffffff; font-size: 10px;
+    font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .sidebar-brand h2 { margin: 0; font-size: 16px; color: #ffffff; line-height: 1.28; font-weight: 800; }
+  .sidebar-brand p { margin: 4px 0 0; font-size: 11.8px; color: #94a3b8; }
+
+  .nav-search {
+    width: 100%; padding: 8px 11px; border-radius: 8px; border: 1px solid #334155;
+    background: #1e293b; color: #f8fafc; font-size: 12.5px; font-family: inherit;
+    margin-bottom: 10px; outline: none; transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+  .nav-group-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #64748b; margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block; color: #cbd5e1; text-decoration: none; font-size: 12.4px;
+    padding: 6px 10px; border-radius: 7px; margin-bottom: 2px; transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer; transition: opacity 0.15s;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .print-btn { background: linear-gradient(135deg, #2563eb, #0d9488); color: #ffffff; }
+  .print-btn:hover { opacity: 0.92; }
+
+  /* Main Container */
+  .main { margin-left: var(--sidebar-w); padding: 30px 38px 80px; max-width: 1280px; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff; border-radius: 16px; padding: 38px 44px; margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 31px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; }
+  .hero p.subtitle { margin: 0 0 20px; font-size: 15px; color: #dbeafe; max-width: 860px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15,23,42,0.44); border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 12px; border-radius: 8px; font-size: 12.2px; color: #f8fafc; font-weight: 500;
+  }
+
+  /* Chapter Sections */
+  .chapter {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 30px 34px; margin-bottom: 28px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    border-bottom: 2px solid var(--primary-soft); padding-bottom: 12px; margin-bottom: 20px;
+  }
+  .chapter-num {
+    background: var(--primary); color: #ffffff; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 11px; border-radius: 6px;
+  }
+  .chapter-header h2 { margin: 0; font-size: 22.5px; color: var(--ink); font-weight: 800; }
+
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+    padding: 16px 18px; margin: 16px 0; text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); font-style: italic; }
+
+  /* LeetCode Question Cards */
+  .lc-card {
+    background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid var(--primary);
+    border-radius: 14px; padding: 24px 26px; margin-bottom: 26px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+  }
+  .lc-card.hidden-card { display: none; }
+  .lc-header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+  .lc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 9px; }
+  .lc-title-row h3 { margin: 0; font-size: 18.5px; color: var(--ink); font-weight: 800; border: none; padding: 0; flex: 1; }
+  .q-num {
+    background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.04em;
+  }
+  .diff-badge {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .diff-easy { background: #dcfce7; color: #166534; }
+  .diff-easymed { background: #fef3c7; color: #92400e; }
+
+  .lc-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+  .meta-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .comp-pill {
+    font-size: 11.2px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+  }
+  .tag {
+    display: inline-block; font-size: 10.8px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+  }
+
+  .lc-problem-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 16px;
+  }
+  .lc-sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--primary-dark); margin-bottom: 6px;
+  }
+  .trainer-brief {
+    margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+    background: #eff6ff; border-left: 4px solid var(--primary); font-size: 13.8px; color: #1e293b;
+  }
+
+  /* Side-by-Side LeetCode Input / Output Tables */
+  .io-showcase {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px;
+    align-items: start; margin-bottom: 14px;
+  }
+  .io-col {
+    background: #fcfdff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;
+  }
+  .io-banner {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
+  }
+  .in-banner { background: #dbeafe; color: #1e3a8a; }
+  .out-banner { background: #ccfbf1; color: #115e59; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.4px; font-weight: 700; color: #334155; text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 8px 0 5px;
+  }
+  .table-label.in { color: #1d4ed8; }
+  .table-label.out { color: #0f766e; }
+  .table-scroll { overflow-x: auto; margin-bottom: 10px; border-radius: 8px; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff;
+    border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden;
+  }
+  th {
+    background: #1e293b; color: #ffffff; text-align: left; padding: 7px 10px;
+    font-weight: 600; font-size: 12px;
+  }
+  table.in-tbl th { background: #1e40af; }
+  table.out-tbl th { background: #0f766e; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 7px 10px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; color: #713f12; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative; margin: 10px 0 12px; border-radius: 10px; overflow: hidden;
+    background: var(--code-bg); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #1e293b; padding: 6px 13px; font-size: 11.8px; color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .copy-btn {
+    background: #334155; color: #f8fafc; border: none; border-radius: 5px;
+    padding: 4px 10px; font-size: 11.2px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0; padding: 13px 16px; overflow-x: auto; color: #e2e8f0;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.6px; line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.87em;
+    background: #f1f5f9; color: #0f172a; padding: 1.5px 5px; border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Collapsible Solutions & Mini DDL */
+  details.mini-ddl {
+    margin: 8px 0 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 7px 12px;
+  }
+  details.mini-ddl summary {
+    cursor: pointer; font-weight: 600; color: #475569; font-size: 12.6px; user-select: none;
+  }
+  details.sol-details {
+    margin-top: 8px; border-top: 2px dashed #cbd5e1; padding-top: 10px;
+  }
+  details.sol-details > summary {
+    cursor: pointer; font-weight: 800; color: var(--primary); font-size: 14px;
+    user-select: none; padding: 5px 10px; background: #eff6ff; border-radius: 8px;
+    border: 1px solid #bfdbfe; display: inline-block;
+  }
+  details.sol-details > summary:hover { background: #dbeafe; }
+
+  /* 6-Part Pro-Trainer Solution Blocks */
+  .sol-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .sol-part {
+    background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #334155;
+    border-radius: 8px; padding: 13px 16px; font-size: 13.7px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block; font-size: 11.2px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 8px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Roadmap Card */
+  .roadmap-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item {
+    border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px;
+  }
+  .rm-item.current { background: #eff6ff; border-color: #2563eb; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+
+  @media (max-width: 1040px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .io-showcase, .roadmap-grid { grid-template-columns: 1fr; }
+    .chapter, .lc-card { padding: 18px 16px; }
+    .hero { padding: 24px 20px; }
+    .hero h1 { font-size: 24px; }
+  }
+
+  @media print {
+    body { background: #ffffff; font-size: 11.5px; }
+    .sidebar, .copy-btn, .side-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .lc-card { page-break-inside: avoid; break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav class="sidebar" aria-label="Chapter 13 Part 1 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Chapter 13 &bull; Part 1 of 5</span>
+    <h2>LeetCode + TCS / Infosys SQL Pack</h2>
+    <p>Q01–Q10 &bull; Pro-Trainer MySQL 8.4 LTS</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search Q#, TCS, Infosys, NULL..." aria-label="Search questions">
+
+  <div class="filter-pills">
+    <button type="button" class="fpill active" onclick="setFilter('all', this)">All (10)</button>
+    <button type="button" class="fpill" onclick="setFilter('easy', this)">Easy</button>
+    <button type="button" class="fpill" onclick="setFilter('easy-med', this)">Easy-Med</button>
+    <button type="button" class="fpill" onclick="setFilter('service', this)">TCS/Infosys</button>
+  </div>
+
+  <div class="nav-group-label">Setup &amp; Pro Mindset</div>
+  <a href="#sec-roadmap">13.0 Roadmap &amp; Lab Script</a>
+  <a href="#sec-framework">13.1 Thinking &amp; Edge-Case Radar</a>
+
+  <div class="nav-group-label">Q01–Q10 (LeetCode Format)</div>
+  <a href="#q01">Q01. Combine Two Tables (TCS)</a>
+  <a href="#q02">Q02. Duplicate Emails (Infosys)</a>
+  <a href="#q03">Q03. 2nd Highest Salary (TCS)</a>
+  <a href="#q04">Q04. Earn &gt; Manager (Wipro)</a>
+  <a href="#q05">Q05. Never Ordered (Cognizant)</a>
+  <a href="#q06">Q06. Bonus &lt; 1000 / NULL (Infosys)</a>
+  <a href="#q07">Q07. Delete Duplicates (Err 1093)</a>
+  <a href="#q08">Q08. Rising Temp (Date Gaps!)</a>
+  <a href="#q09">Q09. Referee != 2 (3VL Trap)</a>
+  <a href="#q10">Q10. Visits w/o Txns (Amazon)</a>
+
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <span class="kicker">Chapter 13 (Part 1 of 5) &bull; 50-Question Master Interview Series</span>
+    <h1>LeetCode-Style Pro-Trainer SQL Interview Guide: Q01–Q10</h1>
+    <p class="subtitle">
+      Every single problem displays <strong>explicit Input &amp; Expected Output tables</strong>, a runnable MySQL 8.4 LTS setup script, a <strong>small part-wise thinking &amp; coding build</strong>, row-by-row visual traces, and a dedicated <strong>Deep Edge-Cases Matrix</strong> tailored for TCS, Infosys, Wipro, Cognizant, Accenture, and Product interviews.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">10 Full LeetCode-Format Problems</span>
+      <span class="hero-pill">100% Verified MySQL 8.4 LTS</span>
+      <span class="hero-pill">Input + Output Tables on Every Q</span>
+      <span class="hero-pill">6-Part Pro-Trainer Walkthrough</span>
+      <span class="hero-pill">Dedicated Edge-Case Matrices</span>
+    </div>
+  </header>
+
+  <!-- SECTION 13.0: ROADMAP + UNIFIED LAB SETUP -->
+  <section class="chapter" id="sec-roadmap">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 13.0</span>
+      <h2>50-Question Split Plan &amp; Unified Runnable MySQL 8.4 Lab Setup Script</h2>
+    </div>
+    <p>To guarantee <strong>zero compression</strong> and full LeetCode-style Input/Output tables + edge-case deep dives on every single problem, Chapter 13's 50 company questions are organized into <strong>5 focused HTML workbooks (10 questions each)</strong>:</p>
+    <div class="roadmap-grid">
+      <div class="rm-item current"><strong>Part 1 (This File): Q01–Q10</strong>TCS, Infosys, Wipro, Cognizant &amp; LeetCode Core Foundations (Joins, 3VL, Anti-Join, Error 1093, Date Gaps).</div>
+      <div class="rm-item"><strong>Part 2: Q11–Q20</strong>TCS Prime, Infosys DSE, Citibank, JPMorgan, Walmart (Conditional Aggregation, Pivoting, HAVING, Multi-Joins).</div>
+      <div class="rm-item"><strong>Part 3: Q21–Q30</strong>Amazon, Meta, Flipkart, Zomato, Citibank (Window Functions: DENSE_RANK, LAG/LEAD, Running Totals, Top-3/Dept).</div>
+      <div class="rm-item"><strong>Part 4: Q31–Q40</strong>Meta, TikTok, Uber, Microsoft, Swiggy (CTEs, Retention Cohorts, Confirmation Rates, Immediate Delivery, Active Users).</div>
+      <div class="rm-item"><strong>Part 5: Q41–Q50</strong>Google, Amazon, Meta, Netflix, Stripe (FAANG Hard: Gaps &amp; Islands, Median, Bus Weight, Recursive Hierarchies, Tuning).</div>
+    </div>
+
+    <p style="margin-top:18px;"><strong>Run Once Locally:</strong> Copy this single script into MySQL Workbench or CLI to create database <code>mysql_interview_ch13_p1</code> with all 14 tables for Q01–Q10 (including every planted edge-case row):</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Unified Runnable Lab Script — Chapter 13 Part 1 (All 14 Tables for Q01–Q10)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+      <pre><code><span class="cmt">-- =========================================================================</span>
+<span class="cmt">-- CHAPTER 13 (PART 1: Q01–Q10) — UNIFIED RUNNABLE MYSQL 8.4 LTS LAB SCRIPT</span>
+<span class="cmt">-- Run this entire block ONCE in MySQL Workbench / CLI, then test Q01–Q10!</span>
+<span class="cmt">-- =========================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_interview_ch13_p1;
+<span class="kw">CREATE DATABASE</span> mysql_interview_ch13_p1;
+<span class="kw">USE</span> mysql_interview_ch13_p1;
+
+<span class="cmt">-- Q01: Combine Two Tables (TCS Digital / LeetCode 175)</span>
+<span class="kw">CREATE TABLE</span> q01_person (
+    person_id  <span class="kw">INT PRIMARY KEY</span>,
+    last_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    first_name <span class="kw">VARCHAR</span>(<span class="num">50</span>)
+);
+<span class="kw">CREATE TABLE</span> q01_address (
+    address_id <span class="kw">INT PRIMARY KEY</span>,
+    person_id  <span class="kw">INT</span>,
+    city       <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    state      <span class="kw">VARCHAR</span>(<span class="num">50</span>)
+);
+<span class="kw">INSERT INTO</span> q01_person <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="str">'Roy'</span>, <span class="str">'Aarav'</span>), (<span class="num">2</span>, <span class="str">'Sen'</span>, <span class="str">'Meera'</span>), (<span class="num">3</span>, <span class="str">'Das'</span>, <span class="str">'Rohan'</span>);
+<span class="kw">INSERT INTO</span> q01_address <span class="kw">VALUES</span> (<span class="num">101</span>, <span class="num">2</span>, <span class="str">'Kolkata'</span>, <span class="str">'West Bengal'</span>), (<span class="num">102</span>, <span class="num">4</span>, <span class="str">'Bengaluru'</span>, <span class="str">'Karnataka'</span>);
+
+<span class="cmt">-- Q02: Duplicate Emails (Infosys / LeetCode 182)</span>
+<span class="kw">CREATE TABLE</span> q02_users (
+    id    <span class="kw">INT PRIMARY KEY</span>,
+    email <span class="kw">VARCHAR</span>(<span class="num">100</span>)
+);
+<span class="kw">INSERT INTO</span> q02_users <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'a@tcs.com'</span>), (<span class="num">2</span>, <span class="str">'b@infosys.com'</span>), (<span class="num">3</span>, <span class="str">'a@tcs.com'</span>),
+  (<span class="num">4</span>, <span class="str">'c@wipro.com'</span>), (<span class="num">5</span>, <span class="str">'a@tcs.com'</span>), (<span class="num">6</span>, <span class="kw">NULL</span>), (<span class="num">7</span>, <span class="kw">NULL</span>);
+
+<span class="cmt">-- Q03: Second Highest Distinct Salary (TCS Ninja &amp; Digital / LeetCode 176)</span>
+<span class="kw">CREATE TABLE</span> q03_employee (
+    id       <span class="kw">INT PRIMARY KEY</span>,
+    emp_name <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    salary   <span class="kw">INT</span>
+);
+<span class="kw">INSERT INTO</span> q03_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'Priya'</span>, <span class="num">90000</span>), (<span class="num">2</span>, <span class="str">'Rahul'</span>, <span class="num">90000</span>), (<span class="num">3</span>, <span class="str">'Neha'</span>, <span class="num">75000</span>), (<span class="num">4</span>, <span class="str">'Amit'</span>, <span class="num">60000</span>);
+
+<span class="cmt">-- Q04: Employees Earning More Than Managers (Wipro / Infosys / LeetCode 181)</span>
+<span class="kw">CREATE TABLE</span> q04_employee (
+    id         <span class="kw">INT PRIMARY KEY</span>,
+    name       <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    salary     <span class="kw">INT</span>,
+    manager_id <span class="kw">INT</span>
+);
+<span class="kw">INSERT INTO</span> q04_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'Joe'</span>, <span class="num">70000</span>, <span class="num">3</span>), (<span class="num">2</span>, <span class="str">'Henry'</span>, <span class="num">80000</span>, <span class="num">4</span>),
+  (<span class="num">3</span>, <span class="str">'Sam'</span>, <span class="num">60000</span>, <span class="kw">NULL</span>), (<span class="num">4</span>, <span class="str">'Max'</span>, <span class="num">90000</span>, <span class="kw">NULL</span>), (<span class="num">5</span>, <span class="str">'Kiran'</span>, <span class="num">60000</span>, <span class="num">3</span>);
+
+<span class="cmt">-- Q05: Customers Who Never Order (Cognizant / TCS / LeetCode 183)</span>
+<span class="kw">CREATE TABLE</span> q05_customers (id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>));
+<span class="kw">CREATE TABLE</span> q05_orders (id <span class="kw">INT PRIMARY KEY</span>, customer_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q05_customers <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="str">'Joe'</span>), (<span class="num">2</span>, <span class="str">'Henry'</span>), (<span class="num">3</span>, <span class="str">'Sam'</span>), (<span class="num">4</span>, <span class="str">'Max'</span>);
+<span class="kw">INSERT INTO</span> q05_orders <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">3</span>), (<span class="num">2</span>, <span class="num">1</span>), (<span class="num">3</span>, <span class="kw">NULL</span>);
+
+<span class="cmt">-- Q06: Employee Bonus &lt; 1000 or NULL (Infosys SP / LeetCode 577)</span>
+<span class="kw">CREATE TABLE</span> q06_employee (emp_id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>), supervisor <span class="kw">INT</span>, salary <span class="kw">INT</span>);
+<span class="kw">CREATE TABLE</span> q06_bonus (emp_id <span class="kw">INT PRIMARY KEY</span>, bonus <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q06_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'Brad'</span>, <span class="kw">NULL</span>, <span class="num">4000</span>), (<span class="num">2</span>, <span class="str">'John'</span>, <span class="num">3</span>, <span class="num">1000</span>), (<span class="num">3</span>, <span class="str">'Dan'</span>, <span class="num">3</span>, <span class="num">2000</span>), (<span class="num">4</span>, <span class="str">'Thomas'</span>, <span class="num">3</span>, <span class="num">4000</span>);
+<span class="kw">INSERT INTO</span> q06_bonus <span class="kw">VALUES</span> (<span class="num">2</span>, <span class="num">500</span>), (<span class="num">4</span>, <span class="num">2000</span>);
+
+<span class="cmt">-- Q07: Delete Duplicate Emails Keeping Lowest ID (TCS / Accenture / LeetCode 196)</span>
+<span class="kw">CREATE TABLE</span> q07_person (id <span class="kw">INT PRIMARY KEY</span>, email <span class="kw">VARCHAR</span>(<span class="num">100</span>));
+<span class="kw">INSERT INTO</span> q07_person <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'john@example.com'</span>), (<span class="num">2</span>, <span class="str">'bob@example.com'</span>),
+  (<span class="num">3</span>, <span class="str">'john@example.com'</span>), (<span class="num">4</span>, <span class="str">'john@example.com'</span>);
+
+<span class="cmt">-- Q08: Rising Temperature vs Strictly Previous Day (TCS BFSI / Infosys / LeetCode 197)</span>
+<span class="kw">CREATE TABLE</span> q08_weather (id <span class="kw">INT PRIMARY KEY</span>, record_date <span class="kw">DATE</span>, temperature <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q08_weather <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'2026-01-01'</span>, <span class="num">10</span>), (<span class="num">2</span>, <span class="str">'2026-01-02'</span>, <span class="num">25</span>), (<span class="num">3</span>, <span class="str">'2026-01-03'</span>, <span class="num">20</span>),
+  (<span class="num">4</span>, <span class="str">'2026-01-04'</span>, <span class="num">30</span>), (<span class="num">5</span>, <span class="str">'2026-01-06'</span>, <span class="num">35</span>);
+
+<span class="cmt">-- Q09: Customer Referee Not Equal to 2 (Infosys / Capgemini / LeetCode 584)</span>
+<span class="kw">CREATE TABLE</span> q09_customer (id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>), referee_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q09_customer <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'Will'</span>, <span class="kw">NULL</span>), (<span class="num">2</span>, <span class="str">'Jane'</span>, <span class="kw">NULL</span>), (<span class="num">3</span>, <span class="str">'Alex'</span>, <span class="num">2</span>),
+  (<span class="num">4</span>, <span class="str">'Bill'</span>, <span class="kw">NULL</span>), (<span class="num">5</span>, <span class="str">'Zack'</span>, <span class="num">1</span>), (<span class="num">6</span>, <span class="str">'Mark'</span>, <span class="num">2</span>);
+
+<span class="cmt">-- Q10: Visited Without Making Transactions (TCS Digital / Amazon / LeetCode 1581)</span>
+<span class="kw">CREATE TABLE</span> q10_visits (visit_id <span class="kw">INT PRIMARY KEY</span>, customer_id <span class="kw">INT</span>);
+<span class="kw">CREATE TABLE</span> q10_transactions (transaction_id <span class="kw">INT PRIMARY KEY</span>, visit_id <span class="kw">INT</span>, amount <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q10_visits <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="num">23</span>),(<span class="num">2</span>,<span class="num">9</span>),(<span class="num">4</span>,<span class="num">30</span>),(<span class="num">5</span>,<span class="num">54</span>),(<span class="num">6</span>,<span class="num">96</span>),(<span class="num">7</span>,<span class="num">54</span>),(<span class="num">8</span>,<span class="num">54</span>);
+<span class="kw">INSERT INTO</span> q10_transactions <span class="kw">VALUES</span> (<span class="num">2</span>,<span class="num">5</span>,<span class="num">310</span>),(<span class="num">3</span>,<span class="num">5</span>,<span class="num">300</span>),(<span class="num">9</span>,<span class="num">5</span>,<span class="num">200</span>),(<span class="num">12</span>,<span class="num">1</span>,<span class="num">910</span>),(<span class="num">13</span>,<span class="num">2</span>,<span class="num">970</span>);</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 13.1: PRO-TRAINER VISUAL FRAMEWORKS (2 INLINE SVGs) -->
+  <section class="chapter" id="sec-framework">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 13.1</span>
+      <h2>Pro-Trainer Interview Thinking Framework &amp; Edge-Case Radar</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 900 148" width="900" height="148" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="p1-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/></marker></defs>
+        <text x="450" y="20" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">How Pro Trainers Solve Any SQL Interview Problem (Before Touching the Keyboard)</text>
+        <rect x="12" y="38" width="154" height="84" rx="9" fill="#1e3a8a"/>
+        <text x="89" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#93c5fd">STEP 1 (30 sec)</text>
+        <text x="89" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Lock Output Grain</text>
+        <text x="89" y="100" text-anchor="middle" font-size="10" fill="#dbeafe">1 row per person? dept?</text>
+        <line x1="166" y1="80" x2="190" y2="80" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#p1-a)"/>
+
+        <rect x="194" y="38" width="154" height="84" rx="9" fill="#1d4ed8"/>
+        <text x="271" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#bfdbfe">STEP 2 (30 sec)</text>
+        <text x="271" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Pick Anchor &amp; Join</text>
+        <text x="271" y="100" text-anchor="middle" font-size="10" fill="#dbeafe">INNER vs LEFT vs SELF</text>
+        <line x1="348" y1="80" x2="372" y2="80" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#p1-a)"/>
+
+        <rect x="376" y="38" width="154" height="84" rx="9" fill="#0f766e"/>
+        <text x="453" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#99f6e4">STEP 3 (2 min)</text>
+        <text x="453" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Build Small Parts</text>
+        <text x="453" y="100" text-anchor="middle" font-size="10" fill="#ccfbf1">Inspect raw join &rarr; filter</text>
+        <line x1="530" y1="80" x2="554" y2="80" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#p1-a)"/>
+
+        <rect x="558" y="38" width="154" height="84" rx="9" fill="#b45309"/>
+        <text x="635" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#fde68a">STEP 4 (1 min)</text>
+        <text x="635" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Stress-Test Edges</text>
+        <text x="635" y="100" text-anchor="middle" font-size="10" fill="#fef3c7">NULLs, ties, gaps, 0 rows</text>
+        <line x1="712" y1="80" x2="736" y2="80" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#p1-a)"/>
+
+        <rect x="740" y="38" width="148" height="84" rx="9" fill="#15803d"/>
+        <text x="814" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#bbf7d0">STEP 5 (30 sec)</text>
+        <text x="814" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Polish &amp; Index</text>
+        <text x="814" y="100" text-anchor="middle" font-size="10" fill="#dcfce7">Aliases, SARGable, clean</text>
+      </svg>
+      <div class="diagram-caption">Figure 13.1 — Never type SELECT * blindly. Walk your interviewer aloud through Steps 1–4 before writing the final SQL.</div>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 900 135" width="900" height="135" xmlns="http://www.w3.org/2000/svg">
+        <text x="450" y="20" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9f1239">The 4 Hidden Traps Planted Inside Q01–Q10 (Edge-Case Radar)</text>
+        <rect x="14" y="36" width="206" height="86" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="117" y="57" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be123c">1. NULL Three-Valued Logic</text>
+        <text x="117" y="76" text-anchor="middle" font-size="10.3" fill="#0f172a">NULL != 2 &rarr; UNKNOWN</text>
+        <text x="117" y="93" text-anchor="middle" font-size="10.3" fill="#0f172a">NOT IN (..., NULL) &rarr; 0 rows</text>
+        <text x="117" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239">Hit in: Q02, Q05, Q06, Q09</text>
+
+        <rect x="236" y="36" width="206" height="86" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="339" y="57" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">2. Ties &amp; Empty Sets</text>
+        <text x="339" y="76" text-anchor="middle" font-size="10.3" fill="#0f172a">LIMIT 1 OFFSET 1 fails ties</text>
+        <text x="339" y="93" text-anchor="middle" font-size="10.3" fill="#0f172a">Must emit NULL, not 0 rows</text>
+        <text x="339" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">Hit in: Q03, Q04</text>
+
+        <rect x="458" y="36" width="206" height="86" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="561" y="57" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">3. Calendar Date Gaps</text>
+        <text x="561" y="76" text-anchor="middle" font-size="10.3" fill="#0f172a">LAG() skips missing dates</text>
+        <text x="561" y="93" text-anchor="middle" font-size="10.3" fill="#0f172a">MySQL date1 - date2 != 1</text>
+        <text x="561" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">Hit in: Q08</text>
+
+        <rect x="680" y="36" width="206" height="86" rx="9" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+        <text x="783" y="57" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">4. MySQL DML &amp; Grain Traps</text>
+        <text x="783" y="76" text-anchor="middle" font-size="10.3" fill="#0f172a">Error 1093 &amp; Error 1288</text>
+        <text x="783" y="93" text-anchor="middle" font-size="10.3" fill="#0f172a">COUNT(NULL right PK) = 0</text>
+        <text x="783" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Hit in: Q07, Q10</text>
+      </svg>
+      <div class="diagram-caption">Figure 13.2 — Mastering these 4 edge-case categories alone eliminates ~80% of SQL screening test failures.</div>
+    </div>
+  </section>
+
+  <!-- ALL 10 LEETCODE-STYLE PRO-TRAINER QUESTIONS -->
+  <section id="sec-questions">
+
+    <!-- Q01 -->
+    <article class="lc-card" id="q01" data-diff="easy" data-service="true" data-search="q01 combine two tables (preserve unmatched records) tcs digital infosys wipro leetcode #175 left join null padding anchor table">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q01</span>
+          <h3>Combine Two Tables (Preserve Unmatched Records)</h3>
+          <span class="diff-badge diff-easy">Easy</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">TCS Digital</span><span class="comp-pill">Infosys</span><span class="comp-pill">Wipro</span><span class="comp-pill">LeetCode #175</span></div>
+          <div class="meta-group"><span class="tag">LEFT JOIN</span><span class="tag">NULL Padding</span><span class="tag">Anchor Table</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to report the <code>first_name</code>, <code>last_name</code>, <code>city</code>, and <code>state</code> of <strong>every person</strong> in the <code>q01_person</code> table. If the address of a <code>person_id</code> is not present in <code>q01_address</code>, report <code>NULL</code> instead.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> Never jump blindly to <code>INNER JOIN</code>! The magic phrase <em>"every person ... if not present report NULL"</em> immediately dictates a <strong><code>LEFT JOIN</code></strong> with <code>q01_person</code> locked on the LEFT side as your anchor table, and orphan addresses (like <code>person_id = 4</code>) must be ignored.
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table 1: q01_person (Anchor Table)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>person_id (PK)</th><th>last_name</th><th>first_name</th></tr></thead><tbody><tr><td>1</td><td>Roy</td><td>Aarav</td></tr><tr><td>2</td><td>Sen</td><td>Meera</td></tr><tr><td>3</td><td>Das</td><td>Rohan</td></tr></tbody></table></div>
+          <div class="table-label in">Table 2: q01_address (Optional Details)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>address_id (PK)</th><th>person_id (FK)</th><th>city</th><th>state</th></tr></thead><tbody><tr><td>101</td><td class="ok-cell">2</td><td>Kolkata</td><td>West Bengal</td></tr><tr><td>102</td><td class="hl-cell">4 (orphan!)</td><td>Bengaluru</td><td>Karnataka</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (3 Rows — Every Person Preserved)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>first_name</th><th>last_name</th><th>city</th><th>state</th></tr></thead><tbody><tr><td>Aarav</td><td>Roy</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td></tr><tr><td>Meera</td><td>Sen</td><td class="ok-cell">Kolkata</td><td class="ok-cell">West Bengal</td></tr><tr><td>Rohan</td><td>Das</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q01 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q01 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q01_person (person_id <span class="kw">INT PRIMARY KEY</span>, last_name <span class="kw">VARCHAR</span>(<span class="num">50</span>), first_name <span class="kw">VARCHAR</span>(<span class="num">50</span>));
+<span class="kw">CREATE TABLE</span> q01_address (address_id <span class="kw">INT PRIMARY KEY</span>, person_id <span class="kw">INT</span>, city <span class="kw">VARCHAR</span>(<span class="num">50</span>), state <span class="kw">VARCHAR</span>(<span class="num">50</span>));
+<span class="kw">INSERT INTO</span> q01_person <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="str">'Roy'</span>,<span class="str">'Aarav'</span>),(<span class="num">2</span>,<span class="str">'Sen'</span>,<span class="str">'Meera'</span>),(<span class="num">3</span>,<span class="str">'Das'</span>,<span class="str">'Rohan'</span>);
+<span class="kw">INSERT INTO</span> q01_address <span class="kw">VALUES</span> (<span class="num">101</span>,<span class="num">2</span>,<span class="str">'Kolkata'</span>,<span class="str">'West Bengal'</span>),(<span class="num">102</span>,<span class="num">4</span>,<span class="str">'Bengaluru'</span>,<span class="str">'Karnataka'</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Lock the Output Grain:</strong> 1 row per person from <code>q01_person</code> (assuming at most 1 address per person). Notice we must keep Aarav (1) and Rohan (3) even though they have no address.</li>
+              <li><strong>Identify Anchor vs. Optional Table:</strong> <code>q01_person</code> is mandatory (Left); <code>q01_address</code> is optional (Right).</li>
+              <li><strong>Pick the Join Key:</strong> Both tables link via <code>person_id</code>. Do <em>not</em> use <code>NATURAL JOIN</code> because a future shared column like <code>updated_at</code> will silently break the query.</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Verify Anchor Table Rows First</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> person_id, first_name, last_name <span class="kw">FROM</span> q01_person;
+<span class="cmt">-- Confirms 3 people exist: Aarav(1), Meera(2), Rohan(3)</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Attach Optional Address via LEFT JOIN + Explicit Projection (Final MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span>
+    p.first_name,
+    p.last_name,
+    a.city,
+    a.state
+<span class="kw">FROM</span> q01_person p
+<span class="kw">LEFT JOIN</span> q01_address a
+  <span class="kw">ON</span> p.person_id = a.person_id
+<span class="kw">ORDER BY</span> p.person_id;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Left Row (p)</th><th>Lookup p.person_id in q01_address</th><th>Match Found?</th><th>Emitted Output Row</th></tr></thead><tbody><tr><td>1 | Aarav Roy</td><td>Search person_id = 1</td><td class="null-cell">No</td><td>Aarav | Roy | NULL | NULL</td></tr><tr><td>2 | Meera Sen</td><td>Search person_id = 2 &rarr; finds 101</td><td class="ok-cell">Yes</td><td>Meera | Sen | Kolkata | West Bengal</td></tr><tr><td>3 | Rohan Das</td><td>Search person_id = 3</td><td class="null-cell">No</td><td>Rohan | Das | NULL | NULL</td></tr><tr><td class="drop-cell">Orphan addr 102 (pid=4)</td><td>Not in Left table</td><td class="drop-cell">Ignored</td><td class="drop-cell">Not emitted</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Happens / Naive Bug</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Orphan Address Row</strong> (<code>person_id = 4</code> exists in Address, not Person)</td><td>A <code>RIGHT JOIN</code> or <code>FULL JOIN</code> would leak a phantom <code>NULL | NULL | Bengaluru</code> row.</td><td><code>LEFT JOIN</code> cleanly ignores orphan right-table rows.</td></tr><tr><td><strong>Multiple Addresses per Person</strong> (1:N relationship)</td><td>A person with 2 addresses produces 2 rows (row multiplication / fan-out!).</td><td>Ask the interviewer! If only 1 latest address is required, deduplicate <code>q01_address</code> first using <code>ROW_NUMBER() OVER(PARTITION BY person_id ORDER BY address_id DESC)</code>.</td></tr><tr><td><strong>Empty <code>q01_address</code> Table</strong></td><td><code>INNER JOIN</code> returns 0 rows total.</td><td><code>LEFT JOIN</code> still returns all 3 people with <code>city = NULL, state = NULL</code>.</td></tr><tr><td><strong>Filtering Right Table in <code>WHERE</code></strong> (e.g. <code>WHERE a.state = 'West Bengal'</code>)</td><td><code>NULL = 'West Bengal'</code> is <code>UNKNOWN</code>, silently turning <code>LEFT JOIN</code> into <code>INNER JOIN</code>!</td><td>If filtering addresses while keeping all people, put <code>AND a.state = 'West Bengal'</code> inside the <code>ON</code> clause.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing <code>JOIN</code> instead of <code>LEFT JOIN</code>:</strong> Drops Aarav and Rohan completely—fails LeetCode #175 immediately.</li>
+              <li><strong>Joining on <code>p.person_id = a.address_id</code>:</strong> Classic hurried mistake in TCS coding tests; always verify foreign key column names!</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>TCS / Infosys Panel Follow-Up:</strong> <em>"What if the business wants <code>'Not Provided'</code> instead of <code>NULL</code> for missing cities?"</em> &rarr; Wrap with <code>COALESCE(a.city, 'Not Provided')</code>.<br>
+            <strong>Pro Takeaway:</strong> Whenever a prompt says <em>"for every X, show Y if available"</em>, immediately lock <code>X</code> as the Left table of a <code>LEFT JOIN</code>.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q02 -->
+    <article class="lc-card" id="q02" data-diff="easy" data-service="true" data-search="q02 find all duplicate emails (with null & case-sensitivity awareness) infosys tcs ninja cognizant leetcode #182 group by having null grouping trap">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q02</span>
+          <h3>Find All Duplicate Emails (With NULL &amp; Case-Sensitivity Awareness)</h3>
+          <span class="diff-badge diff-easy">Easy</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Infosys</span><span class="comp-pill">TCS Ninja</span><span class="comp-pill">Cognizant</span><span class="comp-pill">LeetCode #182</span></div>
+          <div class="meta-group"><span class="tag">GROUP BY</span><span class="tag">HAVING</span><span class="tag">NULL Grouping Trap</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to report all <strong>non-NULL duplicate emails</strong> in <code>q02_users</code> (emails that appear more than once). Return each duplicate email <strong>only once</strong>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> This is the single most common warm-up question in Infosys, TCS, and Wipro interviews. Don't stop at a textbook <code>GROUP BY email HAVING COUNT(*) &gt; 1</code>—notice rows 6 and 7 are both <code>NULL</code>! In SQL, <code>GROUP BY</code> buckets all <code>NULL</code>s together, so omitting <code>WHERE email IS NOT NULL</code> would falsely report <code>NULL</code> as a duplicate email.
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table: q02_users (Notice 3x 'a@tcs.com' &amp; 2x NULL!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>email</th></tr></thead><tbody><tr><td>1</td><td class="hl-cell">a@tcs.com</td></tr><tr><td>2</td><td>b@infosys.com</td></tr><tr><td>3</td><td class="hl-cell">a@tcs.com</td></tr><tr><td>4</td><td>c@wipro.com</td></tr><tr><td>5</td><td class="hl-cell">a@tcs.com</td></tr><tr><td>6</td><td class="null-cell">NULL</td></tr><tr><td>7</td><td class="null-cell">NULL</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (1 Row — Real Duplicate Email Only)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>email</th></tr></thead><tbody><tr><td class="ok-cell">a@tcs.com</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q02 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q02 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q02_users (id <span class="kw">INT PRIMARY KEY</span>, email <span class="kw">VARCHAR</span>(<span class="num">100</span>));
+<span class="kw">INSERT INTO</span> q02_users <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'a@tcs.com'</span>),(<span class="num">2</span>,<span class="str">'b@infosys.com'</span>),(<span class="num">3</span>,<span class="str">'a@tcs.com'</span>),
+  (<span class="num">4</span>,<span class="str">'c@wipro.com'</span>),(<span class="num">5</span>,<span class="str">'a@tcs.com'</span>),(<span class="num">6</span>,<span class="kw">NULL</span>),(<span class="num">7</span>,<span class="kw">NULL</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Lock the Output Grain:</strong> 1 row per unique duplicated <code>email</code>.</li>
+              <li><strong>Filter Raw Noise First (<code>WHERE</code>):</strong> Strip out <code>NULL</code> emails <em>before</em> grouping so missing values aren't counted as a duplicate group.</li>
+              <li><strong>Bucket &amp; Count (<code>GROUP BY</code> + <code>HAVING</code>):</strong> Collapse identical emails into buckets and keep only buckets whose row count is strictly <code>&gt; 1</code>.</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Bucket Non-NULL Emails &amp; Inspect Frequency</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> email_cnt
+<span class="kw">FROM</span> q02_users
+<span class="kw">WHERE</span> email <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> email;
+<span class="cmt">-- Output: a@tcs.com (3), b@infosys.com (1), c@wipro.com (1)</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Filter Buckets With HAVING &amp; Project Only Email (Final MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> email
+<span class="kw">FROM</span> q02_users
+<span class="kw">WHERE</span> email <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> email
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">1</span>;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Bucket (GROUP BY email)</th><th>Source IDs</th><th>COUNT(*)</th><th>HAVING COUNT(*) &gt; 1</th><th>Kept?</th></tr></thead><tbody><tr><td>a@tcs.com</td><td>1, 3, 5</td><td>3</td><td>3 &gt; 1 (TRUE)</td><td class="ok-cell">YES &rarr; Emitted once</td></tr><tr><td>b@infosys.com</td><td>2</td><td>1</td><td>1 &gt; 1 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td>c@wipro.com</td><td>4</td><td>1</td><td>1 &gt; 1 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td class="null-cell">NULL (dropped in WHERE)</td><td>6, 7</td><td>Skipped early</td><td>Never grouped!</td><td class="ok-cell">Safe!</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>Pro Solution</th></tr></thead><tbody><tr><td><strong>Multiple <code>NULL</code> Rows</strong> (IDs 6 &amp; 7)</td><td><code>GROUP BY email</code> puts all <code>NULL</code>s in ONE bucket with <code>COUNT(*) = 2</code>, falsely outputting <code>NULL</code>!</td><td>Add <code>WHERE email IS NOT NULL</code> (or use <code>HAVING COUNT(email) &gt; 1</code>, since <code>COUNT(col)</code> skips NULLs!).</td></tr><tr><td><strong>3+ Occurrences of Same Email</strong> (IDs 1, 3, 5)</td><td>A naive self-join <code>a.email = b.email AND a.id &lt;&gt; b.id</code> without <code>DISTINCT</code> emits <code>a@tcs.com</code> <strong>6 times</strong> (3 &times; 2)!</td><td><code>GROUP BY</code> naturally emits each duplicate email strictly once.</td></tr><tr><td><strong>Case Sensitivity</strong> (<code>'A@tcs.com'</code> vs <code>'a@tcs.com'</code>)</td><td>MySQL's default <code>utf8mb4_0900_ai_ci</code> is case-insensitive (treats them as duplicates), whereas PostgreSQL treats them as distinct!</td><td>In cross-DB interviews, mention <code>GROUP BY LOWER(TRIM(email))</code> to normalize whitespace and casing.</td></tr><tr><td><strong>No Duplicates Exist</strong></td><td>Query must return an empty set, not an error.</td><td><code>HAVING COUNT(*) &gt; 1</code> cleanly returns 0 rows.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Putting <code>COUNT(*) &gt; 1</code> in <code>WHERE</code>:</strong> Throws MySQL <code>Error 1111: Invalid use of group function</code> because <code>WHERE</code> executes before <code>GROUP BY</code>.</li>
+              <li><strong>Using <code>HAVING COUNT(*) = 2</code>:</strong> Misses emails appearing 3 or more times! Always use <code>&gt; 1</code>.</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Infosys / TCS Follow-Up:</strong> <em>"Great—now show me ALL full rows (both <code>id</code> and <code>email</code>) of the duplicate users, not just the email string!"</em><br>
+            &rarr; Switch from <code>GROUP BY</code> to a Window Function: <code>WITH c AS (SELECT id, email, COUNT(*) OVER(PARTITION BY email) AS cnt FROM q02_users WHERE email IS NOT NULL) SELECT id, email FROM c WHERE cnt &gt; 1;</code></p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q03 -->
+    <article class="lc-card" id="q03" data-diff="easy-med" data-service="true" data-search="q03 second highest distinct salary (guaranteed null fallback) tcs ninja & digital infosys accenture amazon leetcode #176 scalar subquery dense_rank() ties & null edge case">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q03</span>
+          <h3>Second Highest Distinct Salary (Guaranteed NULL Fallback)</h3>
+          <span class="diff-badge diff-easymed">Easy-Medium</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="comp-pill">Infosys</span><span class="comp-pill">Accenture</span><span class="comp-pill">Amazon</span><span class="comp-pill">LeetCode #176</span></div>
+          <div class="meta-group"><span class="tag">Scalar Subquery</span><span class="tag">DENSE_RANK()</span><span class="tag">Ties &amp; NULL Edge Case</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to report the <strong>second highest distinct salary</strong> from <code>q03_employee</code>. If there is <strong>no second highest salary</strong> (e.g., table has 1 row or all salaries are identical), the query <strong>must return <code>NULL</code></strong> (1 row containing <code>NULL</code>, NOT an empty 0-row result set).</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> This is the #1 most famous SQL interview question in India—asked in almost every TCS, Infosys, Wipro, and product screening round. Almost 60% of candidates fail ONE of two hidden traps: (1) forgetting tied top salaries (<code>90000, 90000</code>), or (2) returning 0 rows instead of <code>NULL</code> when no 2nd salary exists.
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table: q03_employee (Notice Tied Top Salaries!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>emp_name</th><th>salary</th></tr></thead><tbody><tr><td>1</td><td>Priya</td><td class="hl-cell">90000 (Tied #1)</td></tr><tr><td>2</td><td>Rahul</td><td class="hl-cell">90000 (Tied #1)</td></tr><tr><td>3</td><td>Neha</td><td class="ok-cell">75000 (2nd Distinct)</td></tr><tr><td>4</td><td>Amit</td><td>60000</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (Must Return NULL Row if Missing!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>SecondHighestSalary</th></tr></thead><tbody><tr><td class="ok-cell">75000</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q03 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q03 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q03_employee (id <span class="kw">INT PRIMARY KEY</span>, emp_name <span class="kw">VARCHAR</span>(<span class="num">50</span>), salary <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q03_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Priya'</span>,<span class="num">90000</span>),(<span class="num">2</span>,<span class="str">'Rahul'</span>,<span class="num">90000</span>),(<span class="num">3</span>,<span class="str">'Neha'</span>,<span class="num">75000</span>),(<span class="num">4</span>,<span class="str">'Amit'</span>,<span class="num">60000</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Deconstruct "Second Highest Distinct":</strong> It is simply the <strong>maximum salary among all rows strictly smaller than the overall maximum</strong>.</li>
+              <li><strong>Why <code>MAX()</code> Solves the NULL Requirement Automatically:</strong> An ungrouped aggregate like <code>SELECT MAX(salary) ...</code> is <em>mathematically guaranteed</em> by SQL to ALWAYS emit exactly <strong>1 row</strong>—returning <code>NULL</code> if 0 rows pass the <code>WHERE</code> clause!</li>
+              <li><strong>Think Ahead for Follow-Up (Nth Highest):</strong> Know both the <code>MAX()</code> method (cleanest for N=2) and <code>DENSE_RANK()</code> wrapped in <code>MAX()</code> (scales cleanly to any N=3, 5, 10).</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Find the Overall Maximum Salary</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> q03_employee;
+<span class="cmt">-- Returns scalar value: 90000</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Exclude All Tied Max Rows &amp; Take MAX of Remainder (Final Method 1 — Best for 2nd Highest)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">AS</span> SecondHighestSalary
+<span class="kw">FROM</span> q03_employee
+<span class="kw">WHERE</span> salary &lt; (<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> q03_employee);</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Bonus Method 2 (Scales to Nth Highest): DENSE_RANK() + Outer MAX() for NULL Guarantee</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> salary, <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> drnk
+    <span class="kw">FROM</span> q03_employee
+    <span class="kw">WHERE</span> salary <span class="kw">IS NOT NULL</span>
+)
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">AS</span> SecondHighestSalary
+<span class="kw">FROM</span> ranked
+<span class="kw">WHERE</span> drnk = <span class="num">2</span>;  <span class="cmt">-- Change 2 to N for any Nth highest!</span></code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Execution Phase</th><th>Rows / Values Processed</th><th>Result</th></tr></thead><tbody><tr><td>1. Inner Subquery</td><td><code>MAX(90000, 90000, 75000, 60000)</code></td><td><code>90000</code></td></tr><tr><td>2. Outer <code>WHERE salary &lt; 90000</code></td><td>Drops Priya(90000) &amp; Rahul(90000); keeps Neha(75000), Amit(60000)</td><td><code>{75000, 60000}</code></td></tr><tr><td>3. Outer <code>SELECT MAX(salary)</code></td><td><code>MAX(75000, 60000)</code></td><td class="ok-cell">75000</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Queries</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Tied #1 Salaries</strong> (<code>90000, 90000, 75000</code>)</td><td><code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> without <code>DISTINCT</code> returns <code>90000</code> (WRONG!). <code>RANK()</code> skips rank 2 completely (assigns 1, 1, 3)!</td><td><code>salary &lt; 90000</code> eliminates ALL ties; <code>DENSE_RANK()</code> assigns 1, 1, 2.</td></tr><tr><td><strong>All Salaries Identical</strong> (<code>50000, 50000</code>) or <strong>Only 1 Row</strong></td><td>Bare <code>SELECT DISTINCT salary ... LIMIT 1 OFFSET 1</code> returns <strong>0 rows</strong> instead of a <code>NULL</code> row—fails LeetCode #176!</td><td>Outer <code>SELECT MAX(salary)</code> over 0 qualifying rows ALWAYS emits 1 row: <code>NULL</code>.</td></tr><tr><td><strong>Empty Table (0 rows)</strong></td><td><code>LIMIT 1 OFFSET 1</code> returns 0 rows.</td><td>Inner <code>MAX</code> is <code>NULL</code>, <code>WHERE</code> passes 0 rows, outer <code>MAX</code> returns <code>NULL</code>.</td></tr><tr><td><strong><code>NULL</code> Salary Row Exists</strong></td><td><code>DENSE_RANK() OVER (ORDER BY salary DESC)</code> in PostgreSQL ranks <code>NULL</code> as #1 unless filtered!</td><td><code>MAX()</code> ignores <code>NULL</code> natively; in Method 2 we explicitly filter <code>WHERE salary IS NOT NULL</code>.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Using <code>RANK() = 2</code> instead of <code>DENSE_RANK() = 2</code>:</strong> With two 90000 earners, <code>RANK()</code> produces <code>1, 1, 3</code>—there is NO rank 2!</li>
+              <li><strong>Forgetting the scalar wrapper around <code>LIMIT 1 OFFSET 1</code>:</strong> If you ever use <code>LIMIT/OFFSET</code>, you must wrap it as <code>SELECT (SELECT DISTINCT salary FROM q03_employee ORDER BY salary DESC LIMIT 1 OFFSET 1) AS SecondHighestSalary;</code> so an empty subquery coerces to <code>NULL</code>.</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Interviewer Follow-Up:</strong> <em>"How would you find the 5th highest salary? Or the 2nd highest salary <strong>per department</strong>?"</em><br>
+            &rarr; For Nth overall, use Method 2 with <code>drnk = 5</code>. For per department, add <code>PARTITION BY dept_id</code> inside <code>DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)</code>.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q04 -->
+    <article class="lc-card" id="q04" data-diff="easy" data-service="true" data-search="q04 employees earning more than their manager (self join) wipro infosys tcs digital cognizant leetcode #181 self join hierarchy strict comparison">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q04</span>
+          <h3>Employees Earning More Than Their Manager (SELF JOIN)</h3>
+          <span class="diff-badge diff-easy">Easy</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Wipro</span><span class="comp-pill">Infosys</span><span class="comp-pill">TCS Digital</span><span class="comp-pill">Cognizant</span><span class="comp-pill">LeetCode #181</span></div>
+          <div class="meta-group"><span class="tag">SELF JOIN</span><span class="tag">Hierarchy</span><span class="tag">Strict Comparison</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to find the names of all employees in <code>q04_employee</code> who earn <strong>strictly more</strong> than their direct manager.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> Whenever ONE table stores both the child record (<code>id</code>) and a pointer to another row in the <em>same</em> table (<code>manager_id</code>), immediately think <strong><code>SELF JOIN</code></strong>—imagine photocopying the table into two roles: <code>e</code> (Employee) and <code>m</code> (Manager).
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table: q04_employee (Self-Referencing Hierarchy)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>name</th><th>salary</th><th>manager_id (FK &rarr; id)</th></tr></thead><tbody><tr><td>1</td><td>Joe</td><td class="ok-cell">70000</td><td>3 (Sam: 60000)</td></tr><tr><td>2</td><td>Henry</td><td>80000</td><td>4 (Max: 90000)</td></tr><tr><td>3</td><td>Sam</td><td>60000</td><td class="null-cell">NULL</td></tr><tr><td>4</td><td>Max</td><td>90000</td><td class="null-cell">NULL</td></tr><tr><td>5</td><td>Kiran</td><td class="hl-cell">60000 (Equal!)</td><td>3 (Sam: 60000)</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (1 Row — Strictly Greater Only)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>Employee</th></tr></thead><tbody><tr><td class="ok-cell">Joe</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q04 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q04 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q04_employee (id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>), salary <span class="kw">INT</span>, manager_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q04_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Joe'</span>,<span class="num">70000</span>,<span class="num">3</span>),(<span class="num">2</span>,<span class="str">'Henry'</span>,<span class="num">80000</span>,<span class="num">4</span>),(<span class="num">3</span>,<span class="str">'Sam'</span>,<span class="num">60000</span>,<span class="kw">NULL</span>),
+  (<span class="num">4</span>,<span class="str">'Max'</span>,<span class="num">90000</span>,<span class="kw">NULL</span>),(<span class="num">5</span>,<span class="str">'Kiran'</span>,<span class="num">60000</span>,<span class="num">3</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Visualize Two Copies of One Table:</strong> Alias copy 1 as <code>e</code> (Employee) and copy 2 as <code>m</code> (Manager).</li>
+              <li><strong>Wire the Foreign Key Direction Carefully:</strong> An employee's <code>manager_id</code> matches the manager's primary key <code>id</code> &rarr; <code>e.manager_id = m.id</code>! (Reversing this finds managers earning more than employees—classic bug!).</li>
+              <li><strong>Inner vs. Left Join:</strong> CEOs/top managers have <code>manager_id = NULL</code>; they have no manager to out-earn, so <code>INNER JOIN</code> naturally excludes them.</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Pair Every Employee With Their Manager Side-by-Side</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> e.name <span class="kw">AS</span> emp_name, e.salary <span class="kw">AS</span> emp_sal,
+       m.name <span class="kw">AS</span> mgr_name, m.salary <span class="kw">AS</span> mgr_sal
+<span class="kw">FROM</span> q04_employee e
+<span class="kw">INNER JOIN</span> q04_employee m
+  <span class="kw">ON</span> e.manager_id = m.id;</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Filter Strictly Higher Earners (Final MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> e.name <span class="kw">AS</span> Employee
+<span class="kw">FROM</span> q04_employee e
+<span class="kw">INNER JOIN</span> q04_employee m
+  <span class="kw">ON</span> e.manager_id = m.id
+<span class="kw">WHERE</span> e.salary &gt; m.salary;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Employee (e)</th><th>e.manager_id</th><th>Matched Manager (m)</th><th>e.salary &gt; m.salary?</th><th>Output?</th></tr></thead><tbody><tr><td>1 | Joe (70k)</td><td>3</td><td>3 | Sam (60k)</td><td>70000 &gt; 60000 (TRUE)</td><td class="ok-cell">YES &rarr; Joe</td></tr><tr><td>2 | Henry (80k)</td><td>4</td><td>4 | Max (90k)</td><td>80000 &gt; 90000 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td>3 | Sam (60k)</td><td class="null-cell">NULL</td><td class="drop-cell">No match (INNER drops)</td><td>&mdash;</td><td class="drop-cell">NO</td></tr><tr><td>4 | Max (90k)</td><td class="null-cell">NULL</td><td class="drop-cell">No match (INNER drops)</td><td>&mdash;</td><td class="drop-cell">NO</td></tr><tr><td>5 | Kiran (60k)</td><td>3</td><td>3 | Sam (60k)</td><td>60000 &gt; 60000 (FALSE)</td><td class="hl-cell">NO (Equal!)</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why It Matters</th><th>Behavior in Our Query</th></tr></thead><tbody><tr><td><strong>Equal Salary</strong> (Kiran 60k == Sam 60k)</td><td>Writing <code>&gt;=</code> accidentally includes Kiran.</td><td>Strict <code>&gt;</code> excludes equal salaries.</td></tr><tr><td><strong>Top-Level Managers</strong> (<code>manager_id IS NULL</code>)</td><td><code>NULL = m.id</code> is <code>UNKNOWN</code>.</td><td><code>INNER JOIN</code> safely excludes CEOs who have no manager.</td></tr><tr><td><strong>Deleted / Orphan Manager ID</strong> (e.g., <code>manager_id = 99</code> not in table)</td><td>No row exists to compare against.</td><td><code>INNER JOIN</code> safely drops it without crashing.</td></tr><tr><td><strong>Two Employees With Identical Name</strong> (two different 'Joe's earning &gt; manager)</td><td>Adding <code>DISTINCT e.name</code> would wrongly collapse two distinct employees into one!</td><td>Do NOT add <code>DISTINCT</code> unless the prompt explicitly asks for unique names.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Swapping the join keys (<code>e.id = m.manager_id</code>):</strong> That makes <code>e</code> the manager and <code>m</code> the subordinate, returning managers who earn more than their employees (completely backwards!).</li>
+              <li><strong>Forgetting aliases or prefixing columns:</strong> Writing bare <code>SELECT name</code> throws MySQL <code>Error 1052: Column 'name' in field list is ambiguous</code>.</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Wipro / Infosys Follow-Up:</strong> <em>"How would you optimize this self-join if <code>q04_employee</code> has 5 million rows?"</em><br>
+            &rarr; Create a composite covering index <code>CREATE INDEX idx_emp_mgr_sal ON q04_employee(manager_id, salary, name);</code> and note that <code>id</code> is already the InnoDB Clustered Primary Key for instant manager lookups.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q05 -->
+    <article class="lc-card" id="q05" data-diff="easy" data-service="true" data-search="q05 customers who never placed an order (anti-join vs. not in trap) cognizant tcs digital infosys amazon leetcode #183 left anti-join not exists not in + null trap">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q05</span>
+          <h3>Customers Who Never Placed an Order (Anti-Join vs. NOT IN Trap)</h3>
+          <span class="diff-badge diff-easy">Easy</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Cognizant</span><span class="comp-pill">TCS Digital</span><span class="comp-pill">Infosys</span><span class="comp-pill">Amazon</span><span class="comp-pill">LeetCode #183</span></div>
+          <div class="meta-group"><span class="tag">LEFT Anti-Join</span><span class="tag">NOT EXISTS</span><span class="tag">NOT IN + NULL Trap</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to report all customers in <code>q05_customers</code> who have <strong>never placed an order</strong> in <code>q05_orders</code>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> Look closely at Row 3 of <code>q05_orders</code>: a guest checkout order has <code>customer_id = NULL</code>! Interviewers plant this exact edge case to catch candidates who blindly write <code>WHERE id NOT IN (SELECT customer_id FROM q05_orders)</code>—which silently returns <strong>0 rows</strong>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table 1: q05_customers</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>Joe</td></tr><tr><td>2</td><td class="ok-cell">Henry</td></tr><tr><td>3</td><td>Sam</td></tr><tr><td>4</td><td class="ok-cell">Max</td></tr></tbody></table></div>
+          <div class="table-label in">Table 2: q05_orders (Notice Row 3: NULL customer_id Trap!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>customer_id (FK)</th></tr></thead><tbody><tr><td>1</td><td>3</td></tr><tr><td>2</td><td>1</td></tr><tr><td>3</td><td class="null-cell">NULL</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (2 Rows — Immune to NULL Trap!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>Customers</th></tr></thead><tbody><tr><td class="ok-cell">Henry</td></tr><tr><td class="ok-cell">Max</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q05 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q05 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q05_customers (id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>));
+<span class="kw">CREATE TABLE</span> q05_orders (id <span class="kw">INT PRIMARY KEY</span>, customer_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q05_customers <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="str">'Joe'</span>),(<span class="num">2</span>,<span class="str">'Henry'</span>),(<span class="num">3</span>,<span class="str">'Sam'</span>),(<span class="num">4</span>,<span class="str">'Max'</span>);
+<span class="kw">INSERT INTO</span> q05_orders <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="num">3</span>),(<span class="num">2</span>,<span class="num">1</span>),(<span class="num">3</span>,<span class="kw">NULL</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Recognize the "Find Missing / Never Did X" Pattern:</strong> In SQL, finding rows in Table A with zero matches in Table B is called an <strong>Anti-Join</strong>.</li>
+              <li><strong>Choose Between 2 NULL-Safe Champions:</strong>
+                <ul>
+                  <li><strong>Approach A (<code>LEFT JOIN ... WHERE right_pk IS NULL</code>):</strong> Intuitive, visual, works in every SQL dialect.</li>
+                  <li><strong>Approach B (<code>WHERE NOT EXISTS (...)</code>):</strong> Short-circuits on the very first order match, completely immune to <code>NULL</code>s AND immune to duplicate rows if a customer has 100 orders!</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: LEFT JOIN All Customers to Orders to See Who Gets NULL</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> c.id, c.name, o.id <span class="kw">AS</span> order_id
+<span class="kw">FROM</span> q05_customers c
+<span class="kw">LEFT JOIN</span> q05_orders o <span class="kw">ON</span> c.id = o.customer_id;
+<span class="cmt">-- Joe(1)->ord 2, Henry(2)->NULL, Sam(3)->ord 1, Max(4)->NULL</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2A: Keep Only Unmatched Rows (Final Method 1 — LEFT Anti-Join)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> c.name <span class="kw">AS</span> Customers
+<span class="kw">FROM</span> q05_customers c
+<span class="kw">LEFT JOIN</span> q05_orders o
+  <span class="kw">ON</span> c.id = o.customer_id
+<span class="kw">WHERE</span> o.id <span class="kw">IS NULL</span>
+<span class="kw">ORDER BY</span> c.id;</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2B: Production Gold Standard (Final Method 2 — NOT EXISTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> c.name <span class="kw">AS</span> Customers
+<span class="kw">FROM</span> q05_customers c
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span>
+    <span class="kw">FROM</span> q05_orders o
+    <span class="kw">WHERE</span> o.customer_id = c.id
+)
+<span class="kw">ORDER BY</span> c.id;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Customer (c)</th><th>LEFT JOIN Match (o.id)</th><th>WHERE o.id IS NULL</th><th>Buggy NOT IN (3, 1, NULL)</th><th>Our Output</th></tr></thead><tbody><tr><td>1 | Joe</td><td>o.id = 2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>2 | Henry</td><td class="null-cell">NULL</td><td class="ok-cell">TRUE</td><td class="null-cell">UNKNOWN &rarr; DROPPED!</td><td class="ok-cell">Henry</td></tr><tr><td>3 | Sam</td><td>o.id = 1</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>4 | Max</td><td class="null-cell">NULL</td><td class="ok-cell">TRUE</td><td class="null-cell">UNKNOWN &rarr; DROPPED!</td><td class="ok-cell">Max</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why Naive Code Breaks</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong><code>NULL</code> in <code>q05_orders.customer_id</code></strong> (Row 3)</td><td><code>2 NOT IN (3, 1, NULL)</code> expands to <code>2&lt;&gt;3 AND 2&lt;&gt;1 AND 2&lt;&gt;NULL</code> &rarr; <code>UNKNOWN</code> &rarr; returns <strong>0 rows</strong>!</td><td>Both <code>LEFT JOIN ... WHERE o.id IS NULL</code> and <code>NOT EXISTS</code> return Henry and Max accurately.</td></tr><tr><td><strong>Two Customers With Same Name</strong> (e.g., two different 'Max's)</td><td><code>SELECT DISTINCT c.name</code> would silently lose the second Max!</td><td>We do NOT use <code>DISTINCT</code>; each unmatched customer row appears once.</td></tr><tr><td><strong>Empty <code>q05_orders</code> Table</strong></td><td>Query must return ALL customers.</td><td>Every customer has <code>o.id IS NULL</code> &rarr; all 4 customers returned.</td></tr><tr><td><strong>Checking <code>WHERE o.customer_id IS NULL</code> vs <code>WHERE o.id IS NULL</code></strong></td><td>Always check the Right table's <strong>Primary Key</strong> (<code>o.id IS NULL</code>) in a Left Anti-Join, never a nullable column!</td><td><code>o.id</code> is PK (guaranteed NOT NULL on any real match), making <code>o.id IS NULL</code> 100% airtight.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing unfiltered <code>NOT IN (SELECT customer_id FROM q05_orders)</code>:</strong> Instant bug whenever guest/anonymous orders store <code>NULL</code>. (If forced to use <code>NOT IN</code>, you MUST add <code>WHERE customer_id IS NOT NULL</code> inside the subquery.)</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Senior Interviewer Follow-Up:</strong> <em>"In MySQL 8.4, is <code>LEFT JOIN ... IS NULL</code> faster than <code>NOT EXISTS</code>?"</em><br>
+            &rarr; MySQL 8.4's optimizer converts both into an internal <strong>Antijoin</strong> execution plan when an index exists on <code>q05_orders(customer_id)</code>, making them equally fast—and <code>NOT EXISTS</code> clearly communicates intent without risking duplicate fan-out.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q06 -->
+    <article class="lc-card" id="q06" data-diff="easy" data-service="true" data-search="q06 employee bonus less than 1000 (including unmatched / null bonuses) infosys sp tcs digital capgemini leetcode #577 left join 3vl (null trap) coalesce">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q06</span>
+          <h3>Employee Bonus Less Than 1000 (Including Unmatched / NULL Bonuses)</h3>
+          <span class="diff-badge diff-easy">Easy</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Infosys SP</span><span class="comp-pill">TCS Digital</span><span class="comp-pill">Capgemini</span><span class="comp-pill">LeetCode #577</span></div>
+          <div class="meta-group"><span class="tag">LEFT JOIN</span><span class="tag">3VL (NULL Trap)</span><span class="tag">COALESCE</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to report the <code>name</code> and <code>bonus</code> amount of each employee whose bonus is <strong>strictly less than 1000</strong>—including employees who received <strong>no bonus at all</strong> (their bonus should display as <code>NULL</code>).</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> This is the textbook Three-Valued Logic + <code>LEFT JOIN</code> trap! Even after you correctly choose <code>LEFT JOIN</code>, writing <code>WHERE b.bonus &lt; 1000</code> alone drops Brad and Dan because <code>NULL &lt; 1000</code> evaluates to <code>UNKNOWN</code>, not <code>TRUE</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table 1: q06_employee</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>emp_id (PK)</th><th>name</th><th>supervisor</th><th>salary</th></tr></thead><tbody><tr><td>1</td><td>Brad</td><td class="null-cell">NULL</td><td>4000</td></tr><tr><td>2</td><td>John</td><td>3</td><td>1000</td></tr><tr><td>3</td><td>Dan</td><td>3</td><td>2000</td></tr><tr><td>4</td><td>Thomas</td><td>3</td><td>4000</td></tr></tbody></table></div>
+          <div class="table-label in">Table 2: q06_bonus (Only John &amp; Thomas Received Bonus)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>emp_id (PK/FK)</th><th>bonus</th></tr></thead><tbody><tr><td>2</td><td class="ok-cell">500 (&lt;1000)</td></tr><tr><td>4</td><td class="drop-cell">2000 (&ge;1000)</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (3 Rows — Includes NULL Bonus Employees!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>name</th><th>bonus</th></tr></thead><tbody><tr><td>Brad</td><td class="null-cell">NULL</td></tr><tr><td>John</td><td class="ok-cell">500</td></tr><tr><td>Dan</td><td class="null-cell">NULL</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q06 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q06 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q06_employee (emp_id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>), supervisor <span class="kw">INT</span>, salary <span class="kw">INT</span>);
+<span class="kw">CREATE TABLE</span> q06_bonus (emp_id <span class="kw">INT PRIMARY KEY</span>, bonus <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q06_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Brad'</span>,<span class="kw">NULL</span>,<span class="num">4000</span>),(<span class="num">2</span>,<span class="str">'John'</span>,<span class="num">3</span>,<span class="num">1000</span>),(<span class="num">3</span>,<span class="str">'Dan'</span>,<span class="num">3</span>,<span class="num">2000</span>),(<span class="num">4</span>,<span class="str">'Thomas'</span>,<span class="num">3</span>,<span class="num">4000</span>);
+<span class="kw">INSERT INTO</span> q06_bonus <span class="kw">VALUES</span> (<span class="num">2</span>,<span class="num">500</span>),(<span class="num">4</span>,<span class="num">2000</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Step 1 (Preserve Everyone):</strong> Start with <code>q06_employee LEFT JOIN q06_bonus</code> so Brad and Dan survive with <code>b.bonus = NULL</code>.</li>
+              <li><strong>Step 2 (Rescue NULLs in <code>WHERE</code>):</strong> Ask: "For Brad, what is <code>NULL &lt; 1000</code>?" Answer: <code>UNKNOWN</code>! So you MUST explicitly rescue missing bonuses with <code>OR b.bonus IS NULL</code> (or <code>IFNULL(b.bonus, 0) &lt; 1000</code>).</li>
+              <li><strong>Step 3 (Verify Output Value):</strong> Notice we keep raw <code>b.bonus</code> in <code>SELECT</code> so Brad and Dan display <code>NULL</code> (NOT <code>0</code>!).</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Join All Employees With Optional Bonus</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> e.emp_id, e.name, b.bonus
+<span class="kw">FROM</span> q06_employee e
+<span class="kw">LEFT JOIN</span> q06_bonus b <span class="kw">ON</span> e.emp_id = b.emp_id;
+<span class="cmt">-- Brad(NULL), John(500), Dan(NULL), Thomas(2000)</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Filter &lt; 1000 While Explicitly Rescuing NULLs (Final MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> e.name, b.bonus
+<span class="kw">FROM</span> q06_employee e
+<span class="kw">LEFT JOIN</span> q06_bonus b
+  <span class="kw">ON</span> e.emp_id = b.emp_id
+<span class="kw">WHERE</span> b.bonus &lt; <span class="num">1000</span>
+   <span class="kw">OR</span> b.bonus <span class="kw">IS NULL</span>
+<span class="kw">ORDER BY</span> e.emp_id;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Employee</th><th>Joined b.bonus</th><th>b.bonus &lt; 1000</th><th>b.bonus IS NULL</th><th>Combined OR</th><th>Emitted?</th></tr></thead><tbody><tr><td>1 | Brad</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Brad | NULL</td></tr><tr><td>2 | John</td><td>500</td><td>TRUE</td><td>FALSE</td><td class="ok-cell">TRUE</td><td class="ok-cell">John | 500</td></tr><tr><td>3 | Dan</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Dan | NULL</td></tr><tr><td>4 | Thomas</td><td>2000</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Bonus Exactly = 1000</strong></td><td>Writing <code>&lt;= 1000</code> includes 1000 when prompt says <em>less than 1000</em>.</td><td>Strict <code>&lt; 1000</code> excludes 1000.</td></tr><tr><td><strong>Row Exists in <code>q06_bonus</code> With Explicit <code>bonus = NULL</code></strong></td><td>Checking <code>OR b.emp_id IS NULL</code> would miss an employee who has a bonus row storing <code>NULL</code>!</td><td>Checking <code>OR b.bonus IS NULL</code> handles BOTH missing rows AND explicit <code>NULL</code> bonus values!</td></tr><tr><td><strong>Bonus = 0</strong></td><td>Works identically to 500.</td><td><code>0 &lt; 1000</code> is TRUE &rarr; kept and displayed as <code>0</code> (not overwritten to NULL).</td></tr><tr><td><strong>Putting <code>AND b.bonus &lt; 1000</code> inside <code>ON</code> instead of <code>WHERE</code></strong></td><td>HUGE TRAP! That keeps Thomas in the output with <code>bonus = NULL</code> instead of dropping Thomas!</td><td>Putting the filter in <code>WHERE</code> properly drops Thomas (2000).</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing <code>WHERE b.bonus &lt; 1000</code> alone:</strong> Silently drops Brad and Dan because <code>NULL &lt; 1000</code> is <code>UNKNOWN</code>.</li>
+              <li><strong>Putting <code>AND b.bonus &lt; 1000</code> in the <code>ON</code> clause:</strong> That fails to exclude Thomas (2000)—it merely turns Thomas's bonus into <code>NULL</code> and includes him in the output!</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Pro Trainer Comparison:</strong> <code>WHERE b.bonus &lt; 1000 OR b.bonus IS NULL</code> is better for index range scans than <code>WHERE COALESCE(b.bonus, 0) &lt; 1000</code> (which wraps the column in a function, making it non-SARGable). Mentioning that SARGability nuance in an interview instantly signals senior-level SQL mastery.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q07 -->
+    <article class="lc-card" id="q07" data-diff="easy-med" data-service="true" data-search="q07 delete duplicate emails in-place keeping lowest id (mysql error 1093!) tcs digital accenture infosys meta leetcode #196 delete ... join mysql error 1093 deduplication">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q07</span>
+          <h3>Delete Duplicate Emails In-Place Keeping Lowest ID (MySQL Error 1093!)</h3>
+          <span class="diff-badge diff-easymed">Easy-Medium</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">TCS Digital</span><span class="comp-pill">Accenture</span><span class="comp-pill">Infosys</span><span class="comp-pill">Meta</span><span class="comp-pill">LeetCode #196</span></div>
+          <div class="meta-group"><span class="tag">DELETE ... JOIN</span><span class="tag">MySQL Error 1093</span><span class="tag">Deduplication</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a <strong><code>DELETE</code></strong> statement (not a <code>SELECT</code>!) in MySQL 8.4 LTS to permanently remove all duplicate emails from <code>q07_person</code>, keeping only the single row with the <strong>smallest <code>id</code></strong> for each unique email.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> This is the #1 MySQL-specific trap in live coding tests! If you write <code>DELETE FROM q07_person WHERE id NOT IN (SELECT MIN(id) FROM q07_person GROUP BY email)</code>, <strong>MySQL throws Error 1093</strong> (<em>You can't specify target table 'q07_person' for update in FROM clause</em>). You MUST know MySQL's self-join <code>DELETE</code> syntax!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Input Table BEFORE Delete: q07_person (4 Rows)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>email</th></tr></thead><tbody><tr><td>1</td><td class="ok-cell">john@example.com (KEEP: min id)</td></tr><tr><td>2</td><td class="ok-cell">bob@example.com (KEEP: unique)</td></tr><tr><td>3</td><td class="null-cell">john@example.com (DELETE!)</td></tr><tr><td>4</td><td class="null-cell">john@example.com (DELETE!)</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Table State AFTER In-Place DELETE (2 Rows Remaining)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id</th><th>email</th></tr></thead><tbody><tr><td>1</td><td class="ok-cell">john@example.com</td></tr><tr><td>2</td><td class="ok-cell">bob@example.com</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q07 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q07 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q07_person (id <span class="kw">INT PRIMARY KEY</span>, email <span class="kw">VARCHAR</span>(<span class="num">100</span>));
+<span class="kw">INSERT INTO</span> q07_person <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'john@example.com'</span>),(<span class="num">2</span>,<span class="str">'bob@example.com'</span>),
+  (<span class="num">3</span>,<span class="str">'john@example.com'</span>),(<span class="num">4</span>,<span class="str">'john@example.com'</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Always Preview With <code>SELECT</code> First!</strong> Never test a <code>DELETE</code> blind—first write a <code>SELECT</code> to prove which rows will be deleted.</li>
+              <li><strong>Self-Join Mental Model:</strong> Pair two copies of <code>q07_person</code>: <code>p1</code> (candidate to delete) and <code>p2</code> (older original row). If <code>p1.email = p2.email</code> AND <code>p1.id &gt; p2.id</code>, then <code>p1</code> is a duplicate with a larger ID &rarr; delete <code>p1</code>!</li>
+              <li><strong>Why This Avoids MySQL Error 1093:</strong> MySQL natively allows multi-table <code>DELETE p1 FROM q07_person p1 JOIN q07_person p2 ...</code> (and also allows wrapping a subquery inside an extra derived table).</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Safety Dry-Run SELECT to Verify Exact Victim Rows</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT DISTINCT</span> p1.id, p1.email
+<span class="kw">FROM</span> q07_person p1
+<span class="kw">INNER JOIN</span> q07_person p2
+  <span class="kw">ON</span> p1.email = p2.email
+ <span class="kw">AND</span> p1.id &gt; p2.id;
+<span class="cmt">-- Confirms ONLY rows 3 and 4 are targeted for deletion!</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2A: Final MySQL 8.4 Code (Method 1 — Cleanest Self-Join DELETE)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">DELETE</span> p1
+<span class="kw">FROM</span> q07_person p1
+<span class="kw">INNER JOIN</span> q07_person p2
+  <span class="kw">ON</span> p1.email = p2.email
+ <span class="kw">AND</span> p1.id &gt; p2.id;
+
+<span class="cmt">-- Verify remaining rows:</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> q07_person <span class="kw">ORDER BY</span> id;</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2B: Alternative Method 2 (Derived-Table Wrapper — Scales Better on Large Tables)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">DELETE FROM</span> q07_person
+<span class="kw">WHERE</span> id <span class="kw">NOT IN</span> (
+    <span class="kw">SELECT</span> min_id <span class="kw">FROM</span> (
+        <span class="kw">SELECT</span> <span class="fn">MIN</span>(id) <span class="kw">AS</span> min_id
+        <span class="kw">FROM</span> q07_person
+        <span class="kw">GROUP BY</span> email
+    ) <span class="kw">AS</span> keep_ids
+);</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Candidate Row (p1)</th><th>Matched Earlier Row (p2) where p1.id &gt; p2.id</th><th>Action on p1</th></tr></thead><tbody><tr><td>1 | john@example.com</td><td>None (no john with id &lt; 1)</td><td class="ok-cell">KEPT</td></tr><tr><td>2 | bob@example.com</td><td>None (unique)</td><td class="ok-cell">KEPT</td></tr><tr><td>3 | john@example.com</td><td>Matches p2.id = 1</td><td class="null-cell">DELETED</td></tr><tr><td>4 | john@example.com</td><td>Matches p2.id = 1 and p2.id = 3</td><td class="null-cell">DELETED</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>MySQL Error 1093</strong></td><td><code>DELETE FROM q07_person WHERE id NOT IN (SELECT MIN(id) FROM q07_person GROUP BY email)</code> crashes in MySQL!</td><td>Self-join <code>DELETE p1</code> and double-wrapped derived table both bypass Error 1093 completely.</td></tr><tr><td><strong>MySQL Workbench Safe Update Mode (Error 1175)</strong></td><td>Workbench blocks <code>DELETE</code> if no key column is in <code>WHERE</code>.</td><td>In Workbench, run <code>SET SQL_SAFE_UPDATES = 0;</code> (or use <code>DELETE FROM q07_person WHERE id IN (...)</code>).</td></tr><tr><td><strong>3+ Duplicates of Same Email</strong> (IDs 1, 3, 4)</td><td>Does deleting row 4 fail because it matched twice (p2=1 and p2=3)?</td><td>No! MySQL marks row 4 once for deletion; IDs 3 and 4 are both removed cleanly.</td></tr><tr><td><strong>MySQL Error 1288 (Deleting From a CTE)</strong></td><td>SQL Server lets you run <code>WITH cte AS (SELECT ..., ROW_NUMBER()...) DELETE FROM cte WHERE rn &gt; 1</code>, but <strong>MySQL throws Error 1288</strong> (Target table of DELETE is not updatable)!</td><td>In MySQL 8.4, join the CTE back to the base table: <code>DELETE p FROM q07_person p JOIN (SELECT id, ROW_NUMBER() OVER(PARTITION BY email ORDER BY id) rn FROM q07_person) t ON p.id = t.id WHERE t.rn &gt; 1;</code></td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing <code>p1.id &lt;&gt; p2.id</code> instead of <code>p1.id &gt; p2.id</code>:</strong> Deletes <em>every single copy</em> of duplicated emails—including row 1!</li>
+              <li><strong>Writing <code>DELETE FROM p1 ...</code> without naming <code>p1</code> right after <code>DELETE</code>:</strong> Syntax error in MySQL multi-table delete.</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>TCS / Accenture Follow-Up:</strong> <em>"How do you prevent duplicate emails from ever entering this table again?"</em><br>
+            &rarr; After deduplicating, add a schema-level unique constraint: <code>ALTER TABLE q07_person ADD CONSTRAINT uq_person_email UNIQUE (email);</code></p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q08 -->
+    <article class="lc-card" id="q08" data-diff="easy-med" data-service="true" data-search="q08 rising temperature compared to yesterday (handling missing date gaps!) tcs bfsi infosys amazon adobe leetcode #197 date_add / datediff self join date gap trap">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q08</span>
+          <h3>Rising Temperature Compared to Yesterday (Handling Missing Date Gaps!)</h3>
+          <span class="diff-badge diff-easymed">Easy-Medium</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">TCS BFSI</span><span class="comp-pill">Infosys</span><span class="comp-pill">Amazon</span><span class="comp-pill">Adobe</span><span class="comp-pill">LeetCode #197</span></div>
+          <div class="meta-group"><span class="tag">DATE_ADD / DATEDIFF</span><span class="tag">SELF JOIN</span><span class="tag">Date Gap Trap</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to find all <code>id</code>s in <code>q08_weather</code> whose temperature is <strong>strictly higher than the previous calendar day (yesterday)</strong>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> Look at Row 5 (<code>2026-01-06</code>, temp <code>35</code>): there is <strong>NO row for <code>2026-01-05</code></strong>! Candidates who blindly use <code>LAG(temperature) OVER (ORDER BY record_date)</code> compare Jan 6 against Jan 4 (2 days earlier) and fail hidden test cases! Always check exact 1-day calendar continuity.
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table: q08_weather (Notice Missing Date 2026-01-05!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>record_date</th><th>temperature</th></tr></thead><tbody><tr><td>1</td><td>2026-01-01</td><td>10</td></tr><tr><td>2</td><td>2026-01-02</td><td class="ok-cell">25 (&gt; Jan 1's 10)</td></tr><tr><td>3</td><td>2026-01-03</td><td>20 (&lt; Jan 2's 25)</td></tr><tr><td>4</td><td>2026-01-04</td><td class="ok-cell">30 (&gt; Jan 3's 20)</td></tr><tr><td>5</td><td class="hl-cell">2026-01-06 (GAP! No Jan 5)</td><td class="null-cell">35 (Must NOT match Jan 4!)</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (2 Rows — ID 5 Excluded Due to Date Gap!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id</th></tr></thead><tbody><tr><td class="ok-cell">2</td></tr><tr><td class="ok-cell">4</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q08 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q08 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q08_weather (id <span class="kw">INT PRIMARY KEY</span>, record_date <span class="kw">DATE</span>, temperature <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q08_weather <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'2026-01-01'</span>,<span class="num">10</span>),(<span class="num">2</span>,<span class="str">'2026-01-02'</span>,<span class="num">25</span>),(<span class="num">3</span>,<span class="str">'2026-01-03'</span>,<span class="num">20</span>),
+  (<span class="num">4</span>,<span class="str">'2026-01-04'</span>,<span class="num">30</span>),(<span class="num">5</span>,<span class="str">'2026-01-06'</span>,<span class="num">35</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Read "Previous Date" Literally:</strong> Yesterday of <code>curr.record_date</code> is strictly <code>DATE_SUB(curr.record_date, INTERVAL 1 DAY)</code> (equivalently <code>curr.record_date = DATE_ADD(prev.record_date, INTERVAL 1 DAY)</code>).</li>
+              <li><strong>Why <code>DATE_ADD</code> Beats <code>DATEDIFF</code> on Performance:</strong> <code>DATEDIFF(curr.record_date, prev.record_date) = 1</code> wraps both columns in a function (non-SARGable!), preventing an index on <code>record_date</code> from being used cleanly. Writing <code>curr.record_date = DATE_ADD(prev.record_date, INTERVAL 1 DAY)</code> lets MySQL do an instant B+Tree index lookup!</li>
+              <li><strong>Alternative Window Method:</strong> If you use <code>LAG()</code>, you MUST also fetch <code>LAG(record_date)</code> and verify <code>DATEDIFF(record_date, prev_date) = 1</code>.</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Self-Join Today (curr) With Yesterday (prev)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> curr.id, curr.record_date <span class="kw">AS</span> today, curr.temperature <span class="kw">AS</span> today_temp,
+       prev.record_date <span class="kw">AS</span> yesterday, prev.temperature <span class="kw">AS</span> yest_temp
+<span class="kw">FROM</span> q08_weather curr
+<span class="kw">INNER JOIN</span> q08_weather prev
+  <span class="kw">ON</span> curr.record_date = <span class="fn">DATE_ADD</span>(prev.record_date, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>);</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Filter Strictly Higher Temperature (Final Index-Friendly MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> curr.id
+<span class="kw">FROM</span> q08_weather curr
+<span class="kw">INNER JOIN</span> q08_weather prev
+  <span class="kw">ON</span> curr.record_date = <span class="fn">DATE_ADD</span>(prev.record_date, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>)
+<span class="kw">WHERE</span> curr.temperature &gt; prev.temperature
+<span class="kw">ORDER BY</span> curr.id;</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Bonus Method 2: Single-Pass Window Function (O(N log N) — Safe Against Date Gaps!)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">WITH</span> lagged <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, record_date, temperature,
+           <span class="fn">LAG</span>(record_date) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> record_date) <span class="kw">AS</span> prev_date,
+           <span class="fn">LAG</span>(temperature) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> record_date) <span class="kw">AS</span> prev_temp
+    <span class="kw">FROM</span> q08_weather
+)
+<span class="kw">SELECT</span> id
+<span class="kw">FROM</span> lagged
+<span class="kw">WHERE</span> record_date = <span class="fn">DATE_ADD</span>(prev_date, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>)
+  <span class="kw">AND</span> temperature &gt; prev_temp;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Today (curr)</th><th>Expected Yesterday</th><th>Found in Table?</th><th>Temp Comparison</th><th>Emitted?</th></tr></thead><tbody><tr><td>1 | Jan 01 (10)</td><td>2025-12-31</td><td>No</td><td>&mdash;</td><td class="drop-cell">No</td></tr><tr><td>2 | Jan 02 (25)</td><td>2026-01-01</td><td>Yes (temp=10)</td><td>25 &gt; 10 (TRUE)</td><td class="ok-cell">YES &rarr; 2</td></tr><tr><td>3 | Jan 03 (20)</td><td>2026-01-02</td><td>Yes (temp=25)</td><td>20 &gt; 25 (FALSE)</td><td class="drop-cell">No</td></tr><tr><td>4 | Jan 04 (30)</td><td>2026-01-03</td><td>Yes (temp=20)</td><td>30 &gt; 20 (TRUE)</td><td class="ok-cell">YES &rarr; 4</td></tr><tr><td>5 | Jan 06 (35)</td><td>2026-01-05</td><td class="hl-cell">NO (Date Gap!)</td><td>Never compared to Jan 4!</td><td class="drop-cell">No</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why Naive Code Breaks</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Missing Calendar Day</strong> (Jan 4 &rarr; Jan 6)</td><td>Bare <code>LAG(temperature)</code> compares Jan 6 to Jan 4 and falsely returns ID 5!</td><td><code>DATE_ADD(prev_date, INTERVAL 1 DAY)</code> enforces exact 1-day gap.</td></tr><tr><td><strong>Unordered <code>id</code> vs <code>record_date</code></strong> (e.g., ID 1 is Jan 05, ID 2 is Jan 04)</td><td>Joining on <code>curr.id = prev.id + 1</code> assumes IDs match chronological dates—WRONG!</td><td>We join strictly on <code>record_date</code>, never on <code>id</code>.</td></tr><tr><td><strong>Month/Year Rollover</strong> (<code>2026-01-31</code> &rarr; <code>2026-02-01</code> or Leap Day Feb 29)</td><td>Subtracting integers (<code>curr.record_date - prev.record_date = 1</code>) in MySQL turns dates into <code>YYYYMMDD</code> numbers: <code>20260201 - 20260131 = 70</code> (NOT 1!) &rarr; FAILS!</td><td><code>DATE_ADD(..., INTERVAL 1 DAY)</code> handles month ends, year ends, and leap years accurately!</td></tr><tr><td><strong>Negative Temperatures</strong> (-5&deg;C &rarr; -2&deg;C)</td><td>-2 is warmer than -5.</td><td><code>-2 &gt; -5</code> evaluates to TRUE correctly.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing <code>curr.record_date - prev.record_date = 1</code> in MySQL:</strong> HUGE MySQL trap! MySQL implicitly casts dates to integers (<code>20260201 - 20260131 = 70</code>), failing on every month boundary! Always use <code>DATE_ADD</code> / <code>DATEDIFF</code>.</li>
+              <li><strong>Using bare <code>LAG(temperature)</code> without checking <code>LAG(record_date)</code>:</strong> Fails on date gaps like Row 5.</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>TCS BFSI / Financial Follow-Up:</strong> <em>"What if we want to compare against the previous <strong>trading day</strong> (skipping Saturday/Sunday gaps)?"</em><br>
+            &rarr; Now bare <code>LAG(close_price) OVER (ORDER BY trade_date)</code> IS the exact right tool because financial markets intentionally skip weekends! Always clarify <em>calendar day</em> vs <em>previous recorded row</em> with the interviewer.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q09 -->
+    <article class="lc-card" id="q09" data-diff="easy" data-service="true" data-search="q09 find customer referee not equal to 2 (pure 3vl null logic test) infosys capgemini tcs ninja leetcode #584 three-valued logic is null mysql <=>">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q09</span>
+          <h3>Find Customer Referee Not Equal to 2 (Pure 3VL NULL Logic Test)</h3>
+          <span class="diff-badge diff-easy">Easy</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Infosys</span><span class="comp-pill">Capgemini</span><span class="comp-pill">TCS Ninja</span><span class="comp-pill">LeetCode #584</span></div>
+          <div class="meta-group"><span class="tag">Three-Valued Logic</span><span class="tag">IS NULL</span><span class="tag">MySQL &lt;=&gt;</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to find the names of all customers in <code>q09_customer</code> that are <strong>not referred by the customer with <code>id = 2</code></strong>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> This deceptively short question knocks out thousands of freshers and 1–2 YOE developers in automated MCQ/coding screens. Writing <code>WHERE referee_id != 2</code> returns ONLY <code>Zack</code>—silently wiping out Will, Jane, and Bill because <code>NULL != 2</code> evaluates to <code>UNKNOWN</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table: q09_customer (Half the Rows Have NULL referee_id!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id (PK)</th><th>name</th><th>referee_id</th></tr></thead><tbody><tr><td>1</td><td>Will</td><td class="null-cell">NULL</td></tr><tr><td>2</td><td>Jane</td><td class="null-cell">NULL</td></tr><tr><td>3</td><td>Alex</td><td class="drop-cell">2 (Exclude)</td></tr><tr><td>4</td><td>Bill</td><td class="null-cell">NULL</td></tr><tr><td>5</td><td>Zack</td><td class="ok-cell">1 (Keep)</td></tr><tr><td>6</td><td>Mark</td><td class="drop-cell">2 (Exclude)</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (4 Rows — NULL Referees Included!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>name</th></tr></thead><tbody><tr><td class="ok-cell">Will</td></tr><tr><td class="ok-cell">Jane</td></tr><tr><td class="ok-cell">Bill</td></tr><tr><td class="ok-cell">Zack</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q09 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q09 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q09_customer (id <span class="kw">INT PRIMARY KEY</span>, name <span class="kw">VARCHAR</span>(<span class="num">50</span>), referee_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q09_customer <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Will'</span>,<span class="kw">NULL</span>),(<span class="num">2</span>,<span class="str">'Jane'</span>,<span class="kw">NULL</span>),(<span class="num">3</span>,<span class="str">'Alex'</span>,<span class="num">2</span>),
+  (<span class="num">4</span>,<span class="str">'Bill'</span>,<span class="kw">NULL</span>),(<span class="num">5</span>,<span class="str">'Zack'</span>,<span class="num">1</span>),(<span class="num">6</span>,<span class="str">'Mark'</span>,<span class="num">2</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Spot the Nullable Column Immediately:</strong> Look at the input table—<code>referee_id</code> contains <code>NULL</code> (customers who signed up organically without any referee).</li>
+              <li><strong>Apply Three-Valued Logic (3VL):</strong> Does <code>NULL &lt;&gt; 2</code> return TRUE? <strong>NO!</strong> It returns <code>UNKNOWN</code>, and <code>WHERE</code> drops <code>UNKNOWN</code>.</li>
+              <li><strong>Pick the Cleanest Rescue Pattern:</strong>
+                <ul>
+                  <li><strong>Universal ANSI Standard:</strong> <code>WHERE referee_id &lt;&gt; 2 OR referee_id IS NULL</code> (best for indexes &amp; portability).</li>
+                  <li><strong>MySQL Null-Safe Bonus:</strong> <code>WHERE NOT (referee_id &lt;=&gt; 2)</code> (shows deep MySQL knowledge!).</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: See Why Naive != 2 Fails (Returns Only 1 Row!)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> name <span class="kw">FROM</span> q09_customer <span class="kw">WHERE</span> referee_id != <span class="num">2</span>;
+<span class="cmt">-- WRONG: Returns only 'Zack'. Drops Will, Jane, Bill!</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Explicitly Rescue NULLs (Final ANSI + MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> name
+<span class="kw">FROM</span> q09_customer
+<span class="kw">WHERE</span> referee_id &lt;&gt; <span class="num">2</span>
+   <span class="kw">OR</span> referee_id <span class="kw">IS NULL</span>
+<span class="kw">ORDER BY</span> id;</code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Bonus MySQL 8.4 One-Liner Using Null-Safe Equality (&lt;=&gt;)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> name
+<span class="kw">FROM</span> q09_customer
+<span class="kw">WHERE NOT</span> (referee_id &lt;=&gt; <span class="num">2</span>);  <span class="cmt">-- NULL &lt;=&gt; 2 is 0 (FALSE), NOT(0) is 1 (TRUE)!</span></code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Row</th><th>referee_id</th><th>referee_id &lt;&gt; 2</th><th>referee_id IS NULL</th><th>Final WHERE</th><th>Output</th></tr></thead><tbody><tr><td>1 | Will</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Will</td></tr><tr><td>2 | Jane</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Jane</td></tr><tr><td>3 | Alex</td><td>2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>4 | Bill</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Bill</td></tr><tr><td>5 | Zack</td><td>1</td><td>TRUE</td><td>FALSE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Zack</td></tr><tr><td>6 | Mark</td><td>2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>All Rows Have <code>referee_id = NULL</code></strong></td><td><code>referee_id != 2</code> returns 0 rows.</td><td><code>OR referee_id IS NULL</code> returns every customer.</td></tr><tr><td><strong><code>COALESCE(referee_id, 0) &lt;&gt; 2</code> Trap When ID = 0 Could Exist</strong></td><td>If you chose <code>COALESCE(referee_id, 2)</code> by accident it drops NULLs; plus wrapping column in <code>COALESCE</code> disables B-Tree indexes!</td><td><code>referee_id &lt;&gt; 2 OR referee_id IS NULL</code> avoids magic sentinel numbers completely.</td></tr><tr><td><strong>Customer ID = 2 Themselves</strong> (e.g., Jane has <code>id = 2, referee_id = NULL</code>)</td><td>Don't filter on <code>id &lt;&gt; 2</code>! The question asks about <code>referee_id</code>, NOT <code>id</code>.</td><td>Jane (<code>id=2, referee_id=NULL</code>) is properly included!</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing <code>referee_id != 2 OR referee_id = NULL</code>:</strong> <code>referee_id = NULL</code> is STILL <code>UNKNOWN</code>! You must always write <code>IS NULL</code>.</li>
+              <li><strong>Filtering <code>id &lt;&gt; 2</code> instead of <code>referee_id &lt;&gt; 2</code>:</strong> Misreading the column drops Jane!</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Pro Takeaway:</strong> Whenever you write <code>!=</code>, <code>&lt;&gt;</code>, <code>NOT IN</code>, or <code>NOT LIKE</code> on a nullable column in ANY interview query, pause for 3 seconds and ask aloud: <em>"Should <code>NULL</code> rows be kept or excluded here?"</em> Interviewers love hearing that check.</p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q10 -->
+    <article class="lc-card" id="q10" data-diff="easy-med" data-service="true" data-search="q10 customers who visited without making transactions (anti-join + aggregation) tcs digital infosys amazon flipkart leetcode #1581 left anti-join group by count(v.visit_id)">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q10</span>
+          <h3>Customers Who Visited Without Making Transactions (Anti-Join + Aggregation)</h3>
+          <span class="diff-badge diff-easymed">Easy-Medium</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">TCS Digital</span><span class="comp-pill">Infosys</span><span class="comp-pill">Amazon</span><span class="comp-pill">Flipkart</span><span class="comp-pill">LeetCode #1581</span></div>
+          <div class="meta-group"><span class="tag">LEFT Anti-Join</span><span class="tag">GROUP BY</span><span class="tag">COUNT(v.visit_id)</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Write a MySQL query to find the <code>customer_id</code>s of users who visited the mall without making any transactions during those visits, and the <strong>number of times</strong> (<code>count_no_trans</code>) they made these non-buying visits.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation (What the Interviewer Is Really Asking):</strong> This combines <strong>Anti-Join (Q05) + Aggregation (<code>GROUP BY</code> + <code>COUNT</code>)</strong>—the exact jump from pure Fresher to 1–2 YOE interviews! Notice Customer 54: on Visit 5 they made 3 transactions, while on Visits 7 and 8 they bought nothing. They MUST still appear in the output with <code>count_no_trans = 2</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">Table 1: q10_visits (7 Mall Visits)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>visit_id (PK)</th><th>customer_id</th></tr></thead><tbody><tr><td>1</td><td>23</td></tr><tr><td>2</td><td>9</td></tr><tr><td>4</td><td class="ok-cell">30 (no txn)</td></tr><tr><td>5</td><td>54 (3 txns!)</td></tr><tr><td>6</td><td class="ok-cell">96 (no txn)</td></tr><tr><td>7</td><td class="ok-cell">54 (no txn)</td></tr><tr><td>8</td><td class="ok-cell">54 (no txn)</td></tr></tbody></table></div>
+          <div class="table-label in">Table 2: q10_transactions (Visit 5 Had 3 Txns!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>transaction_id (PK)</th><th>visit_id (FK)</th><th>amount</th></tr></thead><tbody><tr><td>2</td><td>5</td><td>310</td></tr><tr><td>3</td><td>5</td><td>300</td></tr><tr><td>9</td><td>5</td><td>200</td></tr><tr><td>12</td><td>1</td><td>910</td></tr><tr><td>13</td><td>2</td><td>970</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Output (3 Rows — Customer 54 Had 2 Non-Buying Visits)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>customer_id</th><th>count_no_trans</th></tr></thead><tbody><tr><td class="ok-cell">54</td><td class="ok-cell">2</td></tr><tr><td>30</td><td>1</td></tr><tr><td>96</td><td>1</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q10 (Click to Copy &amp; Run Locally)</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q10 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q10_visits (visit_id <span class="kw">INT PRIMARY KEY</span>, customer_id <span class="kw">INT</span>);
+<span class="kw">CREATE TABLE</span> q10_transactions (transaction_id <span class="kw">INT PRIMARY KEY</span>, visit_id <span class="kw">INT</span>, amount <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q10_visits <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="num">23</span>),(<span class="num">2</span>,<span class="num">9</span>),(<span class="num">4</span>,<span class="num">30</span>),(<span class="num">5</span>,<span class="num">54</span>),(<span class="num">6</span>,<span class="num">96</span>),(<span class="num">7</span>,<span class="num">54</span>),(<span class="num">8</span>,<span class="num">54</span>);
+<span class="kw">INSERT INTO</span> q10_transactions <span class="kw">VALUES</span> (<span class="num">2</span>,<span class="num">5</span>,<span class="num">310</span>),(<span class="num">3</span>,<span class="num">5</span>,<span class="num">300</span>),(<span class="num">9</span>,<span class="num">5</span>,<span class="num">200</span>),(<span class="num">12</span>,<span class="num">1</span>,<span class="num">910</span>),(<span class="num">13</span>,<span class="num">2</span>,<span class="num">970</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why">
+            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
+            <ol>
+              <li><strong>Check the Join Grain:</strong> The anti-join happens at the <strong><code>visit_id</code></strong> level, NOT the <code>customer_id</code> level! (If you excluded customer 54 because they bought something on Visit 5, you'd wrongly lose their 2 window-shopping visits 7 &amp; 8!)</li>
+              <li><strong>Step 1 (Isolate Non-Buying Visits):</strong> <code>q10_visits v LEFT JOIN q10_transactions t ON v.visit_id = t.visit_id WHERE t.transaction_id IS NULL</code>.</li>
+              <li><strong>Step 2 (Roll Up Per Customer):</strong> <code>GROUP BY v.customer_id</code> and count surviving visit rows using <code>COUNT(v.visit_id)</code> (or <code>COUNT(*)</code>).</li>
+            </ol>
+          </div>
+          <div class="sol-part sol-sql">
+            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 1: Find Every Visit With ZERO Transactions</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span> v.visit_id, v.customer_id, t.transaction_id
+<span class="kw">FROM</span> q10_visits v
+<span class="kw">LEFT JOIN</span> q10_transactions t <span class="kw">ON</span> v.visit_id = t.visit_id
+<span class="kw">WHERE</span> t.transaction_id <span class="kw">IS NULL</span>;
+<span class="cmt">-- Yields 4 non-buying visits: (4,30), (6,96), (7,54), (8,54)</span></code></pre>
+            </div>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Mini-Step 2: Group By customer_id &amp; Count Unmatched Visits (Final MySQL 8.4 Code)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+              <pre><code><span class="kw">SELECT</span>
+    v.customer_id,
+    <span class="fn">COUNT</span>(v.visit_id) <span class="kw">AS</span> count_no_trans
+<span class="kw">FROM</span> q10_visits v
+<span class="kw">LEFT JOIN</span> q10_transactions t
+  <span class="kw">ON</span> v.visit_id = t.visit_id
+<span class="kw">WHERE</span> t.transaction_id <span class="kw">IS NULL</span>
+<span class="kw">GROUP BY</span> v.customer_id
+<span class="kw">ORDER BY</span> count_no_trans <span class="kw">DESC</span>, v.customer_id <span class="kw">ASC</span>;</code></pre>
+            </div>
+          </div>
+          <div class="sol-part sol-trace">
+            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Visit (v)</th><th>Joined Txns (t.transaction_id)</th><th>WHERE t.transaction_id IS NULL</th><th>GROUP BY Bucket &rarr; Count</th></tr></thead><tbody><tr><td>visit 1 (cust 23)</td><td>12</td><td class="drop-cell">Dropped</td><td>&mdash;</td></tr><tr><td>visit 2 (cust 9)</td><td>13</td><td class="drop-cell">Dropped</td><td>&mdash;</td></tr><tr><td>visit 4 (cust 30)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 30 &rarr; 1</td></tr><tr><td>visit 5 (cust 54)</td><td>2, 3, 9 (3 rows)</td><td class="drop-cell">All 3 dropped</td><td>&mdash;</td></tr><tr><td>visit 6 (cust 96)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 96 &rarr; 1</td></tr><tr><td>visit 7 (cust 54)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 54 &rarr; 2</td></tr><tr><td>visit 8 (cust 54)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>(grouped with visit 7)</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge">
+            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Transaction With <code>amount = 0</code></strong> (e.g., $0 coupon redemption)</td><td>Checking <code>WHERE t.amount IS NULL</code> or <code>SUM(t.amount) = 0</code> wrongly treats a $0 transaction as 'no transaction'!</td><td>Checking <code>WHERE t.transaction_id IS NULL</code> (the PK!) accurately distinguishes a $0 transaction from zero transactions.</td></tr><tr><td><strong>Same Customer Has Both Buying &amp; Non-Buying Visits</strong> (Customer 54)</td><td>Filtering customers instead of visits drops Customer 54 completely.</td><td>Anti-join is on <code>visit_id</code> first, then grouped by <code>customer_id</code>.</td></tr><tr><td><strong>Counting <code>COUNT(t.transaction_id)</code> Instead of <code>COUNT(v.visit_id)</code></strong></td><td>FATAL BUG! Every surviving row has <code>t.transaction_id = NULL</code>, so <code>COUNT(t.transaction_id)</code> returns <code>0</code> for everyone!</td><td>Always count <code>COUNT(*)</code> or <code>COUNT(v.visit_id)</code> (the Left table's non-NULL PK).</td></tr><tr><td><strong>Multiple Transactions on One Visit</strong> (Visit 5 has 3 txns)</td><td>Doesn't distort our non-buying count because all 3 matched rows have non-NULL <code>t.transaction_id</code> and are dropped in <code>WHERE</code>!</td><td>Safe! (And if you ever counted buying visits too, you'd need <code>COUNT(DISTINCT v.visit_id)</code>.)</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake">
+            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
+            <ul>
+              <li><strong>Writing <code>COUNT(t.transaction_id)</code>:</strong> Returns <code>0</code> for every customer because <code>WHERE t.transaction_id IS NULL</code> guarantees every value in that column is <code>NULL</code>!</li>
+              <li><strong>Using <code>WHERE t.amount IS NULL</code>:</strong> Fails if a real transaction exists with <code>amount = NULL</code> or <code>0</code>. Always test the right table's Primary Key.</li>
+            </ul>
+          </div>
+          <div class="sol-part sol-takeaway">
+            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
+            <p><strong>Amazon / TCS Digital Follow-Up:</strong> <em>"Now show ALL customers (including 23 and 9) with their <code>count_no_trans</code> showing <code>0</code> if they bought on every visit."</em><br>
+            &rarr; Remove the <code>WHERE</code> filter and use conditional aggregation: <code>SELECT v.customer_id, SUM(CASE WHEN t.transaction_id IS NULL THEN 1 ELSE 0 END) AS count_no_trans FROM q10_visits v LEFT JOIN q10_transactions t ON v.visit_id = t.visit_id GROUP BY v.customer_id;</code></p>
+          </div>
+        </div>
+      </details>
+    </article>
+
+  </section>
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Top Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Difficulty / Company Filter Pills + Live Search
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.lc-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const matchDiff =
+        activeFilter === 'all' ||
+        (activeFilter === 'service' && card.dataset.service === 'true') ||
+        (card.dataset.diff === activeFilter);
+      const matchText = q === '' || card.dataset.search.includes(q);
+      card.classList.toggle('hidden-card', !(matchDiff && matchText));
+    });
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href.startsWith('#q')) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', target && target.classList.contains('hidden-card'));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  // Expand / Collapse All Solutions
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    document.querySelectorAll('details.sol-details').forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    document.getElementById('toggleAllBtn').textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  // Auto-expand all solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details.sol-details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

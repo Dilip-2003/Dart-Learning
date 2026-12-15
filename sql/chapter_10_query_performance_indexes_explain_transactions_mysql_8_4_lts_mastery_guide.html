@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 10: Query Performance, Indexes, EXPLAIN &amp; Transactions — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 10 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">MySQL 8.4 LTS Textbook</span>
+    <h2>Chapter 10: Performance</h2>
+    <p>Indexes, EXPLAIN &amp; ACID Transactions</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter indexes, EXPLAIN, ACID..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">10.0 Runnable Lab + 5K Generator</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; 3 Core Table Previews</a>
+
+  <div class="nav-group-label">Indexing &amp; Query Tuning</div>
+  <a href="#sec-indexes">10.1 InnoDB B+Tree Internals</a>
+  <a href="#idx-ddl" class="sub">&#8627; Covering &amp; Invisible Indexes</a>
+  <a href="#sec-composite-sarg">10.2 Composite, Prefix &amp; SARGable</a>
+  <a href="#esr-rule" class="sub">&#8627; ESR Rule &amp; 6 Index-Killers</a>
+  <a href="#sec-explain">10.3 EXPLAIN &amp; EXPLAIN ANALYZE</a>
+  <a href="#exp-worked" class="sub">&#8627; Before vs. After Trace</a>
+
+  <div class="nav-group-label">ACID &amp; Concurrency</div>
+  <a href="#sec-acid">10.4 Transactions, ACID &amp; Logs</a>
+  <a href="#acid-implicit" class="sub">&#8627; Implicit Commit DDL Trap</a>
+  <a href="#sec-isolation">10.5 Isolation, MVCC &amp; Locking</a>
+  <a href="#iso-deadlock" class="sub">&#8627; FOR UPDATE, SKIP LOCKED &amp; Deadlocks</a>
+
+  <div class="nav-group-label">Exam &amp; Interview</div>
+  <a href="#sec-qa">10.6 Chapter 10 Practice Q&amp;A</a>
+  <a href="#q10-1" class="sub">&#8627; Q10.1 – Q10.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Chapter 10 of 12 &bull; MySQL 8.4 LTS Mastery Guide</span>
+    <h1>Chapter 10: Query Performance, Indexes, <code>EXPLAIN</code> &amp; Transactions</h1>
+    <p class="subtitle">
+      Writing a working SQL query is only half the engineering job—explaining why it slows down at 10 million rows and how to protect concurrent writes is what separates mid/senior backend engineers. Master InnoDB Clustered vs. Secondary B+Trees, the Leftmost Prefix &amp; ESR rules, SARGable predicates, <code>EXPLAIN</code> / <code>EXPLAIN ANALYZE</code>, ACID logs, MVCC Isolation Levels, and Deadlock-free locking in <strong>MySQL 8.4 LTS</strong>.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">Runnable 5-Table Lab + 10K Row Generator</span>
+      <span class="hero-pill">3 Custom Vector SVG Diagrams</span>
+      <span class="hero-pill">InnoDB B+Tree &amp; Leftmost Prefix</span>
+      <span class="hero-pill">EXPLAIN &amp; EXPLAIN ANALYZE</span>
+      <span class="hero-pill">6 Solved 5-Part Professor Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.0: RUNNABLE MYSQL 8.4 LTS LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 10.0</span>
+      <h2>Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch10</code> + 5,000-Row Generator)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every EXPLAIN Plan, Index Benchmark &amp; Transaction Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It creates all 5 tables (<code>customers</code>, <code>orders</code>, <code>products</code>, <code>bank_accounts</code>, <code>audit_transfers</code>) and uses a fast <code>WITH RECURSIVE</code> generator to seed <strong>5,000 realistic orders</strong> so InnoDB's Cost-Based Optimizer actually picks your indexes during <code>EXPLAIN</code>!
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 10 Lab Setup (5 Tables + 5,000-Row Generator)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 10 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch10;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch10;
+<span class="kw">USE</span> mysql_mastery_ch10;
+
+<span class="cmt">-- 1. CUSTOMERS</span>
+<span class="kw">CREATE TABLE</span> customers (
+    cust_id    <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    email      <span class="kw">VARCHAR</span>(<span class="num">120</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    full_name  <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">NOT NULL</span>,
+    city       <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    tier       <span class="kw">ENUM</span>(<span class="str">'Bronze'</span>,<span class="str">'Silver'</span>,<span class="str">'Gold'</span>,<span class="str">'Platinum'</span>) <span class="kw">NOT NULL</span>,
+    created_at <span class="kw">DATE NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> customers (email, full_name, city, tier, created_at) <span class="kw">VALUES</span>
+(<span class="str">'dilip@gmail.com'</span>,  <span class="str">'Dilip Sen'</span>,    <span class="str">'Kolkata'</span>,   <span class="str">'Platinum'</span>, <span class="str">'2024-01-15'</span>),
+(<span class="str">'ajay@gmail.com'</span>,   <span class="str">'Ajay Verma'</span>,   <span class="str">'Bengaluru'</span>, <span class="str">'Gold'</span>,     <span class="str">'2024-03-10'</span>),
+(<span class="str">'priya@yahoo.com'</span>,  <span class="str">'Priya Das'</span>,    <span class="str">'Mumbai'</span>,    <span class="str">'Silver'</span>,   <span class="str">'2024-06-22'</span>),
+(<span class="str">'rohan@corp.in'</span>,    <span class="str">'Rohan Nair'</span>,   <span class="str">'Hyderabad'</span>, <span class="str">'Gold'</span>,     <span class="str">'2025-01-05'</span>),
+(<span class="str">'meera@gmail.com'</span>,  <span class="str">'Meera Roy'</span>,    <span class="str">'Delhi'</span>,     <span class="str">'Bronze'</span>,   <span class="str">'2025-04-18'</span>),
+(<span class="str">'kabir@outlook.com'</span>,<span class="str">'Kabir Sharma'</span>, <span class="str">'Pune'</span>,      <span class="str">'Silver'</span>,   <span class="str">'2025-08-11'</span>),
+(<span class="str">'neha@gmail.com'</span>,   <span class="str">'Neha Bose'</span>,    <span class="str">'Chennai'</span>,   <span class="str">'Gold'</span>,     <span class="str">'2025-11-02'</span>),
+(<span class="str">'arjun@corp.in'</span>,    <span class="str">'Arjun Mehta'</span>,  <span class="str">'Kolkata'</span>,   <span class="str">'Platinum'</span>, <span class="str">'2026-01-09'</span>),
+(<span class="str">'sneha@gmail.com'</span>,  <span class="str">'Sneha Gupta'</span>,  <span class="str">'Bengaluru'</span>, <span class="str">'Bronze'</span>,   <span class="str">'2026-02-14'</span>),
+(<span class="str">'vikram@yahoo.com'</span>, <span class="str">'Vikram Iyer'</span>,  <span class="str">'Mumbai'</span>,    <span class="str">'Silver'</span>,   <span class="str">'2026-03-01'</span>);
+
+<span class="cmt">-- 2. ORDERS (Bulk-seeded with 5,000 rows for realistic EXPLAIN &amp; EXPLAIN ANALYZE!)</span>
+<span class="kw">CREATE TABLE</span> orders (
+    order_id     <span class="kw">BIGINT AUTO_INCREMENT PRIMARY KEY</span>,
+    cust_id      <span class="kw">INT NOT NULL</span>,
+    status       <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    order_date   <span class="kw">DATETIME NOT NULL</span>,
+    total_amount <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    notes        <span class="kw">VARCHAR</span>(<span class="num">200</span>),
+    <span class="kw">FOREIGN KEY</span> (cust_id) <span class="kw">REFERENCES</span> customers(cust_id)
+);
+
+<span class="kw">SET SESSION</span> cte_max_recursion_depth = <span class="num">10000</span>;
+<span class="kw">INSERT INTO</span> orders (cust_id, status, order_date, total_amount, notes)
+<span class="kw">WITH RECURSIVE</span> seq <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">AS</span> n
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> n + <span class="num">1</span> <span class="kw">FROM</span> seq <span class="kw">WHERE</span> n &lt; <span class="num">5000</span>
+)
+<span class="kw">SELECT</span>
+    ((n - <span class="num">1</span>) % <span class="num">10</span>) + <span class="num">1</span> <span class="kw">AS</span> cust_id,
+    <span class="fn">ELT</span>(((n - <span class="num">1</span>) % <span class="num">4</span>) + <span class="num">1</span>, <span class="str">'PAID'</span>, <span class="str">'PENDING'</span>, <span class="str">'SHIPPED'</span>, <span class="str">'CANCELLED'</span>) <span class="kw">AS</span> status,
+    <span class="fn">DATE_ADD</span>(<span class="str">'2025-01-01 08:00:00'</span>, <span class="kw">INTERVAL</span> (n * <span class="num">3</span>) <span class="kw">HOUR</span>) <span class="kw">AS</span> order_date,
+    <span class="fn">ROUND</span>(<span class="num">100</span> + ((n * <span class="num">37</span>) % <span class="num">1900</span>) + ((n % <span class="num">100</span>) / <span class="num">100</span>), <span class="num">2</span>) <span class="kw">AS</span> total_amount,
+    <span class="fn">CONCAT</span>(<span class="str">'Order batch #'</span>, n) <span class="kw">AS</span> notes
+<span class="kw">FROM</span> seq;
+
+<span class="cmt">-- 3. PRODUCTS (VARCHAR sku for Implicit Type Conversion trap in Q10.3!)</span>
+<span class="kw">CREATE TABLE</span> products (
+    prod_id   <span class="kw">INT PRIMARY KEY</span>,
+    sku       <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    category  <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    price     <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    stock_qty <span class="kw">INT NOT NULL CHECK</span> (stock_qty &gt;= <span class="num">0</span>)
+);
+<span class="kw">INSERT INTO</span> products <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'10045'</span>, <span class="str">'Electronics'</span>, <span class="num">1499.00</span>, <span class="num">25</span>),
+(<span class="num">2</span>, <span class="str">'10046'</span>, <span class="str">'Electronics'</span>,  <span class="num">499.00</span>, <span class="num">50</span>),
+(<span class="num">3</span>, <span class="str">'10047'</span>, <span class="str">'Furniture'</span>,    <span class="num">899.00</span>, <span class="num">12</span>),
+(<span class="num">4</span>, <span class="str">'10048'</span>, <span class="str">'Accessories'</span>,   <span class="num">99.00</span>, <span class="num">100</span>),
+(<span class="num">5</span>, <span class="str">'10049'</span>, <span class="str">'Electronics'</span>, <span class="num">2199.00</span>, <span class="num">8</span>);
+
+<span class="cmt">-- 4 &amp; 5. BANK_ACCOUNTS &amp; AUDIT_TRANSFERS (For ACID, Isolation &amp; Deadlock Labs)</span>
+<span class="kw">CREATE TABLE</span> bank_accounts (
+    acc_id      <span class="kw">INT PRIMARY KEY</span>,
+    holder_name <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">NOT NULL</span>,
+    balance     <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">NOT NULL CHECK</span> (balance &gt;= <span class="num">0</span>),
+    updated_at  <span class="kw">TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</span>
+);
+<span class="kw">INSERT INTO</span> bank_accounts (acc_id, holder_name, balance) <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Dilip Sen'</span>,  <span class="num">10000.00</span>),
+(<span class="num">2</span>, <span class="str">'Ajay Verma'</span>,  <span class="num">5000.00</span>),
+(<span class="num">3</span>, <span class="str">'Priya Das'</span>,  <span class="num">25000.00</span>);
+
+<span class="kw">CREATE TABLE</span> audit_transfers (
+    transfer_id <span class="kw">BIGINT AUTO_INCREMENT PRIMARY KEY</span>,
+    from_acc    <span class="kw">INT NOT NULL</span>,
+    to_acc      <span class="kw">INT NOT NULL</span>,
+    amount      <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    created_at  <span class="kw">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+);
+
+<span class="kw">ANALYZE TABLE</span> customers, orders, products, bank_accounts;</code></pre>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Why We Seeded 5,000 Rows: The Small-Table <code>EXPLAIN</code> Surprise</span>
+      If you test <code>EXPLAIN</code> on a 10-row toy table, MySQL's Cost-Based Optimizer often ignores your shiny new index and chooses <code>type = ALL</code> (Full Table Scan). Why? Because reading 1 single 16KB InnoDB page sequentially is cheaper than traversing a B+Tree + doing bookmark lookups! With 5,000 rows in <code>orders</code>, you will see real <code>range</code>, <code>ref</code>, and <code>Using index</code> plans immediately.
+    </div>
+
+    <h3 id="sec-lab-preview">Visual Preview of Core Lab Tables</h3>
+    <div class="grid-3">
+      <div>
+        <div class="table-label in">1. customers (First 5 of 10)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>email</th><th>city</th><th>tier</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>dilip@gmail.com</td><td>Kolkata</td><td>Platinum</td></tr>
+              <tr><td>2</td><td>ajay@gmail.com</td><td>Bengaluru</td><td>Gold</td></tr>
+              <tr><td>3</td><td>priya@yahoo.com</td><td>Mumbai</td><td>Silver</td></tr>
+              <tr><td>4</td><td>rohan@corp.in</td><td>Hyderabad</td><td>Gold</td></tr>
+              <tr><td>5</td><td>meera@gmail.com</td><td>Delhi</td><td>Bronze</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. orders (First 4 of 5,000)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>cust</th><th>status</th><th>order_date</th><th>amt</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>1</td><td>PAID</td><td>2025-01-01 11:00</td><td>137.01</td></tr>
+              <tr><td>2</td><td>2</td><td>PENDING</td><td>2025-01-01 14:00</td><td>174.02</td></tr>
+              <tr><td>3</td><td>3</td><td>SHIPPED</td><td>2025-01-01 17:00</td><td>211.03</td></tr>
+              <tr><td>4</td><td>4</td><td>CANCELLED</td><td>2025-01-01 20:00</td><td>248.04</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">3. bank_accounts (3 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>acc_id</th><th>holder_name</th><th>balance</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Dilip Sen</td><td class="ok-cell">10000.00</td></tr>
+              <tr><td>2</td><td>Ajay Verma</td><td class="ok-cell">5000.00</td></tr>
+              <tr><td>3</td><td>Priya Das</td><td class="ok-cell">25000.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.1: INNODB INDEXING INTERNALS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-indexes">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 10.1</span>
+      <h2>InnoDB Indexing Internals: Clustered vs. Secondary B+Tree</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Why B+Trees Turn 10,000,000 Rows Into 3–4 Page Reads</span>
+      Without an index, finding <code>cust_id = 1</code> forces a <strong>Full Table Scan ($O(N)$)</strong>—reading every 16KB page of the table. An InnoDB <strong>B+Tree Index</strong> is a balanced, multi-way sorted search tree with $O(\log_B N)$ lookup time. Because a single 16KB InnoDB page holds ~1,000 child pointers, a 3-level B+Tree can index <strong>~1 billion rows</strong> in just 3–4 page reads!
+    </div>
+
+    <!-- CUSTOM INLINE SVG #1: CLUSTERED VS SECONDARY B+TREE + BOOKMARK LOOKUP -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 285" width="880" height="285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="InnoDB Clustered Index vs Secondary Index Bookmark Lookup and Covering Index">
+        <defs>
+          <marker id="idx-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="idx-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+          <marker id="idx-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">InnoDB Storage Architecture: Clustered PK B+Tree vs. Secondary Index &amp; Bookmark Lookup</text>
+
+        <!-- LEFT: CLUSTERED INDEX -->
+        <rect x="12" y="30" width="416" height="242" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="220" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">CLUSTERED INDEX (PRIMARY KEY: <code>order_id</code>)</text>
+        <text x="220" y="65" text-anchor="middle" font-size="9.5" fill="#475569">Only 1 per table &mdash; Leaf nodes store the ENTIRE full row data!</text>
+
+        <rect x="145" y="76" width="150" height="32" rx="6" fill="#1e3a8a"/><text x="220" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Root: [1 | 2501]</text>
+        <line x1="180" y1="108" x2="115" y2="132" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#idx-b)"/>
+        <line x1="260" y1="108" x2="325" y2="132" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#idx-b)"/>
+
+        <rect x="40" y="136" width="150" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="115" y="154" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">Internal: [1..2500]</text>
+        <rect x="250" y="136" width="150" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="325" y="154" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">Internal: [2501..5000]</text>
+        <line x1="115" y1="164" x2="115" y2="188" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#idx-b)"/>
+
+        <!-- Clustered Leaf Nodes -->
+        <rect x="24" y="192" width="392" height="68" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="220" y="210" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">Leaf Pages (Doubly-Linked List &mdash; Full Row Data Stored Here)</text>
+        <text x="220" y="229" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">PK=1 &rarr; [cust=1, status='PAID', date='2025-01-01', <tspan fill="#15803d">amt=137.01</tspan>]</text>
+        <text x="220" y="247" text-anchor="middle" font-size="9.5" fill="#475569">PK=2 &rarr; [cust=2, status='PENDING', date='2025-01-01', amt=174.02]</text>
+
+        <!-- RIGHT: SECONDARY INDEX -->
+        <rect x="452" y="30" width="416" height="242" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="660" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">SECONDARY INDEX (<code>idx_cust_id</code>)</text>
+        <text x="660" y="65" text-anchor="middle" font-size="9.5" fill="#475569">Leaf nodes store ONLY (indexed_col + Primary Key pointer)!</text>
+
+        <rect x="585" y="76" width="150" height="32" rx="6" fill="#0f766e"/><text x="660" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Root: [cust 1 | cust 6]</text>
+        <line x1="660" y1="108" x2="660" y2="134" stroke="#0d9488" stroke-width="1.8" marker-end="url(#idx-t)"/>
+
+        <rect x="470" y="138" width="380" height="58" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+        <text x="660" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">Secondary Leaf Pages (Sorted by cust_id)</text>
+        <text x="660" y="176" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">(cust_id=1 &rarr; <tspan fill="#be123c">PK: 1</tspan>) | (cust_id=1 &rarr; PK: 11) | (cust_id=2 &rarr; PK: 2)</text>
+
+        <!-- Bookmark Lookup Dashed Red Arrow -->
+        <path d="M 470 172 C 440 172, 440 226, 420 226" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#idx-r)"/>
+        <rect x="470" y="208" width="182" height="52" rx="6" fill="#fff1f2" stroke="#be123c"/>
+        <text x="561" y="226" text-anchor="middle" font-size="9.2" font-weight="800" fill="#be123c">Double (Bookmark) Lookup</text>
+        <text x="561" y="242" text-anchor="middle" font-size="8.6" fill="#9f1239">Must jump to Clustered PK</text>
+        <text x="561" y="254" text-anchor="middle" font-size="8.6" fill="#9f1239">to read <code>total_amount</code>!</text>
+
+        <!-- Covering Index Badge -->
+        <rect x="662" y="208" width="192" height="52" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+        <text x="758" y="226" text-anchor="middle" font-size="9.2" font-weight="800" fill="#166534">&#9889; Covering Index (Using index)</text>
+        <text x="758" y="242" text-anchor="middle" font-size="8.6" fill="#15803d">Index(cust_id, total_amount)</text>
+        <text x="758" y="254" text-anchor="middle" font-size="8.6" fill="#15803d">SKIPS Clustered lookup 100%!</text>
+      </svg>
+      <div class="diagram-caption">Diagram 10.1: Because every secondary index leaf appends the Primary Key, keeping your PK narrow (INT/BIGINT) shrinks every secondary index in InnoDB.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box how" style="margin:0;">
+        <span class="box-title">InnoDB Clustered PK Rules &amp; UUIDv4 Warning</span>
+        <ul style="margin:6px 0 0;">
+          <li>Only <strong>1 Clustered Index</strong> per table. If you omit a PK, InnoDB promotes the first <code>UNIQUE NOT NULL</code> index, else creates a hidden 6-byte <code>GEN_CLUST_INDEX</code>.</li>
+          <li><strong>Why <code>AUTO_INCREMENT</code> / UUIDv7 beats random UUIDv4:</strong> Sequential keys append cleanly to the right edge of the B+Tree; random UUIDv4 inserts into random middle pages, causing frequent <strong>page splits &amp; fragmentation</strong>.</li>
+        </ul>
+      </div>
+      <div class="box tip" style="margin:0;">
+        <span class="box-title">Covering Index (<code>Extra: Using index</code>)</span>
+        When <strong>every</strong> column referenced in <code>SELECT</code>, <code>WHERE</code>, and <code>ORDER BY</code> exists inside a secondary index (plus the implicit PK), InnoDB answers the query purely from the secondary index without ever touching the clustered table—often 3x–10x faster!
+      </div>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>Advantages of Indexes</h5>
+        <ul>
+          <li>Turns $O(N)$ full table scans into $O(\log N)$ instant seeks.</li>
+          <li>Eliminates expensive <code>Using filesort</code> when <code>ORDER BY</code> matches index order.</li>
+          <li>Enforces <code>PRIMARY KEY</code> and <code>UNIQUE</code> constraints rapidly.</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>Trade-Offs (Why You Don't Index Every Column)</h5>
+        <ul>
+          <li><strong>Write Amplification:</strong> Every <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> must update every affected B+Tree.</li>
+          <li><strong>Disk &amp; Buffer Pool RAM:</strong> Bloated indexes evict hot data pages from InnoDB's Buffer Pool.</li>
+          <li><strong>Optimizer Overhead:</strong> Too many redundant indexes slow down query planning.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-wrap" id="idx-ddl">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Index Management DDL &amp; Production-Safe Invisible Indexes</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">CREATE INDEX</span> idx_orders_cust <span class="kw">ON</span> orders (cust_id);
+<span class="kw">SHOW INDEX FROM</span> orders;
+<span class="kw">ANALYZE TABLE</span> orders; <span class="cmt">-- Refresh InnoDB cardinality statistics</span>
+
+<span class="cmt">-- MySQL 8+ Invisible Index: Hide from optimizer to safely test dropping an index in production!</span>
+<span class="kw">ALTER TABLE</span> orders <span class="kw">ALTER INDEX</span> idx_orders_cust <span class="kw">INVISIBLE</span>;
+<span class="cmt">-- If queries slow down, restore instantly (0ms rebuild!): ALTER TABLE orders ALTER INDEX idx_orders_cust VISIBLE;</span>
+<span class="kw">DROP INDEX</span> idx_orders_cust <span class="kw">ON</span> orders;</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.2: COMPOSITE INDEXES, LEFTMOST PREFIX & SARGABLE QUERIES -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-composite-sarg">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 10.2</span>
+      <h2>Composite Indexes, Leftmost Prefix Rule &amp; SARGable Queries</h2>
+    </div>
+
+    <p><strong>Mental Model (Phonebook):</strong> A composite index <code>INDEX idx_cust_status_date (cust_id, status, order_date)</code> sorts rows like a phonebook sorted by <code>(Last_Name, First_Name, Middle_Initial)</code>. You can look up by <code>Last_Name</code> alone, or <code>(Last_Name, First_Name)</code>, but you <strong>cannot</strong> jump directly to <code>First_Name = 'Dilip'</code> without scanning the whole book!</p>
+
+    <div class="table-label">Leftmost Prefix &amp; Range-Stop Truth Table on <code>INDEX (cust_id, status, order_date)</code></div>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>#</th><th><code>WHERE</code> Predicate</th><th>Columns Used in Index Seek</th><th>Outcome &amp; Engine Note</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>WHERE cust_id = 1</code></td><td class="ok-cell"><code>cust_id</code> (Col 1)</td><td>Valid leftmost prefix match (<code>ref</code>).</td></tr>
+          <tr><td>2</td><td><code>WHERE cust_id = 1 AND status = 'PAID'</code></td><td class="ok-cell"><code>cust_id, status</code> (Cols 1–2)</td><td>Valid 2-column prefix match (<code>ref</code>).</td></tr>
+          <tr><td>3</td><td><code>WHERE cust_id = 1 AND status = 'PAID' AND order_date &gt;= '2026-01-01'</code></td><td class="ok-cell">All 3 Columns!</td><td>Optimal Equality + Equality + Range (<code>range</code>).</td></tr>
+          <tr><td>4</td><td><code>WHERE status = 'PAID' AND cust_id = 1</code></td><td class="ok-cell"><code>cust_id, status</code> (Cols 1–2)</td><td>MySQL optimizer reorders <code>AND</code> predicates automatically!</td></tr>
+          <tr><td>5</td><td><code>WHERE status = 'PAID'</code></td><td class="null-cell">NONE (Skips Col 1!)</td><td>Cannot seek &rarr; Full Table Scan (<code>ALL</code>)!</td></tr>
+          <tr><td>6</td><td><code>WHERE cust_id = 1 AND order_date &gt;= '2026-01-01'</code></td><td class="hl-cell"><code>cust_id</code> only (Col 1)</td><td><code>status</code> skipped; MySQL uses ICP (<code>Using index condition</code>) for date.</td></tr>
+          <tr><td>7</td><td><code>WHERE cust_id &gt; 1 AND status = 'PAID'</code></td><td class="hl-cell"><code>cust_id</code> only (Col 1)</td><td><strong>Range-Stop Rule:</strong> Range (<code>&gt;</code>) stops composite seek after Col 1!</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box how" id="esr-rule">
+      <span class="box-title">The ESR Column Ordering Rule &amp; Cardinality / Selectivity</span>
+      Design composite indexes in <strong>E &rarr; S &rarr; R</strong> order: (1) <strong>Equality</strong> columns (<code>=</code>) first (highest <strong>Selectivity</strong> = <code>COUNT(DISTINCT col) / COUNT(*)</code> first), (2) <strong>Sort</strong> (<code>ORDER BY</code>) or <strong>Range</strong> (<code>&gt;</code>, <code>&lt;</code>, <code>BETWEEN</code>) columns next, and (3) extra <code>SELECT</code> columns last to achieve a Covering Index!
+    </div>
+
+    <h3>SARGable vs. Non-SARGable Predicates (6 Classic Index-Killers)</h3>
+    <p><strong>SARGable</strong> stands for <em>Search ARGument ABLE</em>—meaning the indexed column sits <strong>bare and unmodified</strong> on one side of the comparison so InnoDB can seek the B+Tree.</p>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>#</th><th>&#10060; Non-SARGable (Kills Index &rarr; <code>ALL</code>)</th><th>&#9989; SARGable Rewrite (Uses Index!)</th><th>Why It Matters</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>WHERE YEAR(order_date) = 2026</code></td><td><code>WHERE order_date &gt;= '2026-01-01' AND order_date &lt; '2027-01-01'</code></td><td>Wrapping column in a function hides values from B+Tree.</td></tr>
+          <tr><td>2</td><td><code>WHERE total_amount * 1.18 &gt; 1000</code></td><td><code>WHERE total_amount &gt; 1000 / 1.18</code></td><td>Move arithmetic to the constant side!</td></tr>
+          <tr><td>3</td><td><code>WHERE email LIKE '%@gmail.com'</code></td><td><code>WHERE email LIKE 'dilip%'</code> (or index <code>REVERSE(email)</code>)</td><td>Leading wildcard <code>%</code> cannot seek a sorted B+Tree.</td></tr>
+          <tr><td>4</td><td><code>WHERE sku = 10045</code> (when <code>sku</code> is <code>VARCHAR</code>)</td><td><code>WHERE sku = '10045'</code></td><td>Implicit string-to-double cast on EVERY row kills index!</td></tr>
+          <tr><td>5</td><td><code>WHERE cust_id = 1 OR status = 'PENDING'</code></td><td><code>UNION ALL</code> of two indexed queries</td><td><code>OR</code> across different columns often falls back to full scan.</td></tr>
+          <tr><td>6</td><td><code>WHERE status != 'CANCELLED'</code></td><td><code>WHERE status IN ('PAID','SHIPPED','PENDING')</code></td><td>Negative low-selectivity filters scan most of the table.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Functional Index (When Legacy App SQL Cannot Be Changed)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- MySQL 8.0.13+ / 8.4 LTS supports Functional Indexes (note double parentheses!)</span>
+<span class="kw">CREATE INDEX</span> idx_order_year <span class="kw">ON</span> orders ((<span class="fn">YEAR</span>(order_date)));
+<span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> orders <span class="kw">WHERE</span> <span class="fn">YEAR</span>(order_date) = <span class="num">2026</span>; <span class="cmt">-- Now uses idx_order_year!</span>
+<span class="kw">DROP INDEX</span> idx_order_year <span class="kw">ON</span> orders;</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.3: READING EXPLAIN & EXPLAIN ANALYZE PLANS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-explain">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 10.3</span>
+      <h2>Reading <code>EXPLAIN</code> &amp; <code>EXPLAIN ANALYZE</code> Plans in MySQL 8.4 LTS</h2>
+    </div>
+
+    <!-- CUSTOM INLINE SVG #2: EXPLAIN ACCESS TYPE SPECTRUM -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 210" width="880" height="210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EXPLAIN Access Type Performance Spectrum from const to ALL">
+        <defs>
+          <linearGradient id="specGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#15803d"/>
+            <stop offset="55%" stop-color="#d97706"/>
+            <stop offset="100%" stop-color="#be123c"/>
+          </linearGradient>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a"><code>EXPLAIN</code> Access Type Performance Spectrum (Fastest &rarr; Slowest)</text>
+
+        <rect x="20" y="34" width="840" height="10" rx="5" fill="url(#specGrad)"/>
+        <text x="24" y="60" font-size="10" font-weight="800" fill="#15803d">&#9889; FASTEST (O(1) / O(log N))</text>
+        <text x="856" y="60" text-anchor="end" font-size="10" font-weight="800" fill="#be123c">&#128680; DANGER (O(N) Full Scan)</text>
+
+        <!-- 6 Nodes -->
+        <rect x="16" y="76" width="132" height="112" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="82" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">const / system</text>
+        <text x="82" y="118" text-anchor="middle" font-size="9" fill="#0f172a">At most 1 match via</text>
+        <text x="82" y="132" text-anchor="middle" font-size="9" fill="#0f172a">PK or UNIQUE key.</text>
+        <text x="82" y="158" text-anchor="middle" font-size="8.8" font-weight="700" fill="#15803d">WHERE order_id = 42</text>
+
+        <rect x="159" y="76" width="132" height="112" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+        <text x="225" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">eq_ref</text>
+        <text x="225" y="118" text-anchor="middle" font-size="9" fill="#0f172a">1 row read per outer</text>
+        <text x="225" y="132" text-anchor="middle" font-size="9" fill="#0f172a">row in PK/UQ JOIN.</text>
+        <text x="225" y="158" text-anchor="middle" font-size="8.8" font-weight="700" fill="#15803d">JOIN customers c ON PK</text>
+
+        <rect x="302" y="76" width="132" height="112" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="368" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">ref</text>
+        <text x="368" y="118" text-anchor="middle" font-size="9" fill="#0f172a">Non-unique index</text>
+        <text x="368" y="132" text-anchor="middle" font-size="9" fill="#0f172a">equality lookup.</text>
+        <text x="368" y="158" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f766e">WHERE cust_id = 1</text>
+
+        <rect x="445" y="76" width="132" height="112" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="511" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">range</text>
+        <text x="511" y="118" text-anchor="middle" font-size="9" fill="#0f172a">Bounded index slice</text>
+        <text x="511" y="132" text-anchor="middle" font-size="9" fill="#0f172a">(&gt;, &lt;, BETWEEN, IN).</text>
+        <text x="511" y="158" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b45309">date &gt;= '2026-01-01'</text>
+
+        <rect x="588" y="76" width="132" height="112" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+        <text x="654" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">index</text>
+        <text x="654" y="118" text-anchor="middle" font-size="9" fill="#0f172a">Full Index Scan</text>
+        <text x="654" y="132" text-anchor="middle" font-size="9" fill="#0f172a">(reads entire index).</text>
+        <text x="654" y="158" text-anchor="middle" font-size="8.8" font-weight="700" fill="#ea580c">SELECT COUNT(*) ...</text>
+
+        <rect x="731" y="76" width="133" height="112" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="2.2"/>
+        <text x="797" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be123c">ALL</text>
+        <text x="797" y="118" text-anchor="middle" font-size="9" fill="#0f172a">Full Table Scan</text>
+        <text x="797" y="132" text-anchor="middle" font-size="9" fill="#0f172a">(reads EVERY page!).</text>
+        <text x="797" y="158" text-anchor="middle" font-size="8.8" font-weight="700" fill="#be123c">YEAR(order_date)=2026</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="table-label">Key <code>EXPLAIN</code> Columns Decoder</div>
+        <div class="table-scroll"><table class="cmp-tbl">
+          <thead><tr><th>Column</th><th>What to Inspect</th></tr></thead>
+          <tbody>
+            <tr><td><code>select_type</code></td><td><code>SIMPLE</code>, <code>PRIMARY</code>, <code>SUBQUERY</code>, <code>DERIVED</code>, <code>DEPENDENT SUBQUERY</code> (watch for slow correlated!)</td></tr>
+            <tr><td><code>type</code></td><td>Access method (target <code>const</code>, <code>eq_ref</code>, <code>ref</code>, or <code>range</code>; eliminate <code>ALL</code>).</td></tr>
+            <tr><td><code>possible_keys</code> / <code>key</code></td><td>Indexes considered vs. the actual index chosen by InnoDB.</td></tr>
+            <tr><td><code>key_len</code></td><td>Exact bytes of the index used—proves how many columns of a composite index fired (<code>INT</code>=4B, <code>DATETIME</code>=5B, <code>NULL</code>=+1B).</td></tr>
+            <tr><td><code>rows</code> / <code>filtered</code></td><td>Estimated rows scanned &amp; % surviving <code>WHERE</code>.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <div class="table-label"><code>Extra</code> Column Flags Decoder</div>
+        <div class="table-scroll"><table class="cmp-tbl">
+          <thead><tr><th><code>Extra</code> Flag</th><th>Verdict &amp; Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>Using index</code></td><td class="ok-cell">BEST! Covering Index — 0 table lookups.</td></tr>
+            <tr><td><code>Using index condition</code></td><td class="ok-cell">GOOD! Index Condition Pushdown (ICP).</td></tr>
+            <tr><td><code>Using where</code></td><td>Neutral — Server filters rows after storage read.</td></tr>
+            <tr><td><code>Using filesort</code></td><td class="hl-cell">WARN — Extra sort pass; align index with <code>ORDER BY</code>.</td></tr>
+            <tr><td><code>Using temporary</code></td><td class="null-cell">DANGER — Internal temp table for <code>GROUP BY</code>/<code>DISTINCT</code>.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="subtype-card" id="exp-worked">
+      <div class="subtype-header"><h4>Worked Before-vs-After <code>EXPLAIN</code> &amp; <code>EXPLAIN ANALYZE</code> Trace on 5,000 <code>orders</code></h4><span class="tag teal">5000 Rows &rarr; ~125 Rows</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Before vs. After Composite Covering Index + EXPLAIN ANALYZE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- BEFORE (No secondary index on status/date): type=ref/ALL, Using where; Using filesort</span>
+<span class="kw">EXPLAIN SELECT</span> order_date, total_amount <span class="kw">FROM</span> orders
+<span class="kw">WHERE</span>  cust_id = <span class="num">1</span> <span class="kw">AND</span> status = <span class="str">'PAID'</span> <span class="kw">AND</span> order_date &gt;= <span class="str">'2026-01-01'</span>
+<span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>;
+
+<span class="cmt">-- ADD Optimal ESR Covering Index:</span>
+<span class="kw">CREATE INDEX</span> idx_cust_status_date_amt <span class="kw">ON</span> orders (cust_id, status, order_date, total_amount);
+
+<span class="cmt">-- AFTER: type=range, key=idx_cust_status_date_amt, Extra=Using where; Backward index scan; Using index (0 filesort!)</span>
+<span class="kw">EXPLAIN SELECT</span> order_date, total_amount <span class="kw">FROM</span> orders
+<span class="kw">WHERE</span>  cust_id = <span class="num">1</span> <span class="kw">AND</span> status = <span class="str">'PAID'</span> <span class="kw">AND</span> order_date &gt;= <span class="str">'2026-01-01'</span>
+<span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>;
+
+<span class="cmt">-- EXPLAIN ANALYZE (MySQL 8.0.18+ / 8.4 LTS): Runs the query &amp; prints REAL execution time + row counts!</span>
+<span class="kw">EXPLAIN ANALYZE SELECT</span> order_date, total_amount <span class="kw">FROM</span> orders
+<span class="kw">WHERE</span>  cust_id = <span class="num">1</span> <span class="kw">AND</span> status = <span class="str">'PAID'</span> <span class="kw">AND</span> order_date &gt;= <span class="str">'2026-01-01'</span>
+<span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.4: TRANSACTIONS, ACID PROPERTIES & INNODB LOGS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-acid">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 10.4</span>
+      <h2>Transactions, ACID Properties &amp; InnoDB Recovery Logs</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="box def" style="margin:0;">
+        <span class="box-title">A — Atomicity (InnoDB Undo Logs)</span>
+        All statements in a transaction succeed (<code>COMMIT</code>) or all undo together (<code>ROLLBACK</code>). InnoDB records before-images in <strong>Undo Logs</strong> to reverse partial writes on error or crash.
+      </div>
+      <div class="box how" style="margin:0;">
+        <span class="box-title">C — Consistency (Constraints + Invariants)</span>
+        Every committed transaction moves the DB from one valid state to another, respecting all PK, FK, <code>UNIQUE</code>, <code>NOT NULL</code>, and <code>CHECK (balance &gt;= 0)</code> rules.
+      </div>
+      <div class="box use" style="margin:0;">
+        <span class="box-title">I — Isolation (MVCC + Row/Next-Key Locks)</span>
+        Concurrent transactions execute independently without corrupting each other's intermediate states via <strong>MVCC Read Views</strong> and InnoDB row/gap locks.
+      </div>
+      <div class="box tip" style="margin:0;">
+        <span class="box-title">D — Durability (Redo Logs / Write-Ahead Logging)</span>
+        Once <code>COMMIT</code> returns, changes survive sudden power loss because InnoDB flushes sequential <strong>Redo Logs</strong> to disk (<code>innodb_flush_log_at_trx_commit = 1</code>).
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — START TRANSACTION, SAVEPOINT, ROLLBACK TO SAVEPOINT &amp; COMMIT</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">SELECT</span> @@autocommit; <span class="cmt">-- Default is 1 (each statement auto-commits unless inside START TRANSACTION)</span>
+
+<span class="kw">START TRANSACTION</span>;
+    <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance - <span class="num">1000.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">1</span>;
+    <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance + <span class="num">1000.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">2</span>;
+    <span class="kw">SAVEPOINT</span> sp_after_transfer;
+
+    <span class="cmt">-- Optional processing fee that we decide to undo without losing the main transfer!</span>
+    <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance - <span class="num">50.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">1</span>;
+    <span class="kw">ROLLBACK TO SAVEPOINT</span> sp_after_transfer;
+    <span class="kw">RELEASE SAVEPOINT</span> sp_after_transfer;
+<span class="kw">COMMIT</span>;</code></pre>
+    </div>
+
+    <div class="box danger" id="acid-implicit">
+      <span class="box-title">Critical MySQL Trap: DDL Statements Cause an Implicit <code>COMMIT</code>!</span>
+      In MySQL 8.4 LTS, running <strong>ANY DDL statement</strong> (<code>CREATE TABLE</code>, <code>ALTER TABLE</code>, <code>DROP TABLE</code>, <code>TRUNCATE TABLE</code>) inside an open transaction <strong>silently commits everything executed before it</strong>! Unlike PostgreSQL, you <strong>cannot</strong> <code>ROLLBACK</code> a <code>TRUNCATE TABLE</code> or <code>ALTER TABLE</code> in MySQL.
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.5: CONCURRENCY ANOMALIES, ISOLATION LEVELS, MVCC & LOCKING -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-isolation">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 10.5</span>
+      <h2>Concurrency Anomalies, Isolation Levels, MVCC &amp; Deadlock-Free Locking</h2>
+    </div>
+
+    <div class="table-label">The 3 Classic Read Anomalies (+ Lost Update) Across Two Concurrent Sessions</div>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Anomaly</th><th>T1 (Session A)</th><th>T2 (Session B)</th><th>T3 (Session A)</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Dirty Read</strong></td><td><code>UPDATE bal = 5000</code> (uncommitted)</td><td>Reads <code>bal = 5000</code></td><td><code>ROLLBACK</code> (bal is still 10000!)</td><td>Session B acted on phantom rolled-back data!</td></tr>
+          <tr><td><strong>Non-Repeatable Read</strong></td><td>Reads <code>bal = 10000</code></td><td><code>UPDATE bal = 7000; COMMIT;</code></td><td>Re-reads same row &rarr; gets <code>7000</code>!</td><td>Same row changed mid-transaction.</td></tr>
+          <tr><td><strong>Phantom Read</strong></td><td><code>COUNT(*) WHERE amt &gt; 500</code> &rarr; 10</td><td><code>INSERT (amt = 900); COMMIT;</code></td><td>Re-runs same range &rarr; gets <strong>11</strong>!</td><td>New "phantom" row appeared in range.</td></tr>
+          <tr><td><strong>Lost Update</strong></td><td>Reads <code>bal=10000</code>, computes <code>-1000</code></td><td>Reads <code>bal=10000</code>, computes <code>-2000</code></td><td>Both write &rarr; final <code>8000</code> (not <code>7000</code>!)</td><td>Session A's deduction was overwritten!</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CUSTOM INLINE SVG #3: ISOLATION LEVEL ANOMALY SHIELD MATRIX -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 230" width="880" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SQL Isolation Levels Anomaly Shield Matrix with InnoDB Default Spotlight">
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">SQL Isolation Level Anomaly Shield Matrix &amp; MySQL 8.4 InnoDB Default Spotlight</text>
+
+        <!-- Header Row -->
+        <rect x="16" y="32" width="248" height="30" rx="5" fill="#1e293b"/><text x="140" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Isolation Level</text>
+        <rect x="268" y="32" width="145" height="30" rx="5" fill="#1e293b"/><text x="340" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Dirty Read</text>
+        <rect x="417" y="32" width="165" height="30" rx="5" fill="#1e293b"/><text x="499" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Non-Repeatable</text>
+        <rect x="586" y="32" width="165" height="30" rx="5" fill="#1e293b"/><text x="668" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Phantom Read</text>
+        <rect x="755" y="32" width="109" height="30" rx="5" fill="#1e293b"/><text x="809" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Concurrency</text>
+
+        <!-- Row 1: READ UNCOMMITTED -->
+        <rect x="16" y="66" width="248" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1"/><text x="140" y="87" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">READ UNCOMMITTED</text>
+        <rect x="268" y="66" width="145" height="34" rx="4" fill="#fff1f2" stroke="#fecdd3"/><text x="340" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">&#10008; Allowed</text>
+        <rect x="417" y="66" width="165" height="34" rx="4" fill="#fff1f2" stroke="#fecdd3"/><text x="499" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">&#10008; Allowed</text>
+        <rect x="586" y="66" width="165" height="34" rx="4" fill="#fff1f2" stroke="#fecdd3"/><text x="668" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">&#10008; Allowed</text>
+        <rect x="755" y="66" width="109" height="34" rx="4" fill="#dcfce7" stroke="#bbf7d0"/><text x="809" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Highest</text>
+
+        <!-- Row 2: READ COMMITTED -->
+        <rect x="16" y="104" width="248" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1"/><text x="140" y="125" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">READ COMMITTED (PG/Oracle)</text>
+        <rect x="268" y="104" width="145" height="34" rx="4" fill="#dcfce7" stroke="#bbf7d0"/><text x="340" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">&#10004; Prevented</text>
+        <rect x="417" y="104" width="165" height="34" rx="4" fill="#fff1f2" stroke="#fecdd3"/><text x="499" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">&#10008; Allowed</text>
+        <rect x="586" y="104" width="165" height="34" rx="4" fill="#fff1f2" stroke="#fecdd3"/><text x="668" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">&#10008; Allowed</text>
+        <rect x="755" y="104" width="109" height="34" rx="4" fill="#f0fdfa" stroke="#99f6e4"/><text x="809" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">High</text>
+
+        <!-- Row 3: REPEATABLE READ (InnoDB Default Spotlight!) -->
+        <rect x="16" y="142" width="248" height="40" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.4"/><text x="140" y="159" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">REPEATABLE READ</text><text x="140" y="174" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1d4ed8">&#9733; MySQL InnoDB Default</text>
+        <rect x="268" y="142" width="145" height="40" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/><text x="340" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">&#10004; Prevented</text>
+        <rect x="417" y="142" width="165" height="40" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/><text x="499" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">&#10004; Prevented</text>
+        <rect x="586" y="142" width="165" height="40" rx="5" fill="#dcfce7" stroke="#0d9488" stroke-width="1.8"/><text x="668" y="159" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f766e">&#10004; Prevented in InnoDB*</text><text x="668" y="173" text-anchor="middle" font-size="8.2" fill="#115e59">(MVCC + Next-Key Locks)</text>
+        <rect x="755" y="142" width="109" height="40" rx="5" fill="#eff6ff" stroke="#1d4ed8"/><text x="809" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Balanced</text>
+
+        <!-- Row 4: SERIALIZABLE -->
+        <rect x="16" y="186" width="248" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1"/><text x="140" y="207" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">SERIALIZABLE</text>
+        <rect x="268" y="186" width="145" height="34" rx="4" fill="#dcfce7" stroke="#bbf7d0"/><text x="340" y="207" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">&#10004; Prevented</text>
+        <rect x="417" y="186" width="165" height="34" rx="4" fill="#dcfce7" stroke="#bbf7d0"/><text x="499" y="207" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">&#10004; Prevented</text>
+        <rect x="586" y="186" width="165" height="34" rx="4" fill="#dcfce7" stroke="#bbf7d0"/><text x="668" y="207" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">&#10004; Prevented</text>
+        <rect x="755" y="186" width="109" height="34" rx="4" fill="#fff1f2" stroke="#fecdd3"/><text x="809" y="207" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">Lowest</text>
+      </svg>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">Key Interview Nuance: How InnoDB's <code>REPEATABLE READ</code> Prevents Phantom Reads</span>
+      Under the ANSI SQL standard, <code>REPEATABLE READ</code> allows Phantom Reads. However, MySQL InnoDB goes further: (1) For plain <code>SELECT</code>s, InnoDB creates an <strong>MVCC Read View snapshot</strong> at the first <code>SELECT</code>, so subsequent reads see the exact same frozen snapshot; (2) For locking reads (<code>SELECT ... FOR UPDATE</code>), InnoDB uses <strong>Next-Key Locks (Record Lock + Gap Lock)</strong> to block other sessions from inserting new phantom rows into the locked range!
+    </div>
+
+    <div class="subtype-card" id="iso-deadlock">
+      <div class="subtype-header"><h4>Pessimistic Locking (<code>FOR UPDATE</code>, <code>FOR SHARE</code>, <code>SKIP LOCKED</code>) &amp; Deadlocks (Error 1213)</h4><span class="tag rose">Concurrency Control</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Isolation Inspection, Locking Reads &amp; Job Queue SKIP LOCKED</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Inspect / change isolation level</span>
+<span class="kw">SELECT</span> @@transaction_isolation;
+<span class="kw">SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED</span>;
+
+<span class="cmt">-- 1. Exclusive X-Lock (blocks other writers &amp; locking readers — prevents Lost Updates)</span>
+<span class="kw">SELECT</span> balance <span class="kw">FROM</span> bank_accounts <span class="kw">WHERE</span> acc_id = <span class="num">1</span> <span class="kw">FOR UPDATE</span>;
+
+<span class="cmt">-- 2. Shared S-Lock (MySQL 8+ replacement for legacy LOCK IN SHARE MODE)</span>
+<span class="kw">SELECT</span> balance <span class="kw">FROM</span> bank_accounts <span class="kw">WHERE</span> acc_id = <span class="num">1</span> <span class="kw">FOR SHARE</span>;
+
+<span class="cmt">-- 3. MySQL 8+ Concurrent Job Queue Pattern (never blocks workers on locked rows!)</span>
+<span class="kw">SELECT</span> order_id <span class="kw">FROM</span> orders <span class="kw">WHERE</span> status = <span class="str">'PENDING'</span> <span class="kw">ORDER BY</span> order_id <span class="kw">LIMIT</span> <span class="num">1</span> <span class="kw">FOR UPDATE SKIP LOCKED</span>;</code></pre>
+      </div>
+      <div class="box danger">
+        <span class="box-title">Deadlock Anatomy (MySQL Error 1213) &amp; The Deterministic Lock-Order Fix</span>
+        Session A locks <code>acc_id = 1</code> and waits for <code>acc_id = 2</code>; simultaneously, Session B locks <code>acc_id = 2</code> and waits for <code>acc_id = 1</code>. InnoDB detects the cycle immediately and rolls back the smaller transaction with <strong>Error 1213 (<code>Deadlock found when trying to get lock</code>)</strong>. <strong>Golden Fix:</strong> Always lock rows in a consistent deterministic order (<code>WHERE acc_id IN (1, 2) ORDER BY acc_id ASC FOR UPDATE</code>) so both sessions request <code>acc_id = 1</code> first!
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 10.6: CHAPTER 10 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 10.6</span>
+      <h2>Chapter 10 Practice &mdash; 6 Exam &amp; Interview Q&amp;A (All Runnable on <code>mysql_mastery_ch10</code>)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q10.1 -->
+      <div class="q-card" id="q10-1">
+        <div class="q-header"><span class="q-num">Q10.1</span><span class="q-title">Fixing a Slow <code>YEAR(order_date) = 2026</code> Query (SARGable Rewrite + <code>EXPLAIN</code>)</span></div>
+        <p>A dashboard runs <code>SELECT COUNT(*) FROM orders WHERE YEAR(order_date) = 2026;</code> and does a full table scan even with an index on <code>order_date</code>. Fix it and verify with <code>EXPLAIN</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Wrapping <code>order_date</code> inside <code>YEAR()</code> makes the predicate <strong>non-SARGable</strong>—InnoDB cannot seek the B+Tree because the tree stores raw <code>DATETIME</code> values, not extracted years. Rewriting to a half-open range leaves <code>order_date</code> bare so InnoDB performs a fast <code>range</code> index scan.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Index + SARGable Range Rewrite</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CREATE INDEX</span> idx_orders_date <span class="kw">ON</span> orders (order_date);
+
+<span class="kw">EXPLAIN SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> orders
+<span class="kw">WHERE</span>  order_date &gt;= <span class="str">'2026-01-01 00:00:00'</span>
+  <span class="kw">AND</span>  order_date &lt;  <span class="str">'2027-01-01 00:00:00'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. EXPLAIN Trace</span>
+              <p><code>type = range</code>, <code>key = idx_orders_date</code>, <code>Extra = Using where; Using index</code> (0 table lookups!).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>DATE(order_date) BETWEEN '2026-01-01' AND '2026-12-31'</code>—still wraps <code>order_date</code> in a function and kills the index!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Never apply functions to indexed columns in <code>WHERE</code>; rewrite to bare half-open ranges (<code>&gt;= start AND &lt; end</code>).</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q10.2 -->
+      <div class="q-card" id="q10-2">
+        <div class="q-header"><span class="q-num">Q10.2</span><span class="q-title">Designing the Optimal ESR Covering Index (Zero <code>Using filesort</code>)</span></div>
+        <p>Design the single best composite index for: <code>SELECT total_amount FROM orders WHERE status = 'PAID' AND cust_id = 1 AND order_date &gt;= '2026-01-01' ORDER BY order_date DESC;</code> and verify <code>Extra: Using index</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Following the <strong>ESR Rule</strong>: put Equality columns first (<code>cust_id</code> has 10 distinct values vs. 4 for <code>status</code>, so <code>cust_id, status</code>), then Range/Sort column (<code>order_date</code>), then the remaining <code>SELECT</code> column (<code>total_amount</code>) to make it a <strong>Covering Index</strong>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — ESR Covering Index Verification</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CREATE INDEX</span> idx_esr_covering <span class="kw">ON</span> orders (cust_id, status, order_date, total_amount);
+
+<span class="kw">EXPLAIN SELECT</span> total_amount <span class="kw">FROM</span> orders
+<span class="kw">WHERE</span>  status = <span class="str">'PAID'</span> <span class="kw">AND</span> cust_id = <span class="num">1</span> <span class="kw">AND</span> order_date &gt;= <span class="str">'2026-01-01'</span>
+<span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. EXPLAIN Trace</span>
+              <p><code>type = range</code>, <code>key = idx_esr_covering</code>, <code>Extra = Using where; Backward index scan; Using index</code> — zero <code>Using filesort</code> and zero bookmark lookups!</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Putting <code>order_date</code> first (<code>(order_date, cust_id, status)</code>)—the range on <code>order_date</code> triggers the Range-Stop Rule, preventing composite seeking on <code>cust_id</code> and <code>status</code>!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always order composite indexes as <strong>Equality &rarr; Sort/Range &rarr; Covering SELECT columns</strong>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q10.3 -->
+      <div class="q-card" id="q10-3">
+        <div class="q-header"><span class="q-num">Q10.3</span><span class="q-title">Why Did <code>WHERE sku = 10045</code> Ignore My <code>UNIQUE</code> Index on <code>products(sku)</code>?</span></div>
+        <p>Run <code>EXPLAIN SELECT * FROM products WHERE sku = 10045;</code> vs. <code>WHERE sku = '10045';</code> and explain the hidden index-killer.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>sku</code> is a <code>VARCHAR(30)</code>, while <code>10045</code> is an integer. MySQL resolves string-vs-number comparisons by implicitly casting <strong>every row's <code>sku</code> string to a floating-point <code>DOUBLE</code></strong>—making the predicate non-SARGable and forcing a full table scan (<code>type = ALL</code>)!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Matching Column Data Type Restores const Lookup</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- ❌ Implicit cast -> type = ALL (ignores UNIQUE index!)</span>
+<span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> products <span class="kw">WHERE</span> sku = <span class="num">10045</span>;
+
+<span class="cmt">-- ✅ String literal -> type = const, key = sku (1-row instant seek!)</span>
+<span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> products <span class="kw">WHERE</span> sku = <span class="str">'10045'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. EXPLAIN Trace</span>
+              <p>Unquoted <code>10045</code>: <code>type = ALL, key = NULL</code>. Quoted <code>'10045'</code>: <code>type = const, key = sku, rows = 1</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Passing unquoted numeric IDs from backend code into <code>VARCHAR</code> columns (like phone numbers, zip codes, or SKUs).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always match the literal/parameter type to the indexed column's exact data type.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q10.4 -->
+      <div class="q-card" id="q10-4">
+        <div class="q-header"><span class="q-num">Q10.4</span><span class="q-title">Race-Condition-Free &amp; Deadlock-Free Bank Transfer Transaction</span></div>
+        <p>Write a MySQL 8.4 transaction transferring <code>2000.00</code> from <code>acc_id = 1</code> to <code>acc_id = 2</code> that prevents both Lost Updates and Deadlocks, logs to <code>audit_transfers</code>, and demonstrates a <code>SAVEPOINT</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Locking both accounts in deterministic ascending order (<code>WHERE acc_id IN (1, 2) ORDER BY acc_id ASC FOR UPDATE</code>) prevents Lost Updates (exclusive X-lock) AND guarantees zero deadlocks even if another session simultaneously transfers from <code>2 &rarr; 1</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Deterministic Lock-Order Bank Transfer</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">START TRANSACTION</span>;
+    <span class="cmt">-- Lock BOTH accounts in ascending PK order to eliminate deadlocks!</span>
+    <span class="kw">SELECT</span> acc_id, balance <span class="kw">FROM</span> bank_accounts <span class="kw">WHERE</span> acc_id <span class="kw">IN</span> (<span class="num">1</span>, <span class="num">2</span>) <span class="kw">ORDER BY</span> acc_id <span class="kw">ASC FOR UPDATE</span>;
+
+    <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance - <span class="num">2000.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">1</span>;
+    <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance + <span class="num">2000.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">2</span>;
+    <span class="kw">INSERT INTO</span> audit_transfers (from_acc, to_acc, amount) <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">2000.00</span>);
+    <span class="kw">SAVEPOINT</span> sp_done;
+
+    <span class="cmt">-- Reversible fee test</span>
+    <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance - <span class="num">25.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">1</span>;
+    <span class="kw">ROLLBACK TO SAVEPOINT</span> sp_done;
+<span class="kw">COMMIT</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Account 1 is debited 2000, Account 2 is credited 2000, audit row is recorded, and the 25 fee is cleanly rolled back.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Locking <code>from_acc</code> first and <code>to_acc</code> second without sorting—two opposite transfers (<code>1&rarr;2</code> and <code>2&rarr;1</code>) immediately trigger Deadlock Error 1213.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always acquire multi-row <code>FOR UPDATE</code> locks in a consistent sorted PK order.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q10.5 -->
+      <div class="q-card" id="q10-5">
+        <div class="q-header"><span class="q-num">Q10.5</span><span class="q-title">The MySQL Implicit Commit Trap: <code>DELETE</code> vs. <code>TRUNCATE</code> Inside a Transaction</span></div>
+        <p>Why does <code>START TRANSACTION; DELETE FROM audit_transfers; ROLLBACK;</code> restore all rows, whereas <code>START TRANSACTION; TRUNCATE TABLE audit_transfers; ROLLBACK;</code> permanently destroys them?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>DELETE</code> is a <strong>DML</strong> statement that logs every removed row in InnoDB Undo Logs, so <code>ROLLBACK</code> restores them cleanly. <code>TRUNCATE TABLE</code> is a <strong>DDL</strong> statement in MySQL (drops and recreates the table)—and every DDL statement triggers an <strong>implicit <code>COMMIT</code></strong> that cannot be rolled back!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Safe MySQL 8.4 LTS Verification</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Reversible DELETE Inside Transaction</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">START TRANSACTION</span>;
+<span class="kw">DELETE FROM</span> audit_transfers;
+<span class="kw">ROLLBACK</span>; <span class="cmt">-- All rows in audit_transfers are 100% restored!</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> audit_transfers;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p><code>DELETE + ROLLBACK</code> restores all rows; <code>TRUNCATE + ROLLBACK</code> leaves 0 rows permanently.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Running <code>TRUNCATE</code> or <code>ALTER TABLE</code> inside a transaction assuming <code>ROLLBACK</code> will undo it (PostgreSQL supports transactional DDL; MySQL does NOT!).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>In MySQL, DML (<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>) is transactional; DDL (<code>TRUNCATE</code>/<code>ALTER</code>/<code>DROP</code>) implicitly commits.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q10.6 -->
+      <div class="q-card" id="q10-6">
+        <div class="q-header"><span class="q-num">Q10.6</span><span class="q-title">Session A vs. Session B Concurrency Trace: <code>READ COMMITTED</code> vs. <code>REPEATABLE READ</code></span></div>
+        <p>Session A starts a transaction and reads <code>bank_accounts</code> (<code>acc_id = 3, balance = 25000</code>). Session B updates <code>acc_id = 3</code> to <code>30000</code> and <code>COMMIT</code>s. What does Session A see on its 2nd <code>SELECT</code> under (a) <code>READ COMMITTED</code> vs. (b) InnoDB's default <code>REPEATABLE READ</code>?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Under <strong><code>READ COMMITTED</code></strong>, InnoDB creates a <em>fresh MVCC Read View snapshot for every <code>SELECT</code></em>—so Session A sees Session B's newly committed <strong><code>30000.00</code></strong> (Non-Repeatable Read). Under InnoDB's default <strong><code>REPEATABLE READ</code></strong>, InnoDB reuses the <em>same MVCC snapshot created at Session A's first <code>SELECT</code></em>—so Session A continues to see <strong><code>25000.00</code></strong> until it commits (unless it runs a locking read <code>FOR UPDATE</code>, which always reads the latest committed value).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Live 2-Tab Verification in MySQL Workbench</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Test in Two Separate Workbench Query Tabs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Tab 1 (Session A — Default REPEATABLE READ):</span>
+<span class="kw">START TRANSACTION</span>;
+<span class="kw">SELECT</span> balance <span class="kw">FROM</span> bank_accounts <span class="kw">WHERE</span> acc_id = <span class="num">3</span>;  <span class="cmt">-- T1: Sees 25000.00 (creates MVCC snapshot)</span>
+
+<span class="cmt">-- Tab 2 (Session B):</span>
+<span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = <span class="num">30000.00</span> <span class="kw">WHERE</span> acc_id = <span class="num">3</span>; <span class="cmt">-- T2: Auto-committed!</span>
+
+<span class="cmt">-- Tab 1 (Session A):</span>
+<span class="kw">SELECT</span> balance <span class="kw">FROM</span> bank_accounts <span class="kw">WHERE</span> acc_id = <span class="num">3</span>;  <span class="cmt">-- T3: STILL sees 25000.00!</span>
+<span class="kw">COMMIT</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>READ COMMITTED</code> &rarr; <code>30000.00</code>. <code>REPEATABLE READ</code> (plain <code>SELECT</code>) &rarr; <code>25000.00</code>. <code>REPEATABLE READ</code> (<code>FOR UPDATE</code>) &rarr; <code>30000.00</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming <code>REPEATABLE READ</code> locks rows on plain <code>SELECT</code>—it does NOT lock! It uses non-blocking MVCC snapshots so readers never block writers.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>InnoDB <code>REPEATABLE READ</code> = one MVCC snapshot per transaction (readers don't block writers); use <code>FOR UPDATE</code> when you need the latest live committed value locked for writing.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

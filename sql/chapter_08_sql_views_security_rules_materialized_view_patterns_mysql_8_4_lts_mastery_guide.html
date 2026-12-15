@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 08: SQL Views, Security, Rules &amp; Materialized View Patterns — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 08 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">MySQL 8.4 LTS &bull; Ch 08</span>
+    <h2>SQL Views &amp; MVs</h2>
+    <p>Professor's Visual Reference</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter views, security, MV, Q&amp;A..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec8-0">8.0 Runnable Lab Setup Script</a>
+  <a href="#sec8-0-preview" class="sub">&#8627; 3 Base Table Previews</a>
+
+  <div class="nav-group-label">Core View Architecture</div>
+  <a href="#sec8-1">8.1 What Is a View &amp; Expansion</a>
+  <a href="#sec8-1-live" class="sub">&#8627; Live Data Proof &amp; Reuse</a>
+  <a href="#sec8-2">8.2 3-Layer Security Firewall</a>
+  <a href="#sec8-2-definer" class="sub">&#8627; DEFINER vs. INVOKER</a>
+
+  <div class="nav-group-label">Rules &amp; Updatability</div>
+  <a href="#sec8-3">8.3 Rules, ALTER &amp; DROP VIEW</a>
+  <a href="#sec8-3-diff" class="sub">&#8627; MySQL 8.4 vs. PostgreSQL</a>
+  <a href="#sec8-4">8.4 Updating Through Views</a>
+  <a href="#sec8-4-prod" class="sub">&#8627; CHECK OPTION &amp; Prod Verdict</a>
+
+  <div class="nav-group-label">Trade-Offs &amp; Materialized Views</div>
+  <a href="#sec8-5">8.5 Pros/Cons &amp; Materialized Views</a>
+  <a href="#sec8-5-mv" class="sub">&#8627; MySQL 8.4 MV Emulation</a>
+
+  <div class="nav-group-label">Exam &amp; Interview</div>
+  <a href="#sec8-6">8.6 Chapter 08 Practice Q&amp;A</a>
+  <a href="#q8-1" class="sub">&#8627; Q8.1 – Q8.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Chapter 08 &mdash; Professor's Visual Reference Textbook</span>
+    <h1>SQL Views, Security Architecture &amp; Materialized View Patterns</h1>
+    <p class="subtitle">
+      Master virtual query abstraction in <strong>MySQL 8.4 LTS</strong>. Understand how InnoDB rewrites views via <code>MERGE</code> vs. <code>TEMPTABLE</code>, build a 3-layer security firewall using <code>SQL SECURITY DEFINER</code>, compare MySQL vs. PostgreSQL column-modification rules, learn why production OLTP apps avoid writing through views, and emulate <strong>Materialized Views</strong> with scheduled refreshes.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">MySQL 8.4 LTS</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">Runnable 5-Table Lab</span>
+      <span class="hero-pill">MySQL vs. PostgreSQL Rules</span>
+      <span class="hero-pill">6 Solved 5-Part Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.0: RUNNABLE MYSQL 8.4 LTS LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-0">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 8.0</span>
+      <h2>Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch08</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; All 6 Practice Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It initializes all 5 tables—including PII columns in <code>tb_customer_data</code>, internal <code>supplier_cost_price</code> &amp; inactive product <code>P5</code> in <code>tb_product_info</code>, a <code>CANCELLED</code> order <code>ORD106</code> in <code>tb_order_details</code>, and the Materialized View summary &amp; log tables.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 08 Lab Setup (5 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 08 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch08;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch08;
+<span class="kw">USE</span> mysql_mastery_ch08;
+
+<span class="cmt">-- 1. TB_CUSTOMER_DATA (Contains sensitive PII columns hidden from vendors)</span>
+<span class="kw">CREATE TABLE</span> tb_customer_data (
+    cust_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    cust_name    <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>,
+    email        <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    phone        <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    home_address <span class="kw">VARCHAR</span>(<span class="num">120</span>) <span class="kw">NOT NULL</span>,
+    credit_score <span class="kw">INT NOT NULL</span>,
+    region       <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> tb_customer_data <span class="kw">VALUES</span>
+(<span class="str">'C1'</span>, <span class="str">'Aarav Sharma'</span>, <span class="str">'aarav@mail.com'</span>,  <span class="str">'9876500001'</span>, <span class="str">'14 Park St, Kolkata'</span>,    <span class="num">780</span>, <span class="str">'East'</span>),
+(<span class="str">'C2'</span>, <span class="str">'Priya Das'</span>,    <span class="str">'priya@mail.com'</span>,  <span class="str">'9876500002'</span>, <span class="str">'22 Salt Lake, Kolkata'</span>,  <span class="num">810</span>, <span class="str">'East'</span>),
+(<span class="str">'C3'</span>, <span class="str">'Rohan Verma'</span>,  <span class="str">'rohan@mail.com'</span>,  <span class="str">'9876500003'</span>, <span class="str">'8 Bandra West, Mumbai'</span>,  <span class="num">720</span>, <span class="str">'West'</span>),
+(<span class="str">'C4'</span>, <span class="str">'Meera Nair'</span>,   <span class="str">'meera@mail.com'</span>,  <span class="str">'9876500004'</span>, <span class="str">'5 Indiranagar, Blr'</span>,     <span class="num">795</span>, <span class="str">'South'</span>),
+(<span class="str">'C5'</span>, <span class="str">'Kabir Sen'</span>,    <span class="str">'kabir@mail.com'</span>,  <span class="str">'9876500005'</span>, <span class="str">'99 Connaught Pl, Delhi'</span>, <span class="num">690</span>, <span class="str">'North'</span>);
+
+<span class="cmt">-- 2. TB_PRODUCT_INFO (Contains internal supplier_cost_price &amp; inactive P5)</span>
+<span class="kw">CREATE TABLE</span> tb_product_info (
+    prod_id             <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    prod_name           <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">NOT NULL</span>,
+    category            <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    price               <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    supplier_cost_price <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    is_active           <span class="kw">TINYINT</span>(<span class="num">1</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="num">1</span>
+);
+<span class="kw">INSERT INTO</span> tb_product_info <span class="kw">VALUES</span>
+(<span class="str">'P1'</span>, <span class="str">'Mechanical Keyboard'</span>,    <span class="str">'Electronics'</span>, <span class="num">150.00</span>,  <span class="num">85.00</span>, <span class="num">1</span>),
+(<span class="str">'P2'</span>, <span class="str">'27-inch 4K Monitor'</span>,     <span class="str">'Electronics'</span>, <span class="num">400.00</span>, <span class="num">240.00</span>, <span class="num">1</span>),
+(<span class="str">'P3'</span>, <span class="str">'Ergonomic Office Chair'</span>, <span class="str">'Furniture'</span>,   <span class="num">300.00</span>, <span class="num">170.00</span>, <span class="num">1</span>),
+(<span class="str">'P4'</span>, <span class="str">'USB-C Docking Station'</span>,  <span class="str">'Accessories'</span>, <span class="num">120.00</span>,  <span class="num">60.00</span>, <span class="num">1</span>),
+(<span class="str">'P5'</span>, <span class="str">'Legacy 720p Webcam'</span>,     <span class="str">'Accessories'</span>,  <span class="num">45.00</span>,  <span class="num">20.00</span>, <span class="num">0</span>);
+
+<span class="cmt">-- 3. TB_ORDER_DETAILS (Includes COMPLETED, SHIPPED &amp; 1 CANCELLED order ORD106)</span>
+<span class="kw">CREATE TABLE</span> tb_order_details (
+    ord_id       <span class="kw">VARCHAR</span>(<span class="num">15</span>) <span class="kw">PRIMARY KEY</span>,
+    order_date   <span class="kw">DATE NOT NULL</span>,
+    cust_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    prod_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    quantity     <span class="kw">INT NOT NULL</span>,
+    disc_percent <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    order_status <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    <span class="kw">FOREIGN KEY</span> (cust_id) <span class="kw">REFERENCES</span> tb_customer_data(cust_id),
+    <span class="kw">FOREIGN KEY</span> (prod_id) <span class="kw">REFERENCES</span> tb_product_info(prod_id)
+);
+<span class="kw">INSERT INTO</span> tb_order_details <span class="kw">VALUES</span>
+(<span class="str">'ORD101'</span>, <span class="str">'2026-02-10'</span>, <span class="str">'C1'</span>, <span class="str">'P1'</span>, <span class="num">2</span>, <span class="num">10.00</span>, <span class="str">'COMPLETED'</span>),
+(<span class="str">'ORD102'</span>, <span class="str">'2026-02-10'</span>, <span class="str">'C2'</span>, <span class="str">'P2'</span>, <span class="num">1</span>,  <span class="num">5.00</span>, <span class="str">'COMPLETED'</span>),
+(<span class="str">'ORD103'</span>, <span class="str">'2026-02-11'</span>, <span class="str">'C1'</span>, <span class="str">'P3'</span>, <span class="num">1</span>, <span class="num">15.00</span>, <span class="str">'SHIPPED'</span>),
+(<span class="str">'ORD104'</span>, <span class="str">'2026-02-12'</span>, <span class="str">'C3'</span>, <span class="str">'P4'</span>, <span class="num">3</span>,  <span class="num">0.00</span>, <span class="str">'COMPLETED'</span>),
+(<span class="str">'ORD105'</span>, <span class="str">'2026-02-12'</span>, <span class="str">'C4'</span>, <span class="str">'P2'</span>, <span class="num">2</span>, <span class="num">10.00</span>, <span class="str">'SHIPPED'</span>),
+(<span class="str">'ORD106'</span>, <span class="str">'2026-02-13'</span>, <span class="str">'C5'</span>, <span class="str">'P1'</span>, <span class="num">4</span>, <span class="num">20.00</span>, <span class="str">'CANCELLED'</span>),
+(<span class="str">'ORD107'</span>, <span class="str">'2026-02-14'</span>, <span class="str">'C2'</span>, <span class="str">'P4'</span>, <span class="num">2</span>,  <span class="num">5.00</span>, <span class="str">'COMPLETED'</span>);
+
+<span class="cmt">-- 4 &amp; 5. MATERIALIZED VIEW EMULATION TABLES (Summary + Refresh Audit Log)</span>
+<span class="kw">CREATE TABLE</span> mv_daily_sales_summary (
+    summary_date  <span class="kw">DATE PRIMARY KEY</span>,
+    total_orders  <span class="kw">INT NOT NULL</span>,
+    gross_revenue <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    net_revenue   <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    refreshed_at  <span class="kw">TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP</span>
+);
+
+<span class="kw">CREATE TABLE</span> mv_refresh_log (
+    log_id       <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    mv_name      <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>,
+    rows_written <span class="kw">INT NOT NULL</span>,
+    refreshed_at <span class="kw">TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP</span>
+);</code></pre>
+    </div>
+
+    <h3 id="sec8-0-preview">Visual Preview of the 3 Base Tables</h3>
+    <div class="grid-3">
+      <div>
+        <div class="table-label in">1. tb_customer_data (PII Highlighted)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>cust_name</th><th>credit</th><th>region</th></tr></thead>
+            <tbody>
+              <tr><td>C1</td><td>Aarav Sharma</td><td class="null-cell">780</td><td>East</td></tr>
+              <tr><td>C2</td><td>Priya Das</td><td class="null-cell">810</td><td>East</td></tr>
+              <tr><td>C3</td><td>Rohan Verma</td><td class="null-cell">720</td><td>West</td></tr>
+              <tr><td>C4</td><td>Meera Nair</td><td class="null-cell">795</td><td>South</td></tr>
+              <tr><td>C5</td><td>Kabir Sen</td><td class="null-cell">690</td><td>North</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. tb_product_info (Cost &amp; Inactive P5)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>prod_name</th><th>price</th><th>cost</th><th>act</th></tr></thead>
+            <tbody>
+              <tr><td>P1</td><td>Mech Keyboard</td><td>150</td><td class="null-cell">85</td><td>1</td></tr>
+              <tr><td>P2</td><td>27" 4K Monitor</td><td>400</td><td class="null-cell">240</td><td>1</td></tr>
+              <tr><td>P3</td><td>Ergo Chair</td><td>300</td><td class="null-cell">170</td><td>1</td></tr>
+              <tr><td>P4</td><td>USB-C Dock</td><td>120</td><td class="null-cell">60</td><td>1</td></tr>
+              <tr><td>P5</td><td>720p Webcam</td><td>45</td><td class="null-cell">20</td><td class="hl-cell">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">3. tb_order_details (7 Orders)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>ord_id</th><th>date</th><th>c/p</th><th>qty</th><th>disc%</th><th>status</th></tr></thead>
+            <tbody>
+              <tr><td>ORD101</td><td>02-10</td><td>C1/P1</td><td>2</td><td>10%</td><td>COMPLETED</td></tr>
+              <tr><td>ORD102</td><td>02-10</td><td>C2/P2</td><td>1</td><td>5%</td><td>COMPLETED</td></tr>
+              <tr><td>ORD103</td><td>02-11</td><td>C1/P3</td><td>1</td><td>15%</td><td>SHIPPED</td></tr>
+              <tr><td>ORD104</td><td>02-12</td><td>C3/P4</td><td>3</td><td>0%</td><td>COMPLETED</td></tr>
+              <tr><td>ORD105</td><td>02-12</td><td>C4/P2</td><td>2</td><td>10%</td><td>SHIPPED</td></tr>
+              <tr><td>ORD106</td><td>02-13</td><td>C5/P1</td><td>4</td><td>20%</td><td class="null-cell">CANCELLED</td></tr>
+              <tr><td>ORD107</td><td>02-14</td><td>C2/P4</td><td>2</td><td>5%</td><td>COMPLETED</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.1: WHAT IS A VIEW & INTERNAL QUERY EXPANSION -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 8.1</span>
+      <h2>What Is a View? (&ldquo;Stores Structure, Not Data&rdquo;) &amp; Internal Query Expansion</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Virtual Table Stored in the Data Dictionary</span>
+      A standard SQL <strong>View</strong> is a named, saved <code>SELECT</code> query stored inside MySQL's Data Dictionary (<code>INFORMATION_SCHEMA.VIEWS</code>). It <strong>stores only the query definition (structure), NOT a duplicate copy of the underlying table rows on disk</strong>. Every time someone runs <code>SELECT * FROM order_summary;</code>, MySQL dynamically reads live data from the base tables.
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Course Screenshot 52 Migration Alert (PostgreSQL &rarr; MySQL 8.4 LTS)</span>
+      In the course video, Screenshot 52 used PostgreSQL's <code>disc_percent::float/100</code> and a column named <code>date</code>. In <strong>MySQL 8.4 LTS</strong>, <code>::float</code> throws <strong>Error 1064</strong>! Always use standard <code>CAST(o.disc_percent AS DECIMAL(10,2)) / 100</code> wrapped in <code>ROUND(..., 2)</code>, and name the date column <code>order_date</code>.
+    </div>
+
+    <!-- CUSTOM INLINE SVG #1: ALGORITHM = MERGE VS TEMPTABLE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 225" width="880" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MySQL View Execution: ALGORITHM MERGE vs TEMPTABLE">
+        <defs>
+          <marker id="v1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="v1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          <marker id="v1-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">How MySQL 8.4 Executes a View: <code>ALGORITHM = MERGE</code> (Fast) vs. <code>TEMPTABLE</code> (Slower)</text>
+
+        <!-- Client Query -->
+        <rect x="14" y="76" width="186" height="68" rx="8" fill="#1e3a8a"/>
+        <text x="107" y="98" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">1. Client Query</text>
+        <text x="107" y="116" text-anchor="middle" font-size="9.2" fill="#bfdbfe">SELECT * FROM order_summary</text>
+        <text x="107" y="131" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fde68a">WHERE cust_name = 'Aarav'</text>
+        <line x1="200" y1="110" x2="232" y2="110" stroke="#1d4ed8" stroke-width="2" marker-end="url(#v1-b)"/>
+
+        <!-- Data Dictionary -->
+        <rect x="236" y="76" width="154" height="68" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="313" y="98" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">2. Data Dictionary</text>
+        <text x="313" y="115" text-anchor="middle" font-size="9" fill="#334155">Reads view SQL text</text>
+        <text x="313" y="130" text-anchor="middle" font-size="9" fill="#1d4ed8">(0 rows stored here!)</text>
+
+        <!-- Split Arrows -->
+        <path d="M 390 96 L 444 68" stroke="#15803d" stroke-width="2.2" fill="none" marker-end="url(#v1-g)"/>
+        <path d="M 390 124 L 444 162" stroke="#be123c" stroke-width="2.2" fill="none" marker-end="url(#v1-r)"/>
+
+        <!-- Track A: MERGE -->
+        <rect x="448" y="34" width="418" height="74" rx="9" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+        <text x="657" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">Track A: ALGORITHM = MERGE (Default for Simple/Join Views)</text>
+        <text x="657" y="73" text-anchor="middle" font-size="9.5" fill="#0f172a">Folds outer WHERE directly into base-table JOIN query!</text>
+        <text x="657" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">&#9989; Uses base-table B-Tree indexes immediately (FAST!)</text>
+
+        <!-- Track B: TEMPTABLE -->
+        <rect x="448" y="128" width="418" height="78" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="657" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">Track B: ALGORITHM = TEMPTABLE (GROUP BY / DISTINCT / OVER)</text>
+        <text x="657" y="167" text-anchor="middle" font-size="9.5" fill="#0f172a">Materializes ALL view rows into a temp table FIRST, then filters WHERE.</text>
+        <text x="657" y="186" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">&#9888; Slower on big tables; blocks index pushdown &amp; makes view Read-Only!</text>
+      </svg>
+      <div class="diagram-caption">Diagram 8.1: MySQL's optimizer chooses MERGE whenever possible to push predicates down to base-table indexes.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Creating order_summary, Live Data Proof &amp; Query Simplification</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Create order_summary View (MySQL 8.4 LTS translation of Course Screenshot 52)</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> order_summary <span class="kw">AS</span>
+<span class="kw">SELECT</span> o.ord_id,
+       o.order_date,
+       p.prod_name,
+       c.cust_name,
+       <span class="fn">ROUND</span>((p.price * o.quantity) - ((p.price * o.quantity) * (<span class="fn">CAST</span>(o.disc_percent <span class="kw">AS DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>)) / <span class="num">100</span>)), <span class="num">2</span>) <span class="kw">AS</span> cost
+<span class="kw">FROM</span>   tb_customer_data c
+<span class="kw">JOIN</span>   tb_order_details o <span class="kw">ON</span> o.cust_id = c.cust_id
+<span class="kw">JOIN</span>   tb_product_info p  <span class="kw">ON</span> p.prod_id = o.prod_id;
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> order_summary <span class="kw">ORDER BY</span> ord_id;
+
+<span class="cmt">-- 2. Query Simplification: Clean 4-line customer billing summary (no 3-table join repeated!)</span>
+<span class="kw">SELECT</span> cust_name, <span class="fn">COUNT</span>(ord_id) <span class="kw">AS</span> total_orders, <span class="fn">SUM</span>(cost) <span class="kw">AS</span> total_spent
+<span class="kw">FROM</span>   order_summary
+<span class="kw">GROUP BY</span> cust_name
+<span class="kw">ORDER BY</span> total_spent <span class="kw">DESC</span>;</code></pre>
+    </div>
+
+    <div class="table-label out" id="sec8-1-live">Exact 7-Row Output of <code>SELECT * FROM order_summary</code> (Live Computed <code>cost</code>)</div>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>ord_id</th><th>order_date</th><th>prod_name</th><th>cust_name</th><th>Formula</th><th>cost</th></tr></thead>
+        <tbody>
+          <tr><td>ORD101</td><td>2026-02-10</td><td>Mechanical Keyboard</td><td>Aarav Sharma</td><td>(150&times;2) &minus; 10%</td><td class="ok-cell">270.00</td></tr>
+          <tr><td>ORD102</td><td>2026-02-10</td><td>27-inch 4K Monitor</td><td>Priya Das</td><td>(400&times;1) &minus; 5%</td><td class="ok-cell">380.00</td></tr>
+          <tr><td>ORD103</td><td>2026-02-11</td><td>Ergonomic Office Chair</td><td>Aarav Sharma</td><td>(300&times;1) &minus; 15%</td><td class="ok-cell">255.00</td></tr>
+          <tr><td>ORD104</td><td>2026-02-12</td><td>USB-C Docking Station</td><td>Rohan Verma</td><td>(120&times;3) &minus; 0%</td><td class="ok-cell">360.00</td></tr>
+          <tr><td>ORD105</td><td>2026-02-12</td><td>27-inch 4K Monitor</td><td>Meera Nair</td><td>(400&times;2) &minus; 10%</td><td class="ok-cell">720.00</td></tr>
+          <tr><td>ORD106</td><td>2026-02-13</td><td>Mechanical Keyboard</td><td>Kabir Sen</td><td>(150&times;4) &minus; 20%</td><td class="hl-cell">480.00</td></tr>
+          <tr><td>ORD107</td><td>2026-02-14</td><td>USB-C Docking Station</td><td>Priya Das</td><td>(120&times;2) &minus; 5%</td><td class="ok-cell">228.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.2px; color:#475569;"><strong>Live Data Proof:</strong> If you run <code>UPDATE tb_product_info SET price = 200.00 WHERE prod_id = 'P1';</code> and immediately re-run <code>SELECT * FROM order_summary WHERE ord_id = 'ORD101';</code>, <code>cost</code> instantly updates from <code>270.00</code> to <strong><code>360.00</code></strong>—proving the view stores zero cached rows!</p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.2: ASSURING DATABASE SECURITY USING VIEWS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-2">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 8.2</span>
+      <h2>Assuring Database Security Using Views (3-Layer Defense)</h2>
+    </div>
+
+    <!-- CUSTOM INLINE SVG #2: 3-LAYER VIEW SECURITY FIREWALL -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 190" width="880" height="190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-Layer View Security Firewall">
+        <defs>
+          <marker id="s2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          <marker id="s2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">3-Layer View Security Firewall: Protecting PII &amp; Internal Margins From External Vendors</text>
+
+        <!-- External Vendor -->
+        <rect x="14" y="56" width="166" height="82" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="97" y="78" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">External Vendor</text>
+        <text x="97" y="96" text-anchor="middle" font-size="9.5" fill="#334155">'vendor_ro'@'localhost'</text>
+        <text x="97" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">GRANT SELECT on View</text>
+        <text x="97" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">0 Base Table Rights</text>
+
+        <line x1="180" y1="97" x2="232" y2="97" stroke="#15803d" stroke-width="2.2" marker-end="url(#s2-g)"/>
+
+        <!-- View Gatekeeper -->
+        <rect x="236" y="34" width="376" height="134" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.2"/>
+        <rect x="236" y="34" width="376" height="24" rx="8" fill="#0d9488"/>
+        <text x="424" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">View Gatekeeper: vendor_order_summary (SQL SECURITY DEFINER)</text>
+        <text x="252" y="78" font-size="10" font-weight="700" fill="#0f766e">Layer 1 — Column Projection:</text>
+        <text x="412" y="78" font-size="9.5" fill="#0f172a">Hides email, phone, credit_score, cost_price</text>
+        <text x="252" y="102" font-size="10" font-weight="700" fill="#0f766e">Layer 2 — Row Filtering:</text>
+        <text x="412" y="102" font-size="9.5" fill="#0f172a">WHERE order_status &lt;&gt; 'CANCELLED'</text>
+        <text x="252" y="126" font-size="10" font-weight="700" fill="#0f766e">Layer 3 — Privilege Isolation:</text>
+        <text x="412" y="126" font-size="9.5" fill="#0f172a">Runs with DEFINER rights; base tables locked</text>
+        <text x="424" y="152" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">Exposes ONLY: ord_id, order_date, prod_name, cust_name, net_cost</text>
+
+        <line x1="612" y1="97" x2="664" y2="97" stroke="#15803d" stroke-width="2.2" marker-end="url(#s2-g)"/>
+
+        <!-- Locked Base Tables -->
+        <rect x="668" y="44" width="198" height="114" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="767" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">Locked Base Tables</text>
+        <text x="767" y="88" text-anchor="middle" font-size="9.5" fill="#0f172a">tb_customer_data (PII)</text>
+        <text x="767" y="106" text-anchor="middle" font-size="9.5" fill="#0f172a">tb_product_info (Margins)</text>
+        <text x="767" y="124" text-anchor="middle" font-size="9.5" fill="#0f172a">tb_order_details (Raw)</text>
+        <text x="767" y="144" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">Direct SELECT = Error 1142!</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Vendor-Safe View + Least-Privilege User Grants</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Create vendor-safe view (hides PII, supplier_cost_price, raw disc_percent &amp; CANCELLED rows)</span>
+<span class="kw">CREATE OR REPLACE SQL SECURITY DEFINER VIEW</span> vendor_order_summary <span class="kw">AS</span>
+<span class="kw">SELECT</span> o.ord_id,
+       o.order_date,
+       p.prod_name,
+       c.cust_name,
+       <span class="fn">ROUND</span>((p.price * o.quantity) * (<span class="num">1</span> - o.disc_percent / <span class="num">100</span>), <span class="num">2</span>) <span class="kw">AS</span> net_cost
+<span class="kw">FROM</span>   tb_customer_data c
+<span class="kw">JOIN</span>   tb_order_details o <span class="kw">ON</span> o.cust_id = c.cust_id
+<span class="kw">JOIN</span>   tb_product_info p  <span class="kw">ON</span> p.prod_id = o.prod_id
+<span class="kw">WHERE</span>  o.order_status &lt;&gt; <span class="str">'CANCELLED'</span>;
+
+<span class="cmt">-- 2. Create restricted vendor account &amp; grant SELECT ONLY on the view (run as root/admin)</span>
+<span class="kw">CREATE USER IF NOT EXISTS</span> <span class="str">'vendor_ro'</span>@<span class="str">'localhost'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'StrongVendorPass!2026'</span>;
+<span class="kw">REVOKE ALL PRIVILEGES ON</span> mysql_mastery_ch08.* <span class="kw">FROM</span> <span class="str">'vendor_ro'</span>@<span class="str">'localhost'</span>;
+<span class="kw">GRANT SELECT ON</span> mysql_mastery_ch08.vendor_order_summary <span class="kw">TO</span> <span class="str">'vendor_ro'</span>@<span class="str">'localhost'</span>;
+<span class="kw">FLUSH PRIVILEGES</span>;</code></pre>
+    </div>
+
+    <h3 id="sec8-2-definer"><code>SQL SECURITY DEFINER</code> vs. <code>SQL SECURITY INVOKER</code></h3>
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Security Context</th><th>Whose Privileges Are Checked?</th><th>Does Caller Need Base-Table <code>SELECT</code>?</th><th>Best Use Case</th></tr></thead>
+      <tbody>
+        <tr><td><strong><code>DEFINER</code></strong> <em>(Default)</em></td><td>The user who <strong>created</strong> the view</td><td class="ok-cell">NO — caller needs ONLY view privilege</td><td>External vendor feeds &amp; PII isolation</td></tr>
+        <tr><td><strong><code>INVOKER</code></strong></td><td>The user <strong>executing</strong> the query</td><td class="null-cell">YES — fails with Error 1142 if revoked</td><td>Internal analytics where existing RBAC applies</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="box warn">
+      <span class="box-title">Honest Security Caveat</span>
+      Views enforce <strong>access control boundaries</strong>, NOT encryption-at-rest and NOT protection against DBAs who already own base-table privileges. Also, if untrusted users can run arbitrary SQL predicates against a view (e.g., <code>WHERE 1 / (net_cost - 270) = 1</code>), division-by-zero side-channel errors can leak hidden data—always expose views through parameterized APIs in high-security systems.
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.3: VIEW RULES, MODIFYING COLUMNS, ALTER VIEW & DROP VIEW -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-3">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 8.3</span>
+      <h2>View Rules, Modifying Columns, <code>ALTER VIEW</code> &amp; <code>DROP VIEW</code> (MySQL 8.4 vs. PostgreSQL)</h2>
+    </div>
+
+    <h3 id="sec8-3-diff">Why Your Course Video's Strict Rules Differ in MySQL 8.4 LTS!</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Structural Change via <code>CREATE OR REPLACE VIEW</code></th><th>PostgreSQL (Course Video)</th><th>MySQL 8.4 LTS</th></tr></thead>
+        <tbody>
+          <tr><td>Rename an existing column</td><td class="null-cell">FORBIDDEN (Use <code>ALTER VIEW ... RENAME COLUMN</code> or <code>DROP</code>)</td><td class="ok-cell">ALLOWED directly via <code>CREATE OR REPLACE</code> / <code>ALTER VIEW</code></td></tr>
+          <tr><td>Change an existing column's data type</td><td class="null-cell">FORBIDDEN (Must <code>DROP VIEW</code> &amp; recreate)</td><td class="ok-cell">ALLOWED directly</td></tr>
+          <tr><td>Reorder existing columns</td><td class="null-cell">FORBIDDEN (Must <code>DROP VIEW</code> &amp; recreate)</td><td class="ok-cell">ALLOWED directly</td></tr>
+          <tr><td>Insert a new column in between</td><td class="null-cell">FORBIDDEN (Only appending at the end is allowed!)</td><td class="ok-cell">ALLOWED directly</td></tr>
+          <tr><td>Downstream Dependency Safety</td><td>Blocks breaking changes upfront</td><td class="hl-cell">Allows change, but breaks dependent views at runtime (<strong>Error 1356</strong>)!</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Renaming Columns, Reordering/Inserting, Inspecting &amp; Dropping Views</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Rename columns cleanly via explicit column alias list</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> order_summary (order_code, order_dt, product, customer, final_payable) <span class="kw">AS</span>
+<span class="kw">SELECT</span> o.ord_id, o.order_date, p.prod_name, c.cust_name,
+       <span class="fn">ROUND</span>((p.price * o.quantity) * (<span class="num">1</span> - o.disc_percent / <span class="num">100</span>), <span class="num">2</span>)
+<span class="kw">FROM</span>   tb_customer_data c
+<span class="kw">JOIN</span>   tb_order_details o <span class="kw">ON</span> o.cust_id = c.cust_id
+<span class="kw">JOIN</span>   tb_product_info p  <span class="kw">ON</span> p.prod_id = o.prod_id;
+
+<span class="cmt">-- 2. Reorder columns &amp; insert 'o.order_status' IN BETWEEN using ALTER VIEW</span>
+<span class="kw">ALTER VIEW</span> order_summary <span class="kw">AS</span>
+<span class="kw">SELECT</span> o.ord_id, c.cust_name, o.order_status, p.prod_name, o.order_date,
+       <span class="fn">ROUND</span>((p.price * o.quantity) * (<span class="num">1</span> - o.disc_percent / <span class="num">100</span>), <span class="num">2</span>) <span class="kw">AS</span> final_payable
+<span class="kw">FROM</span>   tb_customer_data c
+<span class="kw">JOIN</span>   tb_order_details o <span class="kw">ON</span> o.cust_id = c.cust_id
+<span class="kw">JOIN</span>   tb_product_info p  <span class="kw">ON</span> p.prod_id = o.prod_id;
+
+<span class="cmt">-- 3. Inspect View Metadata &amp; Detect Broken Dependencies</span>
+<span class="kw">SHOW CREATE VIEW</span> order_summary;
+<span class="kw">SELECT</span> TABLE_NAME, IS_UPDATABLE, SECURITY_TYPE
+<span class="kw">FROM</span>   INFORMATION_SCHEMA.VIEWS
+<span class="kw">WHERE</span>  TABLE_SCHEMA = <span class="str">'mysql_mastery_ch08'</span>;
+<span class="kw">CHECK TABLE</span> order_summary;
+
+<span class="cmt">-- 4. Rename a View (MySQL uses RENAME TABLE) &amp; Drop Safely</span>
+<span class="kw">RENAME TABLE</span> order_summary <span class="kw">TO</span> v_order_summary;
+<span class="kw">DROP VIEW IF EXISTS</span> v_order_summary;</code></pre>
+    </div>
+
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>6 Hard Rules &amp; Restrictions of MySQL 8.4 LTS Views</h4><span class="tag amber">Exam Checklist</span></div>
+      <ol style="margin:0;">
+        <li><strong>No User Variables / Parameters:</strong> A view's <code>SELECT</code> cannot reference <code>@session_vars</code> or accept parameters (use a Stored Procedure for parameterized logic).</li>
+        <li><strong>No <code>TEMPORARY</code> Tables:</strong> Views cannot reference temporary tables, and you cannot create a <code>TEMPORARY VIEW</code>.</li>
+        <li><strong>No Indexes or Triggers on Views:</strong> You cannot run <code>CREATE INDEX</code> or <code>CREATE TRIGGER</code> on a standard view—indexes belong on base tables.</li>
+        <li><strong><code>ORDER BY</code> Inside Views:</strong> Allowed in MySQL, but silently ignored whenever the outer query specifies its own <code>ORDER BY</code>. Always sort in the outer query!</li>
+        <li><strong>No Duplicate Column Names:</strong> Every column in the view's <code>SELECT</code> list must have a unique name (use aliases if two joined tables both have <code>id</code>).</li>
+        <li><strong>Base-Table Schema Coupling:</strong> Dropping or renaming a referenced base-table column leaves the view invalid (<strong>Error 1356</strong>)—detect broken views with <code>CHECK TABLE view_name;</code>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.4: UPDATING DATA THROUGH A VIEW & PRODUCTION VERDICT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-4">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 8.4</span>
+      <h2>Updating Data Through a View &amp; Should You Use It in Production?</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — The 1-to-1 Row Mapping Rule</span>
+      A view is <strong>updatable</strong> in MySQL 8.4 LTS only when there is an unambiguous <strong>1-to-1 relationship</strong> between each row in the view and a physical row in the underlying base table (and the view uses <code>ALGORITHM = MERGE</code>).
+    </div>
+
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>View Characteristic</th><th>Updatable?</th><th>MySQL 8.4 Error / Behavior</th></tr></thead>
+      <tbody>
+        <tr><td>Simple single-table view (e.g., <code>active_products</code>)</td><td class="ok-cell">YES (INSERT / UPDATE / DELETE)</td><td>Translates directly to <code>tb_product_info</code></td></tr>
+        <tr><td>Multi-table <code>INNER JOIN</code> view</td><td class="hl-cell">PARTIAL (<code>UPDATE</code> only on 1 base table)</td><td><code>DELETE</code> fails with <strong>Error 1395</strong></td></tr>
+        <tr><td>Computed/expression column (e.g., <code>cost</code>)</td><td class="null-cell">NO</td><td><code>UPDATE</code> fails with <strong>Error 1348</strong> (<code>Column 'cost' is not updatable</code>)</td></tr>
+        <tr><td><code>SUM/COUNT/AVG</code>, <code>DISTINCT</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>UNION</code>, <code>LIMIT</code>, <code>OVER()</code></td><td class="null-cell">NO (Strictly Read-Only)</td><td>Uses <code>ALGORITHM = TEMPTABLE</code>; fails with <strong>Error 1288</strong></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Updatable View, WITH CASCADED CHECK OPTION &amp; Error 1369 / 1348</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Create an updatable single-table view with WITH CASCADED CHECK OPTION</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> active_products <span class="kw">AS</span>
+<span class="kw">SELECT</span> prod_id, prod_name, price, is_active
+<span class="kw">FROM</span>   tb_product_info
+<span class="kw">WHERE</span>  is_active = <span class="num">1</span>
+<span class="kw">WITH CASCADED CHECK OPTION</span>;
+
+<span class="cmt">-- 2. VALID UPDATE: Raises P1 price by 5% directly inside tb_product_info (150.00 -> 157.50)</span>
+<span class="kw">UPDATE</span> active_products <span class="kw">SET</span> price = <span class="fn">ROUND</span>(price * <span class="num">1.05</span>, <span class="num">2</span>) <span class="kw">WHERE</span> prod_id = <span class="str">'P1'</span>;
+
+<span class="cmt">-- 3. BLOCKED "Disappearing Row" UPDATE -> Error 1369 (CHECK OPTION failed)!</span>
+<span class="cmt">-- UPDATE active_products SET is_active = 0 WHERE prod_id = 'P1';</span>
+
+<span class="cmt">-- 4. BLOCKED Computed Column UPDATE -> Error 1348 (Column 'net_cost' is not updatable)!</span>
+<span class="cmt">-- UPDATE vendor_order_summary SET net_cost = 500 WHERE ord_id = 'ORD101';</span></code></pre>
+    </div>
+
+    <p style="font-size:13.3px; color:#475569;"><strong><code>WITH CASCADED CHECK OPTION</code> (default) vs. <code>WITH LOCAL CHECK OPTION</code>:</strong> When View B is built on top of View A, <code>CASCADED</code> validates the <code>WHERE</code> conditions of <em>both</em> View B and underlying View A, whereas <code>LOCAL</code> checks only View B's own <code>WHERE</code> condition.</p>
+
+    <div class="box danger" id="sec8-4-prod">
+      <span class="box-title">Production Verdict: Should You Update Data Through Views in Production?</span>
+      <strong>NO — Avoid <code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code> through views in production OLTP applications.</strong>
+      <ol style="margin:6px 0 0;">
+        <li><strong>Ambiguous Multi-Table Side Effects:</strong> Updating joined views can accidentally mutate shared parent rows across multiple orders.</li>
+        <li><strong>Hidden Validation &amp; Audit Friction:</strong> ORMs, audit triggers, and application services are far easier to debug when writes target explicit base tables or transactional Stored Procedures.</li>
+        <li><strong>Fragile Schema Coupling:</strong> Adding a <code>DISTINCT</code> or aggregate to a view later silently breaks every app write targeting it (Error 1288).</li>
+      </ol>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Where Views Truly Shine in Production</span>
+      Reserve views for <strong>READ-ONLY workloads</strong>: BI dashboards, vendor/partner data feeds, security projections, and zero-downtime schema refactoring.
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.5: PROS/CONS, USE CASES & MATERIALIZED VIEWS IN MYSQL 8.4 -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-5">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 8.5</span>
+      <h2>Advantages, Disadvantages, Real-Time Use Cases &amp; Materialized Views in MySQL 8.4</h2>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>Advantages of Standard Views</h5>
+        <ul>
+          <li><strong>Encapsulation (DRY):</strong> Centralize 3-table joins &amp; discount math in one place.</li>
+          <li><strong>Column &amp; Row Security:</strong> Hide PII &amp; margins behind <code>DEFINER</code> permissions.</li>
+          <li><strong>Backward Compatibility:</strong> Keep legacy column names alive during zero-downtime migrations.</li>
+          <li><strong>Always Fresh:</strong> Zero stale-cache bugs—reads live base tables.</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>Disadvantages of Standard Views</h5>
+        <ul>
+          <li><strong>No Caching:</strong> Heavy joins/aggregations re-execute from scratch on every read.</li>
+          <li><strong>Schema Coupling:</strong> Dropping base columns breaks views at runtime (Error 1356).</li>
+          <li><strong>Nested-View Bloat:</strong> Stacking views 4 levels deep degrades optimizer plans.</li>
+          <li><strong>Limited Writability:</strong> Aggregate &amp; joined views are mostly read-only.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box use">
+      <span class="box-title">5 Real-Time Production Use Cases</span>
+      <ol style="margin:6px 0 0;">
+        <li><strong>Vendor / Partner Feeds:</strong> Sharing <code>vendor_order_summary</code> without exposing PII or internal margins.</li>
+        <li><strong>BI Semantic Layer:</strong> Giving Power BI, Tableau, or Looker a standardized, pre-joined reporting interface.</li>
+        <li><strong>Multi-Tenant / Regional Slices:</strong> Exposing region-filtered views (e.g., <code>WHERE region = 'East'</code>) per regional team.</li>
+        <li><strong>Zero-Downtime Schema Refactoring:</strong> Exposing a compatibility view while migrating apps from old table/column names.</li>
+        <li><strong>Regulatory &amp; Audit Reporting:</strong> Locking standardized financial definitions so every auditor gets identical numbers.</li>
+      </ol>
+    </div>
+
+    <h3 id="sec8-5-mv">Materialized Views Deep Dive &amp; MySQL 8.4 LTS Emulation</h3>
+    <div class="box danger">
+      <span class="box-title">Critical MySQL 8.4 LTS Reality Alert</span>
+      Unlike PostgreSQL (<code>CREATE MATERIALIZED VIEW ...</code> + <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code>) and Oracle, <strong>MySQL 8.4 LTS has NO native <code>CREATE MATERIALIZED VIEW</code> command</strong>. MySQL engineers emulate Materialized Views using a <strong>physical summary table</strong> refreshed via a <strong>Stored Procedure</strong> + <strong>MySQL Event Scheduler</strong>.
+    </div>
+
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Dimension</th><th>Standard View</th><th>Materialized View (Summary Table)</th><th>Base Table</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Stores Rows on Disk?</strong></td><td>No (SQL definition only)</td><td class="ok-cell">Yes (pre-computed snapshot)</td><td>Yes (live source of truth)</td></tr>
+        <tr><td><strong>Analytical Read Speed</strong></td><td>Slower (re-computes joins)</td><td class="ok-cell">Millisecond reads!</td><td>Depends on query complexity</td></tr>
+        <tr><td><strong>Data Freshness</strong></td><td class="ok-cell">100% Real-Time</td><td class="hl-cell">Slightly stale (until refresh)</td><td class="ok-cell">100% Real-Time</td></tr>
+        <tr><td><strong>Can Create Indexes?</strong></td><td class="null-cell">No</td><td class="ok-cell">Yes (full B-Tree indexes!)</td><td class="ok-cell">Yes</td></tr>
+        <tr><td><strong>MySQL 8.4 Support</strong></td><td>Native (<code>CREATE VIEW</code>)</td><td>Emulated (Table + Proc + Event)</td><td>Native (<code>CREATE TABLE</code>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <!-- CUSTOM INLINE SVG #3: STANDARD VIEW VS MYSQL MV EMULATION -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 195" width="880" height="195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Standard View vs MySQL Materialized View Emulation">
+        <defs>
+          <marker id="mv-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+          <marker id="mv-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          <marker id="mv-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Standard View (Live Compute Every Read) vs. MySQL 8.4 Materialized View Emulation</text>
+
+        <!-- Top Track: Standard View -->
+        <rect x="14" y="34" width="852" height="58" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+        <text x="30" y="54" font-size="10.5" font-weight="800" fill="#be123c">Standard View:</text>
+        <rect x="140" y="44" width="140" height="36" rx="6" fill="#ffffff" stroke="#be123c"/><text x="210" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">100 BI Dashboards</text>
+        <line x1="280" y1="62" x2="340" y2="62" stroke="#be123c" stroke-width="2" marker-end="url(#mv-r)"/>
+        <rect x="344" y="44" width="240" height="36" rx="6" fill="#ffffff" stroke="#be123c"/><text x="464" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">Re-runs 3-Table JOIN + GROUP BY 100&times;</text>
+        <line x1="584" y1="62" x2="644" y2="62" stroke="#be123c" stroke-width="2" marker-end="url(#mv-r)"/>
+        <rect x="648" y="44" width="202" height="36" rx="6" fill="#fee2e2" stroke="#be123c"/><text x="749" y="66" text-anchor="middle" font-size="10" font-weight="800" fill="#9f1239">High CPU &amp; Slow Latency</text>
+
+        <!-- Bottom Track: MySQL MV Emulation -->
+        <rect x="14" y="106" width="852" height="76" rx="9" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+        <text x="30" y="126" font-size="10.5" font-weight="800" fill="#166534">MySQL MV Pattern:</text>
+        <rect x="155" y="118" width="165" height="52" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+        <text x="237" y="138" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5b21b6">Hourly Event Scheduler</text>
+        <text x="237" y="156" text-anchor="middle" font-size="9" fill="#334155">CALL sp_refresh_daily_sales_mv()</text>
+        <line x1="320" y1="144" x2="372" y2="144" stroke="#6d28d9" stroke-width="2" marker-end="url(#mv-p)"/>
+
+        <rect x="376" y="118" width="224" height="52" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+        <text x="488" y="138" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">mv_daily_sales_summary</text>
+        <text x="488" y="156" text-anchor="middle" font-size="9" fill="#0f766e">Indexed Physical Table (Pre-Computed)</text>
+        <line x1="600" y1="144" x2="652" y2="144" stroke="#15803d" stroke-width="2" marker-end="url(#mv-g)"/>
+
+        <rect x="656" y="118" width="194" height="52" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+        <text x="753" y="138" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">100 BI Dashboards</text>
+        <text x="753" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">&#9889; Instant Millisecond Reads!</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Materialized View Refresh Procedure, Index &amp; Hourly Event</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Add secondary index directly on the physical summary table</span>
+<span class="kw">CREATE INDEX</span> idx_mv_net_rev <span class="kw">ON</span> mv_daily_sales_summary (net_revenue);
+
+<span class="cmt">-- 2. Transactional Refresh Stored Procedure with Audit Logging</span>
+<span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> sp_refresh_daily_sales_mv $$
+<span class="kw">CREATE PROCEDURE</span> sp_refresh_daily_sales_mv()
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_rows <span class="kw">INT DEFAULT</span> <span class="num">0</span>;
+    <span class="kw">START TRANSACTION</span>;
+        <span class="kw">DELETE FROM</span> mv_daily_sales_summary;
+        <span class="kw">INSERT INTO</span> mv_daily_sales_summary (summary_date, total_orders, gross_revenue, net_revenue, refreshed_at)
+        <span class="kw">SELECT</span> o.order_date,
+               <span class="fn">COUNT</span>(o.ord_id),
+               <span class="fn">SUM</span>(p.price * o.quantity),
+               <span class="fn">ROUND</span>(<span class="fn">SUM</span>((p.price * o.quantity) * (<span class="num">1</span> - o.disc_percent / <span class="num">100</span>)), <span class="num">2</span>),
+               <span class="fn">NOW</span>()
+        <span class="kw">FROM</span>   tb_order_details o
+        <span class="kw">JOIN</span>   tb_product_info p <span class="kw">ON</span> p.prod_id = o.prod_id
+        <span class="kw">WHERE</span>  o.order_status &lt;&gt; <span class="str">'CANCELLED'</span>
+        <span class="kw">GROUP BY</span> o.order_date;
+
+        <span class="kw">SET</span> v_rows = <span class="fn">ROW_COUNT</span>();
+        <span class="kw">INSERT INTO</span> mv_refresh_log (mv_name, rows_written) <span class="kw">VALUES</span> (<span class="str">'mv_daily_sales_summary'</span>, v_rows);
+    <span class="kw">COMMIT</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Run initial refresh &amp; inspect</span>
+<span class="kw">CALL</span> sp_refresh_daily_sales_mv();
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> mv_daily_sales_summary <span class="kw">ORDER BY</span> summary_date;
+
+<span class="cmt">-- 3. Automate hourly refresh via MySQL Event Scheduler (requires SUPER/EVENT privilege)</span>
+<span class="cmt">-- SET GLOBAL event_scheduler = ON;</span>
+<span class="kw">CREATE EVENT IF NOT EXISTS</span> ev_hourly_refresh_sales_mv
+<span class="kw">ON SCHEDULE EVERY</span> <span class="num">1</span> <span class="kw">HOUR</span>
+<span class="kw">DO CALL</span> sp_refresh_daily_sales_mv();</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 8.6: CHAPTER 08 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec8-6">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 8.6</span>
+      <h2>Chapter 08 Practice &mdash; 6 Exam &amp; Interview Q&amp;A (All Runnable on <code>mysql_mastery_ch08</code>)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q8.1 -->
+      <div class="q-card" id="q8-1">
+        <div class="q-header"><span class="q-num">Q8.1</span><span class="q-title">Translating PostgreSQL <code>order_summary</code> (Screenshot 52) to MySQL 8.4 &amp; Proving Zero Storage</span></div>
+        <p>Why does the course video's <code>disc_percent::float/100</code> fail in MySQL 8.4, and how can you prove that <code>order_summary</code> stores zero physical rows?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>::float</code> is PostgreSQL-only cast syntax (throws MySQL Error 1064). Replacing it with <code>CAST(... AS DECIMAL(10,2))</code> makes it runnable and avoids floating-point rounding errors. Updating a base product's price immediately changes the view's output, proving zero data is cached.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Live Update Proof</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">UPDATE</span> tb_product_info <span class="kw">SET</span> price = <span class="num">160.00</span> <span class="kw">WHERE</span> prod_id = <span class="str">'P1'</span>;
+<span class="kw">SELECT</span> ord_id, prod_name, cost <span class="kw">FROM</span> order_summary <span class="kw">WHERE</span> ord_id = <span class="str">'ORD101'</span>;
+<span class="cmt">-- Reset back: UPDATE tb_product_info SET price = 150.00 WHERE prod_id = 'P1';</span></code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>ORD101</code> instantly recalculates <code>(160 &times; 2) &minus; 10% = 288.00</code> without touching the view.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>FLOAT</code> instead of <code>DECIMAL</code> for currency math introduces binary rounding artifacts (e.g., <code>269.9999999</code>).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Standard views store only SQL metadata—every read computes live results from base tables.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q8.2 -->
+      <div class="q-card" id="q8-2">
+        <div class="q-header"><span class="q-num">Q8.2</span><span class="q-title">Designing a <code>SQL SECURITY DEFINER</code> Vendor View Without Base-Table Privileges</span></div>
+        <p>How can <code>'vendor_ro'@'localhost'</code> query <code>vendor_order_summary</code> successfully when they have zero <code>SELECT</code> privileges on <code>tb_customer_data</code>?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>SQL SECURITY DEFINER</code> executes the view's underlying base-table joins using the <strong>creator's (admin's) privileges</strong>, while checking only that <code>vendor_ro</code> has <code>SELECT</code> on the view itself. If you changed it to <code>SQL SECURITY INVOKER</code>, <code>vendor_ro</code> would immediately hit <strong>Error 1142 (SELECT command denied)</strong>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Verification</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Verify View Security Type</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> TABLE_NAME, DEFINER, SECURITY_TYPE
+<span class="kw">FROM</span>   INFORMATION_SCHEMA.VIEWS
+<span class="kw">WHERE</span>  TABLE_NAME = <span class="str">'vendor_order_summary'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Shows <code>SECURITY_TYPE = 'DEFINER'</code>; <code>vendor_ro</code> sees 6 non-cancelled rows with 0 PII and 0 margin columns.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Granting <code>SELECT ON mysql_mastery_ch08.*</code> to the vendor—which exposes every base table and defeats the entire purpose of the view!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Combine <code>SQL SECURITY DEFINER</code> + revoked base tables + view-only <code>GRANT SELECT</code> for least-privilege data sharing.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q8.3 -->
+      <div class="q-card" id="q8-3">
+        <div class="q-header"><span class="q-num">Q8.3</span><span class="q-title">Renaming, Reordering &amp; Inserting View Columns &mdash; Detecting Broken Views</span></div>
+        <p>Unlike PostgreSQL, MySQL 8.4 lets you rename a column via <code>ALTER VIEW</code>. What happens to a second view built on top of it, and how do you detect broken views proactively?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL does not block <code>ALTER VIEW</code> when downstream views depend on the old column name—instead, querying the downstream view fails later at runtime with <strong>Error 1356</strong>. Running <code>CHECK TABLE</code> immediately flags any invalid view.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Diagnostic</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Proactively Validate All Views After Schema Changes</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CHECK TABLE</span> vendor_order_summary, active_products;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Healthy views return <code>Msg_type = status | Msg_text = OK</code>; broken views return an explicit error citing the missing column.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming MySQL's successful <code>ALTER TABLE</code> / <code>ALTER VIEW</code> means all dependent views are still valid.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always run <code>CHECK TABLE</code> on dependent views as part of CI/CD database migration scripts.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q8.4 -->
+      <div class="q-card" id="q8-4">
+        <div class="q-header"><span class="q-num">Q8.4</span><span class="q-title">Updatable Views &amp; <code>WITH CASCADED</code> vs. <code>WITH LOCAL CHECK OPTION</code></span></div>
+        <p>Why did <code>UPDATE active_products SET is_active = 0 WHERE prod_id = 'P1'</code> throw Error 1369, and when would <code>LOCAL</code> behave differently from <code>CASCADED</code>?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>WITH CASCADED CHECK OPTION</code> prevents any <code>INSERT</code>/<code>UPDATE</code> that would make the row violate the view's <code>WHERE is_active = 1</code> predicate (Error 1369). If View B (<code>price &gt; 100</code>) is built on View A (<code>is_active = 1</code>), <code>CASCADED</code> enforces <em>both</em> rules, whereas <code>LOCAL</code> checks only View B's <code>price &gt; 100</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Nested View Demo</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Nested View With CASCADED Protection</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> premium_active_products <span class="kw">AS</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> active_products <span class="kw">WHERE</span> price &gt;= <span class="num">200.00</span>
+<span class="kw">WITH CASCADED CHECK OPTION</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Setting <code>price = 50.00</code> OR <code>is_active = 0</code> through <code>premium_active_products</code> is blocked with Error 1369.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>WITH CHECK OPTION</code> allows users to insert/update rows through a filtered view that immediately vanish from the view.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always add <code>WITH CASCADED CHECK OPTION</code> if you must expose an updatable filtered view.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q8.5 -->
+      <div class="q-card" id="q8-5">
+        <div class="q-header"><span class="q-num">Q8.5</span><span class="q-title">Diagnosing Slow Nested Views &mdash; <code>MERGE</code> vs. <code>TEMPTABLE</code></span></div>
+        <p>Why can querying <code>SELECT * FROM v_sales_by_cust WHERE cust_name = 'Aarav Sharma'</code> become very slow if <code>v_sales_by_cust</code> uses <code>GROUP BY</code>?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>A view containing <code>GROUP BY</code> forces MySQL to use <code>ALGORITHM = TEMPTABLE</code>. Instead of filtering <code>Aarav Sharma</code> first via an index, MySQL aggregates <em>every customer in the entire database</em> into an internal temporary table, and only filters <code>Aarav Sharma</code> afterward!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Diagnostic</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Inspecting View Execution With EXPLAIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> vendor_order_summary <span class="kw">WHERE</span> cust_name = <span class="str">'Aarav Sharma'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p><code>vendor_order_summary</code> has no <code>GROUP BY</code>, so <code>EXPLAIN</code> shows direct base-table joins (<code>MERGE</code>) rather than <code>&lt;derived2&gt;</code> materialization.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Stacking 3–4 aggregated views on top of each other—creating massive hidden temporary tables on every dashboard load.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Keep views flat and <code>MERGE</code>-able; when heavy <code>GROUP BY</code> views slow down, switch to a Materialized View summary table.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q8.6 -->
+      <div class="q-card" id="q8-6">
+        <div class="q-header"><span class="q-num">Q8.6</span><span class="q-title">Zero-Downtime Atomic Materialized View Refresh in MySQL 8.4 LTS</span></div>
+        <p>During a 30-second <code>DELETE + INSERT</code> refresh of a huge Materialized View table, readers might see lock waits or empty data. How do senior MySQL DBAs perform a zero-downtime atomic swap?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>In MySQL, <code>RENAME TABLE a TO b, c TO a</code> is <strong>strictly atomic</strong> and takes less than 1 millisecond! You build the fresh snapshot offline in a staging table (<code>mv_new</code>), then atomically swap it into place while live dashboards keep reading the old table with zero interruption.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Atomic Swap Pattern</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Zero-Downtime Atomic RENAME TABLE Swap</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">DROP TABLE IF EXISTS</span> mv_daily_sales_new, mv_daily_sales_old;
+<span class="kw">CREATE TABLE</span> mv_daily_sales_new <span class="kw">LIKE</span> mv_daily_sales_summary;
+
+<span class="kw">INSERT INTO</span> mv_daily_sales_new (summary_date, total_orders, gross_revenue, net_revenue, refreshed_at)
+<span class="kw">SELECT</span> o.order_date, <span class="fn">COUNT</span>(o.ord_id), <span class="fn">SUM</span>(p.price * o.quantity),
+       <span class="fn">ROUND</span>(<span class="fn">SUM</span>((p.price * o.quantity) * (<span class="num">1</span> - o.disc_percent / <span class="num">100</span>)), <span class="num">2</span>), <span class="fn">NOW</span>()
+<span class="kw">FROM</span>   tb_order_details o <span class="kw">JOIN</span> tb_product_info p <span class="kw">ON</span> p.prod_id = o.prod_id
+<span class="kw">WHERE</span>  o.order_status &lt;&gt; <span class="str">'CANCELLED'</span>
+<span class="kw">GROUP BY</span> o.order_date;
+
+<span class="cmt">-- Single atomic metadata swap (&lt; 1ms, zero downtime for readers!)</span>
+<span class="kw">RENAME TABLE</span> mv_daily_sales_summary <span class="kw">TO</span> mv_daily_sales_old,
+             mv_daily_sales_new     <span class="kw">TO</span> mv_daily_sales_summary;
+
+<span class="kw">DROP TABLE</span> mv_daily_sales_old;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Dashboards never see 0 rows and never wait on long write locks during the heavy <code>INSERT ... SELECT</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Running <code>TRUNCATE TABLE</code> directly on the live summary table—<code>TRUNCATE</code> implicitly commits and leaves the table empty for concurrent BI queries until the <code>INSERT</code> finishes!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p><code>CREATE TABLE ... LIKE</code> + populate offline + atomic <code>RENAME TABLE</code> is the gold-standard MySQL 8.4 Materialized View refresh pattern.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 09: Stored Procedures, User-Defined Functions &amp; Triggers — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 09 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Professor's Textbook &bull; Ch 09</span>
+    <h2>MySQL 8.4 Mastery</h2>
+    <p>Procedures, UDFs &amp; Triggers</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter procedures, UDF, triggers..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">9.0 Runnable Lab Setup Script</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; 3 Core Table Previews</a>
+
+  <div class="nav-group-label">Stored Procedures</div>
+  <a href="#sec-proc-anatomy">9.1 Anatomy &amp; DELIMITER</a>
+  <a href="#sec-params-flow">9.2 IN/OUT/INOUT, Flow &amp; Loops</a>
+  <a href="#p-modes" class="sub">&#8627; 3-Mode Proof &amp; IF/ELSEIF</a>
+  <a href="#p-loops" class="sub">&#8627; WHILE, REPEAT &amp; LOOP</a>
+  <a href="#sec-tx-errors">9.3 Transactions, Handlers &amp; SIGNAL</a>
+
+  <div class="nav-group-label">UDFs &amp; Triggers</div>
+  <a href="#sec-udf">9.4 User-Defined Functions (UDFs)</a>
+  <a href="#udf-3way" class="sub">&#8627; Proc vs. UDF vs. View</a>
+  <a href="#sec-triggers">9.5 Database Triggers (BEFORE/AFTER)</a>
+  <a href="#trg-guardrails" class="sub">&#8627; Error 1442 &amp; Guardrails</a>
+
+  <div class="nav-group-label">Exam &amp; Interview</div>
+  <a href="#sec-qa">9.6 Chapter 09 Practice Q&amp;A</a>
+  <a href="#q9-1" class="sub">&#8627; Q9.1 – Q9.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">MySQL 8.4 LTS &bull; Professor's Visual Reference Textbook</span>
+    <h1>Chapter 09: Stored Procedures, User-Defined Functions &amp; Triggers</h1>
+    <p class="subtitle">
+      Master server-side procedural SQL strictly in <strong>MySQL 8.4 LTS</strong>—without getting lost in PostgreSQL, Oracle, or SQL Server syntax collisions. Build transactional stored procedures with <code>DELIMITER $$</code>, <code>IN</code>/<code>OUT</code>/<code>INOUT</code> parameters, <code>SQLEXCEPTION</code> handlers, and <code>SIGNAL</code>; write <code>DETERMINISTIC</code> scalar UDFs; and automate validation and audit trails with <code>BEFORE</code>/<code>AFTER</code> triggers.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">MySQL 8.4 LTS Native</span>
+      <span class="hero-pill">Complete Runnable Lab Script</span>
+      <span class="hero-pill">3 Custom SVG Diagrams</span>
+      <span class="hero-pill">Procedures &bull; UDFs &bull; Triggers</span>
+      <span class="hero-pill">6 Full 5-Part Solved Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.0: COMPLETE RUNNABLE MYSQL 8.4 LTS LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 9.0</span>
+      <h2>Complete Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch09</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Procedure, UDF, Trigger &amp; Q&amp;A Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It creates all 7 tables (<code>employee</code>, <code>product</code>, <code>tb_customer_data</code>, <code>tb_product_info</code>, <code>tb_order_details</code>, <code>salary_audit_log</code>, and <code>bank_accounts</code>) so every code block in Chapter 09 runs out of the box.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 09 Lab Setup (7 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 09 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch09;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch09;
+<span class="kw">USE</span> mysql_mastery_ch09;
+
+<span class="cmt">-- 1. EMPLOYEE (8 rows across IT, HR, Finance, Admin — includes CEO for trigger delete guard)</span>
+<span class="kw">CREATE TABLE</span> employee (
+    emp_id     <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    emp_name   <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    dept_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    salary     <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    role_title <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span>
+(<span class="str">'E1'</span>, <span class="str">'Shripadh'</span>, <span class="str">'Admin'</span>,   <span class="num">95000.00</span>, <span class="str">'CEO'</span>),
+(<span class="str">'E2'</span>, <span class="str">'Rahul'</span>,    <span class="str">'IT'</span>,      <span class="num">55000.00</span>, <span class="str">'Lead Engineer'</span>),
+(<span class="str">'E3'</span>, <span class="str">'Manoj'</span>,    <span class="str">'IT'</span>,      <span class="num">42000.00</span>, <span class="str">'Backend Developer'</span>),
+(<span class="str">'E4'</span>, <span class="str">'Ali'</span>,      <span class="str">'IT'</span>,      <span class="num">35000.00</span>, <span class="str">'QA Engineer'</span>),
+(<span class="str">'E5'</span>, <span class="str">'Priya'</span>,    <span class="str">'HR'</span>,      <span class="num">45000.00</span>, <span class="str">'HR Manager'</span>),
+(<span class="str">'E6'</span>, <span class="str">'James'</span>,    <span class="str">'HR'</span>,      <span class="num">32000.00</span>, <span class="str">'Recruiter'</span>),
+(<span class="str">'E7'</span>, <span class="str">'Neha'</span>,     <span class="str">'Finance'</span>, <span class="num">60000.00</span>, <span class="str">'Finance Controller'</span>),
+(<span class="str">'E8'</span>, <span class="str">'Robin'</span>,    <span class="str">'Finance'</span>, <span class="num">48000.00</span>, <span class="str">'Analyst'</span>);
+
+<span class="cmt">-- 2. PRODUCT (6 rows for classify_product IF/ELSEIF procedure)</span>
+<span class="kw">CREATE TABLE</span> product (
+    product_category <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    brand            <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    product_name     <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">PRIMARY KEY</span>,
+    price            <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> product <span class="kw">VALUES</span>
+(<span class="str">'Phone'</span>,    <span class="str">'Samsung'</span>, <span class="str">'Galaxy Z Fold 3'</span>, <span class="num">1800.00</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Apple'</span>,   <span class="str">'iPhone 15 Pro'</span>,   <span class="num">1200.00</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Google'</span>,  <span class="str">'Pixel 8'</span>,          <span class="num">700.00</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Xiaomi'</span>,  <span class="str">'Redmi Note'</span>,       <span class="num">250.00</span>),
+(<span class="str">'Laptop'</span>,   <span class="str">'Apple'</span>,   <span class="str">'MacBook Pro'</span>,     <span class="num">2400.00</span>),
+(<span class="str">'Earphone'</span>, <span class="str">'Apple'</span>,   <span class="str">'AirPods'</span>,          <span class="num">199.00</span>);
+
+<span class="cmt">-- 3, 4 &amp; 5. E-COMMERCE TABLES (For Transactional place_order Procedure &amp; calc_net_cost UDF)</span>
+<span class="kw">CREATE TABLE</span> tb_customer_data (
+    cust_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    cust_name <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    email     <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> tb_customer_data <span class="kw">VALUES</span>
+(<span class="str">'C1'</span>, <span class="str">'Aarav Sharma'</span>, <span class="str">'aarav@mail.com'</span>),
+(<span class="str">'C2'</span>, <span class="str">'Priya Das'</span>,    <span class="str">'priya@mail.com'</span>),
+(<span class="str">'C3'</span>, <span class="str">'Rohan Verma'</span>,  <span class="str">'rohan@mail.com'</span>);
+
+<span class="kw">CREATE TABLE</span> tb_product_info (
+    prod_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    prod_name <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    price     <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    stock_qty <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> tb_product_info <span class="kw">VALUES</span>
+(<span class="str">'P1'</span>, <span class="str">'Mechanical Keyboard'</span>, <span class="num">150.00</span>, <span class="num">10</span>),
+(<span class="str">'P2'</span>, <span class="str">'27-inch 4K Monitor'</span>,  <span class="num">400.00</span>,  <span class="num">5</span>),
+(<span class="str">'P3'</span>, <span class="str">'Ergonomic Chair'</span>,     <span class="num">300.00</span>,  <span class="num">3</span>),
+(<span class="str">'P4'</span>, <span class="str">'USB-C Dock'</span>,          <span class="num">120.00</span>, <span class="num">20</span>);
+
+<span class="kw">CREATE TABLE</span> tb_order_details (
+    ord_id       <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">PRIMARY KEY</span>,
+    order_date   <span class="kw">DATE NOT NULL</span>,
+    cust_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    prod_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    quantity     <span class="kw">INT NOT NULL</span>,
+    disc_percent <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    <span class="kw">FOREIGN KEY</span> (cust_id) <span class="kw">REFERENCES</span> tb_customer_data(cust_id),
+    <span class="kw">FOREIGN KEY</span> (prod_id) <span class="kw">REFERENCES</span> tb_product_info(prod_id)
+);
+<span class="kw">INSERT INTO</span> tb_order_details <span class="kw">VALUES</span>
+(<span class="str">'ORD101'</span>, <span class="str">'2026-02-10'</span>, <span class="str">'C1'</span>, <span class="str">'P1'</span>, <span class="num">2</span>, <span class="num">10.00</span>),
+(<span class="str">'ORD102'</span>, <span class="str">'2026-02-11'</span>, <span class="str">'C2'</span>, <span class="str">'P2'</span>, <span class="num">1</span>,  <span class="num">5.00</span>),
+(<span class="str">'ORD103'</span>, <span class="str">'2026-02-12'</span>, <span class="str">'C3'</span>, <span class="str">'P4'</span>, <span class="num">3</span>,  <span class="num">0.00</span>);
+
+<span class="cmt">-- 6. SALARY_AUDIT_LOG (Populated automatically by AFTER UPDATE Trigger)</span>
+<span class="kw">CREATE TABLE</span> salary_audit_log (
+    audit_id    <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    emp_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    old_salary  <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    new_salary  <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    diff_amount <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    changed_by  <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    changed_at  <span class="kw">DATETIME DEFAULT CURRENT_TIMESTAMP</span>
+);
+
+<span class="cmt">-- 7. BANK_ACCOUNTS (For Atomic Bank Transfer Procedure in Q9.3)</span>
+<span class="kw">CREATE TABLE</span> bank_accounts (
+    acc_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    holder_name <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    balance     <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">NOT NULL CHECK</span> (balance &gt;= <span class="num">0</span>)
+);
+<span class="kw">INSERT INTO</span> bank_accounts <span class="kw">VALUES</span>
+(<span class="str">'ACC101'</span>, <span class="str">'Dilip'</span>,   <span class="num">50000.00</span>),
+(<span class="str">'ACC102'</span>, <span class="str">'Ajay'</span>,    <span class="num">20000.00</span>),
+(<span class="str">'ACC103'</span>, <span class="str">'Hitesh'</span>, <span class="num">100000.00</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-lab-preview">Visual Preview of 3 Core Lab Tables</h3>
+    <div class="grid-3">
+      <div>
+        <div class="table-label in">1. employee (8 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>name</th><th>dept</th><th>salary</th><th>role</th></tr></thead>
+            <tbody>
+              <tr><td class="hl-cell">E1</td><td>Shripadh</td><td>Admin</td><td>95000</td><td class="hl-cell">CEO</td></tr>
+              <tr><td>E2</td><td>Rahul</td><td>IT</td><td>55000</td><td>Lead Eng</td></tr>
+              <tr><td>E3</td><td>Manoj</td><td>IT</td><td>42000</td><td>Backend</td></tr>
+              <tr><td>E4</td><td>Ali</td><td>IT</td><td>35000</td><td>QA Eng</td></tr>
+              <tr><td>E5</td><td>Priya</td><td>HR</td><td>45000</td><td>HR Mgr</td></tr>
+              <tr><td>E6</td><td>James</td><td>HR</td><td>32000</td><td>Recruiter</td></tr>
+              <tr><td>E7</td><td>Neha</td><td>Finance</td><td>60000</td><td>Controller</td></tr>
+              <tr><td>E8</td><td>Robin</td><td>Finance</td><td>48000</td><td>Analyst</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. tb_product_info (4 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>prod_name</th><th>price</th><th>stock</th></tr></thead>
+            <tbody>
+              <tr><td>P1</td><td>Mech Keyboard</td><td>150.00</td><td>10</td></tr>
+              <tr><td>P2</td><td>27" 4K Monitor</td><td>400.00</td><td>5</td></tr>
+              <tr><td>P3</td><td>Ergo Chair</td><td>300.00</td><td class="hl-cell">3</td></tr>
+              <tr><td>P4</td><td>USB-C Dock</td><td>120.00</td><td>20</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">3. bank_accounts (3 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>acc_id</th><th>holder</th><th>balance</th></tr></thead>
+            <tbody>
+              <tr><td>ACC101</td><td>Dilip</td><td>50000.00</td></tr>
+              <tr><td>ACC102</td><td>Ajay</td><td>20000.00</td></tr>
+              <tr><td>ACC103</td><td>Hitesh</td><td>100000.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">PostgreSQL / Oracle / SQL Server &rarr; MySQL 8.4 LTS Procedural Migration Alert</span>
+      Procedural SQL diverges heavily across vendors—here are the 5 exact MySQL 8.4 rules to lock in:
+      <ol style="margin:6px 0 0;">
+        <li><strong><code>DELIMITER $$</code> Required:</strong> MySQL clients require temporarily switching the delimiter so inner semicolons don't terminate <code>CREATE PROCEDURE</code> / <code>FUNCTION</code> / <code>TRIGGER</code> early.</li>
+        <li><strong>No <code>CREATE OR REPLACE PROCEDURE</code>:</strong> Unlike PostgreSQL &amp; Oracle, MySQL 8.4 rejects <code>CREATE OR REPLACE</code> on procedures, functions, and triggers—always run <code>DROP ... IF EXISTS</code> first.</li>
+        <li><strong>Custom Errors Use <code>SIGNAL SQLSTATE '45000'</code>:</strong> Replaces PostgreSQL's <code>RAISE EXCEPTION</code> and Oracle's <code>RAISE_APPLICATION_ERROR</code>.</li>
+        <li><strong>UDFs Require <code>DETERMINISTIC</code> / <code>NO SQL</code> / <code>READS SQL DATA</code>:</strong> Omitting this when binary logging is enabled throws <strong>MySQL Error 1418</strong>.</li>
+        <li><strong><code>FOR EACH ROW</code> Is Mandatory on Triggers:</strong> MySQL does not support statement-level (<code>FOR EACH STATEMENT</code>) triggers.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.1: STORED PROCEDURE ANATOMY, DELIMITER & VARIABLES -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-proc-anatomy">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 9.1</span>
+      <h2>Stored Procedure Fundamentals, <code>DELIMITER</code>, Variables &amp; Declaration Order</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — A Backend Function Living Inside MySQL</span>
+      A <strong>Stored Procedure</strong> is a named, pre-parsed block of one or more SQL statements stored inside your MySQL schema and executed on demand via <strong><code>CALL proc_name(...)</code></strong>. Unlike a <strong>View</strong> (which saves a single read-only <code>SELECT</code> and acts like a virtual table), a Stored Procedure can accept parameters, execute multiple <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> statements, branch with <code>IF</code>/<code>CASE</code>, loop with <code>WHILE</code>, and manage <code>COMMIT</code>/<code>ROLLBACK</code> transactions.
+    </div>
+
+    <div class="box how">
+      <span class="box-title">Why Is <code>DELIMITER $$</code> Mandatory in MySQL?</span>
+      By default, the MySQL client sends a command to the server the instant it sees a semicolon (<code>;</code>). Because a procedure body contains multiple inner statements ending in <code>;</code>, MySQL would chop your <code>CREATE PROCEDURE</code> in half at the first inner semicolon and throw a syntax error! Running <code>DELIMITER $$</code> tells the client to wait until <code>END $$</code> before sending the whole block, and <code>DELIMITER ;</code> restores normal behavior afterward.
+    </div>
+
+    <!-- CUSTOM INLINE SVG #1: STORED PROCEDURE EXECUTION & DECLARATION ORDER -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 220" width="880" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MySQL 8.4 Stored Procedure Execution Pipeline and Strict Declaration Order">
+        <defs>
+          <marker id="sp-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="sp-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">MySQL 8.4 Stored Procedure Execution Pipeline &amp; Strict <code>BEGIN ... END</code> Declaration Order</text>
+
+        <!-- Caller -->
+        <rect x="12" y="62" width="150" height="90" rx="8" fill="#1e3a8a"/>
+        <text x="87" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">1. Caller</text>
+        <text x="87" y="104" text-anchor="middle" font-size="9.5" fill="#bfdbfe">CALL my_proc(</text>
+        <text x="87" y="120" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fde68a">@a, @b, @c</text>
+        <text x="87" y="136" text-anchor="middle" font-size="9.5" fill="#bfdbfe">);</text>
+        <line x1="162" y1="107" x2="192" y2="107" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#sp-b)"/>
+
+        <!-- Parameter Binding -->
+        <rect x="196" y="42" width="184" height="130" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="288" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">2. Parameter Binding</text>
+        <rect x="208" y="72" width="160" height="24" rx="5" fill="#dbeafe"/><text x="288" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e40af">IN: receives copy of @a</text>
+        <rect x="208" y="102" width="160" height="24" rx="5" fill="#fff1f2"/><text x="288" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">OUT: starts as NULL!</text>
+        <rect x="208" y="132" width="160" height="24" rx="5" fill="#ccfbf1"/><text x="288" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">INOUT: reads &amp; writes @c</text>
+        <line x1="380" y1="107" x2="410" y2="107" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#sp-b)"/>
+
+        <!-- Strict 4-Stage BEGIN..END Stack -->
+        <rect x="414" y="34" width="268" height="168" rx="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <rect x="414" y="34" width="268" height="24" rx="7" fill="#0f172a"/>
+        <text x="548" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">3. Strict BEGIN ... END Order</text>
+        <rect x="426" y="66" width="244" height="26" rx="5" fill="#eff6ff" stroke="#1d4ed8"/><text x="548" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">1st: DECLARE local_vars (INT, VARCHAR)</text>
+        <rect x="426" y="98" width="244" height="26" rx="5" fill="#f5f3ff" stroke="#6d28d9"/><text x="548" y="115" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b21b6">2nd: DECLARE CONDITION / CURSOR</text>
+        <rect x="426" y="130" width="244" height="26" rx="5" fill="#fff1f2" stroke="#be123c"/><text x="548" y="147" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">3rd: DECLARE EXIT/CONTINUE HANDLER</text>
+        <rect x="426" y="162" width="244" height="28" rx="5" fill="#dcfce7" stroke="#15803d"/><text x="548" y="180" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">4th: Executable SQL (SET, IF, WHILE, DML)</text>
+
+        <line x1="682" y1="107" x2="712" y2="107" stroke="#0d9488" stroke-width="2.2" marker-end="url(#sp-t)"/>
+
+        <!-- Return -->
+        <rect x="716" y="58" width="150" height="98" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="791" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">4. Return</text>
+        <text x="791" y="100" text-anchor="middle" font-size="9.5" fill="#0f172a">&bull; Updated @b (OUT)</text>
+        <text x="791" y="118" text-anchor="middle" font-size="9.5" fill="#0f172a">&bull; Updated @c (INOUT)</text>
+        <text x="791" y="136" text-anchor="middle" font-size="9.5" fill="#0f172a">&bull; 0+ Result Sets</text>
+      </svg>
+      <div class="diagram-caption">Diagram 9.1: Placing a DECLARE variable after an executable SET/SELECT statement throws MySQL Error 1064 immediately.</div>
+    </div>
+
+    <h3>Variable Scope Comparison Table</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Variable Type</th><th>Syntax Example</th><th>Scope &amp; Lifetime</th><th>Primary Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Local Variable</strong></td><td><code>DECLARE v_cnt INT DEFAULT 0;</code></td><td>Strictly inside <code>BEGIN ... END</code>; destroyed on exit</td><td>Internal procedure counters &amp; calculations</td></tr>
+          <tr><td><strong>Session User Variable</strong></td><td><code>SET @total = 0;</code></td><td>Entire client connection; dies on disconnect</td><td>Passing &amp; receiving <code>OUT</code> / <code>INOUT</code> values</td></tr>
+          <tr><td><strong>System Variable</strong></td><td><code>SELECT @@sql_mode, @@autocommit;</code></td><td>Global server or current session</td><td>Inspecting/tuning MySQL engine settings</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 — Administrative &amp; Lifecycle Commands (No CREATE OR REPLACE!)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">SHOW PROCEDURE STATUS WHERE</span> Db = <span class="fn">DATABASE</span>();
+<span class="kw">SHOW CREATE PROCEDURE</span> get_dept_earners;
+<span class="kw">DROP PROCEDURE IF EXISTS</span> get_dept_earners; <span class="cmt">-- Always DROP before recreating in MySQL 8.4!</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.2: PARAMETER MODES, CONTROL FLOW & LOOPS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-params-flow">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 9.2</span>
+      <h2>Parameter Modes (<code>IN</code>, <code>OUT</code>, <code>INOUT</code>), Control Flow &amp; Loops</h2>
+    </div>
+
+    <div class="table-scroll" id="p-modes">
+      <div class="table-scroll"><table class="cmp-tbl">
+        <thead><tr><th>Mode</th><th>Data Direction</th><th>Initial Value Inside Procedure</th><th>Visible to Caller After <code>CALL</code>?</th><th>Can Pass Literal?</th></tr></thead>
+        <tbody>
+          <tr><td><strong><code>IN</code></strong> <em>(default)</em></td><td>Caller &rarr; Procedure</td><td>Passed value (copy)</td><td>No (local changes discarded)</td><td class="ok-cell">Yes (<code>'IT'</code>, <code>40000</code>)</td></tr>
+          <tr><td><strong><code>OUT</code></strong></td><td>Procedure &rarr; Caller</td><td class="null-cell">Always starts as <code>NULL</code>!</td><td class="ok-cell">Yes (overwrites <code>@var</code>)</td><td class="null-cell">No (must pass <code>@var</code>)</td></tr>
+          <tr><td><strong><code>INOUT</code></strong></td><td>Caller &harr; Procedure</td><td>Caller's incoming <code>@var</code> value</td><td class="ok-cell">Yes (returns updated <code>@var</code>)</td><td class="null-cell">No (must pass <code>@var</code>)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- SUBTYPE A: 3-MODE PROOF -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Subtype A: Live Proof of All 3 Parameter Modes (<code>demo_param_modes</code>)</h4><span class="tag rose">OUT Starts NULL</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Proof of IN, OUT &amp; INOUT Behavior</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> demo_param_modes $$
+<span class="kw">CREATE PROCEDURE</span> demo_param_modes(<span class="kw">IN</span> p_in <span class="kw">INT</span>, <span class="kw">OUT</span> p_out <span class="kw">INT</span>, <span class="kw">INOUT</span> p_inout <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> p_in <span class="kw">AS</span> inside_in, p_out <span class="kw">AS</span> inside_out, p_inout <span class="kw">AS</span> inside_inout;
+    <span class="kw">SET</span> p_in    = p_in + <span class="num">100</span>;
+    <span class="kw">SET</span> p_out   = <span class="num">500</span>;
+    <span class="kw">SET</span> p_inout = p_inout + <span class="num">50</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">SET</span> @a = <span class="num">10</span>; <span class="kw">SET</span> @b = <span class="num">99</span>; <span class="kw">SET</span> @c = <span class="num">20</span>;
+<span class="kw">CALL</span> demo_param_modes(@a, @b, @c);
+<span class="kw">SELECT</span> @a <span class="kw">AS</span> after_in, @b <span class="kw">AS</span> after_out, @c <span class="kw">AS</span> after_inout;</code></pre>
+      </div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>Variable</th><th>Mode</th><th>Before <code>CALL</code></th><th>Entering Procedure</th><th>After <code>CALL</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>@a</code></td><td><code>IN</code></td><td>10</td><td>10</td><td class="hl-cell">10 (Unchanged!)</td></tr>
+          <tr><td><code>@b</code></td><td><code>OUT</code></td><td>99</td><td class="null-cell">NULL (99 wiped!)</td><td class="ok-cell">500</td></tr>
+          <tr><td><code>@c</code></td><td><code>INOUT</code></td><td>20</td><td>20</td><td class="ok-cell">70</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- SUBTYPE B: BEGINNER PARAMETERIZED QUERY -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Subtype B (Beginner): Parameterized Report Query (<code>get_dept_earners</code>)</h4><span class="tag">IN Parameters</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Parameterized Department Salary Report</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> get_dept_earners $$
+<span class="kw">CREATE PROCEDURE</span> get_dept_earners(<span class="kw">IN</span> p_dept_name <span class="kw">VARCHAR</span>(<span class="num">50</span>), <span class="kw">IN</span> p_min_salary <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>))
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary
+    <span class="kw">FROM</span>   employee
+    <span class="kw">WHERE</span>  dept_name = p_dept_name <span class="kw">AND</span> salary &gt;= p_min_salary
+    <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">CALL</span> get_dept_earners(<span class="str">'IT'</span>, <span class="num">40000</span>);</code></pre>
+      </div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_name</th><th>salary</th></tr></thead>
+        <tbody>
+          <tr><td>E2</td><td>Rahul</td><td>IT</td><td>55000.00</td></tr>
+          <tr><td>E3</td><td>Manoj</td><td>IT</td><td>42000.00</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- SUBTYPE C: IF / ELSEIF / ELSE -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Subtype C (Intermediate): <code>SELECT ... INTO</code> + <code>IF / ELSEIF / ELSE</code> (<code>classify_product</code>)</h4><span class="tag teal">Branching</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Product Tier Classifier With OUT Parameters</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> classify_product $$
+<span class="kw">CREATE PROCEDURE</span> classify_product(
+    <span class="kw">IN</span>  p_prod_name <span class="kw">VARCHAR</span>(<span class="num">100</span>),
+    <span class="kw">OUT</span> p_price     <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),
+    <span class="kw">OUT</span> p_tier      <span class="kw">VARCHAR</span>(<span class="num">30</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> price <span class="kw">INTO</span> p_price <span class="kw">FROM</span> product <span class="kw">WHERE</span> product_name = p_prod_name <span class="kw">LIMIT</span> <span class="num">1</span>;
+
+    <span class="kw">IF</span> p_price <span class="kw">IS NULL THEN</span>
+        <span class="kw">SET</span> p_tier = <span class="str">'Product Not Found'</span>;
+    <span class="kw">ELSEIF</span> p_price &gt;= <span class="num">1500</span> <span class="kw">THEN</span>
+        <span class="kw">SET</span> p_tier = <span class="str">'Flagship'</span>;
+    <span class="kw">ELSEIF</span> p_price &gt;= <span class="num">500</span> <span class="kw">THEN</span>
+        <span class="kw">SET</span> p_tier = <span class="str">'Mid-Range'</span>;
+    <span class="kw">ELSE</span>
+        <span class="kw">SET</span> p_tier = <span class="str">'Budget'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">CALL</span> classify_product(<span class="str">'Galaxy Z Fold 3'</span>, @p_price, @p_tier);
+<span class="kw">SELECT</span> @p_price <span class="kw">AS</span> price, @p_tier <span class="kw">AS</span> tier; <span class="cmt">-- Output: 1800.00 | Flagship</span></code></pre>
+      </div>
+      <p style="font-size:13.2px; color:#475569;"><strong>Syntax Note:</strong> Inside a <code>SELECT</code> query, conditional expressions end with <code>END</code>. Inside a Stored Procedure, procedural <code>CASE</code> statements end with <strong><code>END CASE;</code></strong> (and throw Error 1339 if no branch matches without an <code>ELSE</code>!).</p>
+    </div>
+
+    <!-- SUBTYPE D: LOOPS -->
+    <div class="subtype-card" id="p-loops">
+      <div class="subtype-header"><h4>Subtype D (Loops): <code>WHILE</code>, <code>REPEAT</code> &amp; Labeled <code>LOOP</code> (<code>LEAVE</code> / <code>ITERATE</code>)</h4><span class="tag purple">3 Loop Constructs</span></div>
+      <p>MySQL supports 3 loops: (1) <strong><code>WHILE cond DO ... END WHILE;</code></strong> (pre-test), (2) <strong><code>REPEAT ... UNTIL cond END REPEAT;</code></strong> (post-test — <strong>no semicolon</strong> after <code>UNTIL cond</code>!), and (3) <strong><code>lbl: LOOP ... LEAVE lbl; END LOOP;</code></strong> (<code>LEAVE</code> = break, <code>ITERATE</code> = continue).</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — WHILE Loop (generate_numbers) + Compact REPEAT/LOOP Reference</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> generate_numbers $$
+<span class="kw">CREATE PROCEDURE</span> generate_numbers(<span class="kw">IN</span> p_max <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_counter <span class="kw">INT DEFAULT</span> <span class="num">1</span>;
+    <span class="kw">DROP TEMPORARY TABLE IF EXISTS</span> temp_nums;
+    <span class="kw">CREATE TEMPORARY TABLE</span> temp_nums (num <span class="kw">INT</span>);
+
+    <span class="kw">WHILE</span> v_counter &lt;= p_max <span class="kw">DO</span>
+        <span class="kw">INSERT INTO</span> temp_nums (num) <span class="kw">VALUES</span> (v_counter);
+        <span class="kw">SET</span> v_counter = v_counter + <span class="num">1</span>;
+    <span class="kw">END WHILE</span>;
+
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> temp_nums;
+    <span class="kw">DROP TEMPORARY TABLE IF EXISTS</span> temp_nums;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">CALL</span> generate_numbers(<span class="num">5</span>);</code></pre>
+      </div>
+      <div class="box warn">
+        <span class="box-title">Cursor Footnote: Why Set-Based SQL Beats Cursors 10x–100x</span>
+        A <strong>Cursor</strong> (<code>DECLARE cur CURSOR FOR SELECT ...; OPEN cur; FETCH cur INTO ...; CLOSE cur;</code>) processes rows one-by-one in a loop. Because relational engines are optimized for bulk set operations, always prefer <code>UPDATE ... JOIN</code>, <code>WITH RECURSIVE</code>, or Window Functions over cursors!
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.3: TRANSACTIONS, SQLEXCEPTION HANDLERS & SIGNAL -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-tx-errors">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 9.3</span>
+      <h2>Transactions, <code>SQLEXCEPTION</code> Handlers &amp; Custom <code>SIGNAL</code> Errors</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — All-or-Nothing Atomicity &amp; Custom Exceptions</span>
+      <ul>
+        <li><strong><code>DECLARE EXIT HANDLER FOR SQLEXCEPTION</code>:</strong> Catches any runtime/constraint SQL error, runs <code>ROLLBACK</code>, and exits the block cleanly (vs. <code>CONTINUE HANDLER</code>, which handles the condition—like <code>NOT FOUND</code>—and continues execution).</li>
+        <li><strong><code>GET DIAGNOSTICS CONDITION 1</code>:</strong> Captures the exact MySQL error message text inside an exception handler for logging.</li>
+        <li><strong><code>SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '...'</code>:</strong> Throws a custom business-rule exception back to the caller.</li>
+      </ul>
+    </div>
+
+    <!-- CUSTOM INLINE SVG #2: TRANSACTIONAL PROCEDURE DECISION FLOW -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 230" width="880" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Transactional Stored Procedure Decision Flow for place_order">
+        <defs>
+          <marker id="tx-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="tx-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          <marker id="tx-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Transactional Stored Procedure Decision Flow (<code>place_order</code>)</text>
+
+        <!-- Step 1: Validate Qty -->
+        <rect x="14" y="42" width="150" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="89" y="65" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">1. Validate Input</text>
+        <text x="89" y="83" text-anchor="middle" font-size="9.5" fill="#0f172a">p_quantity &lt;= 0 ?</text>
+        <line x1="89" y1="100" x2="89" y2="146" stroke="#be123c" stroke-width="2" marker-end="url(#tx-r)"/>
+        <text x="104" y="128" font-size="9" font-weight="700" fill="#be123c">YES</text>
+        <rect x="14" y="150" width="150" height="54" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="89" y="173" text-anchor="middle" font-size="10" font-weight="800" fill="#be123c">SIGNAL '45000'</text>
+        <text x="89" y="191" text-anchor="middle" font-size="9" fill="#9f1239">Immediate Abort</text>
+
+        <line x1="164" y1="71" x2="206" y2="71" stroke="#1d4ed8" stroke-width="2" marker-end="url(#tx-b)"/>
+
+        <!-- Step 2: START TX + FOR UPDATE -->
+        <rect x="210" y="42" width="186" height="58" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+        <text x="303" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b21b6">2. START TRANSACTION</text>
+        <text x="303" y="82" text-anchor="middle" font-size="9.2" fill="#0f172a">SELECT price, stock FOR UPDATE</text>
+        <line x1="303" y1="100" x2="303" y2="146" stroke="#be123c" stroke-width="2" marker-end="url(#tx-r)"/>
+        <text x="348" y="128" font-size="9" font-weight="700" fill="#be123c">No Stock / Invalid</text>
+        <rect x="210" y="150" width="186" height="54" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="303" y="173" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">ROLLBACK</text>
+        <text x="303" y="191" text-anchor="middle" font-size="9" fill="#b45309">Return Insufficient Stock</text>
+
+        <line x1="396" y1="71" x2="438" y2="71" stroke="#1d4ed8" stroke-width="2" marker-end="url(#tx-b)"/>
+
+        <!-- Step 3: INSERT + UPDATE -->
+        <rect x="442" y="42" width="214" height="58" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="549" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">3. Atomic Writes</text>
+        <text x="549" y="82" text-anchor="middle" font-size="9.2" fill="#0f172a">INSERT order + UPDATE stock_qty</text>
+        <line x1="549" y1="100" x2="549" y2="146" stroke="#be123c" stroke-width="2" marker-end="url(#tx-r)"/>
+        <text x="598" y="128" font-size="9" font-weight="700" fill="#be123c">Any SQL Error</text>
+        <rect x="442" y="150" width="214" height="54" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="549" y="172" text-anchor="middle" font-size="10" font-weight="800" fill="#be123c">EXIT HANDLER (SQLEXCEPTION)</text>
+        <text x="549" y="190" text-anchor="middle" font-size="9" fill="#9f1239">GET DIAGNOSTICS &rarr; ROLLBACK</text>
+
+        <line x1="656" y1="71" x2="698" y2="71" stroke="#15803d" stroke-width="2.2" marker-end="url(#tx-g)"/>
+
+        <!-- Step 4: COMMIT -->
+        <rect x="702" y="42" width="164" height="58" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="784" y="65" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">4. COMMIT</text>
+        <text x="784" y="83" text-anchor="middle" font-size="9.2" fill="#15803d">Return Net Total Msg</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Production-Grade Transactional Procedure (place_order)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> place_order $$
+<span class="kw">CREATE PROCEDURE</span> place_order(
+    <span class="kw">IN</span>  p_ord_id       <span class="kw">VARCHAR</span>(<span class="num">20</span>),
+    <span class="kw">IN</span>  p_cust_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    <span class="kw">IN</span>  p_prod_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    <span class="kw">IN</span>  p_quantity     <span class="kw">INT</span>,
+    <span class="kw">IN</span>  p_disc_percent <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>),
+    <span class="kw">OUT</span> p_status_msg   <span class="kw">VARCHAR</span>(<span class="num">200</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_price <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>);
+    <span class="kw">DECLARE</span> v_stock <span class="kw">INT</span>;
+    <span class="kw">DECLARE</span> v_err   <span class="kw">TEXT</span>;
+
+    <span class="kw">DECLARE EXIT HANDLER FOR SQLEXCEPTION</span>
+    <span class="kw">BEGIN</span>
+        <span class="kw">GET DIAGNOSTICS CONDITION</span> <span class="num">1</span> v_err = MESSAGE_TEXT;
+        <span class="kw">ROLLBACK</span>;
+        <span class="kw">SET</span> p_status_msg = <span class="fn">CONCAT</span>(<span class="str">'FAILED (Rolled Back): '</span>, v_err);
+    <span class="kw">END</span>;
+
+    <span class="kw">IF</span> p_quantity &lt;= <span class="num">0</span> <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span> <span class="kw">SET</span> MESSAGE_TEXT = <span class="str">'Order quantity must be greater than zero.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">START TRANSACTION</span>;
+    <span class="kw">SELECT</span> price, stock_qty <span class="kw">INTO</span> v_price, v_stock
+    <span class="kw">FROM</span>   tb_product_info <span class="kw">WHERE</span> prod_id = p_prod_id <span class="kw">FOR UPDATE</span>;
+
+    <span class="kw">IF</span> v_price <span class="kw">IS NULL THEN</span>
+        <span class="kw">ROLLBACK</span>;
+        <span class="kw">SET</span> p_status_msg = <span class="str">'FAILED: Invalid Product ID.'</span>;
+    <span class="kw">ELSEIF</span> v_stock &lt; p_quantity <span class="kw">THEN</span>
+        <span class="kw">ROLLBACK</span>;
+        <span class="kw">SET</span> p_status_msg = <span class="fn">CONCAT</span>(<span class="str">'FAILED: Insufficient stock. Available = '</span>, v_stock);
+    <span class="kw">ELSE</span>
+        <span class="kw">INSERT INTO</span> tb_order_details <span class="kw">VALUES</span> (p_ord_id, <span class="fn">CURDATE</span>(), p_cust_id, p_prod_id, p_quantity, p_disc_percent);
+        <span class="kw">UPDATE</span> tb_product_info <span class="kw">SET</span> stock_qty = stock_qty - p_quantity <span class="kw">WHERE</span> prod_id = p_prod_id;
+        <span class="kw">COMMIT</span>;
+        <span class="kw">SET</span> p_status_msg = <span class="fn">CONCAT</span>(<span class="str">'SUCCESS: Order '</span>, p_ord_id, <span class="str">' placed. Net = '</span>,
+                                  <span class="fn">ROUND</span>((v_price * p_quantity) * (<span class="num">1</span> - p_disc_percent / <span class="num">100</span>), <span class="num">2</span>));
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Test 1 (Valid):</span>
+<span class="kw">CALL</span> place_order(<span class="str">'ORD901'</span>, <span class="str">'C1'</span>, <span class="str">'P3'</span>, <span class="num">2</span>, <span class="num">10.00</span>, @m1); <span class="kw">SELECT</span> @m1;
+<span class="cmt">-- Test 2 (Out of stock — only 1 P3 left!):</span>
+<span class="kw">CALL</span> place_order(<span class="str">'ORD902'</span>, <span class="str">'C2'</span>, <span class="str">'P3'</span>, <span class="num">5</span>,  <span class="num">0.00</span>, @m2); <span class="kw">SELECT</span> @m2;
+<span class="cmt">-- Test 3 (Invalid qty -> SIGNAL '45000' caught by EXIT HANDLER):</span>
+<span class="kw">CALL</span> place_order(<span class="str">'ORD903'</span>, <span class="str">'C2'</span>, <span class="str">'P1'</span>, <span class="num">-1</span>, <span class="num">0.00</span>, @m3); <span class="kw">SELECT</span> @m3;</code></pre>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>When Stored Procedures Shine</h5>
+        <ul>
+          <li>Atomic multi-step DB batch jobs &amp; Materialized View refreshes.</li>
+          <li>Eliminating network round-trips for chatty sequential SQL steps.</li>
+          <li>Strict security boundaries (grant <code>EXECUTE</code> without base-table writes).</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>Why Modern Backends Keep Heavy Logic in App Code</h5>
+        <ul>
+          <li>Harder to version-control, code-review, and unit-test cleanly in CI/CD.</li>
+          <li>Tight vendor lock-in (MySQL vs. PostgreSQL vs. Oracle).</li>
+          <li>Scales compute on the DB server (hardest tier to scale) instead of stateless app servers.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.4: USER-DEFINED FUNCTIONS (UDFs) & 3-WAY COMPARISON -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-udf">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 9.4</span>
+      <h2>User-Defined Functions (UDFs) &amp; 3-Way Comparison (Procedure vs. UDF vs. View)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Scalar Functions &amp; MySQL Error 1418</span>
+      A <strong>User-Defined Function (UDF)</strong> always returns <strong>exactly 1 scalar value</strong> (<code>RETURNS ...</code>) and can be invoked directly inside <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>, and <code>ORDER BY</code>. When MySQL binary logging is enabled (default in MySQL 8.4 LTS), omitting <code>DETERMINISTIC</code>, <code>NO SQL</code>, or <code>READS SQL DATA</code> throws <strong>MySQL Error 1418</strong>!
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — calc_net_cost() &amp; get_salary_band() Used Inline in SELECT &amp; GROUP BY</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP FUNCTION IF EXISTS</span> calc_net_cost $$
+<span class="kw">CREATE FUNCTION</span> calc_net_cost(p_price <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>), p_qty <span class="kw">INT</span>, p_disc <span class="kw">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>))
+<span class="kw">RETURNS DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>)
+<span class="kw">DETERMINISTIC NO SQL</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">RETURN</span> <span class="fn">ROUND</span>((p_price * p_qty) * (<span class="num">1</span> - p_disc / <span class="num">100</span>), <span class="num">2</span>);
+<span class="kw">END</span> $$
+
+<span class="kw">DROP FUNCTION IF EXISTS</span> get_salary_band $$
+<span class="kw">CREATE FUNCTION</span> get_salary_band(p_salary <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>))
+<span class="kw">RETURNS VARCHAR</span>(<span class="num">20</span>)
+<span class="kw">DETERMINISTIC NO SQL</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">IF</span> p_salary &gt;= <span class="num">60000</span> <span class="kw">THEN RETURN</span> <span class="str">'Executive'</span>;
+    <span class="kw">ELSEIF</span> p_salary &gt;= <span class="num">40000</span> <span class="kw">THEN RETURN</span> <span class="str">'Senior'</span>;
+    <span class="kw">ELSE RETURN</span> <span class="str">'Associate'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Use UDFs inline inside SELECT &amp; GROUP BY (impossible with Stored Procedures!)</span>
+<span class="kw">SELECT</span> o.ord_id, p.prod_name, <span class="fn">calc_net_cost</span>(p.price, o.quantity, o.disc_percent) <span class="kw">AS</span> net_cost
+<span class="kw">FROM</span>   tb_order_details o <span class="kw">JOIN</span> tb_product_info p <span class="kw">ON</span> o.prod_id = p.prod_id;
+
+<span class="kw">SELECT</span> <span class="fn">get_salary_band</span>(salary) <span class="kw">AS</span> band, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> headcount
+<span class="kw">FROM</span>   employee <span class="kw">GROUP BY</span> <span class="fn">get_salary_band</span>(salary);</code></pre>
+    </div>
+
+    <h3 id="udf-3way">Master 3-Way Comparison: Stored Procedure vs. User-Defined Function vs. View</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Feature</th><th>Stored Procedure</th><th>User-Defined Function (UDF)</th><th>View</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Creation Keyword</strong></td><td><code>CREATE PROCEDURE</code></td><td><code>CREATE FUNCTION</code></td><td><code>CREATE VIEW</code></td></tr>
+          <tr><td><strong>Invocation</strong></td><td>Standalone <code>CALL proc(...)</code></td><td>Inline in <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code></td><td><code>SELECT * FROM view_name</code></td></tr>
+          <tr><td><strong>Return Value</strong></td><td>Optional (0, 1, or many via <code>OUT</code>/result sets)</td><td class="hl-cell">Mandatory — strictly 1 scalar value</td><td>Virtual table (rows &amp; columns)</td></tr>
+          <tr><td><strong>Parameter Modes</strong></td><td><code>IN</code>, <code>OUT</code>, <code>INOUT</code></td><td><code>IN</code> only</td><td>None (no parameters)</td></tr>
+          <tr><td><strong>DML Allowed?</strong></td><td class="ok-cell">Yes (freely)</td><td class="null-cell">No (cannot modify caller tables)</td><td>Limited single-table only</td></tr>
+          <tr><td><strong>Transactions?</strong></td><td class="ok-cell">Yes (<code>COMMIT</code>/<code>ROLLBACK</code>)</td><td class="null-cell">No</td><td class="null-cell">No</td></tr>
+          <tr><td><strong>Control Flow?</strong></td><td class="ok-cell">Yes (<code>IF</code>, <code>WHILE</code>, <code>LOOP</code>)</td><td class="ok-cell">Yes</td><td class="null-cell">No (single <code>SELECT</code> only)</td></tr>
+          <tr><td><strong>Nesting Rules</strong></td><td>Can call UDFs &amp; other Procedures</td><td>Can call UDFs; <strong>cannot</strong> call Procedures</td><td>Can query Views &amp; UDFs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.5: DATABASE TRIGGERS (BEFORE/AFTER & NEW/OLD) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-triggers">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 9.5</span>
+      <h2>Database Triggers (<code>BEFORE</code> / <code>AFTER</code> &amp; <code>NEW</code> / <code>OLD</code> Row Buffers)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Event-Driven Row Hooks</span>
+      A <strong>Trigger</strong> is a named SQL block permanently attached to a base table that fires <strong>automatically</strong> <code>BEFORE</code> or <code>AFTER</code> an <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> event (6 combinations total). MySQL supports only row-level triggers (<code>FOR EACH ROW</code>).
+    </div>
+
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>DML Event</th><th><code>OLD.col</code> Buffer</th><th><code>NEW.col</code> Buffer</th><th>Can Modify <code>NEW.col</code>?</th></tr></thead>
+      <tbody>
+        <tr><td><strong><code>INSERT</code></strong></td><td class="null-cell">Not Available</td><td class="ok-cell">Available (row being inserted)</td><td>Yes, in <code>BEFORE INSERT</code> only!</td></tr>
+        <tr><td><strong><code>UPDATE</code></strong></td><td class="ok-cell">Available (Read-only)</td><td class="ok-cell">Available (updated row)</td><td>Yes, in <code>BEFORE UPDATE</code> only!</td></tr>
+        <tr><td><strong><code>DELETE</code></strong></td><td class="ok-cell">Available (Read-only)</td><td class="null-cell">Not Available</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+
+    <!-- CUSTOM INLINE SVG #3: TRIGGER LIFECYCLE PIPELINE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 215" width="880" height="215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MySQL Trigger Lifecycle Pipeline BEFORE vs AFTER">
+        <defs>
+          <marker id="tr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+          <marker id="tr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">MySQL 8.4 Trigger Lifecycle Pipeline (<code>UPDATE employee SET salary = 62000 WHERE emp_id = 'E2'</code>)</text>
+
+        <rect x="14" y="48" width="166" height="92" rx="8" fill="#1e3a8a"/>
+        <text x="97" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Incoming DML</text>
+        <text x="97" y="92" text-anchor="middle" font-size="9.5" fill="#bfdbfe">OLD.salary = 55000</text>
+        <text x="97" y="110" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fde68a">NEW.salary = 62000</text>
+        <line x1="180" y1="94" x2="212" y2="94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#tr-b)"/>
+
+        <rect x="216" y="38" width="200" height="114" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="316" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">Stage 1: BEFORE UPDATE</text>
+        <text x="316" y="78" text-anchor="middle" font-size="9.5" fill="#0f172a">&bull; Validate business rules</text>
+        <text x="316" y="96" text-anchor="middle" font-size="9.5" fill="#0f172a">&bull; Sanitize <code>SET NEW.col = ...</code></text>
+        <text x="316" y="114" text-anchor="middle" font-size="9.5" fill="#be123c">&bull; Abort via <code>SIGNAL '45000'</code></text>
+        <text x="316" y="136" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">(Runs BEFORE disk write)</text>
+        <line x1="416" y1="94" x2="448" y2="94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#tr-b)"/>
+
+        <rect x="452" y="48" width="170" height="92" rx="8" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+        <text x="537" y="74" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">Stage 2: InnoDB Write</text>
+        <text x="537" y="94" text-anchor="middle" font-size="9.2" fill="#0f172a">PK / FK / CHECK verified</text>
+        <text x="537" y="112" text-anchor="middle" font-size="9.2" fill="#0f172a">Row updated in table</text>
+        <line x1="622" y1="94" x2="654" y2="94" stroke="#15803d" stroke-width="2" marker-end="url(#tr-g)"/>
+
+        <rect x="658" y="38" width="208" height="114" rx="9" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="762" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">Stage 3: AFTER UPDATE</text>
+        <text x="762" y="78" text-anchor="middle" font-size="9.5" fill="#0f172a">Reads finalized OLD &amp; NEW</text>
+        <text x="762" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">INSERT INTO salary_audit_log</text>
+        <text x="762" y="116" text-anchor="middle" font-size="9.2" fill="#334155">(E2, 55000, 62000, +7000)</text>
+        <text x="762" y="138" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">(NEW is read-only here!)</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — All 3 Production Triggers (BEFORE INSERT, AFTER UPDATE Audit, BEFORE DELETE Guard)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">DELIMITER</span> $$
+
+<span class="cmt">-- 1. BEFORE INSERT: Sanitize text &amp; block non-positive salary</span>
+<span class="kw">DROP TRIGGER IF EXISTS</span> trg_emp_before_insert $$
+<span class="kw">CREATE TRIGGER</span> trg_emp_before_insert
+<span class="kw">BEFORE INSERT ON</span> employee <span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">SET NEW</span>.emp_name  = <span class="fn">TRIM</span>(<span class="kw">NEW</span>.emp_name);
+    <span class="kw">SET NEW</span>.dept_name = <span class="fn">UPPER</span>(<span class="kw">NEW</span>.dept_name);
+    <span class="kw">IF NEW</span>.salary &lt;= <span class="num">0</span> <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span> <span class="kw">SET</span> MESSAGE_TEXT = <span class="str">'Employee salary must be positive.'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+
+<span class="cmt">-- 2. AFTER UPDATE: Automatic Salary Audit Trail</span>
+<span class="kw">DROP TRIGGER IF EXISTS</span> trg_emp_salary_audit $$
+<span class="kw">CREATE TRIGGER</span> trg_emp_salary_audit
+<span class="kw">AFTER UPDATE ON</span> employee <span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">IF OLD</span>.salary &lt;&gt; <span class="kw">NEW</span>.salary <span class="kw">THEN</span>
+        <span class="kw">INSERT INTO</span> salary_audit_log (emp_id, old_salary, new_salary, diff_amount, changed_by)
+        <span class="kw">VALUES</span> (<span class="kw">NEW</span>.emp_id, <span class="kw">OLD</span>.salary, <span class="kw">NEW</span>.salary, <span class="kw">NEW</span>.salary - <span class="kw">OLD</span>.salary, <span class="fn">USER</span>());
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+
+<span class="cmt">-- 3. BEFORE DELETE: Protect CEO row from accidental deletion</span>
+<span class="kw">DROP TRIGGER IF EXISTS</span> trg_prevent_ceo_delete $$
+<span class="kw">CREATE TRIGGER</span> trg_prevent_ceo_delete
+<span class="kw">BEFORE DELETE ON</span> employee <span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">IF OLD</span>.role_title = <span class="str">'CEO'</span> <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span> <span class="kw">SET</span> MESSAGE_TEXT = <span class="str">'Action blocked: Cannot delete CEO record.'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Test AFTER UPDATE Trigger &amp; inspect audit table:</span>
+<span class="kw">UPDATE</span> employee <span class="kw">SET</span> salary = <span class="num">62000.00</span> <span class="kw">WHERE</span> emp_id = <span class="str">'E2'</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> salary_audit_log;</code></pre>
+    </div>
+
+    <div class="box danger" id="trg-guardrails">
+      <span class="box-title">3 Critical MySQL 8.4 Trigger Guardrails (Errors 1422 &amp; 1442)</span>
+      <ol style="margin:6px 0 0;">
+        <li><strong>No Explicit Transactions (Error 1422):</strong> You cannot run <code>START TRANSACTION</code>, <code>COMMIT</code>, or <code>ROLLBACK</code> inside a trigger—it runs atomically inside the triggering DML's transaction.</li>
+        <li><strong>No Mutating the Same Table (Error 1442):</strong> A trigger on <code>employee</code> <strong>cannot</strong> run <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> on <code>employee</code> (throws <em>Error 1442: Can't update table 'employee' in stored function/trigger</em>). To modify a column of the current row, use <code>SET NEW.col = ...</code> inside a <code>BEFORE</code> trigger!</li>
+        <li><strong>Foreign Key Cascades Do NOT Fire Triggers:</strong> In MySQL InnoDB, automatic <code>ON DELETE CASCADE</code> / <code>ON UPDATE CASCADE</code> actions bypass child-table triggers completely!</li>
+      </ol>
+    </div>
+
+    <h3>Trigger vs. Stored Procedure</h3>
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Aspect</th><th>Trigger</th><th>Stored Procedure</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Invocation</strong></td><td>Automatic (implicit on DML)</td><td>Explicit (<code>CALL proc(...)</code>)</td></tr>
+        <tr><td><strong>Parameters / Transactions</strong></td><td>None / Forbidden (Error 1422)</td><td><code>IN</code>, <code>OUT</code>, <code>INOUT</code> / Allowed</td></tr>
+        <tr><td><strong>Best Use Case</strong></td><td>Audit logs, row sanitization, delete guards</td><td>Multi-step business workflows &amp; batch jobs</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 9.6: CHAPTER 09 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 9.6</span>
+      <h2>Chapter 09 Practice &mdash; 6 Solved Exam &amp; Interview Q&amp;A (All Runnable on <code>mysql_mastery_ch09</code>)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q9.1 -->
+      <div class="q-card" id="q9-1">
+        <div class="q-header"><span class="q-num">Q9.1</span><span class="q-title"><code>IN</code>, <code>OUT</code> &amp; <code>INOUT</code> Trap: Why <code>@b = 99</code> Becomes <code>NULL</code></span></div>
+        <p>A developer sets <code>SET @b = 99;</code> and passes it to an <code>OUT p_val INT</code> parameter expecting <code>SET p_val = p_val + 1;</code> to return <code>100</code>—instead it returns <code>NULL</code>! Explain why and fix it.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>In MySQL, an <code>OUT</code> parameter always initializes to <strong><code>NULL</code></strong> upon entering the procedure, discarding any prior value in <code>@b</code>. Thus <code>NULL + 1 = NULL</code>. Changing the mode to <code>INOUT</code> reads the incoming <code>99</code> and sends back <code>100</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Fix With INOUT</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> inc_val $$
+<span class="kw">CREATE PROCEDURE</span> inc_val(<span class="kw">INOUT</span> p_val <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="kw">SET</span> p_val = p_val + <span class="num">1</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">SET</span> @b = <span class="num">99</span>; <span class="kw">CALL</span> inc_val(@b); <span class="kw">SELECT</span> @b; <span class="cmt">-- Returns 100!</span></code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p><code>OUT</code>: <code>@b=99 &rarr; inside=NULL &rarr; after=NULL</code>. <code>INOUT</code>: <code>@b=99 &rarr; inside=99 &rarr; after=100</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Reading an <code>OUT</code> parameter before assigning a value to it inside the procedure.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p><code>OUT</code> is write-only on entry (starts <code>NULL</code>); use <code>INOUT</code> whenever you need to read and modify the caller's variable.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q9.2 -->
+      <div class="q-card" id="q9-2">
+        <div class="q-header"><span class="q-num">Q9.2</span><span class="q-title">Fixing <code>SELECT ... INTO</code> Error 1172 (More Than 1 Row) &amp; <code>NOT FOUND</code></span></div>
+        <p>Why does <code>SELECT salary INTO v_sal FROM employee WHERE dept_name = 'IT';</code> crash with Error 1172, and how do you safely handle both multiple rows and 0-row lookups?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Scalar variable assignment via <code>SELECT ... INTO</code> requires at most 1 row; <code>'IT'</code> matches 3 rows, triggering <strong>Error 1172 (Result consisted of more than one row)</strong>. Conversely, matching 0 rows raises a <code>NOT FOUND</code> condition (SQLSTATE <code>02000</code>), which should be handled via <code>DECLARE CONTINUE HANDLER FOR NOT FOUND</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Safe Single-Row Lookup With NOT FOUND Handler</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> get_top_dept_sal $$
+<span class="kw">CREATE PROCEDURE</span> get_top_dept_sal(<span class="kw">IN</span> p_dept <span class="kw">VARCHAR</span>(<span class="num">50</span>), <span class="kw">OUT</span> p_sal <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>))
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE CONTINUE HANDLER FOR NOT FOUND SET</span> p_sal = <span class="num">0.00</span>;
+    <span class="kw">SELECT</span> salary <span class="kw">INTO</span> p_sal <span class="kw">FROM</span> employee
+    <span class="kw">WHERE</span>  dept_name = p_dept <span class="kw">ORDER BY</span> salary <span class="kw">DESC LIMIT</span> <span class="num">1</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">CALL</span> get_top_dept_sal(<span class="str">'IT'</span>, @s1); <span class="kw">CALL</span> get_top_dept_sal(<span class="str">'Unknown'</span>, @s2);
+<span class="kw">SELECT</span> @s1 <span class="kw">AS</span> it_top, @s2 <span class="kw">AS</span> unknown_dept;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>it_top = 62000.00</code> (or <code>55000.00</code> before update), <code>unknown_dept = 0.00</code> (cleanly handled!).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>LIMIT 1</code> when filtering on a non-unique column like <code>dept_name</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always filter by a Primary Key or add <code>LIMIT 1</code> with <code>SELECT ... INTO</code>, and guard empty lookups with <code>NOT FOUND</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q9.3 -->
+      <div class="q-card" id="q9-3">
+        <div class="q-header"><span class="q-num">Q9.3</span><span class="q-title">Production Atomic Bank Transfer Procedure (<code>transfer_funds</code> on <code>bank_accounts</code>)</span></div>
+        <p>Write a transactional procedure <code>transfer_funds(IN p_from, IN p_to, IN p_amount, OUT p_result)</code> that locks the sender row with <code>FOR UPDATE</code>, validates balance, debits/credits atomically, and rolls back on any error.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>A fund transfer requires two writes (debit sender + credit receiver) that must succeed or fail as one atomic unit. <code>SELECT balance ... FOR UPDATE</code> acquires an InnoDB row lock so two concurrent transfers from <code>ACC101</code> cannot double-spend the same balance.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Atomic transfer_funds Procedure</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP PROCEDURE IF EXISTS</span> transfer_funds $$
+<span class="kw">CREATE PROCEDURE</span> transfer_funds(
+    <span class="kw">IN</span> p_from <span class="kw">VARCHAR</span>(<span class="num">10</span>), <span class="kw">IN</span> p_to <span class="kw">VARCHAR</span>(<span class="num">10</span>), <span class="kw">IN</span> p_amount <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>), <span class="kw">OUT</span> p_result <span class="kw">VARCHAR</span>(<span class="num">150</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_bal <span class="kw">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>);
+    <span class="kw">DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK</span>; <span class="kw">SET</span> p_result = <span class="str">'FAILED: Rolled back.'</span>; <span class="kw">END</span>;
+
+    <span class="kw">IF</span> p_amount &lt;= <span class="num">0</span> <span class="kw">OR</span> p_from = p_to <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span> <span class="kw">SET</span> MESSAGE_TEXT = <span class="str">'Invalid transfer parameters.'</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">START TRANSACTION</span>;
+    <span class="kw">SELECT</span> balance <span class="kw">INTO</span> v_bal <span class="kw">FROM</span> bank_accounts <span class="kw">WHERE</span> acc_id = p_from <span class="kw">FOR UPDATE</span>;
+    <span class="kw">IF</span> v_bal <span class="kw">IS NULL OR</span> v_bal &lt; p_amount <span class="kw">THEN</span>
+        <span class="kw">ROLLBACK</span>; <span class="kw">SET</span> p_result = <span class="str">'FAILED: Insufficient funds or invalid account.'</span>;
+    <span class="kw">ELSE</span>
+        <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance - p_amount <span class="kw">WHERE</span> acc_id = p_from;
+        <span class="kw">UPDATE</span> bank_accounts <span class="kw">SET</span> balance = balance + p_amount <span class="kw">WHERE</span> acc_id = p_to;
+        <span class="kw">COMMIT</span>;
+        <span class="kw">SET</span> p_result = <span class="fn">CONCAT</span>(<span class="str">'SUCCESS: Transferred '</span>, p_amount, <span class="str">' from '</span>, p_from, <span class="str">' to '</span>, p_to);
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> $$
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">CALL</span> transfer_funds(<span class="str">'ACC101'</span>, <span class="str">'ACC102'</span>, <span class="num">10000.00</span>, @res); <span class="kw">SELECT</span> @res;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>ACC101</code> (Dilip) drops <code>50000 &rarr; 40000</code>; <code>ACC102</code> (Ajay) rises <code>20000 &rarr; 30000</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>FOR UPDATE</code> allows race conditions under concurrent requests.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always combine <code>START TRANSACTION</code> + <code>FOR UPDATE</code> + <code>EXIT HANDLER FOR SQLEXCEPTION</code> for financial transfers.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q9.4 -->
+      <div class="q-card" id="q9-4">
+        <div class="q-header"><span class="q-num">Q9.4</span><span class="q-title">Calling a Procedure Inside <code>SELECT</code> &amp; Solving UDF Error 1418</span></div>
+        <p>Why can't you run <code>SELECT emp_name, CALL get_dept_earners('IT', 40000) FROM employee;</code>, and why does <code>CREATE FUNCTION</code> sometimes fail with Error 1418?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Stored Procedures are standalone commands (may return 0 or multiple result sets), so SQL forbids embedding them inside <code>SELECT</code>. Use a scalar <strong>UDF</strong> instead—and always declare <code>DETERMINISTIC NO SQL</code> (or <code>READS SQL DATA</code>) so binary-log replication accepts it without Error 1418.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Usage</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Inline UDF Call</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> emp_id, emp_name, salary, <span class="fn">get_salary_band</span>(salary) <span class="kw">AS</span> band <span class="kw">FROM</span> employee;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Returns all 8 employees tagged with <code>Executive</code>, <code>Senior</code>, or <code>Associate</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>DETERMINISTIC</code> / <code>NO SQL</code> on a UDF when <code>log_bin = ON</code> (default in MySQL 8.4).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Need inline <code>SELECT</code>/<code>WHERE</code> reuse? Build a <code>DETERMINISTIC</code> UDF, not a Stored Procedure.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q9.5 -->
+      <div class="q-card" id="q9-5">
+        <div class="q-header"><span class="q-num">Q9.5</span><span class="q-title">Solving MySQL Error 1442 (Mutating Table Trap in Triggers)</span></div>
+        <p>A developer creates an <code>AFTER INSERT ON employee</code> trigger that runs <code>UPDATE employee SET dept_name = UPPER(dept_name) WHERE emp_id = NEW.emp_id;</code> and hits <strong>Error 1442</strong>. Why, and how do you fix it?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL blocks any trigger from running DML on the exact same table that fired it (preventing infinite recursion) with <strong>Error 1442</strong>. Instead of running an <code>UPDATE</code> in <code>AFTER INSERT</code>, simply mutate the incoming row buffer with <code>SET NEW.dept_name = UPPER(NEW.dept_name);</code> inside a <strong><code>BEFORE INSERT</code></strong> trigger!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Fix</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Mutate NEW Buffer in BEFORE INSERT</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Already active via trg_emp_before_insert from Section 9.5!</span>
+<span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span> (<span class="str">'E9'</span>, <span class="str">'  Kiran  '</span>, <span class="str">'it'</span>, <span class="num">41000.00</span>, <span class="str">'DevOps'</span>);
+<span class="kw">SELECT</span> emp_id, emp_name, dept_name <span class="kw">FROM</span> employee <span class="kw">WHERE</span> emp_id = <span class="str">'E9'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Stores <code>E9 | Kiran | IT</code> cleanly with zero Error 1442.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Trying <code>SET NEW.col = ...</code> inside an <code>AFTER INSERT</code> trigger—also fails because <code>NEW</code> is read-only after the row is written!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Modify current-row columns in <code>BEFORE</code> triggers via <code>SET NEW.col</code>; write to <em>other</em> tables (like audit logs) in <code>AFTER</code> triggers.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q9.6 -->
+      <div class="q-card" id="q9-6">
+        <div class="q-header"><span class="q-num">Q9.6</span><span class="q-title">Architecture Decision: View vs. Procedure vs. UDF vs. Trigger vs. Backend Code</span></div>
+        <p>Choose the ideal tool for each of 5 production scenarios and justify your choice.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Each database object solves a distinct architectural problem—choosing the wrong one creates maintenance debt, security gaps, or performance bottlenecks.</p>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">2. Production Architecture Decision Matrix</span>
+              <div class="table-scroll"><table class="out-tbl">
+                <thead><tr><th>Scenario</th><th>Best Tool</th><th>Why</th></tr></thead>
+                <tbody>
+                  <tr><td>Share read-only order summary with external vendor hiding PII</td><td class="ok-cell">View (<code>DEFINER</code>)</td><td>Column/row security + zero data duplication</td></tr>
+                  <tr><td>Reusable net-cost math inside 20 <code>SELECT</code> reports</td><td class="ok-cell">UDF (<code>DETERMINISTIC</code>)</td><td>Inline scalar expression usable in <code>SELECT</code>/<code>WHERE</code></td></tr>
+                  <tr><td>Automatic tamper-proof salary change audit trail</td><td class="ok-cell"><code>AFTER UPDATE</code> Trigger</td><td>Fires regardless of which app/DBA runs the <code>UPDATE</code></td></tr>
+                  <tr><td>Nightly atomic Materialized View refresh job</td><td class="ok-cell">Stored Procedure</td><td>Multi-step transactional DB-side batch execution</td></tr>
+                  <tr><td>Complex checkout workflow calling Stripe API &amp; sending emails</td><td class="ok-cell">Backend App Code</td><td>Stateless scaling, Git CI/CD, unit tests, external HTTP</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">3. Common Mistake &amp; Why It Fails</span>
+              <p>Burying complex application workflows inside hidden triggers—makes debugging silent side effects a nightmare.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">4. Exam / Interview Takeaway</span>
+              <p>Keep core data integrity &amp; audit trails close to the DB; keep complex business orchestration in your backend service layer.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

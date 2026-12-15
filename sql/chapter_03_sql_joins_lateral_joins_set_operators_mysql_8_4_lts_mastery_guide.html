@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 03: SQL Joins, LATERAL Joins &amp; Set Operators — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 850px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams & Venn Split */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  .venn-split { display: grid; grid-template-columns: 255px 1fr; gap: 18px; align-items: center; margin: 12px 0 16px; }
+  .venn-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons, .venn-split { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons, .venn-split {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 03 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">MySQL 8.4 LTS &middot; Ch 03</span>
+    <h2>Joins, LATERAL &amp; Set Ops</h2>
+    <p>Professor's Visual Reference</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter joins, operators, Q&amp;A..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">3.0 Runnable Lab Setup Script</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; 6 Course Table Previews</a>
+
+  <div class="nav-group-label">Join Architecture</div>
+  <a href="#sec-mechanics">3.1 Join Mechanics &amp; Traps</a>
+  <a href="#mech-outer" class="sub">&#8627; OUTER Rules &amp; ON vs WHERE</a>
+
+  <div class="nav-group-label">Core &amp; Specialized Joins</div>
+  <a href="#sec-core-joins">3.2 Core Joins (All 5 Patterns)</a>
+  <a href="#j-inner" class="sub">&#8627; INNER / LEFT / RIGHT</a>
+  <a href="#j-4table" class="sub">&#8627; 4-Table Chain &amp; FULL Emulation</a>
+  <a href="#sec-special-joins">3.3 Specialized Joins</a>
+  <a href="#j-cross" class="sub">&#8627; CROSS / NATURAL / SELF</a>
+  <a href="#sec-lateral">3.4 LATERAL Joins (MySQL 8.4)</a>
+
+  <div class="nav-group-label">Vertical Set Operations</div>
+  <a href="#sec-set-ops">3.5 Set Operators (Venn Guide)</a>
+  <a href="#set-why-all" class="sub">&#8627; Why UNION ALL Matters</a>
+
+  <div class="nav-group-label">Exam &amp; Interview</div>
+  <a href="#sec-qa">3.6 Chapter 03 Practice Q&amp;A</a>
+  <a href="#q3-1" class="sub">&#8627; Q3.1 – Q3.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Professor's Visual Reference Textbook &bull; MySQL 8.4 LTS</span>
+    <h1>Chapter 03: SQL Joins, LATERAL Joins &amp; Set Operators</h1>
+    <p class="subtitle">
+      Master horizontal table combination and vertical set algebra in <strong>MySQL 8.4 LTS</strong>. Covers InnoDB Nested-Loop &amp; Hash Join internals, <code>OUTER</code> keyword rules, the <code>LEFT JOIN</code> + <code>WHERE</code> trap, 4-table join chaining, native MySQL <code>FULL OUTER JOIN</code> emulation, <code>CROSS</code>/<code>NATURAL</code>/<code>SELF</code> joins, correlated <code>LATERAL</code> joins, and native <code>INTERSECT</code> &amp; <code>EXCEPT</code>.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">All 8 Join Patterns</span>
+      <span class="hero-pill">11 Custom Inline SVG Diagrams</span>
+      <span class="hero-pill">LATERAL + Native INTERSECT/EXCEPT</span>
+      <span class="hero-pill">12-Table Runnable Lab Script</span>
+      <span class="hero-pill">6 Solved 5-Part Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.0: COMPLETE RUNNABLE LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 3.0</span>
+      <h2>Complete Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch03</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; All 6 Practice Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). Notice that <code>employee.dept_id</code> intentionally omits a Foreign Key constraint so orphan <code>'D10'</code> rows exist—allowing you to test <code>LEFT JOIN</code>, Anti-Joins, <code>FULL OUTER JOIN</code> emulation, and <code>EXCEPT</code> live!
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 03 Lab Setup (12 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 03 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch03;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch03;
+<span class="kw">USE</span> mysql_mastery_ch03;
+
+<span class="cmt">-- 1. DEPARTMENT (D3 Finance &amp; D4 Admin have 0 employees)</span>
+<span class="kw">CREATE TABLE</span> department (
+    dept_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    location  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> department <span class="kw">VALUES</span>
+(<span class="str">'D1'</span>, <span class="str">'IT'</span>,      <span class="str">'Bengaluru'</span>),
+(<span class="str">'D2'</span>, <span class="str">'HR'</span>,      <span class="str">'Hyderabad'</span>),
+(<span class="str">'D3'</span>, <span class="str">'Finance'</span>, <span class="str">'Mumbai'</span>),
+(<span class="str">'D4'</span>, <span class="str">'Admin'</span>,   <span class="str">'Delhi'</span>);
+
+<span class="cmt">-- 2. MANAGER</span>
+<span class="kw">CREATE TABLE</span> manager (
+    manager_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    manager_name <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    dept_id      <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> manager <span class="kw">VALUES</span>
+(<span class="str">'M1'</span>, <span class="str">'Prem'</span>,     <span class="str">'D3'</span>),
+(<span class="str">'M2'</span>, <span class="str">'Shripadh'</span>, <span class="str">'D4'</span>),
+(<span class="str">'M3'</span>, <span class="str">'Nick'</span>,     <span class="str">'D1'</span>),
+(<span class="str">'M4'</span>, <span class="str">'Cory'</span>,     <span class="str">'D1'</span>);
+
+<span class="cmt">-- 3. EMPLOYEE (No FK on dept_id intentionally so 'D10' orphans demonstrate Outer Joins!)</span>
+<span class="kw">CREATE TABLE</span> employee (
+    emp_id     <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    emp_name   <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    salary     <span class="kw">INT NOT NULL</span>,
+    dept_id    <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    manager_id <span class="kw">VARCHAR</span>(<span class="num">10</span>)
+);
+<span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span>
+(<span class="str">'E1'</span>, <span class="str">'Rahul'</span>,   <span class="num">15000</span>, <span class="str">'D1'</span>,  <span class="str">'M1'</span>),
+(<span class="str">'E2'</span>, <span class="str">'Manoj'</span>,   <span class="num">15000</span>, <span class="str">'D1'</span>,  <span class="str">'M1'</span>),
+(<span class="str">'E3'</span>, <span class="str">'James'</span>,   <span class="num">55000</span>, <span class="str">'D2'</span>,  <span class="str">'M2'</span>),
+(<span class="str">'E4'</span>, <span class="str">'Michael'</span>, <span class="num">25000</span>, <span class="str">'D10'</span>, <span class="str">'M2'</span>),
+(<span class="str">'E5'</span>, <span class="str">'Ali'</span>,     <span class="num">20000</span>, <span class="str">'D10'</span>, <span class="str">'M3'</span>),
+(<span class="str">'E6'</span>, <span class="str">'Robin'</span>,   <span class="num">35000</span>, <span class="str">'D10'</span>, <span class="str">'M3'</span>);
+
+<span class="cmt">-- 4. PROJECTS</span>
+<span class="kw">CREATE TABLE</span> projects (
+    project_id     <span class="kw">VARCHAR</span>(<span class="num">10</span>),
+    project_name   <span class="kw">VARCHAR</span>(<span class="num">60</span>),
+    team_member_id <span class="kw">VARCHAR</span>(<span class="num">10</span>)
+);
+<span class="kw">INSERT INTO</span> projects <span class="kw">VALUES</span>
+(<span class="str">'P1'</span>, <span class="str">'Data Migration'</span>, <span class="str">'E1'</span>),
+(<span class="str">'P1'</span>, <span class="str">'Data Migration'</span>, <span class="str">'E2'</span>),
+(<span class="str">'P2'</span>, <span class="str">'ETL Tool'</span>,       <span class="str">'M3'</span>),
+(<span class="str">'P2'</span>, <span class="str">'ETL Tool'</span>,       <span class="str">'M4'</span>);
+
+<span class="cmt">-- 5. COMPANY (CROSS JOIN)</span>
+<span class="kw">CREATE TABLE</span> company (
+    company_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    company_name <span class="kw">VARCHAR</span>(<span class="num">60</span>),
+    location     <span class="kw">VARCHAR</span>(<span class="num">50</span>)
+);
+<span class="kw">INSERT INTO</span> company <span class="kw">VALUES</span> (<span class="str">'C001'</span>, <span class="str">'techTFQ Solutions'</span>, <span class="str">'Kuala Lumpur'</span>);
+
+<span class="cmt">-- 6. FAMILY (SELF JOIN)</span>
+<span class="kw">CREATE TABLE</span> family (
+    member_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    name      <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+    age       <span class="kw">INT</span>,
+    parent_id <span class="kw">VARCHAR</span>(<span class="num">10</span>)
+);
+<span class="kw">INSERT INTO</span> family <span class="kw">VALUES</span>
+(<span class="str">'F1'</span>, <span class="str">'David'</span>,   <span class="num">4</span>,  <span class="str">'F5'</span>),
+(<span class="str">'F2'</span>, <span class="str">'Carol'</span>,   <span class="num">10</span>, <span class="str">'F5'</span>),
+(<span class="str">'F3'</span>, <span class="str">'Michael'</span>, <span class="num">12</span>, <span class="str">'F5'</span>),
+(<span class="str">'F4'</span>, <span class="str">'Johnson'</span>, <span class="num">36</span>, <span class="kw">NULL</span>),
+(<span class="str">'F5'</span>, <span class="str">'Maryam'</span>,  <span class="num">40</span>, <span class="str">'F6'</span>),
+(<span class="str">'F6'</span>, <span class="str">'Stewart'</span>, <span class="num">70</span>, <span class="str">'F1'</span>),
+(<span class="str">'F7'</span>, <span class="str">'Rohan'</span>,   <span class="num">6</span>,  <span class="str">'F4'</span>),
+(<span class="str">'F8'</span>, <span class="str">'Asha'</span>,    <span class="num">8</span>,  <span class="str">'F4'</span>);
+
+<span class="cmt">-- 7 &amp; 8. SIZES &amp; COLORS (CROSS JOIN SKU Matrix)</span>
+<span class="kw">CREATE TABLE</span> sizes  (size_name  <span class="kw">VARCHAR</span>(<span class="num">10</span>));
+<span class="kw">CREATE TABLE</span> colors (color_name <span class="kw">VARCHAR</span>(<span class="num">20</span>));
+<span class="kw">INSERT INTO</span> sizes  <span class="kw">VALUES</span> (<span class="str">'S'</span>), (<span class="str">'M'</span>), (<span class="str">'L'</span>);
+<span class="kw">INSERT INTO</span> colors <span class="kw">VALUES</span> (<span class="str">'Red'</span>), (<span class="str">'Blue'</span>);
+
+<span class="cmt">-- 9 &amp; 10. STORE SALES (UNION vs. UNION ALL Revenue Corruption Demo)</span>
+<span class="kw">CREATE TABLE</span> store_a_sales (sale_id <span class="kw">INT PRIMARY KEY</span>, amt <span class="kw">INT</span>);
+<span class="kw">CREATE TABLE</span> store_b_sales (sale_id <span class="kw">INT PRIMARY KEY</span>, amt <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> store_a_sales <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">500</span>), (<span class="num">2</span>, <span class="num">500</span>);
+<span class="kw">INSERT INTO</span> store_b_sales <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">500</span>);
+
+<span class="cmt">-- 11 &amp; 12. ORDERS_2025 &amp; ORDERS_2026 (INTERSECT &amp; EXCEPT Churn/Retention)</span>
+<span class="kw">CREATE TABLE</span> orders_2025 (customer_id <span class="kw">VARCHAR</span>(<span class="num">10</span>));
+<span class="kw">CREATE TABLE</span> orders_2026 (customer_id <span class="kw">VARCHAR</span>(<span class="num">10</span>));
+<span class="kw">INSERT INTO</span> orders_2025 <span class="kw">VALUES</span> (<span class="str">'C1'</span>), (<span class="str">'C2'</span>), (<span class="str">'C2'</span>);
+<span class="kw">INSERT INTO</span> orders_2026 <span class="kw">VALUES</span> (<span class="str">'C2'</span>), (<span class="str">'C3'</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-lab-preview">Visual Preview of the 6 Core Course Tables</h3>
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">1. employee (6 Rows — E4..E6 Have Orphan D10)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>salary</th><th>dept_id</th><th>manager_id</th></tr></thead>
+            <tbody>
+              <tr><td>E1</td><td>Rahul</td><td>15000</td><td class="ok-cell">D1</td><td>M1</td></tr>
+              <tr><td>E2</td><td>Manoj</td><td>15000</td><td class="ok-cell">D1</td><td>M1</td></tr>
+              <tr><td>E3</td><td>James</td><td>55000</td><td class="ok-cell">D2</td><td>M2</td></tr>
+              <tr><td>E4</td><td>Michael</td><td>25000</td><td class="hl-cell">D10</td><td>M2</td></tr>
+              <tr><td>E5</td><td>Ali</td><td>20000</td><td class="hl-cell">D10</td><td>M3</td></tr>
+              <tr><td>E6</td><td>Robin</td><td>35000</td><td class="hl-cell">D10</td><td>M3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. department (4 Rows — D3 &amp; D4 Have 0 Staff)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>dept_id</th><th>dept_name</th><th>location</th></tr></thead>
+            <tbody>
+              <tr><td class="ok-cell">D1</td><td>IT</td><td>Bengaluru</td></tr>
+              <tr><td class="ok-cell">D2</td><td>HR</td><td>Hyderabad</td></tr>
+              <tr><td class="hl-cell">D3</td><td>Finance</td><td>Mumbai</td></tr>
+              <tr><td class="hl-cell">D4</td><td>Admin</td><td>Delhi</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-label in">5. company (1 Row)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>company_id</th><th>company_name</th><th>location</th></tr></thead>
+            <tbody><tr><td>C001</td><td>techTFQ Solutions</td><td>Kuala Lumpur</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <div class="table-label in">3. manager (4 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>manager_id</th><th>manager_name</th><th>dept_id</th></tr></thead>
+            <tbody>
+              <tr><td>M1</td><td>Prem</td><td>D3</td></tr>
+              <tr><td>M2</td><td>Shripadh</td><td>D4</td></tr>
+              <tr><td>M3</td><td>Nick</td><td>D1</td></tr>
+              <tr><td>M4</td><td>Cory</td><td>D1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">4. projects (4 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>project_id</th><th>project_name</th><th>team_member_id</th></tr></thead>
+            <tbody>
+              <tr><td>P1</td><td>Data Migration</td><td>E1</td></tr>
+              <tr><td>P1</td><td>Data Migration</td><td>E2</td></tr>
+              <tr><td>P2</td><td>ETL Tool</td><td>M3</td></tr>
+              <tr><td>P2</td><td>ETL Tool</td><td>M4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">6. family (8 Rows — Self-Ref)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>name</th><th>age</th><th>parent_id</th></tr></thead>
+            <tbody>
+              <tr><td>F1</td><td>David</td><td>4</td><td>F5</td></tr>
+              <tr><td>F2</td><td>Carol</td><td>10</td><td>F5</td></tr>
+              <tr><td>F3</td><td>Michael</td><td>12</td><td>F5</td></tr>
+              <tr><td>F4</td><td>Johnson</td><td>36</td><td class="null-cell">NULL</td></tr>
+              <tr><td>F5</td><td>Maryam</td><td>40</td><td>F6</td></tr>
+              <tr><td>F6</td><td>Stewart</td><td>70</td><td>F1</td></tr>
+              <tr><td>F7</td><td>Rohan</td><td>6</td><td>F4</td></tr>
+              <tr><td>F8</td><td>Asha</td><td>8</td><td>F4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.1: JOIN MECHANICS, ALGORITHMS, OUTER RULES & ON VS WHERE -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-mechanics">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 3.1</span>
+      <h2>Join Mechanics, MySQL 8.4 Algorithms, <code>OUTER</code> Rules &amp; <code>ON</code> vs. <code>WHERE</code> Trap</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — 3-Step Logical Evaluation &amp; MySQL 8.4 Physical Join Algorithms</span>
+      Conceptually, SQL evaluates <code>FROM A [TYPE] JOIN B ON condition</code> in 3 logical phases:
+      <ol style="margin:6px 0 8px;">
+        <li><strong>Cartesian Pairing:</strong> Pairs every row of Left table <code>A</code> with every row of Right table <code>B</code>.</li>
+        <li><strong><code>ON</code> Predicate Filter:</strong> Retains only pairs where the <code>ON</code> condition evaluates strictly to <code>TRUE</code>.</li>
+        <li><strong>Outer Row Preservation:</strong> For <code>LEFT</code>/<code>RIGHT</code> outer joins, any unmatched row from the preserved side is added back once with <code>NULL</code> padded into the opposite table's columns.</li>
+      </ol>
+      <strong>MySQL 8.4 Physical Algorithms:</strong> Under the hood, InnoDB never builds a giant Cartesian product. It chooses between:
+      <ul style="margin:4px 0 0;">
+        <li><strong>Nested-Loop Join (NLJ):</strong> Iterates rows of the outer driving table and performs fast B-Tree index lookups into the inner table (ideal when join columns are indexed).</li>
+        <li><strong>Hash Join (MySQL 8.0.18+ / 8.4 LTS):</strong> Replaced legacy Block Nested-Loop; builds an in-memory hash table on the smaller table and probes it in $O(1)$ per row—massively accelerating unindexed equi-joins!</li>
+      </ul>
+    </div>
+
+    <h3 id="mech-outer">The <code>OUTER</code> Keyword Rules &amp; ANSI SQL-92 vs. SQL-89 Syntax</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Shorthand Syntax</th><th>Full Explicit Syntax</th><th>Equivalent?</th><th>MySQL 8.4 LTS Status</th></tr></thead>
+        <tbody>
+          <tr><td><code>JOIN</code></td><td><code>INNER JOIN</code></td><td class="ok-cell">100% Identical</td><td>Native (default join type)</td></tr>
+          <tr><td><code>LEFT JOIN</code></td><td><code>LEFT OUTER JOIN</code></td><td class="ok-cell">100% Identical</td><td>Native (<code>OUTER</code> is optional sugar)</td></tr>
+          <tr><td><code>RIGHT JOIN</code></td><td><code>RIGHT OUTER JOIN</code></td><td class="ok-cell">100% Identical</td><td>Native (<code>OUTER</code> is optional sugar)</td></tr>
+          <tr><td><code>FULL JOIN</code></td><td><code>FULL OUTER JOIN</code></td><td class="ok-cell">100% Identical</td><td class="null-cell">Not Native — Emulate via UNION / UNION ALL</td></tr>
+          <tr><td><code>INNER OUTER JOIN</code></td><td>&mdash;</td><td class="null-cell">INVALID</td><td class="null-cell">Syntax Error 1064</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 — Modern ANSI SQL-92 (Recommended) vs. Legacy SQL-89 Comma Join</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ✅ Modern ANSI SQL-92: Cleanly separates join logic (ON) from row filtering (WHERE)</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">INNER JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">WHERE</span>  e.salary &gt;= <span class="num">15000</span>;
+
+<span class="cmt">-- ⚠️ Legacy SQL-89 Comma Join: Easy to forget WHERE condition -> accidental CROSS JOIN!</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name
+<span class="kw">FROM</span>   employee e, department d
+<span class="kw">WHERE</span>  e.dept_id = d.dept_id;</code></pre>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Critical Trap: Filtering the Right Table in <code>WHERE</code> vs. <code>ON</code> Inside a <code>LEFT JOIN</code></span>
+      In a <code>LEFT JOIN</code>, putting a right-table filter like <code>WHERE d.location = 'Bengaluru'</code> runs <em>after</em> the join has padded unmatched employees (<code>E4, E5, E6</code>) with <code>d.location = NULL</code>. Because <code>NULL = 'Bengaluru'</code> is <code>UNKNOWN</code>, <code>WHERE</code> drops them—silently converting your <code>LEFT JOIN</code> into an <code>INNER JOIN</code>! Put right-table filters inside <code>ON</code> instead.
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="table-label out">❌ Buggy: Filter in WHERE (Only 2 Rows!)</div>
+        <div class="table-scroll"><table class="out-tbl">
+          <thead><tr><th>emp_name</th><th>dept_name</th><th>location</th></tr></thead>
+          <tbody>
+            <tr><td>Rahul</td><td>IT</td><td>Bengaluru</td></tr>
+            <tr><td>Manoj</td><td>IT</td><td>Bengaluru</td></tr>
+            <tr><td class="drop-cell">James, Michael, Ali, Robin</td><td class="drop-cell" colspan="2">All 4 Dropped by WHERE!</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <div class="table-label out">✅ Fixed: <code>AND d.location = 'Bengaluru'</code> in ON (All 6 Rows!)</div>
+        <div class="table-scroll"><table class="out-tbl">
+          <thead><tr><th>emp_name</th><th>dept_name</th><th>location</th></tr></thead>
+          <tbody>
+            <tr><td>Rahul</td><td>IT</td><td class="ok-cell">Bengaluru</td></tr>
+            <tr><td>Manoj</td><td>IT</td><td class="ok-cell">Bengaluru</td></tr>
+            <tr><td>James</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td></tr>
+            <tr><td>Michael / Ali / Robin</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.2: CORE JOINS (INNER, LEFT, RIGHT, 4-TABLE & FULL EMULATION) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-core-joins">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 3.2</span>
+      <h2>Core Joins: <code>INNER</code>, <code>LEFT</code>, <code>RIGHT</code>, 4-Table Chain &amp; <code>FULL OUTER</code> Emulation</h2>
+    </div>
+
+    <!-- 1. INNER JOIN -->
+    <div class="subtype-card" id="j-inner">
+      <div class="subtype-header"><h4>1. <code>INNER JOIN</code> (Default Join)</h4><span class="tag">A &cap; B Matches Only</span></div>
+      <div class="venn-split">
+        <div class="venn-panel">
+          <svg viewBox="0 0 240 132" width="240" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="INNER JOIN Venn Diagram">
+            <defs><clipPath id="c3-in"><circle cx="92" cy="64" r="44"/></clipPath></defs>
+            <circle cx="92" cy="64" r="44" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="2.4"/>
+            <circle cx="148" cy="64" r="44" fill="#e2e8f0" stroke="#0f766e" stroke-width="2.4"/>
+            <circle cx="148" cy="64" r="44" fill="#2563eb" fill-opacity="0.85" clip-path="url(#c3-in)"/>
+            <circle cx="92" cy="64" r="44" fill="none" stroke="#1e3a8a" stroke-width="2.4"/>
+            <circle cx="148" cy="64" r="44" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+            <text x="64" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">EMP</text>
+            <text x="176" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">DEPT</text>
+            <text x="120" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">A &cap; B</text>
+            <text x="120" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">INNER JOIN (3 Rows)</text>
+          </svg>
+        </div>
+        <div>
+          <p>Returns <strong>only</strong> rows where <code>dept_id</code> matches in <strong>both</strong> <code>employee</code> and <code>department</code>. Orphans <code>E4–E6 (D10)</code> and empty departments <code>D3, D4</code> are excluded.</p>
+          <div class="table-label out">Exact Output (3 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>emp_name</th><th>dept_name</th></tr></thead>
+            <tbody>
+              <tr><td>Rahul</td><td>IT</td></tr>
+              <tr><td>Manoj</td><td>IT</td></tr>
+              <tr><td>James</td><td>HR</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — INNER JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">INNER JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;</code></pre>
+      </div>
+    </div>
+
+    <!-- 2. LEFT JOIN + ANTI-JOIN -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>2. <code>LEFT [OUTER] JOIN</code> &amp; Left Anti-Join Pattern</h4><span class="tag teal">All Left + Matches</span></div>
+      <div class="venn-split">
+        <div class="venn-panel">
+          <svg viewBox="0 0 240 132" width="240" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LEFT JOIN Venn Diagram">
+            <circle cx="148" cy="64" r="44" fill="#e2e8f0" stroke="#0f766e" stroke-width="2.4"/>
+            <circle cx="92" cy="64" r="44" fill="#0d9488" fill-opacity="0.85" stroke="#115e59" stroke-width="2.4"/>
+            <circle cx="148" cy="64" r="44" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+            <text x="72" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">ALL EMP</text>
+            <text x="174" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">DEPT</text>
+            <text x="120" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">LEFT JOIN (6 Rows)</text>
+          </svg>
+        </div>
+        <div>
+          <p>Preserves <strong>all 6 employees</strong> from the Left table; unmatched <code>D10</code> employees receive <code>NULL</code> for <code>dept_name</code>. Adding <code>WHERE d.dept_id IS NULL</code> turns it into a <strong>Left Anti-Join</strong> returning only the 3 orphan employees.</p>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — LEFT JOIN &amp; Left Anti-Join</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- A. LEFT JOIN: All 6 employees (unmatched -> NULL)</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;
+
+<span class="cmt">-- B. Left Anti-Join: ONLY employees with invalid/missing department</span>
+<span class="kw">SELECT</span> e.emp_id, e.emp_name, e.dept_id
+<span class="kw">FROM</span>   employee e
+<span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">WHERE</span>  d.dept_id <span class="kw">IS NULL</span>;</code></pre>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="table-label out">Query A Output (6 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>emp_name</th><th>dept_name</th></tr></thead>
+            <tbody>
+              <tr><td>Rahul</td><td>IT</td></tr>
+              <tr><td>Manoj</td><td>IT</td></tr>
+              <tr><td>James</td><td>HR</td></tr>
+              <tr><td>Michael</td><td class="null-cell">NULL</td></tr>
+              <tr><td>Ali</td><td class="null-cell">NULL</td></tr>
+              <tr><td>Robin</td><td class="null-cell">NULL</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <div class="table-label out">Query B Anti-Join Output (3 Orphans)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_id</th></tr></thead>
+            <tbody>
+              <tr><td>E4</td><td>Michael</td><td class="hl-cell">D10</td></tr>
+              <tr><td>E5</td><td>Ali</td><td class="hl-cell">D10</td></tr>
+              <tr><td>E6</td><td>Robin</td><td class="hl-cell">D10</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RIGHT JOIN -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>3. <code>RIGHT [OUTER] JOIN</code></h4><span class="tag amber">All Right + Matches</span></div>
+      <div class="venn-split">
+        <div class="venn-panel">
+          <svg viewBox="0 0 240 132" width="240" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RIGHT JOIN Venn Diagram">
+            <circle cx="92" cy="64" r="44" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="2.4"/>
+            <circle cx="148" cy="64" r="44" fill="#d97706" fill-opacity="0.85" stroke="#92400e" stroke-width="2.4"/>
+            <circle cx="92" cy="64" r="44" fill="none" stroke="#1e3a8a" stroke-width="2.4"/>
+            <text x="66" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">EMP</text>
+            <text x="166" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">ALL DEPT</text>
+            <text x="120" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">RIGHT JOIN (5 Rows)</text>
+          </svg>
+        </div>
+        <div>
+          <p>Preserves <strong>all 4 departments</strong> from the Right table (<code>Finance</code> and <code>Admin</code> appear with <code>emp_name = NULL</code>). <strong>Production Tip:</strong> Teams standardize on <code>LEFT JOIN</code> (<code>FROM department d LEFT JOIN employee e</code>) so queries always read left-to-right from the anchor table.</p>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — RIGHT JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;</code></pre>
+      </div>
+      <div class="table-label out">Exact Output (5 Rows)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_name</th><th>dept_name</th></tr></thead>
+        <tbody>
+          <tr><td>Rahul</td><td>IT</td></tr>
+          <tr><td>Manoj</td><td>IT</td></tr>
+          <tr><td>James</td><td>HR</td></tr>
+          <tr><td class="null-cell">NULL</td><td class="hl-cell">Finance</td></tr>
+          <tr><td class="null-cell">NULL</td><td class="hl-cell">Admin</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 4. MULTI-TABLE 4-TABLE JOIN -->
+    <div class="subtype-card" id="j-4table">
+      <div class="subtype-header"><h4>4. Multi-Table 4-Table Join Chain (<code>employee</code> + <code>department</code> + <code>manager</code> + <code>projects</code>)</h4><span class="tag purple">Join Chaining</span></div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 860 155" width="860" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-Table Join Architecture Diagram">
+          <defs>
+            <marker id="m4-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+            <marker id="m4-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+          </defs>
+          <text x="430" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">4-Table Join Chain Anchored on <code>employee (e)</code></text>
+
+          <rect x="20" y="46" width="165" height="82" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="20" y="46" width="165" height="22" rx="6" fill="#1d4ed8"/>
+          <text x="102" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">department (d)</text>
+          <text x="30" y="86" font-size="10" font-weight="700" fill="#1e3a8a">PK: dept_id</text>
+          <text x="30" y="104" font-size="10" fill="#475569">dept_name, location</text>
+
+          <rect x="250" y="38" width="185" height="98" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.4"/>
+          <rect x="250" y="38" width="185" height="22" rx="6" fill="#0d9488"/>
+          <text x="342" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">employee (e) — ANCHOR</text>
+          <text x="262" y="78" font-size="10" font-weight="700" fill="#0f766e">PK: emp_id</text>
+          <text x="262" y="96" font-size="10" fill="#0f172a">FK: dept_id &rarr; d.dept_id</text>
+          <text x="262" y="114" font-size="10" fill="#0f172a">FK: manager_id &rarr; m.manager_id</text>
+
+          <rect x="498" y="36" width="160" height="48" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+          <text x="578" y="55" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">manager (m)</text>
+          <text x="578" y="72" text-anchor="middle" font-size="9.5" fill="#475569">PK: manager_id</text>
+
+          <rect x="498" y="96" width="160" height="48" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="578" y="115" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">projects (p)</text>
+          <text x="578" y="132" text-anchor="middle" font-size="9.5" fill="#475569">FK: team_member_id</text>
+
+          <line x1="250" y1="86" x2="189" y2="86" stroke="#1d4ed8" stroke-width="2" marker-end="url(#m4-b)"/>
+          <text x="219" y="79" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">LEFT</text>
+
+          <line x1="435" y1="74" x2="494" y2="60" stroke="#0d9488" stroke-width="2" marker-end="url(#m4-t)"/>
+          <text x="466" y="57" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">INNER</text>
+
+          <line x1="435" y1="106" x2="494" y2="120" stroke="#0d9488" stroke-width="2" marker-end="url(#m4-t)"/>
+          <text x="466" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">LEFT</text>
+
+          <rect x="686" y="54" width="154" height="66" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+          <text x="763" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">All 6 Employees</text>
+          <text x="763" y="94" text-anchor="middle" font-size="9.5" fill="#15803d">Preserved with NULLs</text>
+          <text x="763" y="109" text-anchor="middle" font-size="9.5" fill="#15803d">for missing dept/proj</text>
+        </svg>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — 4-Table Join Query</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name, m.manager_name, p.project_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">LEFT JOIN</span>  department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">INNER JOIN</span> manager m    <span class="kw">ON</span> e.manager_id = m.manager_id
+<span class="kw">LEFT JOIN</span>  projects p   <span class="kw">ON</span> p.team_member_id = e.emp_id;</code></pre>
+      </div>
+      <div class="table-label out">Exact Output (6 Rows)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_name</th><th>dept_name</th><th>manager_name</th><th>project_name</th></tr></thead>
+        <tbody>
+          <tr><td>Rahul</td><td>IT</td><td>Prem</td><td>Data Migration</td></tr>
+          <tr><td>Manoj</td><td>IT</td><td>Prem</td><td>Data Migration</td></tr>
+          <tr><td>James</td><td>HR</td><td>Shripadh</td><td class="null-cell">NULL</td></tr>
+          <tr><td>Michael</td><td class="null-cell">NULL</td><td>Shripadh</td><td class="null-cell">NULL</td></tr>
+          <tr><td>Ali</td><td class="null-cell">NULL</td><td>Nick</td><td class="null-cell">NULL</td></tr>
+          <tr><td>Robin</td><td class="null-cell">NULL</td><td>Nick</td><td class="null-cell">NULL</td></tr>
+        </tbody>
+      </table></div>
+      <div class="box danger">
+        <span class="box-title">Chaining Hazard: Never Follow a <code>LEFT JOIN</code> with an <code>INNER JOIN</code> on a Nullable Joined Column!</span>
+        In the query above, <code>INNER JOIN manager</code> is safe <em>only</em> because it joins on <code>e.manager_id</code> (from the anchor table <code>employee</code>). If you instead wrote <code>INNER JOIN office o ON d.location = o.city</code>, every unmatched employee with <code>d.location = NULL</code> would be silently wiped out!
+      </div>
+    </div>
+
+    <!-- 5. FULL OUTER JOIN IN MYSQL 8.4 -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>5. <code>FULL [OUTER] JOIN</code> Emulation in MySQL 8.4 LTS</h4><span class="tag rose">A &cup; B Emulated</span></div>
+      <div class="venn-split">
+        <div class="venn-panel">
+          <svg viewBox="0 0 240 132" width="240" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FULL OUTER JOIN Venn Diagram">
+            <circle cx="92" cy="64" r="44" fill="#7c3aed" fill-opacity="0.72" stroke="#4c1d95" stroke-width="2.4"/>
+            <circle cx="148" cy="64" r="44" fill="#7c3aed" fill-opacity="0.72" stroke="#4c1d95" stroke-width="2.4"/>
+            <text x="66" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">EMP</text>
+            <text x="174" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">DEPT</text>
+            <text x="120" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef08a">A &cup; B</text>
+            <text x="120" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">FULL OUTER (8 Rows)</text>
+          </svg>
+        </div>
+        <div>
+          <div class="box warn" style="margin:0;">
+            <span class="box-title">PostgreSQL Video &rarr; MySQL 8.4 Migration Alert</span>
+            PostgreSQL's <code>SELECT ... FROM employee e FULL JOIN department d ON ...</code> throws <strong>MySQL Error 1064</strong>. Emulate it cleanly using <code>LEFT JOIN</code> + <code>RIGHT JOIN</code>!
+          </div>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — FULL OUTER JOIN Emulation (Method 1: UNION vs. Method 2: Faster UNION ALL)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Method 1: LEFT JOIN UNION RIGHT JOIN (simple, but sorts/deduplicates all rows)</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;
+
+<span class="cmt">-- Method 2 (BEST PRACTICE): UNION ALL + Anti-Join Filter (Faster &amp; preserves legit duplicates!)</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">WHERE</span>  e.dept_id <span class="kw">IS NULL</span>;</code></pre>
+      </div>
+      <div class="table-label out">Exact Output (8 Rows = 3 Matched + 3 Orphan Employees + 2 Empty Departments)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>#</th><th>emp_name</th><th>dept_name</th><th>Origin Branch</th></tr></thead>
+        <tbody>
+          <tr><td>1–3</td><td>Rahul, Manoj, James</td><td>IT, IT, HR</td><td>Matched rows (from LEFT branch)</td></tr>
+          <tr><td>4–6</td><td>Michael, Ali, Robin</td><td class="null-cell">NULL</td><td>Unmatched Left rows (from LEFT branch)</td></tr>
+          <tr><td>7–8</td><td class="null-cell">NULL</td><td class="hl-cell">Finance, Admin</td><td>Unmatched Right rows (from RIGHT + <code>WHERE e.dept_id IS NULL</code>)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.3: SPECIALIZED JOINS (CROSS, NATURAL, SELF) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-special-joins">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 3.3</span>
+      <h2>Specialized Joins: <code>CROSS JOIN</code>, <code>NATURAL JOIN</code> &amp; <code>SELF JOIN</code></h2>
+    </div>
+
+    <!-- 1. CROSS JOIN -->
+    <div class="subtype-card" id="j-cross">
+      <div class="subtype-header"><h4>1. <code>CROSS JOIN</code> (Cartesian Product)</h4><span class="tag rose">M &times; N Pairs</span></div>
+      <div class="venn-split">
+        <div class="venn-panel">
+          <svg viewBox="0 0 240 138" width="240" height="138" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CROSS JOIN Bipartite Diagram">
+            <rect x="16" y="14" width="64" height="94" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+            <text x="48" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">SIZES (3)</text>
+            <text x="48" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">S</text>
+            <text x="48" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">M</text>
+            <text x="48" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">L</text>
+
+            <rect x="156" y="24" width="68" height="74" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+            <text x="190" y="42" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">COLORS (2)</text>
+            <text x="190" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Red</text>
+            <text x="190" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Blue</text>
+
+            <line x1="80" y1="49" x2="156" y2="60" stroke="#be123c" stroke-width="1.4"/>
+            <line x1="80" y1="49" x2="156" y2="84" stroke="#be123c" stroke-width="1.4"/>
+            <line x1="80" y1="72" x2="156" y2="60" stroke="#1d4ed8" stroke-width="1.4"/>
+            <line x1="80" y1="72" x2="156" y2="84" stroke="#1d4ed8" stroke-width="1.4"/>
+            <line x1="80" y1="95" x2="156" y2="60" stroke="#0d9488" stroke-width="1.4"/>
+            <line x1="80" y1="95" x2="156" y2="84" stroke="#0d9488" stroke-width="1.4"/>
+
+            <text x="120" y="128" text-anchor="middle" font-size="10.5" font-weight="800" fill="#be123c">3 &times; 2 = 6 SKU Pairs</text>
+          </svg>
+        </div>
+        <div>
+          <p>Pairs every row of Table A with every row of Table B with <strong>no <code>ON</code> clause</strong>. <strong>MySQL Quirk:</strong> Bare <code>SELECT * FROM a JOIN b;</code> without <code>ON</code> is accepted as a synonym for <code>CROSS JOIN</code> in MySQL—always write <code>CROSS JOIN</code> explicitly so code reviewers know it's intentional.</p>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Company Header Attachment &amp; SKU Matrix</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 1. Attach 1-row company header to all 6 employees (6 x 1 = 6 rows)</span>
+<span class="kw">SELECT</span> e.emp_name, e.salary, c.company_name, c.location
+<span class="kw">FROM</span>   employee e <span class="kw">CROSS JOIN</span> company c;
+
+<span class="cmt">-- 2. Generate 6 product SKU variants (3 sizes x 2 colors = 6 rows)</span>
+<span class="kw">SELECT</span> s.size_name, c.color_name
+<span class="kw">FROM</span>   sizes s <span class="kw">CROSS JOIN</span> colors c;</code></pre>
+      </div>
+      <div class="pros-cons">
+        <div class="pros-card">
+          <h5>3 Real-World Industry Use Cases</h5>
+          <ul>
+            <li><strong>E-Commerce SKU Matrices:</strong> Sizes &times; Colors &times; Fabrics.</li>
+            <li><strong>Zero-Sales Reporting Grids:</strong> <code>calendar_dates CROSS JOIN stores</code> + <code>LEFT JOIN daily_sales</code> so $0 days still appear.</li>
+            <li><strong>Shipping / Pricing Matrices:</strong> Origin Zones &times; Destination Zones.</li>
+          </ul>
+        </div>
+        <div class="cons-card">
+          <h5>Explosion Risk</h5>
+          <ul>
+            <li>Joining two 10,000-row tables produces <strong>100,000,000 rows</strong>—instantly exhausting memory/temp disk!</li>
+            <li>Always verify row counts before cross-joining.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. NATURAL JOIN -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>2. <code>NATURAL JOIN</code> (Implicit Column Matching &amp; Production Danger Zone)</h4><span class="tag amber">Avoid in Production</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — NATURAL JOIN vs. USING vs. Explicit ON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Implicitly joins on 'dept_id' (only shared column); outputs dept_id ONCE (3 rows)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee <span class="kw">NATURAL JOIN</span> department;
+
+<span class="cmt">-- Safer shorthand when column names match:</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> employee <span class="kw">JOIN</span> department <span class="kw">USING</span> (dept_id);
+
+<span class="cmt">-- Safest &amp; Production Standard:</span>
+<span class="kw">SELECT</span> e.*, d.dept_name, d.location <span class="kw">FROM</span> employee e <span class="kw">JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;</code></pre>
+      </div>
+      <div class="box danger">
+        <span class="box-title">3 Production Hazards — Why Senior Engineers Ban <code>NATURAL JOIN</code></span>
+        <ol style="margin:6px 0 0;">
+          <li><strong>Accidental Column Collisions:</strong> If both tables have a <code>name</code> or <code>created_at</code> column, <code>NATURAL JOIN</code> silently adds <code>AND a.created_at = b.created_at</code> and returns <strong>0 rows</strong>!</li>
+          <li><strong>Silent Schema Breakage:</strong> Adding an <code>updated_at</code> audit column to <code>department</code> months later silently breaks every existing <code>NATURAL JOIN</code> query with zero SQL error.</li>
+          <li><strong>Zero Shared Names = <code>CROSS JOIN</code> Explosion:</strong> Renaming <code>department.dept_id</code> to <code>id</code> leaves 0 shared column names—silently turning <code>NATURAL JOIN</code> into a full $M \times N$ Cartesian product!</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 3. SELF JOIN -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>3. <code>SELF JOIN</code> (Joining a Table to Itself)</h4><span class="tag teal">Hierarchies &amp; Peers</span></div>
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 120" width="820" height="120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SELF JOIN Pointer Diagram on family table">
+          <defs><marker id="sf-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker></defs>
+          <text x="410" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">SELF JOIN Pointer Resolution: <code>child.parent_id = parent.member_id</code></text>
+          <rect x="40" y="36" width="310" height="68" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+          <text x="195" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Alias 1: family AS child</text>
+          <text x="195" y="76" text-anchor="middle" font-size="10.5" fill="#0f172a">F1 (David, age 4) &rarr; parent_id = 'F5'</text>
+          <text x="195" y="94" text-anchor="middle" font-size="10.5" fill="#be123c">F4 (Johnson, age 36) &rarr; parent_id = NULL</text>
+
+          <line x1="350" y1="70" x2="466" y2="70" stroke="#0d9488" stroke-width="2.4" marker-end="url(#sf-a)"/>
+          <text x="408" y="61" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Match 'F5'</text>
+
+          <rect x="470" y="36" width="310" height="68" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+          <text x="625" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Alias 2: family AS parent</text>
+          <text x="625" y="76" text-anchor="middle" font-size="10.5" fill="#0f172a">member_id = 'F5' &rarr; Maryam (age 40)</text>
+          <text x="625" y="94" text-anchor="middle" font-size="10.5" fill="#475569">LEFT JOIN keeps Johnson with NULL parent</text>
+        </svg>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 — Family Parent Lookup &amp; Same-Department Peer Pairing</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- A. Family Parent Lookup (INNER = 7 rows; LEFT = 8 rows including Johnson with NULL)</span>
+<span class="kw">SELECT</span> child.name <span class="kw">AS</span> child_name, child.age <span class="kw">AS</span> child_age,
+       parent.name <span class="kw">AS</span> parent_name, parent.age <span class="kw">AS</span> parent_age
+<span class="kw">FROM</span>   family <span class="kw">AS</span> child
+<span class="kw">LEFT JOIN</span> family <span class="kw">AS</span> parent <span class="kw">ON</span> child.parent_id = parent.member_id;
+
+<span class="cmt">-- B. Unique Same-Department Peer Pairs (e1.emp_id &lt; e2.emp_id eliminates self &amp; mirror pairs!)</span>
+<span class="kw">SELECT</span> e1.emp_name <span class="kw">AS</span> peer_1, e2.emp_name <span class="kw">AS</span> peer_2, e1.dept_id
+<span class="kw">FROM</span>   employee e1
+<span class="kw">JOIN</span>   employee e2 <span class="kw">ON</span> e1.dept_id = e2.dept_id <span class="kw">AND</span> e1.emp_id &lt; e2.emp_id;</code></pre>
+      </div>
+      <div class="table-label out">Query B Output (Unique Same-Department Peer Pairs)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>peer_1</th><th>peer_2</th><th>dept_id</th></tr></thead>
+        <tbody>
+          <tr><td>Rahul</td><td>Manoj</td><td>D1</td></tr>
+          <tr><td>Michael</td><td>Ali</td><td>D10</td></tr>
+          <tr><td>Michael</td><td>Robin</td><td>D10</td></tr>
+          <tr><td>Ali</td><td>Robin</td><td>D10</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.4: LATERAL JOINS (MYSQL 8.0.14+ / 8.4 LTS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lateral">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 3.4</span>
+      <h2><code>LATERAL</code> Joins (<code>JOIN LATERAL</code> — MySQL 8.0.14+ / 8.4 LTS)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Correlated Derived Tables in <code>FROM</code></span>
+      Normally, a derived table inside <code>FROM (SELECT ...)</code> cannot reference columns from an earlier table in the same <code>FROM</code> clause (throws <strong>Error 1054: Unknown column</strong>). Adding <strong><code>LATERAL</code></strong> lifts that restriction—running the derived table once per outer row and allowing it to return <strong>multiple rows AND multiple columns</strong> (ideal for "Top-N per group" queries).
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 175" width="860" height="175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LATERAL Join Execution Flow Diagram">
+        <defs><marker id="lat-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/></marker></defs>
+        <text x="430" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">LEFT JOIN LATERAL Execution Flow: Outer <code>department d</code> &rarr; Correlated Top-2 Subquery</text>
+
+        <rect x="16" y="36" width="180" height="122" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="106" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Outer: department d</text>
+        <text x="106" y="78" text-anchor="middle" font-size="10.5" fill="#0f172a">D1 (IT)</text>
+        <text x="106" y="98" text-anchor="middle" font-size="10.5" fill="#0f172a">D2 (HR)</text>
+        <text x="106" y="118" text-anchor="middle" font-size="10.5" fill="#b45309">D3 (Finance — 0 staff)</text>
+        <text x="106" y="138" text-anchor="middle" font-size="10.5" fill="#b45309">D4 (Admin — 0 staff)</text>
+
+        <line x1="196" y1="96" x2="256" y2="96" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#lat-a)"/>
+        <text x="226" y="86" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d28d9">For each d</text>
+
+        <rect x="260" y="36" width="300" height="122" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="410" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">LATERAL Derived Table (top_emp)</text>
+        <text x="410" y="78" text-anchor="middle" font-size="10" fill="#0f172a">SELECT e.emp_name, e.salary FROM employee e</text>
+        <text x="410" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">WHERE e.dept_id = d.dept_id</text>
+        <text x="410" y="114" text-anchor="middle" font-size="10" fill="#0f172a">ORDER BY e.salary DESC LIMIT 2</text>
+        <text x="410" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">ON TRUE (Preserves D3 &amp; D4 with NULL!)</text>
+
+        <line x1="560" y1="96" x2="616" y2="96" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#lat-a)"/>
+
+        <rect x="620" y="36" width="224" height="122" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+        <text x="732" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Final Output (5 Rows)</text>
+        <text x="732" y="78" text-anchor="middle" font-size="10" fill="#0f172a">IT | Rahul (15k), Manoj (15k)</text>
+        <text x="732" y="98" text-anchor="middle" font-size="10" fill="#0f172a">HR | James (55k)</text>
+        <text x="732" y="118" text-anchor="middle" font-size="10" fill="#be123c">Finance | NULL | NULL</text>
+        <text x="732" y="138" text-anchor="middle" font-size="10" fill="#be123c">Admin | NULL | NULL</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 — Top 2 Highest-Paid Employees Per Department (Including Empty Depts)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">SELECT</span> d.dept_id, d.dept_name, top_emp.emp_name, top_emp.salary
+<span class="kw">FROM</span>   department d
+<span class="kw">LEFT JOIN LATERAL</span> (
+    <span class="kw">SELECT</span> e.emp_name, e.salary
+    <span class="kw">FROM</span>   employee e
+    <span class="kw">WHERE</span>  e.dept_id = d.dept_id
+    <span class="kw">ORDER BY</span> e.salary <span class="kw">DESC</span>, e.emp_id <span class="kw">ASC</span>
+    <span class="kw">LIMIT</span> <span class="num">2</span>
+) <span class="kw">AS</span> top_emp <span class="kw">ON TRUE</span>;</code></pre>
+    </div>
+
+    <div class="table-label">3-Way Comparison: <code>LATERAL</code> Join vs. Scalar Subquery vs. Window <code>ROW_NUMBER()</code></div>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>Feature</th><th><code>LEFT JOIN LATERAL</code></th><th>Scalar Subquery in <code>SELECT</code></th><th>Window <code>ROW_NUMBER()</code></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Rows Returned Per Group</strong></td><td class="ok-cell">Multiple (<code>LIMIT N</code>)</td><td class="null-cell">Strictly 1 row</td><td class="ok-cell">Multiple (<code>WHERE rn &lt;= N</code>)</td></tr>
+          <tr><td><strong>Columns Returned</strong></td><td class="ok-cell">Multiple columns</td><td class="null-cell">Strictly 1 column</td><td class="ok-cell">Multiple columns</td></tr>
+          <tr><td><strong>Best Performance Profile</strong></td><td>Fast when outer table is small &amp; inner has composite index <code>(dept_id, salary)</code></td><td>Simple 1-value lookups</td><td>Fast single-pass scan on huge outer tables</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.5: SET OPERATORS (UNION, UNION ALL, INTERSECT, EXCEPT) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-set-ops">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 3.5</span>
+      <h2>Set Operators: <code>UNION</code>, <code>UNION ALL</code>, <code>INTERSECT</code> &amp; <code>EXCEPT</code></h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Vertical Stacking, 3 Strict Rules &amp; Operator Precedence</span>
+      While Joins combine tables <strong>horizontally</strong>, Set Operators stack <code>SELECT</code> outputs <strong>vertically</strong>. Every branch must obey 3 strict rules: (1) exact same number of columns; (2) compatible data types; (3) the <strong>first <code>SELECT</code> owns the column headers</strong>, and a single <code>ORDER BY</code> goes at the very end.<br>
+      <strong>Operator Precedence (MySQL 8.4 LTS):</strong> <code>INTERSECT</code> binds tighter than <code>UNION</code> and <code>EXCEPT</code> (just like multiplication before addition). Always use parentheses when mixing them!
+    </div>
+
+    <!-- 4 INLINE SVG VENN DIAGRAMS -->
+    <div class="grid-2">
+      <div class="venn-panel">
+        <svg viewBox="0 0 240 122" width="225" height="114" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UNION Venn">
+          <circle cx="92" cy="58" r="41" fill="#2563eb" fill-opacity="0.72" stroke="#1e3a8a" stroke-width="2.4"/>
+          <circle cx="148" cy="58" r="41" fill="#2563eb" fill-opacity="0.72" stroke="#1e3a8a" stroke-width="2.4"/>
+          <text x="68" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">A</text>
+          <text x="172" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">B</text>
+          <text x="120" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef08a">1&times;</text>
+          <text x="120" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">UNION (Deduplicated)</text>
+        </svg>
+      </div>
+      <div class="venn-panel">
+        <svg viewBox="0 0 240 122" width="225" height="114" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UNION ALL Venn">
+          <circle cx="92" cy="58" r="41" fill="#0d9488" fill-opacity="0.68" stroke="#115e59" stroke-width="2.4"/>
+          <circle cx="148" cy="58" r="41" fill="#0d9488" fill-opacity="0.68" stroke="#115e59" stroke-width="2.4"/>
+          <text x="68" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">A</text>
+          <text x="172" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">B</text>
+          <text x="120" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef08a">2&times;!</text>
+          <text x="120" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">UNION ALL (Fastest O(N))</text>
+        </svg>
+      </div>
+      <div class="venn-panel">
+        <svg viewBox="0 0 240 122" width="225" height="114" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="INTERSECT Venn">
+          <defs><clipPath id="s3-i"><circle cx="92" cy="58" r="41"/></clipPath></defs>
+          <circle cx="92" cy="58" r="41" fill="#e2e8f0" stroke="#4c1d95" stroke-width="2.4"/>
+          <circle cx="148" cy="58" r="41" fill="#e2e8f0" stroke="#4c1d95" stroke-width="2.4"/>
+          <circle cx="148" cy="58" r="41" fill="#7c3aed" fill-opacity="0.85" clip-path="url(#s3-i)"/>
+          <circle cx="92" cy="58" r="41" fill="none" stroke="#4c1d95" stroke-width="2.4"/>
+          <circle cx="148" cy="58" r="41" fill="none" stroke="#4c1d95" stroke-width="2.4"/>
+          <text x="120" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">A &cap; B</text>
+          <text x="120" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">INTERSECT (MySQL 8.0.31+)</text>
+        </svg>
+      </div>
+      <div class="venn-panel">
+        <svg viewBox="0 0 240 122" width="225" height="114" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EXCEPT Venn">
+          <circle cx="92" cy="58" r="41" fill="#d97706" fill-opacity="0.85" stroke="#92400e" stroke-width="2.4"/>
+          <circle cx="148" cy="58" r="41" fill="#ffffff" stroke="#475569" stroke-width="2.4"/>
+          <circle cx="92" cy="58" r="41" fill="none" stroke="#92400e" stroke-width="2.4"/>
+          <text x="68" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">A &minus; B</text>
+          <text x="120" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">EXCEPT (Non-Commutative)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Native UNION, UNION ALL, INTERSECT, EXCEPT (+ ALL Variants &amp; Fallbacks)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. INTERSECT (MySQL 8.0.31+ / 8.4 LTS): dept_ids present in BOTH tables -> D1, D2</span>
+<span class="kw">SELECT</span> dept_id <span class="kw">FROM</span> employee
+<span class="kw">INTERSECT</span>
+<span class="kw">SELECT</span> dept_id <span class="kw">FROM</span> department;
+
+<span class="cmt">-- 2. EXCEPT (MySQL 8.0.31+ / 8.4 LTS): dept_ids in employee NOT in department -> D10</span>
+<span class="kw">SELECT</span> dept_id <span class="kw">FROM</span> employee
+<span class="kw">EXCEPT</span>
+<span class="kw">SELECT</span> dept_id <span class="kw">FROM</span> department;
+
+<span class="cmt">-- 3. Customer Churn (EXCEPT) &amp; Retention (INTERSECT) on orders_2025 / orders_2026</span>
+<span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2025 <span class="kw">EXCEPT</span>    <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2026; <span class="cmt">-- Churned: C1</span>
+<span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2025 <span class="kw">INTERSECT</span> <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2026; <span class="cmt">-- Retained: C2</span>
+
+<span class="cmt">-- 4. Pre-8.0.31 Fallback Equivalent for EXCEPT (Anti-Join)</span>
+<span class="kw">SELECT DISTINCT</span> e.dept_id <span class="kw">FROM</span> employee e
+<span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">WHERE</span> d.dept_id <span class="kw">IS NULL</span>;</code></pre>
+    </div>
+
+    <div class="box danger" id="set-why-all">
+      <span class="box-title">Why <code>UNION ALL</code> Matters Over <code>UNION</code> (3 Critical Reasons)</span>
+      <ol style="margin:6px 0 0;">
+        <li><strong>Performance ($O(N)$ vs. $O(N \log N)$):</strong> <code>UNION</code> must sort or hash every row across all columns to deduplicate. <code>UNION ALL</code> streams rows immediately with zero sort overhead.</li>
+        <li><strong>Financial Revenue Corruption Bug:</strong> On <code>store_a_sales (500, 500)</code> + <code>store_b_sales (500)</code>, <code>UNION</code> collapses all three identical rows into <strong>one 500 row</strong> (<code>SUM = 500</code> — losing ₹1,000!), whereas <code>UNION ALL</code> preserves all three rows (<code>SUM = 1500</code>)!</li>
+        <li><strong>Disjoint Datasets:</strong> When two branches are already mutually exclusive, deduplicating wastes CPU on impossible duplicates.</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="table-label out">Trace: <code>employee</code> vs. <code>department</code> (<code>dept_id</code>)</div>
+        <div class="table-scroll"><table class="out-tbl">
+          <thead><tr><th>Operator</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>UNION</code></td><td><code>D1, D2, D3, D4, D10</code> (5 unique)</td></tr>
+            <tr><td><code>INTERSECT</code></td><td class="ok-cell"><code>D1, D2</code></td></tr>
+            <tr><td><code>emp EXCEPT dept</code></td><td class="hl-cell"><code>D10</code> (orphan)</td></tr>
+            <tr><td><code>dept EXCEPT emp</code></td><td class="hl-cell"><code>D3, D4</code> (empty depts)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <div class="table-label out">Trace: <code>orders_2025</code> vs. <code>orders_2026</code></div>
+        <div class="table-scroll"><table class="out-tbl">
+          <thead><tr><th>Metric</th><th>Operator</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Churned</td><td><code>2025 EXCEPT 2026</code></td><td class="hl-cell"><code>C1</code></td></tr>
+            <tr><td>Retained</td><td><code>2025 INTERSECT 2026</code></td><td class="ok-cell"><code>C2</code></td></tr>
+            <tr><td>New in 2026</td><td><code>2026 EXCEPT 2025</code></td><td><code>C3</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.6: CHAPTER 03 PRACTICE Q&A (6 EXAM & INTERVIEW PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 3.6</span>
+      <h2>Chapter 03 Practice — 6 Exam &amp; Interview Q&amp;A (All Runnable on Section 3.0 Tables)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q3.1 -->
+      <div class="q-card" id="q3-1">
+        <div class="q-header"><span class="q-num">Q3.1</span><span class="q-title"><code>LEFT JOIN</code> Silently Turned Into <code>INNER JOIN</code> by <code>WHERE</code></span></div>
+        <p>You want all 6 employees, showing <code>dept_name</code> only if they work in <code>'IT'</code> (and <code>NULL</code> otherwise). Why does <code>WHERE d.dept_name = 'IT'</code> fail, and how do you fix it?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>WHERE</code> runs <em>after</em> <code>LEFT JOIN</code>. For non-IT and orphan employees, <code>d.dept_name</code> is either <code>'HR'</code> or <code>NULL</code>—both fail <code>d.dept_name = 'IT'</code> and get dropped, destroying the outer join.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Move Right-Table Filter Into ON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name
+<span class="kw">FROM</span>   employee e
+<span class="kw">LEFT JOIN</span> department d
+  <span class="kw">ON</span>  e.dept_id = d.dept_id
+  <span class="kw">AND</span> d.dept_name = <span class="str">'IT'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Returns all <strong>6 rows</strong>: Rahul &amp; Manoj show <code>'IT'</code>; James, Michael, Ali, and Robin show <code>NULL</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>WHERE d.dept_name = 'IT'</code> returns only 2 rows instead of 6.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Right-table filters on a <code>LEFT JOIN</code> belong in <strong><code>ON</code></strong>; left-table filters belong in <strong><code>WHERE</code></strong>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q3.2 -->
+      <div class="q-card" id="q3-2">
+        <div class="q-header"><span class="q-num">Q3.2</span><span class="q-title">Why <code>UNION ALL</code> + <code>WHERE e.dept_id IS NULL</code> Beats <code>UNION</code> for <code>FULL OUTER JOIN</code></span></div>
+        <p>Compare the two MySQL 8.4 <code>FULL OUTER JOIN</code> emulation methods in terms of performance and duplicate handling.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>LEFT JOIN UNION RIGHT JOIN</code> forces MySQL to sort/hash the entire combined output to remove duplicate matched rows—which is slower ($O(N \log N)$) AND accidentally collapses two legitimate employees who share the same <code>emp_name</code> and <code>dept_name</code>. Filtering the right branch with <code>WHERE e.dept_id IS NULL</code> makes both branches strictly disjoint so <code>UNION ALL</code> streams in $O(N)$ without losing legitimate duplicates.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Optimal FULL OUTER JOIN Emulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">WHERE</span>  e.dept_id <span class="kw">IS NULL</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Returns all <strong>8 rows</strong> (6 from <code>LEFT JOIN</code> + 2 unmatched empty departments <code>Finance</code> &amp; <code>Admin</code>).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>UNION ALL</code> without <code>WHERE e.dept_id IS NULL</code> duplicates every matched row (returns 11 rows instead of 8!).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always use <code>LEFT JOIN UNION ALL RIGHT JOIN WHERE left_key IS NULL</code> for production MySQL Full Outer Joins.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q3.3 -->
+      <div class="q-card" id="q3-3">
+        <div class="q-header"><span class="q-num">Q3.3</span><span class="q-title">Why <code>NATURAL JOIN</code> Breaks Silently in Production</span></div>
+        <p>Suppose a DBA adds a <code>location</code> column to <code>employee</code> (e.g., home city <code>'Kolkata'</code>). Trace what happens to <code>SELECT * FROM employee NATURAL JOIN department;</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>NATURAL JOIN</code> automatically joins on <strong>every</strong> column name shared by both tables. Adding <code>location</code> to <code>employee</code> silently changes the join condition from <code>e.dept_id = d.dept_id</code> to <code>e.dept_id = d.dept_id AND e.location = d.location</code>—dropping every employee whose home city differs from their department's office city, with zero error!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Refactor</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Schema-Safe Explicit INNER JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name, d.location
+<span class="kw">FROM</span>   employee e
+<span class="kw">INNER JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Impact Trace</span>
+              <p>Explicit <code>ON e.dept_id = d.dept_id</code> remains 100% immune when new columns like <code>location</code> or <code>updated_at</code> are added later.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>NATURAL JOIN</code> to save typing 15 characters—creating a ticking time bomb for future schema migrations.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Never use <code>NATURAL JOIN</code> in production; always write explicit <code>JOIN ... ON</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q3.4 -->
+      <div class="q-card" id="q3-4">
+        <div class="q-header"><span class="q-num">Q3.4</span><span class="q-title">Self-Join Peer Pairing: Why <code>&lt;</code> Beats <code>!=</code></span></div>
+        <p>Find all unique pairs of employees who share the same <code>dept_id</code>. Explain why <code>e1.emp_id &lt; e2.emp_id</code> is required instead of <code>e1.emp_id != e2.emp_id</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>e1.emp_id != e2.emp_id</code> removes self-pairs (<code>Rahul, Rahul</code>) but still emits <strong>mirror duplicates</strong>: both <code>(Rahul, Manoj)</code> and <code>(Manoj, Rahul)</code>! Using strict inequality <code>e1.emp_id &lt; e2.emp_id</code> eliminates both self-pairs and mirror duplicates in one condition.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Unique Same-Department Peer Pairs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> e1.emp_name <span class="kw">AS</span> emp_1, e2.emp_name <span class="kw">AS</span> emp_2, e1.dept_id
+<span class="kw">FROM</span>   employee e1
+<span class="kw">JOIN</span>   employee e2
+  <span class="kw">ON</span>   e1.dept_id = e2.dept_id
+  <span class="kw">AND</span>  e1.emp_id &lt; e2.emp_id;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Returns exactly <strong>4 unique pairs</strong>: <code>(Rahul, Manoj)</code> in D1, plus <code>(Michael, Ali)</code>, <code>(Michael, Robin)</code>, and <code>(Ali, Robin)</code> in D10.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>!=</code> doubles the result set to 8 rows with reversed duplicates.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>For unordered pair-generation self-joins, always use <code>a.id &lt; b.id</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q3.5 -->
+      <div class="q-card" id="q3-5">
+        <div class="q-header"><span class="q-num">Q3.5</span><span class="q-title">Top-2 Earners Per Department Using <code>LEFT JOIN LATERAL</code></span></div>
+        <p>Write a MySQL 8.4 query using <code>LATERAL</code> to fetch the top 2 highest-paid employees in each department (preserving empty departments), and explain why <code>ON TRUE</code> is required.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>In MySQL 8.4 syntax, every <code>LEFT JOIN</code> requires an <code>ON</code> clause. Because the correlation predicate (<code>e.dept_id = d.dept_id</code>) is already evaluated inside the <code>LATERAL</code> subquery's <code>WHERE</code> clause, we write <code>ON TRUE</code> so every returned row from <code>top_emp</code> attaches to <code>d</code>, while empty departments still survive with <code>NULL</code>s.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — LEFT JOIN LATERAL ... ON TRUE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> d.dept_name, top_emp.emp_name, top_emp.salary
+<span class="kw">FROM</span>   department d
+<span class="kw">LEFT JOIN LATERAL</span> (
+    <span class="kw">SELECT</span> e.emp_name, e.salary
+    <span class="kw">FROM</span>   employee e
+    <span class="kw">WHERE</span>  e.dept_id = d.dept_id
+    <span class="kw">ORDER BY</span> e.salary <span class="kw">DESC</span>, e.emp_id <span class="kw">ASC</span>
+    <span class="kw">LIMIT</span> <span class="num">2</span>
+) <span class="kw">AS</span> top_emp <span class="kw">ON TRUE</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Returns <strong>5 rows</strong>: IT (Rahul, Manoj), HR (James), Finance (<code>NULL</code>), Admin (<code>NULL</code>).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>ON TRUE</code> after <code>LEFT JOIN LATERAL (...) AS top_emp</code> throws <strong>MySQL Error 1064</strong>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Pair <code>LEFT JOIN LATERAL (...) AS alias</code> with <code>ON TRUE</code> in MySQL 8.4 for clean correlated Top-N per group.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q3.6 -->
+      <div class="q-card" id="q3-6">
+        <div class="q-header"><span class="q-num">Q3.6</span><span class="q-title">Revenue Corruption (<code>UNION</code> vs. <code>UNION ALL</code>) &amp; Churn/Retention (<code>EXCEPT</code>/<code>INTERSECT</code>)</span></div>
+        <p>(a) Compute total combined revenue across <code>store_a_sales</code> and <code>store_b_sales</code> without losing duplicate ₹500 rows. (b) Find churned customers (in 2025, not 2026) and retained customers (in both years) sorted alphabetically.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>(a) <code>UNION ALL</code> preserves all 3 ₹500 transactions (total = <code>1500</code>), whereas <code>UNION</code> deduplicates them to 1 row (<code>500</code>). (b) <code>EXCEPT</code> computes <code>2025 - 2026</code> (churned) and <code>INTERSECT</code> computes <code>2025 &cap; 2026</code> (retained), with <code>ORDER BY</code> placed once at the very end.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Safe Revenue Sum &amp; Churn/Retention Queries</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- (a) Total revenue across both stores (1500, NOT 500!)</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(amt) <span class="kw">AS</span> total_revenue
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> amt <span class="kw">FROM</span> store_a_sales
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> amt <span class="kw">FROM</span> store_b_sales
+) all_sales;
+
+<span class="cmt">-- (b) Churned vs. Retained customers</span>
+<span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2025 <span class="kw">EXCEPT</span>    <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2026 <span class="kw">ORDER BY</span> customer_id;
+<span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2025 <span class="kw">INTERSECT</span> <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2026 <span class="kw">ORDER BY</span> customer_id;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>(a) <code>total_revenue = 1500</code>. (b) Churned = <code>C1</code>; Retained = <code>C2</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Putting <code>ORDER BY</code> inside the first <code>SELECT</code> branch without parentheses, or swapping <code>orders_2026 EXCEPT orders_2025</code> (which returns new customers <code>C3</code> instead of churned <code>C1</code>).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always default to <code>UNION ALL</code> for financial/event data, and remember <code>EXCEPT</code> is non-commutative.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 06: Window Functions &amp; Frame Clauses — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 06 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Professor's Textbook</span>
+    <h2>MySQL 8.4 LTS Mastery</h2>
+    <p>Chapter 06: Window Functions &amp; Frames</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter functions, frames, Q&amp;A..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">6.0 Runnable Lab Setup Script</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; Dataset Preview Tables</a>
+
+  <div class="nav-group-label">Architecture &amp; Ranking</div>
+  <a href="#sec-arch">6.1 OVER(), PARTITION &amp; WINDOW w</a>
+  <a href="#arch-forms" class="sub">&#8627; 3 Forms of OVER() &amp; Error 3593</a>
+  <a href="#sec-ranking">6.2 ROW_NUMBER, RANK, DENSE_RANK</a>
+  <a href="#rank-trace" class="sub">&#8627; Olympic Math &amp; Tie Trace</a>
+
+  <div class="nav-group-label">Offsets, Values &amp; Frames</div>
+  <a href="#sec-offset">6.3 LAG() &amp; LEAD() (1–3 Args)</a>
+  <a href="#sec-frames">6.4 Value Functions &amp; Frames</a>
+  <a href="#frame-trap" class="sub">&#8627; LAST_VALUE Default Frame Trap</a>
+  <a href="#rows-vs-range" class="sub">&#8627; ROWS vs. RANGE Peer Proof</a>
+  <a href="#nth-value" class="sub">&#8627; NTH_VALUE() &amp; Named WINDOW</a>
+
+  <div class="nav-group-label">Distribution &amp; Practice</div>
+  <a href="#sec-dist">6.5 NTILE, CUME_DIST, PERCENT_RANK</a>
+  <a href="#sec-qa">6.6 Chapter 06 Practice Q&amp;A</a>
+  <a href="#q6-1" class="sub">&#8627; Q6.1 – Q6.6 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Chapter 06 of 12 &mdash; MySQL 8.4 LTS Visual Textbook</span>
+    <h1>Window Functions &amp; Frame Clauses</h1>
+    <p class="subtitle">
+      Master analytical SQL in <strong>MySQL 8.4 LTS</strong> without collapsing rows. Conquer <code>OVER()</code>, <code>PARTITION BY</code>, reusable named <code>WINDOW w</code> clauses, <code>ROW_NUMBER</code> vs. <code>RANK</code> vs. <code>DENSE_RANK</code>, <code>LAG</code>/<code>LEAD</code> offsets, the infamous <code>LAST_VALUE</code> default frame trap, <code>ROWS</code> vs. <code>RANGE</code> peer-group math, <code>NTH_VALUE</code>, and distribution functions (<code>NTILE</code>, <code>CUME_DIST</code>, <code>PERCENT_RANK</code>).
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">MySQL 8.4 LTS Native</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">ROWS vs. RANGE Deep-Dive</span>
+      <span class="hero-pill">All 11 Window Functions</span>
+      <span class="hero-pill">6 Solved 5-Part Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.0: COMPLETE RUNNABLE MYSQL 8.4 LTS LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 6.0</span>
+      <h2>Complete Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch06</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run Every Example &amp; All 6 Practice Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It creates <code>employee</code> (12 rows with deliberate ties in IT, Finance &amp; HR), <code>product</code> (14 rows with ties at 1200 &amp; 2000 + 7 phones for <code>NTILE(3)</code> remainder proof), and <code>daily_sales</code> (7 consecutive days).
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 06 Lab Setup (3 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 06 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch06;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch06;
+<span class="kw">USE</span> mysql_mastery_ch06;
+
+<span class="cmt">-- 1. EMPLOYEE (12 rows: Explicit ties in IT=4000, Finance=5000, HR=4000)</span>
+<span class="kw">CREATE TABLE</span> employee (
+    emp_id    <span class="kw">INT PRIMARY KEY</span>,
+    emp_name  <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    dept_name <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    salary    <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'Arvind'</span>,   <span class="str">'HR'</span>,      <span class="num">4000</span>),
+(<span class="num">102</span>, <span class="str">'Rajkumar'</span>, <span class="str">'Finance'</span>, <span class="num">3000</span>),
+(<span class="num">103</span>, <span class="str">'Mohan'</span>,    <span class="str">'IT'</span>,      <span class="num">4000</span>),
+(<span class="num">104</span>, <span class="str">'Dorvin'</span>,   <span class="str">'HR'</span>,      <span class="num">6500</span>),
+(<span class="num">105</span>, <span class="str">'Rohit'</span>,    <span class="str">'IT'</span>,      <span class="num">3000</span>),
+(<span class="num">106</span>, <span class="str">'Rajesh'</span>,   <span class="str">'Finance'</span>, <span class="num">5000</span>),
+(<span class="num">107</span>, <span class="str">'Preet'</span>,    <span class="str">'HR'</span>,      <span class="num">4000</span>),
+(<span class="num">108</span>, <span class="str">'Maryam'</span>,   <span class="str">'IT'</span>,      <span class="num">4000</span>),
+(<span class="num">109</span>, <span class="str">'Sanjay'</span>,   <span class="str">'Finance'</span>, <span class="num">6500</span>),
+(<span class="num">110</span>, <span class="str">'Vasudha'</span>,  <span class="str">'IT'</span>,      <span class="num">7000</span>),
+(<span class="num">111</span>, <span class="str">'Robin'</span>,    <span class="str">'IT'</span>,      <span class="num">6000</span>),
+(<span class="num">112</span>, <span class="str">'Cory'</span>,     <span class="str">'Finance'</span>, <span class="num">5000</span>);
+
+<span class="cmt">-- 2. PRODUCT (14 rows: 7 Phones with tie at 1200, 4 Laptops with tie at 2000, 3 Earphones)</span>
+<span class="kw">CREATE TABLE</span> product (
+    product_category <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    brand            <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    product_name     <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">PRIMARY KEY</span>,
+    price            <span class="kw">INT NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> product <span class="kw">VALUES</span>
+(<span class="str">'Phone'</span>,    <span class="str">'Samsung'</span>, <span class="str">'Samsung Galaxy Z Fold 3'</span>,  <span class="num">1800</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Apple'</span>,   <span class="str">'Apple iPhone 13 Pro Max'</span>,  <span class="num">1300</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Apple'</span>,   <span class="str">'Apple iPhone 12 Pro Max'</span>,  <span class="num">1200</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Samsung'</span>, <span class="str">'Samsung Galaxy S21 Ultra'</span>, <span class="num">1200</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Sony'</span>,    <span class="str">'Sony Xperia 1 III'</span>,        <span class="num">1100</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'OnePlus'</span>, <span class="str">'OnePlus 9 Pro'</span>,            <span class="num">1000</span>),
+(<span class="str">'Phone'</span>,    <span class="str">'Google'</span>,  <span class="str">'Google Pixel 6'</span>,            <span class="num">800</span>),
+(<span class="str">'Laptop'</span>,   <span class="str">'Dell'</span>,    <span class="str">'Dell XPS 17'</span>,              <span class="num">2500</span>),
+(<span class="str">'Laptop'</span>,   <span class="str">'Apple'</span>,   <span class="str">'Apple MacBook Pro 13'</span>,     <span class="num">2000</span>),
+(<span class="str">'Laptop'</span>,   <span class="str">'Dell'</span>,    <span class="str">'Dell XPS 13'</span>,              <span class="num">2000</span>),
+(<span class="str">'Laptop'</span>,   <span class="str">'Apple'</span>,   <span class="str">'Apple MacBook Air'</span>,        <span class="num">1200</span>),
+(<span class="str">'Earphone'</span>, <span class="str">'Apple'</span>,   <span class="str">'Apple AirPods Pro'</span>,         <span class="num">280</span>),
+(<span class="str">'Earphone'</span>, <span class="str">'Sony'</span>,    <span class="str">'Sony WF-1000XM4'</span>,           <span class="num">250</span>),
+(<span class="str">'Earphone'</span>, <span class="str">'Samsung'</span>, <span class="str">'Samsung Galaxy Buds Pro'</span>,   <span class="num">220</span>);
+
+<span class="cmt">-- 3. DAILY_SALES (7 consecutive days for running totals, 3-day moving avg &amp; DoD growth)</span>
+<span class="kw">CREATE TABLE</span> daily_sales (
+    sale_date <span class="kw">DATE PRIMARY KEY</span>,
+    revenue   <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> daily_sales <span class="kw">VALUES</span>
+(<span class="str">'2026-03-01'</span>, <span class="num">1000.00</span>), (<span class="str">'2026-03-02'</span>, <span class="num">1200.00</span>), (<span class="str">'2026-03-03'</span>,  <span class="num">900.00</span>),
+(<span class="str">'2026-03-04'</span>, <span class="num">1500.00</span>), (<span class="str">'2026-03-05'</span>, <span class="num">1800.00</span>), (<span class="str">'2026-03-06'</span>, <span class="num">1800.00</span>),
+(<span class="str">'2026-03-07'</span>, <span class="num">2100.00</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-lab-preview">Visual Preview of Lab Datasets</h3>
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">1. employee (12 Rows — Ties in IT, Finance, HR)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_name</th><th>salary</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Arvind</td><td>HR</td><td class="hl-cell">4000</td></tr>
+              <tr><td>102</td><td>Rajkumar</td><td>Finance</td><td>3000</td></tr>
+              <tr><td>103</td><td>Mohan</td><td>IT</td><td class="hl-cell">4000</td></tr>
+              <tr><td>104</td><td>Dorvin</td><td>HR</td><td>6500</td></tr>
+              <tr><td>105</td><td>Rohit</td><td>IT</td><td>3000</td></tr>
+              <tr><td>106</td><td>Rajesh</td><td>Finance</td><td class="hl-cell">5000</td></tr>
+              <tr><td>107</td><td>Preet</td><td>HR</td><td class="hl-cell">4000</td></tr>
+              <tr><td>108</td><td>Maryam</td><td>IT</td><td class="hl-cell">4000</td></tr>
+              <tr><td>109</td><td>Sanjay</td><td>Finance</td><td>6500</td></tr>
+              <tr><td>110</td><td>Vasudha</td><td>IT</td><td>7000</td></tr>
+              <tr><td>111</td><td>Robin</td><td>IT</td><td>6000</td></tr>
+              <tr><td>112</td><td>Cory</td><td>Finance</td><td class="hl-cell">5000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. product (Phone &amp; Laptop Subsets — Ties at 1200 &amp; 2000)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>category</th><th>product_name</th><th>price</th></tr></thead>
+            <tbody>
+              <tr><td>Phone</td><td>Samsung Galaxy Z Fold 3</td><td>1800</td></tr>
+              <tr><td>Phone</td><td>Apple iPhone 13 Pro Max</td><td>1300</td></tr>
+              <tr><td>Phone</td><td>Apple iPhone 12 Pro Max</td><td class="hl-cell">1200</td></tr>
+              <tr><td>Phone</td><td>Samsung Galaxy S21 Ultra</td><td class="hl-cell">1200</td></tr>
+              <tr><td>Phone</td><td>Sony Xperia 1 III</td><td>1100</td></tr>
+              <tr><td>Phone</td><td>OnePlus 9 Pro</td><td>1000</td></tr>
+              <tr><td>Phone</td><td>Google Pixel 6</td><td>800</td></tr>
+              <tr><td>Laptop</td><td>Dell XPS 17</td><td>2500</td></tr>
+              <tr><td>Laptop</td><td>Apple MacBook Pro 13</td><td class="hl-cell">2000</td></tr>
+              <tr><td>Laptop</td><td>Dell XPS 13</td><td class="hl-cell">2000</td></tr>
+              <tr><td>Laptop</td><td>Apple MacBook Air</td><td>1200</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">PostgreSQL Video &rarr; MySQL 8.4 LTS Migration Alert</span>
+      <ul style="margin:6px 0 0;">
+        <li><strong>Type Casting:</strong> PostgreSQL's <code>::numeric</code> / <code>::float</code> throws a syntax error in MySQL 8.4. Always use <code>CAST(... AS DECIMAL(10,4))</code>.</li>
+        <li><strong>String Concatenation:</strong> In default MySQL 8.4, <code>||</code> is logical <code>OR</code> (not string concat!). Replace <code>cume_dist_pct || '%'</code> with <code>CONCAT(cume_dist_pct, '%')</code>.</li>
+        <li><strong>Filtering Window Functions:</strong> Putting a window function in <code>WHERE</code> throws <strong>MySQL Error 3593</strong>—always wrap in a CTE or derived table first.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.1: WINDOW FUNCTION ARCHITECTURE -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-arch">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 6.1</span>
+      <h2>Window Function Architecture (<code>OVER()</code>, <code>PARTITION BY</code>, <code>ORDER BY</code> &amp; Named <code>WINDOW w</code>)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Calculating Across Related Rows Without Collapsing Them</span>
+      A <strong>Window Function</strong> computes a value across a set of rows related to the current row (the <em>window</em>) <strong>without collapsing rows</strong> like <code>GROUP BY</code> does. In the 10-step SQL execution pipeline, Window Functions execute at <strong>Step 5</strong> (after <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, and before <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>).
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #1: GROUP BY VS OVER(PARTITION BY) -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 230" width="880" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GROUP BY vs Window Function OVER(PARTITION BY) Comparison">
+        <defs>
+          <marker id="w1-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+          <marker id="w1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/></marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a"><code>GROUP BY</code> (Collapses Rows) vs. <code>OVER(PARTITION BY)</code> (Preserves Every Row)</text>
+
+        <!-- LEFT: GROUP BY -->
+        <rect x="14" y="34" width="410" height="182" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="219" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be123c">GROUP BY dept_name (Collapses 9 Rows &rarr; 2 Rows)</text>
+
+        <rect x="30" y="68" width="150" height="132" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+        <text x="105" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Input (IT: 5, Fin: 4)</text>
+        <text x="105" y="104" text-anchor="middle" font-size="9.5" fill="#1d4ed8">IT: Vasudha 7000</text>
+        <text x="105" y="120" text-anchor="middle" font-size="9.5" fill="#1d4ed8">IT: Robin 6000 ... (5)</text>
+        <line x1="40" y1="132" x2="170" y2="132" stroke="#e2e8f0"/>
+        <text x="105" y="150" text-anchor="middle" font-size="9.5" fill="#0f766e">Fin: Sanjay 6500</text>
+        <text x="105" y="166" text-anchor="middle" font-size="9.5" fill="#0f766e">Fin: Rajesh 5000 ... (4)</text>
+
+        <line x1="180" y1="134" x2="220" y2="134" stroke="#be123c" stroke-width="2" marker-end="url(#w1-r)"/>
+
+        <rect x="224" y="92" width="184" height="84" rx="7" fill="#ffffff" stroke="#be123c" stroke-width="1.6"/>
+        <text x="316" y="112" text-anchor="middle" font-size="10" font-weight="800" fill="#9f1239">2 Summary Rows Only</text>
+        <text x="316" y="134" text-anchor="middle" font-size="10" fill="#0f172a">IT &rarr; MAX = 7000</text>
+        <text x="316" y="152" text-anchor="middle" font-size="10" fill="#0f172a">Finance &rarr; MAX = 6500</text>
+        <text x="316" y="169" text-anchor="middle" font-size="8.8" fill="#be123c" font-style="italic">(Individual names LOST!)</text>
+
+        <!-- RIGHT: WINDOW OVER() -->
+        <rect x="456" y="34" width="410" height="182" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="661" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">MAX(salary) OVER(PARTITION BY dept_name)</text>
+
+        <rect x="472" y="68" width="136" height="132" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+        <text x="540" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">2 Partitions</text>
+        <rect x="480" y="94" width="120" height="44" rx="5" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="540" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">IT (5 rows)</text>
+        <text x="540" y="128" text-anchor="middle" font-size="9" fill="#1d4ed8">MAX = 7000</text>
+        <rect x="480" y="146" width="120" height="44" rx="5" fill="#ccfbf1" stroke="#0d9488"/>
+        <text x="540" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Finance (4 rows)</text>
+        <text x="540" y="180" text-anchor="middle" font-size="9" fill="#0f766e">MAX = 6500</text>
+
+        <line x1="608" y1="134" x2="640" y2="134" stroke="#0d9488" stroke-width="2" marker-end="url(#w1-g)"/>
+
+        <rect x="644" y="68" width="208" height="132" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="748" y="85" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">All 9 Rows Preserved!</text>
+        <text x="748" y="105" text-anchor="middle" font-size="9.2" fill="#0f172a">Vasudha | IT | 7000 | <tspan font-weight="700" fill="#1d4ed8">7000</tspan></text>
+        <text x="748" y="121" text-anchor="middle" font-size="9.2" fill="#0f172a">Robin   | IT | 6000 | <tspan font-weight="700" fill="#1d4ed8">7000</tspan></text>
+        <text x="748" y="137" text-anchor="middle" font-size="9.2" fill="#64748b">... (all 5 IT rows kept)</text>
+        <text x="748" y="157" text-anchor="middle" font-size="9.2" fill="#0f172a">Sanjay  | Fin | 6500 | <tspan font-weight="700" fill="#0f766e">6500</tspan></text>
+        <text x="748" y="173" text-anchor="middle" font-size="9.2" fill="#0f172a">Rajesh  | Fin | 5000 | <tspan font-weight="700" fill="#0f766e">6500</tspan></text>
+        <text x="748" y="189" text-anchor="middle" font-size="9.2" fill="#64748b">... (all 4 Fin rows kept)</text>
+      </svg>
+      <div class="diagram-caption">Diagram 6.1: Window functions stamp group-level metrics onto every detail row instead of collapsing them.</div>
+    </div>
+
+    <div class="subtype-card" id="arch-forms">
+      <div class="subtype-header"><h4>The 3 Forms of <code>OVER(...)</code> &amp; Reusable Named <code>WINDOW w</code></h4><span class="tag">Core Syntax</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Empty OVER(), PARTITION BY, Running ORDER BY &amp; Named WINDOW w</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 1. Empty OVER(): Entire table is 1 window | 2. PARTITION BY: Bucket total | 3. ORDER BY: Running total!</span>
+<span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary,
+       <span class="fn">MAX</span>(salary) <span class="kw">OVER</span> ()                                        <span class="kw">AS</span> company_max,
+       <span class="fn">SUM</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name)                  <span class="kw">AS</span> dept_total_sal,
+       <span class="fn">SUM</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id)  <span class="kw">AS</span> dept_running_sal
+<span class="kw">FROM</span>   employee;
+
+<span class="cmt">-- Named WINDOW w Clause (Placed AFTER HAVING, BEFORE ORDER BY — Zero Duplication!)</span>
+<span class="kw">SELECT</span> product_category, product_name, price,
+       <span class="fn">FIRST_VALUE</span>(product_name)  <span class="kw">OVER</span> w <span class="kw">AS</span> most_expensive,
+       <span class="fn">LAST_VALUE</span>(product_name)   <span class="kw">OVER</span> w <span class="kw">AS</span> least_expensive,
+       <span class="fn">NTH_VALUE</span>(product_name, <span class="num">2</span>) <span class="kw">OVER</span> w <span class="kw">AS</span> second_most_exp
+<span class="kw">FROM</span>   product
+<span class="kw">WINDOW</span> w <span class="kw">AS</span> (
+    <span class="kw">PARTITION BY</span> product_category
+    <span class="kw">ORDER BY</span> price <span class="kw">DESC</span>
+    <span class="kw">RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>
+);</code></pre>
+      </div>
+      <div class="box danger">
+        <span class="box-title">MySQL Error 3593: Why You Cannot Filter Window Functions Directly in <code>WHERE</code></span>
+        Writing <code>SELECT * FROM employee WHERE RANK() OVER(ORDER BY salary DESC) &lt;= 2;</code> crashes with <strong>Error 3593 (<code>You cannot use the window function 'rank' in this context</code>)</strong> because <code>WHERE</code> (Step 2) executes before Window Functions (Step 5). Always wrap the window query in a CTE (<code>WITH</code>) or derived table and filter in the outer <code>WHERE</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.2: RANKING FUNCTIONS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-ranking">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 6.2</span>
+      <h2>Ranking Functions &mdash; <code>ROW_NUMBER()</code> vs. <code>RANK()</code> vs. <code>DENSE_RANK()</code></h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory &amp; Exact Mathematical Formulas</span>
+      <ul>
+        <li><strong><code>ROW_NUMBER()</code>:</strong> Assigns unique sequential integers <code>1, 2, 3, 4, 5</code> per partition. Never ties; always add a unique tie-breaker (like <code>emp_id ASC</code>) for deterministic ordering.</li>
+        <li><strong><code>RANK()</code> (Olympic Podium Math):</strong> $\text{RANK} = 1 + (\text{number of rows in partition strictly ahead of current row's ORDER BY value})$. Tied rows share the same rank and <strong>skip</strong> subsequent numbers (<code>1, 2, 3, 3, 5</code>).</li>
+        <li><strong><code>DENSE_RANK()</code> (Contiguous Tier Math):</strong> Tied rows share the same rank and <strong>never skip</strong> numbers (<code>1, 2, 3, 3, 4</code>).</li>
+      </ul>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Side-by-Side Ranking on IT + First 2 Joiners &amp; Top 3 Earners</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Side-by-side comparison on IT department (ties at salary = 4000)</span>
+<span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary,
+       <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>, emp_id <span class="kw">ASC</span>) <span class="kw">AS</span> rn,
+       <span class="fn">RANK</span>()       <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>)             <span class="kw">AS</span> rnk,
+       <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>)             <span class="kw">AS</span> drnk
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  dept_name = <span class="str">'IT'</span>;
+
+<span class="cmt">-- 2. Course Query A: First 2 employees to join each department (ROW_NUMBER)</span>
+<span class="kw">WITH</span> join_order <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> e.*, <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span>   employee e
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> join_order <span class="kw">WHERE</span> rn &lt;= <span class="num">2</span>;
+
+<span class="cmt">-- 3. Course Query B: Top 3 salary tiers in each department (DENSE_RANK vs RANK)</span>
+<span class="kw">WITH</span> sal_ranks <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> e.*, <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> drnk
+    <span class="kw">FROM</span>   employee e
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> sal_ranks <span class="kw">WHERE</span> drnk &lt;= <span class="num">3</span>;</code></pre>
+    </div>
+
+    <div class="table-label out" id="rank-trace">Exact Output Trace on <code>IT</code> Partition (Ties at 4000 &amp; Divergence on Rohit)</div>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>emp_name</th><th>salary</th><th><code>ROW_NUMBER()</code></th><th><code>RANK()</code></th><th><code>DENSE_RANK()</code></th></tr></thead>
+        <tbody>
+          <tr><td>110</td><td>Vasudha</td><td>7000</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>111</td><td>Robin</td><td>6000</td><td>2</td><td>2</td><td>2</td></tr>
+          <tr><td class="hl-cell">103</td><td class="hl-cell">Mohan</td><td class="hl-cell">4000</td><td>3</td><td class="hl-cell">3 (Tie)</td><td class="hl-cell">3 (Tie)</td></tr>
+          <tr><td class="hl-cell">108</td><td class="hl-cell">Maryam</td><td class="hl-cell">4000</td><td>4</td><td class="hl-cell">3 (Tie)</td><td class="hl-cell">3 (Tie)</td></tr>
+          <tr><td>105</td><td>Rohit</td><td>3000</td><td>5</td><td class="null-cell">5 (4 Skipped!)</td><td class="ok-cell">4 (No Skip!)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Function</th><th>Ties Behavior</th><th>Gaps?</th><th>Best Real-World Use Case</th></tr></thead>
+      <tbody>
+        <tr><td><code>ROW_NUMBER()</code></td><td>Breaks ties arbitrarily (use PK tie-breaker)</td><td>No</td><td>Deduplicating rows, strict Top-N pagination</td></tr>
+        <tr><td><code>RANK()</code></td><td>Same rank for ties</td><td>Yes (skips)</td><td>Olympic sports leaderboards, exam rank lists</td></tr>
+        <tr><td><code>DENSE_RANK()</code></td><td>Same rank for ties</td><td>No</td><td>"Top 3 distinct salary tiers" / Nth highest salary</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.3: OFFSET FUNCTIONS (LAG & LEAD) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-offset">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 6.3</span>
+      <h2>Offset Functions &mdash; <code>LAG()</code> &amp; <code>LEAD()</code> (1, 2, and 3 Arguments + <code>CASE WHEN</code>)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Peeking Backward &amp; Forward Without Self-Joins</span>
+      <code>LAG(expr [, offset [, default]])</code> reads a value from a <strong>preceding</strong> row in the same partition; <code>LEAD(expr [, offset [, default]])</code> reads from a <strong>following</strong> row.
+    </div>
+
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Signature</th><th>Offset</th><th>Out-of-Bounds Value</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>1-Argument: <code>LAG(salary)</code></td><td><code>1</code> (default)</td><td><code>NULL</code> (default)</td><td>Immediate previous row's salary</td></tr>
+        <tr><td>2-Argument: <code>LAG(salary, 2)</code></td><td><code>2</code></td><td><code>NULL</code> (default)</td><td>Salary 2 rows back</td></tr>
+        <tr><td>3-Argument: <code>LAG(salary, 2, 0)</code></td><td><code>2</code></td><td><code>0</code> (custom fallback)</td><td>Salary 2 rows back, or <code>0</code> if none</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — LAG/LEAD With CASE WHEN + Day-over-Day Growth % on daily_sales</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. Course Query: Compare each IT employee's salary with previous employee</span>
+<span class="kw">SELECT</span> emp_id, emp_name, salary,
+       <span class="fn">LAG</span>(salary)        <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">AS</span> prev_emp_salary,
+       <span class="fn">LAG</span>(salary, <span class="num">2</span>, <span class="num">0</span>)  <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">AS</span> prev_2_sal,
+       <span class="fn">LEAD</span>(salary)       <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">AS</span> next_emp_salary,
+       <span class="kw">CASE</span>
+           <span class="kw">WHEN</span> salary &gt; <span class="fn">LAG</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">THEN</span> <span class="str">'Higher than previous employee'</span>
+           <span class="kw">WHEN</span> salary &lt; <span class="fn">LAG</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">THEN</span> <span class="str">'Lower than previous employee'</span>
+           <span class="kw">WHEN</span> salary = <span class="fn">LAG</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">THEN</span> <span class="str">'Same as previous employee'</span>
+           <span class="kw">ELSE</span> <span class="str">'No previous employee'</span>
+       <span class="kw">END AS</span> sal_comparison
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  dept_name = <span class="str">'IT'</span>;
+
+<span class="cmt">-- 2. Bonus Real-World: Day-over-Day (DoD) Revenue Growth % on daily_sales</span>
+<span class="kw">SELECT</span> sale_date, revenue,
+       <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date) <span class="kw">AS</span> prev_day_rev,
+       <span class="fn">ROUND</span>((revenue - <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date))
+             / <span class="fn">NULLIF</span>(<span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date), <span class="num">0</span>) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> dod_growth_pct
+<span class="kw">FROM</span>   daily_sales;</code></pre>
+    </div>
+
+    <div class="table-label out">Exact Output Trace on <code>IT</code> Partition (Ordered by <code>emp_id</code>)</div>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>emp_name</th><th>salary</th><th><code>prev_emp_salary</code></th><th><code>prev_2_sal</code></th><th><code>next_emp_salary</code></th><th><code>sal_comparison</code></th></tr></thead>
+        <tbody>
+          <tr><td>103</td><td>Mohan</td><td>4000</td><td class="null-cell">NULL</td><td class="hl-cell">0</td><td>3000</td><td>No previous employee</td></tr>
+          <tr><td>105</td><td>Rohit</td><td>3000</td><td>4000</td><td class="hl-cell">0</td><td>4000</td><td>Lower than previous employee</td></tr>
+          <tr><td>108</td><td>Maryam</td><td>4000</td><td>3000</td><td>4000</td><td>7000</td><td class="ok-cell">Higher than previous employee</td></tr>
+          <tr><td>110</td><td>Vasudha</td><td>7000</td><td>4000</td><td>3000</td><td>6000</td><td class="ok-cell">Higher than previous employee</td></tr>
+          <tr><td>111</td><td>Robin</td><td>6000</td><td>7000</td><td>4000</td><td class="null-cell">NULL</td><td>Lower than previous employee</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.4: VALUE FUNCTIONS & FRAME CLAUSES -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-frames">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 6.4</span>
+      <h2>Value Functions &amp; Frame Clauses (<code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTH_VALUE</code> &amp; <code>ROWS</code> vs. <code>RANGE</code>)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Anatomy of a Window Frame Clause</span>
+      Syntax: <code>{ROWS | RANGE} BETWEEN &lt;frame_start&gt; AND &lt;frame_end&gt;</code><br>
+      The 5 frame bounds: <code>UNBOUNDED PRECEDING</code> (row 1 of partition), <code>N PRECEDING</code>, <code>CURRENT ROW</code>, <code>N FOLLOWING</code>, and <code>UNBOUNDED FOLLOWING</code> (last row of partition).
+    </div>
+
+    <div class="box danger" id="frame-trap">
+      <span class="box-title">#1 SQL Interview Trap: Why <code>LAST_VALUE()</code> Breaks by Default!</span>
+      Whenever you include <code>ORDER BY</code> inside <code>OVER(...)</code> without specifying a frame, MySQL silently attaches the default frame:
+      <strong><code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code></strong>.<br>
+      As a result, <code>FIRST_VALUE()</code> works (start is Row 1), but <code>LAST_VALUE()</code> only sees up to the <em>current row</em>—returning the current row's own product instead of the cheapest product in the category! <strong>Fix:</strong> Explicitly extend the frame end to <code>UNBOUNDED FOLLOWING</code>.
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #2: 4-TRACK FRAME SLIDING DIAGRAM -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 265" width="880" height="265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-Track Window Frame Sliding Diagram on 7 Phone Rows">
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Window Frame Sliding on 7 <code>Phone</code> Rows (Current Row = Row 3: <code>iPhone 12 Pro Max, 1200</code>)</text>
+
+        <!-- Row Boxes Header -->
+        <g font-size="9.5" text-anchor="middle">
+          <rect x="215" y="30" width="86" height="36" rx="6" fill="#eff6ff" stroke="#1d4ed8"/><text x="258" y="45" font-weight="700" fill="#1e3a8a">R1: Fold 3</text><text x="258" y="59" fill="#0f172a">$1800</text>
+          <rect x="307" y="30" width="86" height="36" rx="6" fill="#eff6ff" stroke="#1d4ed8"/><text x="350" y="45" font-weight="700" fill="#1e3a8a">R2: 13 Pro</text><text x="350" y="59" fill="#0f172a">$1300</text>
+          <rect x="399" y="30" width="86" height="36" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2.2"/><text x="442" y="45" font-weight="800" fill="#92400e">R3: 12 Pro*</text><text x="442" y="59" font-weight="700" fill="#0f172a">$1200 (Tie)</text>
+          <rect x="491" y="30" width="86" height="36" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="534" y="45" font-weight="700" fill="#92400e">R4: S21 U</text><text x="534" y="59" font-weight="700" fill="#0f172a">$1200 (Tie)</text>
+          <rect x="583" y="30" width="86" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="626" y="45" font-weight="700" fill="#334155">R5: Xperia</text><text x="626" y="59" fill="#475569">$1100</text>
+          <rect x="675" y="30" width="86" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="718" y="45" font-weight="700" fill="#334155">R6: OnePlus</text><text x="718" y="59" fill="#475569">$1000</text>
+          <rect x="767" y="30" width="86" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="810" y="45" font-weight="700" fill="#334155">R7: Pixel 6</text><text x="810" y="59" fill="#475569">$800</text>
+        </g>
+
+        <!-- Track A: Default RANGE -->
+        <text x="16" y="100" font-size="10.5" font-weight="700" fill="#be123c">A. Default RANGE ... CURRENT</text>
+        <rect x="215" y="82" width="362" height="28" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="396" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">R1..R4 INCLUDED! (Pulls tied peer R4 &rarr; SUM=5500, LAST=S21 U)</text>
+
+        <!-- Track B: ROWS ... CURRENT -->
+        <text x="16" y="144" font-size="10.5" font-weight="700" fill="#0f766e">B. ROWS ... CURRENT ROW</text>
+        <rect x="215" y="126" width="270" height="28" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="350" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Strictly R1..R3 (Excludes R4 &rarr; SUM=4300)</text>
+
+        <!-- Track C: Full Partition -->
+        <text x="16" y="188" font-size="10.5" font-weight="700" fill="#1d4ed8">C. ... UNBOUNDED FOLLOWING</text>
+        <rect x="215" y="170" width="638" height="28" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="534" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Full Partition R1..R7 (LAST_VALUE = 'Google Pixel 6' — FIXED!)</text>
+
+        <!-- Track D: Sliding 3-Row -->
+        <text x="16" y="232" font-size="10.5" font-weight="700" fill="#6d28d9">D. ROWS 1 PREC AND 1 FOLL</text>
+        <rect x="307" y="214" width="270" height="28" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="442" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#5b21b6">Sliding 3-Row Window (R2, R3, R4)</text>
+      </svg>
+      <div class="diagram-caption">Diagram 6.2: Visualizing how ROWS counts physical positions while RANGE bundles all tied ORDER BY peers together.</div>
+    </div>
+
+    <!-- ROWS vs RANGE Proof Card -->
+    <div class="subtype-card" id="rows-vs-range">
+      <div class="subtype-header"><h4><code>ROWS</code> vs. <code>RANGE</code> Peer-Group Proof on <code>Phone</code></h4><span class="tag rose">4300 vs 5500</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Running SUM &amp; LAST_VALUE: ROWS vs. RANGE on Tied Prices</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> product_name, price,
+       <span class="fn">SUM</span>(price) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price <span class="kw">DESC ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> rows_sum,
+       <span class="fn">SUM</span>(price) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price <span class="kw">DESC RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> range_sum,
+       <span class="fn">LAST_VALUE</span>(product_name) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price <span class="kw">DESC RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>) <span class="kw">AS</span> cheapest_phone
+<span class="kw">FROM</span>   product
+<span class="kw">WHERE</span>  product_category = <span class="str">'Phone'</span>;</code></pre>
+      </div>
+      <div class="table-label out">Exact 7-Row Trace Showing Peer-Group Divergence at <code>price = 1200</code></div>
+      <div class="table-scroll">
+        <table class="out-tbl">
+          <thead><tr><th>#</th><th>product_name</th><th>price</th><th><code>rows_sum</code> (Physical)</th><th><code>range_sum</code> (Peer Group)</th><th><code>cheapest_phone</code></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Samsung Galaxy Z Fold 3</td><td>1800</td><td>1800</td><td>1800</td><td>Google Pixel 6</td></tr>
+            <tr><td>2</td><td>Apple iPhone 13 Pro Max</td><td>1300</td><td>3100</td><td>3100</td><td>Google Pixel 6</td></tr>
+            <tr><td>3</td><td>Apple iPhone 12 Pro Max</td><td class="hl-cell">1200</td><td class="ok-cell">4300</td><td class="null-cell">5500 (Includes R4!)</td><td>Google Pixel 6</td></tr>
+            <tr><td>4</td><td>Samsung Galaxy S21 Ultra</td><td class="hl-cell">1200</td><td>5500</td><td>5500</td><td>Google Pixel 6</td></tr>
+            <tr><td>5</td><td>Sony Xperia 1 III</td><td>1100</td><td>6600</td><td>6600</td><td>Google Pixel 6</td></tr>
+            <tr><td>6</td><td>OnePlus 9 Pro</td><td>1000</td><td>7600</td><td>7600</td><td>Google Pixel 6</td></tr>
+            <tr><td>7</td><td>Google Pixel 6</td><td>800</td><td>8400</td><td>8400</td><td>Google Pixel 6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13.2px; color:#475569;"><strong><code>RANGE</code> Limitation:</strong> When using numeric/interval offsets (e.g., <code>RANGE BETWEEN INTERVAL 2 DAY PRECEDING AND CURRENT ROW</code>), MySQL allows <strong>only 1 numeric or date/time column</strong> in <code>ORDER BY</code>; <code>ROWS</code> works with any data type and multi-column <code>ORDER BY</code>.</p>
+    </div>
+
+    <!-- NTH_VALUE Card -->
+    <div class="subtype-card" id="nth-value">
+      <div class="subtype-header"><h4><code>NTH_VALUE(expr, N)</code> + Named <code>WINDOW w</code></h4><span class="tag teal">2nd Most Expensive</span></div>
+      <p><strong>Crucial Trap:</strong> If you omit <code>UNBOUNDED FOLLOWING</code>, Row 1 of every category only has 1 row in its frame—so <code>NTH_VALUE(product_name, 2)</code> returns <strong><code>NULL</code></strong> on Row 1! Also, if <code>N</code> exceeds the partition's row count (e.g., <code>N = 5</code> on 3-row <code>Earphone</code>), it returns <code>NULL</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — FIRST_VALUE, LAST_VALUE &amp; NTH_VALUE(2) Sharing Named WINDOW w</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> product_category, product_name, price,
+       <span class="fn">FIRST_VALUE</span>(product_name)  <span class="kw">OVER</span> w <span class="kw">AS</span> most_exp_product,
+       <span class="fn">LAST_VALUE</span>(product_name)   <span class="kw">OVER</span> w <span class="kw">AS</span> least_exp_product,
+       <span class="fn">NTH_VALUE</span>(product_name, <span class="num">2</span>) <span class="kw">OVER</span> w <span class="kw">AS</span> second_most_exp_product
+<span class="kw">FROM</span>   product
+<span class="kw">WINDOW</span> w <span class="kw">AS</span> (
+    <span class="kw">PARTITION BY</span> product_category
+    <span class="kw">ORDER BY</span> price <span class="kw">DESC</span>
+    <span class="kw">RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>
+);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.5: DISTRIBUTION & BUCKETING FUNCTIONS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-dist">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 6.5</span>
+      <h2>Distribution &amp; Bucketing Functions (<code>NTILE</code>, <code>CUME_DIST</code>, <code>PERCENT_RANK</code>)</h2>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #3: NTILE + CUME_DIST/PERCENT_RANK SCALE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 225" width="880" height="225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NTILE(3) Buckets and CUME_DIST vs PERCENT_RANK Scale on 7 Phone Rows">
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Distribution &amp; Bucketing on 7 <code>Phone</code> Rows (<code>ORDER BY price DESC</code>)</text>
+
+        <!-- Top Strip: NTILE(3) -->
+        <text x="20" y="44" font-size="11" font-weight="800" fill="#1e3a8a">NTILE(3) Remainder Rule (7 &divide; 3 = 2 rem 1 &rarr; Extra row goes to Bucket 1!):</text>
+        <rect x="20" y="54" width="360" height="44" rx="7" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="200" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">Bucket 1 — Expensive (3 Rows)</text>
+        <text x="200" y="88" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Fold 3 ($1800) | 13 Pro ($1300) | 12 Pro ($1200)</text>
+
+        <rect x="390" y="54" width="235" height="44" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="507" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">Bucket 2 — Mid Range (2 Rows)</text>
+        <text x="507" y="88" text-anchor="middle" font-size="9.5" fill="#0f766e">S21 Ultra ($1200!) | Xperia ($1100)</text>
+
+        <rect x="635" y="54" width="225" height="44" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="747" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400e">Bucket 3 — Cheaper (2 Rows)</text>
+        <text x="747" y="88" text-anchor="middle" font-size="9.5" fill="#b45309">OnePlus 9 ($1000) | Pixel 6 ($800)</text>
+
+        <!-- Bottom Scale: 0.00 to 1.00 -->
+        <text x="20" y="128" font-size="11" font-weight="800" fill="#0f172a">0.00 &rarr; 1.00 Scale: <code>CUME_DIST()</code> (Blue, Top) vs. <code>PERCENT_RANK()</code> (Purple, Bottom)</text>
+        <line x1="60" y1="168" x2="820" y2="168" stroke="#64748b" stroke-width="2.5"/>
+
+        <!-- Markers for 0.00, 0.143, 0.286, 0.333, 0.571, 0.667, 0.714, 0.857, 1.00 -->
+        <!-- R1: PR=0.00 (60), CD=0.143 (169) -->
+        <circle cx="169" cy="156" r="5" fill="#1d4ed8"/><text x="169" y="145" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">R1: 14.3%</text>
+        <circle cx="277" cy="156" r="5" fill="#1d4ed8"/><text x="277" y="145" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">R2: 28.6%</text>
+        <circle cx="494" cy="156" r="6" fill="#d97706"/><text x="494" y="145" text-anchor="middle" font-size="9" font-weight="800" fill="#b45309">R3&amp;R4 Tie: 57.1%</text>
+        <circle cx="603" cy="156" r="5" fill="#1d4ed8"/><text x="603" y="145" text-anchor="middle" font-size="9" fill="#1d4ed8">R5: 71.4%</text>
+        <circle cx="711" cy="156" r="5" fill="#1d4ed8"/><text x="711" y="145" text-anchor="middle" font-size="9" fill="#1d4ed8">R6: 85.7%</text>
+        <circle cx="820" cy="156" r="5" fill="#1d4ed8"/><text x="820" y="145" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">R7: 100%</text>
+
+        <!-- PERCENT_RANK markers below line -->
+        <circle cx="60" cy="180" r="5" fill="#6d28d9"/><text x="60" y="198" text-anchor="middle" font-size="9" font-weight="700" fill="#6d28d9">R1: 0%</text>
+        <circle cx="187" cy="180" r="5" fill="#6d28d9"/><text x="187" y="198" text-anchor="middle" font-size="9" fill="#6d28d9">R2: 16.7%</text>
+        <circle cx="313" cy="180" r="6" fill="#d97706"/><text x="313" y="198" text-anchor="middle" font-size="9" font-weight="800" fill="#b45309">R3&amp;R4 Tie: 33.3%</text>
+        <circle cx="567" cy="180" r="5" fill="#6d28d9"/><text x="567" y="198" text-anchor="middle" font-size="9" fill="#6d28d9">R5: 66.7%</text>
+        <circle cx="693" cy="180" r="5" fill="#6d28d9"/><text x="693" y="198" text-anchor="middle" font-size="9" fill="#6d28d9">R6: 83.3%</text>
+        <circle cx="820" cy="180" r="5" fill="#6d28d9"/><text x="820" y="198" text-anchor="middle" font-size="9" font-weight="700" fill="#6d28d9">R7: 100%</text>
+      </svg>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — NTILE(3), CUME_DIST (Top 30%) &amp; PERCENT_RANK</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- 1. NTILE(3): Segregate 7 Phones into Expensive (3), Mid Range (2), Cheaper (2)</span>
+<span class="kw">SELECT</span> product_name, price,
+       <span class="kw">CASE</span> x.buckets
+           <span class="kw">WHEN</span> <span class="num">1</span> <span class="kw">THEN</span> <span class="str">'Expensive Phones'</span>
+           <span class="kw">WHEN</span> <span class="num">2</span> <span class="kw">THEN</span> <span class="str">'Mid Range Phones'</span>
+           <span class="kw">WHEN</span> <span class="num">3</span> <span class="kw">THEN</span> <span class="str">'Cheaper Phones'</span>
+       <span class="kw">END AS</span> phone_category
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> *, <span class="fn">NTILE</span>(<span class="num">3</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> buckets
+    <span class="kw">FROM</span>   product <span class="kw">WHERE</span> product_category = <span class="str">'Phone'</span>
+) x;
+
+<span class="cmt">-- 2. CUME_DIST(): Fetch products constituting the first 30% most expensive items</span>
+<span class="kw">SELECT</span> product_name, price, <span class="fn">CONCAT</span>(cume_dist_pct, <span class="str">'%'</span>) <span class="kw">AS</span> cume_dist_percentage
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> *,
+           <span class="fn">ROUND</span>(<span class="fn">CAST</span>(<span class="fn">CUME_DIST</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS DECIMAL</span>(<span class="num">10</span>,<span class="num">4</span>)) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> cume_dist_pct
+    <span class="kw">FROM</span>   product
+) x
+<span class="kw">WHERE</span>  x.cume_dist_pct &lt;= <span class="num">30</span>;
+
+<span class="cmt">-- 3. PERCENT_RANK(): How many % more expensive is 'Samsung Galaxy Z Fold 3' vs. all products?</span>
+<span class="kw">SELECT</span> product_name, price, <span class="fn">CONCAT</span>(per_rank, <span class="str">'%'</span>) <span class="kw">AS</span> percentage_rank
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> *,
+           <span class="fn">ROUND</span>(<span class="fn">CAST</span>(<span class="fn">PERCENT_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price) <span class="kw">AS DECIMAL</span>(<span class="num">10</span>,<span class="num">4</span>)) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> per_rank
+    <span class="kw">FROM</span>   product
+) x
+<span class="kw">WHERE</span>  x.product_name = <span class="str">'Samsung Galaxy Z Fold 3'</span>;</code></pre>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">NTILE Tie-Splitting Warning</span>
+      Notice in Diagram 6.3 that <code>Apple iPhone 12 Pro Max ($1200)</code> lands in <strong>Bucket 1</strong> while its tied peer <code>Samsung Galaxy S21 Ultra ($1200)</code> lands in <strong>Bucket 2</strong>! <code>NTILE(N)</code> strictly balances row counts and does not keep tied values together.
+    </div>
+
+    <h3>Side-by-Side Comparison: <code>CUME_DIST()</code> vs. <code>PERCENT_RANK()</code></h3>
+    <div class="table-scroll"><table class="cmp-tbl">
+      <thead><tr><th>Feature</th><th><code>CUME_DIST()</code></th><th><code>PERCENT_RANK()</code></th></tr></thead>
+      <tbody>
+        <tr><td><strong>Formula</strong></td><td><code>(Rows &lt;= current in ORDER BY) / N</code></td><td><code>(RANK - 1) / (N - 1)</code></td></tr>
+        <tr><td><strong>Output Range</strong></td><td><code>(0, 1]</code> (never 0; last row always <code>1.0</code>)</td><td><code>[0, 1]</code> (first row always <code>0.0</code>; <code>0</code> if <code>N=1</code>)</td></tr>
+        <tr><td><strong>Tie Handling</strong></td><td>All tied peers get the <strong>highest</strong> peer's ratio (<code>4/7 = 57.14%</code>)</td><td>All tied peers share the <strong>first</strong> peer's rank (<code>(3-1)/6 = 33.33%</code>)</td></tr>
+        <tr><td><strong>Business Question</strong></td><td>"Which items form the top 30% of our catalog?"</td><td>"What % of products are cheaper than Galaxy Z Fold 3?"</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6.6: CHAPTER 06 PRACTICE Q&A (6 SOLVED 5-PART PROBLEMS) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 6.6</span>
+      <h2>Chapter 06 Practice &mdash; 6 Solved Exam &amp; Interview Q&amp;A (All Runnable on Section 6.0 Tables)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q6.1 -->
+      <div class="q-card" id="q6-1">
+        <div class="q-header"><span class="q-num">Q6.1</span><span class="q-title">Top 2 Highest-Paid Employees Per Department (Error 3593 &amp; Tie Handling)</span></div>
+        <p>On <code>employee</code>, fetch the top 2 highest-paid salary tiers per department without triggering MySQL Error 3593, and compare <code>ROW_NUMBER</code> vs. <code>RANK</code> vs. <code>DENSE_RANK</code> on Finance.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Filtering a window function directly in <code>WHERE</code> throws <strong>Error 3593</strong> because <code>WHERE</code> runs at Step 2 before Window Functions (Step 5). Wrapping in a CTE solves this. On Finance (<code>6500, 5000, 5000, 3000</code>), <code>DENSE_RANK() &lt;= 2</code> returns <strong>both</strong> tied 5000 earners (Rajesh &amp; Cory), whereas <code>ROW_NUMBER() &lt;= 2</code> arbitrarily drops one of them.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Top 2 Salary Tiers Per Department</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary,
+           <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> drnk
+    <span class="kw">FROM</span>   employee
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> ranked <span class="kw">WHERE</span> drnk &lt;= <span class="num">2</span> <span class="kw">ORDER BY</span> dept_name, drnk, emp_id;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><strong>Finance:</strong> Sanjay (6500, #1), Rajesh (5000, #2), Cory (5000, #2). <strong>HR:</strong> Dorvin (6500, #1), Arvind (4000, #2), Preet (4000, #2). <strong>IT:</strong> Vasudha (7000, #1), Robin (6000, #2).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>WHERE DENSE_RANK() OVER(...) &lt;= 2</code> directly in the same query (Error 3593).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Use <code>DENSE_RANK()</code> for Top-N <em>tiers</em> (keeps ties); use <code>ROW_NUMBER()</code> for strict Top-N <em>rows</em>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q6.2 -->
+      <div class="q-card" id="q6-2">
+        <div class="q-header"><span class="q-num">Q6.2</span><span class="q-title">Fixing the <code>LAST_VALUE()</code> Default Frame Trap &amp; <code>ROWS</code> vs. <code>RANGE</code></span></div>
+        <p>On <code>product</code>, why does <code>LAST_VALUE(product_name) OVER(PARTITION BY product_category ORDER BY price DESC)</code> fail to return <code>Google Pixel 6</code> for Phones, and how do you fix it?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Adding <code>ORDER BY</code> without a frame clause activates <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. The frame ends at the current row (or last tied peer), so <code>LAST_VALUE</code> never sees the end of the partition.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Full-Partition Frame for LAST_VALUE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> product_category, product_name, price,
+       <span class="fn">LAST_VALUE</span>(product_name) <span class="kw">OVER</span> (
+           <span class="kw">PARTITION BY</span> product_category <span class="kw">ORDER BY</span> price <span class="kw">DESC</span>
+           <span class="kw">RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>
+       ) <span class="kw">AS</span> cheapest_in_category
+<span class="kw">FROM</span>   product;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Every Phone row shows <code>Google Pixel 6</code>; every Laptop row shows <code>Apple MacBook Air</code>; every Earphone row shows <code>Samsung Galaxy Buds Pro</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>UNBOUNDED FOLLOWING</code>—or forgetting that you can also get the cheapest item cleanly via <code>FIRST_VALUE(product_name) OVER(PARTITION BY product_category ORDER BY price ASC)</code>!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always pair <code>LAST_VALUE()</code> and <code>NTH_VALUE()</code> with <code>BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q6.3 -->
+      <div class="q-card" id="q6-3">
+        <div class="q-header"><span class="q-num">Q6.3</span><span class="q-title">Comparing Salaries With <code>LAG()</code> + <code>CASE WHEN</code> (Boundary <code>NULL</code> Handling)</span></div>
+        <p>On <code>employee</code>, compare each employee's salary to the previous employee in their department (ordered by <code>emp_id</code>) and label the first employee cleanly as <code>'No previous employee'</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>On Row 1 of each partition, <code>LAG(salary)</code> returns <code>NULL</code>. Every comparison (<code>salary &gt; NULL</code>, <code>&lt; NULL</code>, <code>= NULL</code>) evaluates to <code>UNKNOWN</code>, falling safely into the <code>ELSE</code> branch. If you passed <code>LAG(salary, 1, 0)</code> instead, Row 1 would falsely evaluate <code>4000 &gt; 0</code> and print <code>'Higher than previous employee'</code>!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — LAG() + CASE WHEN With Clean NULL Boundary</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> lagged <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary,
+           <span class="fn">LAG</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> emp_id) <span class="kw">AS</span> prev_sal
+    <span class="kw">FROM</span>   employee
+)
+<span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary, prev_sal,
+       <span class="kw">CASE WHEN</span> prev_sal <span class="kw">IS NULL</span>  <span class="kw">THEN</span> <span class="str">'No previous employee'</span>
+            <span class="kw">WHEN</span> salary &gt; prev_sal <span class="kw">THEN</span> <span class="str">'Higher than previous employee'</span>
+            <span class="kw">WHEN</span> salary &lt; prev_sal <span class="kw">THEN</span> <span class="str">'Lower than previous employee'</span>
+            <span class="kw">ELSE</span> <span class="str">'Same as previous employee'</span>
+       <span class="kw">END AS</span> sal_status
+<span class="kw">FROM</span>   lagged;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace (IT)</span>
+              <p>103 Mohan &rarr; <code>No previous employee</code>; 105 Rohit (3000) &rarr; <code>Lower</code>; 108 Maryam (4000) &rarr; <code>Higher</code>; 110 Vasudha (7000) &rarr; <code>Higher</code>; 111 Robin (6000) &rarr; <code>Lower</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>LAG(salary, 1, 0)</code> before a <code>&gt;</code> comparison—makes the first row falsely appear "higher than previous".</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Keep <code>LAG()</code>'s default <code>NULL</code> when distinguishing "no previous row" from a real <code>0</code> value.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q6.4 -->
+      <div class="q-card" id="q6-4">
+        <div class="q-header"><span class="q-num">Q6.4</span><span class="q-title">2nd Most Expensive Product Per Category With <code>NTH_VALUE()</code> &amp; Named <code>WINDOW w</code></span></div>
+        <p>Return every product alongside the 2nd most expensive product in its category without getting <code>NULL</code> on Row 1.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Without <code>UNBOUNDED FOLLOWING</code>, Row 1's frame contains only 1 row, so <code>NTH_VALUE(product_name, 2)</code> returns <code>NULL</code> on Row 1. Extending the frame to <code>UNBOUNDED FOLLOWING</code> inside a named <code>WINDOW w</code> ensures Row 1 sees all rows in its category.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — NTH_VALUE(2) With Named WINDOW w</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> product_category, product_name, price,
+       <span class="fn">NTH_VALUE</span>(product_name, <span class="num">2</span>) <span class="kw">OVER</span> w <span class="kw">AS</span> second_most_exp
+<span class="kw">FROM</span>   product
+<span class="kw">WINDOW</span> w <span class="kw">AS</span> (
+    <span class="kw">PARTITION BY</span> product_category <span class="kw">ORDER BY</span> price <span class="kw">DESC</span>, product_name <span class="kw">ASC</span>
+    <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>
+);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>Phone &rarr; <code>Apple iPhone 13 Pro Max</code>; Laptop &rarr; <code>Apple MacBook Pro 13</code>; Earphone &rarr; <code>Sony WF-1000XM4</code> (on every single row including Row 1!).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Omitting <code>UNBOUNDED FOLLOWING</code> leaves Row 1 of every category as <code>NULL</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Always combine <code>NTH_VALUE()</code> with a full-partition frame and a deterministic tie-breaker in <code>ORDER BY</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q6.5 -->
+      <div class="q-card" id="q6-5">
+        <div class="q-header"><span class="q-num">Q6.5</span><span class="q-title">Top 30% Priced Products Using <code>CUME_DIST()</code> in MySQL 8.4 LTS</span></div>
+        <p>Translate the PostgreSQL <code>CUME_DIST()</code> top-30% query (which used <code>::numeric</code> and <code>|| '%'</code>) into runnable MySQL 8.4 LTS and trace the output on <code>product</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL 8.4 rejects <code>::numeric</code> and treats <code>||</code> as logical <code>OR</code>. Use <code>CAST(... AS DECIMAL(10,4))</code> and <code>CONCAT(..., '%')</code>. Across 14 total products, the top 4 rows have <code>CUME_DIST</code> values <code>1/14 (7.14%)</code>, <code>3/14 (21.43% — tied 2000s)</code>, and <code>4/14 (28.57%)</code>—all &le; 30%!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Top 30% Products via CUME_DIST()</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> dist <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> product_name, price,
+           <span class="fn">ROUND</span>(<span class="fn">CAST</span>(<span class="fn">CUME_DIST</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS DECIMAL</span>(<span class="num">10</span>,<span class="num">4</span>)) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> pct
+    <span class="kw">FROM</span>   product
+)
+<span class="kw">SELECT</span> product_name, price, <span class="fn">CONCAT</span>(pct, <span class="str">'%'</span>) <span class="kw">AS</span> cume_dist_percentage
+<span class="kw">FROM</span>   dist <span class="kw">WHERE</span> pct &lt;= <span class="num">30</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Exact 4-Row Output</span>
+              <p><code>Dell XPS 17 (2500, 7.14%)</code>, <code>Apple MacBook Pro 13 (2000, 21.43%)</code>, <code>Dell XPS 13 (2000, 21.43%)</code>, <code>Samsung Galaxy Z Fold 3 (1800, 28.57%)</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Pasting PostgreSQL's <code>::numeric</code> or <code>|| '%'</code> directly into MySQL Workbench.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>In MySQL 8.4, always use <code>CAST(... AS DECIMAL(10,4))</code> + <code>CONCAT(..., '%')</code> for percentage window metrics.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q6.6 -->
+      <div class="q-card" id="q6-6">
+        <div class="q-header"><span class="q-num">Q6.6</span><span class="q-title">Running Total, 3-Day Moving Average &amp; DoD Growth % on <code>daily_sales</code></span></div>
+        <p>Write a single MySQL 8.4 query on <code>daily_sales</code> showing each day's cumulative running total, 3-day moving average, and Day-over-Day revenue growth %.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> computes the exact running total; <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> computes the rolling 3-day moving average (current day + 2 prior days); and <code>LAG(revenue)</code> paired with <code>NULLIF(..., 0)</code> computes safe DoD % growth.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Complete Financial Time-Series Dashboard</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> sale_date, revenue,
+       <span class="fn">SUM</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> running_total,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date <span class="kw">ROWS BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING AND CURRENT ROW</span>), <span class="num">2</span>) <span class="kw">AS</span> moving_avg_3d,
+       <span class="fn">ROUND</span>((revenue - <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date))
+             / <span class="fn">NULLIF</span>(<span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date), <span class="num">0</span>) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> dod_growth_pct
+<span class="kw">FROM</span>   daily_sales;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Sample Output Trace (Days 1–4)</span>
+              <p>Mar 1: <code>1000 | 1000 | 1000.00 | NULL</code>; Mar 2: <code>1200 | 2200 | 1100.00 | 20.00%</code>; Mar 3: <code>900 | 3100 | 1033.33 | -25.00%</code>; Mar 4: <code>1500 | 4600 | 1200.00 | 66.67%</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>3 PRECEDING AND CURRENT ROW</code> for a 3-day moving average—that actually includes <strong>4 rows</strong> (3 preceding + 1 current)! Use <code>2 PRECEDING AND CURRENT ROW</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>An N-row trailing moving average always uses <code>ROWS BETWEEN (N-1) PRECEDING AND CURRENT ROW</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

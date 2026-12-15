@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 11: Top 10 Classic SQL Interview Patterns — MySQL 8.4 LTS Mastery Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 860px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.rose { background: var(--danger); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section { margin-top: 10px; }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 11 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Professor's Textbook</span>
+    <h2>Chapter 11 — MySQL 8.4</h2>
+    <p>Top 10 Interview Patterns</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter patterns, streaks, Q&amp;A..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab</div>
+  <a href="#sec-lab">11.0 Runnable Lab (10 Tables)</a>
+  <a href="#sec-lab-preview" class="sub">&#8627; 4 Visual Dataset Previews</a>
+
+  <div class="nav-group-label">Patterns 1–3: Dedup &amp; Ranking</div>
+  <a href="#sec-p1-3">11.1 Dedup &amp; Ranking</a>
+  <a href="#pat-1" class="sub">&#8627; P1: Deduplicate &amp; DELETE</a>
+  <a href="#pat-2" class="sub">&#8627; P2: Nth Highest (3 Methods)</a>
+  <a href="#pat-3" class="sub">&#8627; P3: Top-N Per Group</a>
+
+  <div class="nav-group-label">Patterns 4–6: Time-Series</div>
+  <a href="#sec-p4-6">11.2 Streaks &amp; Growth</a>
+  <a href="#pat-4" class="sub">&#8627; P4: Gaps &amp; Islands Streaks</a>
+  <a href="#pat-5" class="sub">&#8627; P5: Running &amp; Moving Avg</a>
+  <a href="#pat-6" class="sub">&#8627; P6: DoD / MoM Growth %</a>
+
+  <div class="nav-group-label">Patterns 7–10: Graphs &amp; Intervals</div>
+  <a href="#sec-p7-10">11.3 Hierarchies &amp; Graphs</a>
+  <a href="#pat-7" class="sub">&#8627; P7: Manager Chains</a>
+  <a href="#pat-8" class="sub">&#8627; P8: Retention &amp; Anti-Join</a>
+  <a href="#pat-9" class="sub">&#8627; P9: Symmetric Pairs</a>
+  <a href="#pat-10" class="sub">&#8627; P10: Overlapping Intervals</a>
+
+  <div class="nav-group-label">Cheat Sheet &amp; Mock Interview</div>
+  <a href="#sec-cheat">11.4 Pattern Recognition Sheet</a>
+  <a href="#sec-qa">11.5 6 Hard Interview Q&amp;A</a>
+  <a href="#q11-1" class="sub">&#8627; Q11.1 – Q11.6 (5-Part)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">MySQL 8.4 LTS &mdash; Chapter 11 of 12</span>
+    <h1>Top 10 Classic SQL Interview Patterns</h1>
+    <p class="subtitle">
+      Every recurring technical interview problem—deduplication without MySQL Error 1288/1093, Nth highest salary, Top-N per group, Gaps &amp; Islands streaks, calendar-aware moving averages, DoD/MoM growth, org hierarchies, retention cohorts, symmetric pairs, and overlapping intervals—solved in pure <strong>MySQL 8.4 LTS</strong> with exact Input &rarr; Output traces.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">MySQL 8.4 LTS Strict</span>
+      <span class="hero-pill">10 Core Interview Patterns</span>
+      <span class="hero-pill">3 Custom SVG Diagrams</span>
+      <span class="hero-pill">Full Runnable Lab Script</span>
+      <span class="hero-pill">6 Hard Interview Q&amp;A</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 11.0: COMPLETE RUNNABLE LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-lab">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 11.0</span>
+      <h2>Complete Runnable MySQL 8.4 LTS Lab Setup Script (<code>mysql_mastery_ch11</code>)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">Run All 10 Patterns &amp; All 6 Hard Interview Q&amp;As Live in MySQL Workbench</span>
+      Copy and execute this script once in <strong>MySQL Workbench 8.4 LTS</strong> (or CLI). It initializes all 10 tables with carefully engineered edge cases (ties, duplicate same-day logins, missing calendar dates, 0-revenue days, symmetric routes, and touching vs. overlapping bookings).
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 11 Lab Setup (10 Tables)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 11 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch11;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch11;
+<span class="kw">USE</span> mysql_mastery_ch11;
+
+<span class="cmt">-- 1. DUP_USERS (Pattern 1 &amp; Q11.4: Duplicate emails at different timestamps)</span>
+<span class="kw">CREATE TABLE</span> dup_users (
+    user_id    <span class="kw">INT PRIMARY KEY</span>,
+    email      <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    full_name  <span class="kw">VARCHAR</span>(<span class="num">80</span>) <span class="kw">NOT NULL</span>,
+    created_at <span class="kw">DATETIME NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> dup_users <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'rahul@mail.com'</span>, <span class="str">'Rahul Sen'</span>,   <span class="str">'2026-01-01 09:00:00'</span>),
+(<span class="num">2</span>, <span class="str">'rahul@mail.com'</span>, <span class="str">'Rahul S.'</span>,    <span class="str">'2026-01-05 14:30:00'</span>),
+(<span class="num">3</span>, <span class="str">'priya@mail.com'</span>, <span class="str">'Priya Das'</span>,   <span class="str">'2026-01-02 10:00:00'</span>),
+(<span class="num">4</span>, <span class="str">'amit@mail.com'</span>,  <span class="str">'Amit Roy'</span>,    <span class="str">'2026-01-03 11:00:00'</span>),
+(<span class="num">5</span>, <span class="str">'amit@mail.com'</span>,  <span class="str">'Amit Roy 2'</span>,  <span class="str">'2026-01-04 16:00:00'</span>),
+(<span class="num">6</span>, <span class="str">'amit@mail.com'</span>,  <span class="str">'Amit Roy 3'</span>,  <span class="str">'2026-01-06 08:15:00'</span>);
+
+<span class="cmt">-- 2. EMP_SALARIES (Patterns 2, 3, 7 &amp; Q11.1: Ties at 90000 in IT; E4 earns more than mgr E2!)</span>
+<span class="kw">CREATE TABLE</span> emp_salaries (
+    emp_id     <span class="kw">INT PRIMARY KEY</span>,
+    emp_name   <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>,
+    dept_name  <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    salary     <span class="kw">INT NOT NULL</span>,
+    manager_id <span class="kw">INT NULL</span>
+);
+<span class="kw">INSERT INTO</span> emp_salaries <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Shripadh'</span>, <span class="str">'IT'</span>,      <span class="num">120000</span>, <span class="kw">NULL</span>),
+(<span class="num">2</span>, <span class="str">'Asha'</span>,     <span class="str">'IT'</span>,       <span class="num">90000</span>, <span class="num">1</span>),
+(<span class="num">3</span>, <span class="str">'Rahul'</span>,    <span class="str">'IT'</span>,       <span class="num">90000</span>, <span class="num">1</span>),
+(<span class="num">4</span>, <span class="str">'Komal'</span>,    <span class="str">'IT'</span>,       <span class="num">95000</span>, <span class="num">2</span>), <span class="cmt">-- Earns MORE than manager Asha (90000)!</span>
+(<span class="num">5</span>, <span class="str">'Manoj'</span>,    <span class="str">'IT'</span>,       <span class="num">75000</span>, <span class="num">2</span>),
+(<span class="num">6</span>, <span class="str">'Priya'</span>,    <span class="str">'HR'</span>,       <span class="num">80000</span>, <span class="num">1</span>),
+(<span class="num">7</span>, <span class="str">'James'</span>,    <span class="str">'HR'</span>,       <span class="num">60000</span>, <span class="num">6</span>),
+(<span class="num">8</span>, <span class="str">'Meera'</span>,    <span class="str">'HR'</span>,       <span class="num">50000</span>, <span class="num">6</span>),
+(<span class="num">9</span>, <span class="str">'Neha'</span>,     <span class="str">'Finance'</span>,  <span class="num">85000</span>, <span class="num">1</span>),
+(<span class="num">10</span>,<span class="str">'Robin'</span>,    <span class="str">'Finance'</span>,  <span class="num">65000</span>, <span class="num">9</span>);
+
+<span class="cmt">-- 3. USER_LOGINS (Pattern 4 &amp; Q11.3: 4-day streak + duplicate same-day login + gaps)</span>
+<span class="kw">CREATE TABLE</span> user_logins (
+    login_id   <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
+    user_id    <span class="kw">INT NOT NULL</span>,
+    login_date <span class="kw">DATE NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> user_logins (user_id, login_date) <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'2026-12-01'</span>), (<span class="num">101</span>, <span class="str">'2026-12-02'</span>), (<span class="num">101</span>, <span class="str">'2026-12-03'</span>), (<span class="num">101</span>, <span class="str">'2026-12-04'</span>),
+(<span class="num">101</span>, <span class="str">'2026-12-07'</span>),
+(<span class="num">102</span>, <span class="str">'2026-12-01'</span>), (<span class="num">102</span>, <span class="str">'2026-12-02'</span>), (<span class="num">102</span>, <span class="str">'2026-12-02'</span>), (<span class="num">102</span>, <span class="str">'2026-12-03'</span>), <span class="cmt">-- Dup Dec 2!</span>
+(<span class="num">103</span>, <span class="str">'2026-12-01'</span>), (<span class="num">103</span>, <span class="str">'2026-12-03'</span>), (<span class="num">103</span>, <span class="str">'2026-12-05'</span>);
+
+<span class="cmt">-- 4. DAILY_REVENUE (Patterns 5 &amp; 6: Missing Dec 03 gap + 0-revenue day on Dec 04!)</span>
+<span class="kw">CREATE TABLE</span> daily_revenue (
+    store_id  <span class="kw">INT NOT NULL</span>,
+    sale_date <span class="kw">DATE NOT NULL</span>,
+    revenue   <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (store_id, sale_date)
+);
+<span class="kw">INSERT INTO</span> daily_revenue <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'2026-12-01'</span>, <span class="num">1000.00</span>),
+(<span class="num">1</span>, <span class="str">'2026-12-02'</span>, <span class="num">1200.00</span>),
+<span class="cmt">-- 2026-12-03 intentionally MISSING (calendar gap!)</span>
+(<span class="num">1</span>, <span class="str">'2026-12-04'</span>,    <span class="num">0.00</span>), <span class="cmt">-- 0-revenue day (tests NULLIF div/0 safety!)</span>
+(<span class="num">1</span>, <span class="str">'2026-12-05'</span>, <span class="num">1500.00</span>),
+(<span class="num">1</span>, <span class="str">'2026-12-06'</span>, <span class="num">1800.00</span>);
+
+<span class="cmt">-- 5 &amp; 6. CUSTOMERS &amp; ORDERS (Pattern 8: 0 orders, 1 order, repeat orders)</span>
+<span class="kw">CREATE TABLE</span> customers (
+    cust_id     <span class="kw">INT PRIMARY KEY</span>,
+    cust_name   <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>,
+    signup_date <span class="kw">DATE NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> customers <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Aarav'</span>, <span class="str">'2026-01-01'</span>), (<span class="num">2</span>, <span class="str">'Diya'</span>, <span class="str">'2026-01-05'</span>),
+(<span class="num">3</span>, <span class="str">'Rohan'</span>, <span class="str">'2026-01-10'</span>), (<span class="num">4</span>, <span class="str">'Meera'</span>, <span class="str">'2026-01-15'</span>);
+
+<span class="kw">CREATE TABLE</span> orders (
+    order_id   <span class="kw">INT PRIMARY KEY</span>,
+    cust_id    <span class="kw">INT NOT NULL</span>,
+    order_date <span class="kw">DATE NOT NULL</span>,
+    amount     <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> orders <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="num">1</span>, <span class="str">'2026-01-02'</span>, <span class="num">500.00</span>), (<span class="num">102</span>, <span class="num">1</span>, <span class="str">'2026-02-10'</span>, <span class="num">700.00</span>),
+(<span class="num">103</span>, <span class="num">2</span>, <span class="str">'2026-01-08'</span>, <span class="num">300.00</span>),
+(<span class="num">104</span>, <span class="num">3</span>, <span class="str">'2026-01-12'</span>, <span class="num">400.00</span>), (<span class="num">105</span>, <span class="num">3</span>, <span class="str">'2026-02-14'</span>, <span class="num">600.00</span>);
+<span class="cmt">-- Customer 4 (Meera) has 0 orders!</span>
+
+<span class="cmt">-- 7. FLIGHT_ROUTES (Pattern 9: Symmetric pairs + 1-way route)</span>
+<span class="kw">CREATE TABLE</span> flight_routes (src <span class="kw">VARCHAR</span>(<span class="num">10</span>), dst <span class="kw">VARCHAR</span>(<span class="num">10</span>), distance_km <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> flight_routes <span class="kw">VALUES</span>
+(<span class="str">'DEL'</span>, <span class="str">'BLR'</span>, <span class="num">1740</span>), (<span class="str">'BLR'</span>, <span class="str">'DEL'</span>, <span class="num">1740</span>),
+(<span class="str">'CCU'</span>, <span class="str">'BOM'</span>, <span class="num">1660</span>), (<span class="str">'BOM'</span>, <span class="str">'CCU'</span>, <span class="num">1660</span>),
+(<span class="str">'DEL'</span>, <span class="str">'GOI'</span>, <span class="num">1510</span>);
+
+<span class="cmt">-- 8. ROOM_BOOKINGS (Pattern 10: Overlapping vs Touching back-to-back slots)</span>
+<span class="kw">CREATE TABLE</span> room_bookings (
+    booking_id <span class="kw">INT PRIMARY KEY</span>,
+    room_id    <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    booked_by  <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    start_time <span class="kw">DATETIME NOT NULL</span>,
+    end_time   <span class="kw">DATETIME NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> room_bookings <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'R1'</span>, <span class="str">'Alice'</span>, <span class="str">'2026-12-15 10:00:00'</span>, <span class="str">'2026-12-15 11:00:00'</span>),
+(<span class="num">2</span>, <span class="str">'R1'</span>, <span class="str">'Bob'</span>,   <span class="str">'2026-12-15 10:30:00'</span>, <span class="str">'2026-12-15 11:30:00'</span>), <span class="cmt">-- Overlaps #1!</span>
+(<span class="num">3</span>, <span class="str">'R1'</span>, <span class="str">'Carol'</span>, <span class="str">'2026-12-15 11:30:00'</span>, <span class="str">'2026-12-15 12:30:00'</span>), <span class="cmt">-- Touching #2 (OK!)</span>
+(<span class="num">4</span>, <span class="str">'R1'</span>, <span class="str">'Dave'</span>,  <span class="str">'2026-12-15 14:00:00'</span>, <span class="str">'2026-12-15 15:00:00'</span>);
+
+<span class="cmt">-- 9. USER_ACTIVITIES (Q11.2: 2nd-most recent or only activity)</span>
+<span class="kw">CREATE TABLE</span> user_activities (
+    user_id    <span class="kw">INT NOT NULL</span>,
+    activity   <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    start_date <span class="kw">DATE NOT NULL</span>,
+    end_date   <span class="kw">DATE NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> user_activities <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Travel'</span>,  <span class="str">'2026-01-01'</span>, <span class="str">'2026-01-05'</span>),
+(<span class="num">1</span>, <span class="str">'Dancing'</span>, <span class="str">'2026-01-10'</span>, <span class="str">'2026-01-15'</span>),
+(<span class="num">1</span>, <span class="str">'Coding'</span>,  <span class="str">'2026-01-20'</span>, <span class="str">'2026-01-25'</span>),
+(<span class="num">2</span>, <span class="str">'Hiking'</span>,  <span class="str">'2026-02-01'</span>, <span class="str">'2026-02-03'</span>);
+
+<span class="cmt">-- 10. ORDER_ITEMS (Q11.5 Market Basket &amp; Q11.6 Pareto 80/20)</span>
+<span class="kw">CREATE TABLE</span> order_items (
+    order_id     <span class="kw">INT NOT NULL</span>,
+    product_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    product_name <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    line_total   <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+<span class="kw">INSERT INTO</span> order_items <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'P1'</span>, <span class="str">'Laptop'</span>,   <span class="num">5000.00</span>), (<span class="num">1</span>, <span class="str">'P2'</span>, <span class="str">'Mouse'</span>, <span class="num">500.00</span>),
+(<span class="num">2</span>, <span class="str">'P1'</span>, <span class="str">'Laptop'</span>,   <span class="num">3000.00</span>), (<span class="num">2</span>, <span class="str">'P2'</span>, <span class="str">'Mouse'</span>, <span class="num">500.00</span>),
+(<span class="num">3</span>, <span class="str">'P3'</span>, <span class="str">'Keyboard'</span>,  <span class="num">600.00</span>), (<span class="num">3</span>, <span class="str">'P2'</span>, <span class="str">'Mouse'</span>, <span class="num">200.00</span>),
+(<span class="num">4</span>, <span class="str">'P4'</span>, <span class="str">'Cable'</span>,     <span class="num">200.00</span>);</code></pre>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">MySQL 8.4 LTS Interview Traps Alert (4 Things That Break If You Copy SQL Server / PostgreSQL)</span>
+      <ol style="margin:6px 0 0;">
+        <li><strong>Error 1288 (No <code>DELETE FROM cte</code>):</strong> SQL Server allows <code>WITH cte AS (...) DELETE FROM cte WHERE rn &gt; 1;</code>. MySQL 8.4 rejects it—use multi-table <code>DELETE d FROM dup_users d JOIN (...)</code>!</li>
+        <li><strong>Error 1093 (Self-Subquery DML):</strong> <code>DELETE FROM dup_users WHERE user_id IN (SELECT ... FROM dup_users)</code> fails in MySQL—wrap in a derived table or use <code>DELETE ... JOIN</code>.</li>
+        <li><strong>No <code>PERCENTILE_CONT(0.5)</code> Median Function:</strong> Compute exact Median in MySQL 8.4 using <code>ROW_NUMBER()</code> + <code>COUNT(*) OVER()</code> (see Q11.1).</li>
+        <li><strong><code>RANGE INTERVAL</code> vs. <code>ROWS</code> Frame:</strong> On time-series with missing dates, <code>ROWS BETWEEN 2 PRECEDING</code> counts 3 rows (even weeks apart!), whereas <code>RANGE BETWEEN INTERVAL 2 DAY PRECEDING</code> computes a true 3-calendar-day window.</li>
+      </ol>
+    </div>
+
+    <h3 id="sec-lab-preview">Visual Preview of 4 Key Lab Datasets</h3>
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">1. dup_users (6 Rows — 2 Duplicated Emails)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>email</th><th>full_name</th><th>created_at</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>rahul@mail.com</td><td>Rahul Sen</td><td>2026-01-01 09:00</td></tr>
+              <tr><td class="null-cell">2</td><td class="null-cell">rahul@mail.com</td><td>Rahul S.</td><td>2026-01-05 14:30</td></tr>
+              <tr><td>3</td><td>priya@mail.com</td><td>Priya Das</td><td>2026-01-02 10:00</td></tr>
+              <tr><td>4</td><td>amit@mail.com</td><td>Amit Roy</td><td>2026-01-03 11:00</td></tr>
+              <tr><td class="null-cell">5</td><td class="null-cell">amit@mail.com</td><td>Amit Roy 2</td><td>2026-01-04 16:00</td></tr>
+              <tr><td class="null-cell">6</td><td class="null-cell">amit@mail.com</td><td>Amit Roy 3</td><td>2026-01-06 08:15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. emp_salaries (IT Subset — Tie at 90k + Komal &gt; Mgr)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>emp_name</th><th>dept</th><th>salary</th><th>mgr_id</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Shripadh</td><td>IT</td><td>120000</td><td class="null-cell">NULL</td></tr>
+              <tr><td>2</td><td>Asha</td><td>IT</td><td class="hl-cell">90000</td><td>1</td></tr>
+              <tr><td>3</td><td>Rahul</td><td>IT</td><td class="hl-cell">90000</td><td>1</td></tr>
+              <tr><td class="ok-cell">4</td><td class="ok-cell">Komal</td><td>IT</td><td class="ok-cell">95000</td><td>2</td></tr>
+              <tr><td>5</td><td>Manoj</td><td>IT</td><td>75000</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">3. user_logins (User 102 Has Dup Dec 2!)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>user_id</th><th>login_dates</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Dec 1, Dec 2, Dec 3, Dec 4 <em>(4-day streak)</em>, Dec 7</td></tr>
+              <tr><td>102</td><td>Dec 1, <strong style="color:#be123c">Dec 2, Dec 2</strong>, Dec 3 <em>(3-day streak)</em></td></tr>
+              <tr><td>103</td><td>Dec 1, Dec 3, Dec 5 <em>(all 1-day)</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">4. room_bookings (Room R1 — Overlap vs Touching)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>booked_by</th><th>start_time</th><th>end_time</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Alice</td><td>10:00</td><td>11:00</td></tr>
+              <tr><td class="null-cell">2</td><td class="null-cell">Bob</td><td>10:30</td><td>11:30</td></tr>
+              <tr><td class="ok-cell">3</td><td class="ok-cell">Carol</td><td>11:30</td><td>12:30</td></tr>
+              <tr><td>4</td><td>Dave</td><td>14:00</td><td>15:00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 11.1: DEDUPLICATION & RANKING PATTERNS (PATTERNS 1–3) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-p1-3">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 11.1</span>
+      <h2>Deduplication &amp; Ranking Patterns (Patterns 1&ndash;3)</h2>
+    </div>
+
+    <!-- PATTERN 1 -->
+    <div class="subtype-card" id="pat-1">
+      <div class="subtype-header"><h4>Pattern 1: Finding &amp; Deleting Duplicate Rows (Keep Oldest / Latest)</h4><span class="tag rose">Error 1288 &amp; 1093 Safe</span></div>
+      <p>Use <code>ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at ASC, user_id ASC)</code> to mark the oldest row as <code>rn = 1</code> and duplicates as <code>rn &gt; 1</code>. Then delete safely using MySQL's multi-table <code>DELETE ... JOIN</code> syntax.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Detect Duplicates &amp; Safe Multi-Table DELETE JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 1. Detect duplicate emails</span>
+<span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> dup_cnt <span class="kw">FROM</span> dup_users <span class="kw">GROUP BY</span> email <span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">1</span>;
+
+<span class="cmt">-- 2. Safe MySQL 8.4 DELETE keeping OLDEST row (Method A: Multi-Table DELETE JOIN)</span>
+<span class="kw">DELETE</span> d
+<span class="kw">FROM</span>   dup_users d
+<span class="kw">JOIN</span> (
+    <span class="kw">SELECT</span> user_id,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> email <span class="kw">ORDER BY</span> created_at <span class="kw">ASC</span>, user_id <span class="kw">ASC</span>) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span>   dup_users
+) t <span class="kw">ON</span> d.user_id = t.user_id
+<span class="kw">WHERE</span>  t.rn &gt; <span class="num">1</span>;
+
+<span class="cmt">-- Method B: Classic Self-Join DELETE (No Window Function needed)</span>
+<span class="cmt">-- DELETE d1 FROM dup_users d1 JOIN dup_users d2 ON d1.email = d2.email AND d1.created_at &gt; d2.created_at;</span></code></pre>
+      </div>
+      <div class="table-label out">Execution Trace on <code>dup_users</code></div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>user_id</th><th>email</th><th>created_at</th><th><code>rn</code></th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>rahul@mail.com</td><td>2026-01-01 09:00</td><td>1</td><td class="ok-cell">KEPT</td></tr>
+          <tr><td class="drop-cell">2</td><td class="drop-cell">rahul@mail.com</td><td class="drop-cell">2026-01-05 14:30</td><td class="null-cell">2</td><td class="null-cell">DELETED</td></tr>
+          <tr><td>3</td><td>priya@mail.com</td><td>2026-01-02 10:00</td><td>1</td><td class="ok-cell">KEPT</td></tr>
+          <tr><td>4</td><td>amit@mail.com</td><td>2026-01-03 11:00</td><td>1</td><td class="ok-cell">KEPT</td></tr>
+          <tr><td class="drop-cell">5 &amp; 6</td><td class="drop-cell">amit@mail.com</td><td class="drop-cell">Jan 4 &amp; Jan 6</td><td class="null-cell">2, 3</td><td class="null-cell">DELETED</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- PATTERN 2 -->
+    <div class="subtype-card" id="pat-2">
+      <div class="subtype-header"><h4>Pattern 2: Nth Highest Salary (All 3 Classic Interview Methods)</h4><span class="tag">Tie-Safe Ranking</span></div>
+
+      <!-- CUSTOM INLINE SVG #1: NTH HIGHEST & TOP-N DECISION TREE -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 880 195" width="880" height="195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nth Highest Salary and Top-N Decision Tree">
+          <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Nth Highest &amp; Top-N Decision Tree on Tied Salaries <code>[120k, 95k, 90k, 90k, 75k]</code></text>
+
+          <rect x="14" y="36" width="202" height="142" rx="9" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+          <rect x="14" y="36" width="202" height="24" rx="7" fill="#15803d"/>
+          <text x="115" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">DENSE_RANK() (Best)</text>
+          <text x="115" y="78" text-anchor="middle" font-size="9.5" fill="#0f172a">Ranks: 1, 2, 3, 3, 4</text>
+          <text x="115" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">4th Highest = 75k</text>
+          <text x="115" y="122" text-anchor="middle" font-size="9" fill="#334155">No gaps on ties.</text>
+          <text x="115" y="140" text-anchor="middle" font-size="9" fill="#334155">Single O(N log N) pass.</text>
+          <text x="115" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">&#9989; Default Interview Pick</text>
+
+          <rect x="230" y="36" width="202" height="142" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+          <rect x="230" y="36" width="202" height="24" rx="7" fill="#1d4ed8"/>
+          <text x="331" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">DISTINCT + LIMIT/OFFSET</text>
+          <text x="331" y="78" text-anchor="middle" font-size="9.5" fill="#0f172a">Distinct: 120k,95k,90k,75k</text>
+          <text x="331" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">LIMIT 1 OFFSET 3 = 75k</text>
+          <text x="331" y="122" text-anchor="middle" font-size="9" fill="#334155">Wrap in SELECT (...)</text>
+          <text x="331" y="140" text-anchor="middle" font-size="9" fill="#334155">to return NULL if N &gt; rows.</text>
+          <text x="331" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Fastest for single scalar</text>
+
+          <rect x="446" y="36" width="202" height="142" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <rect x="446" y="36" width="202" height="24" rx="7" fill="#d97706"/>
+          <text x="547" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Correlated Subquery</text>
+          <text x="547" y="78" text-anchor="middle" font-size="9.5" fill="#0f172a">COUNT(DISTINCT e2.sal</text>
+          <text x="547" y="94" text-anchor="middle" font-size="9.5" fill="#0f172a">&gt; e1.sal) = N - 1</text>
+          <text x="547" y="122" text-anchor="middle" font-size="9" fill="#92400e">0 window functions.</text>
+          <text x="547" y="140" text-anchor="middle" font-size="9" fill="#be123c">O(N&sup2;) on big tables!</text>
+          <text x="547" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">100% ANSI Portable</text>
+
+          <rect x="662" y="36" width="204" height="142" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+          <rect x="662" y="36" width="204" height="24" rx="7" fill="#be123c"/>
+          <text x="764" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">RANK() / ROW_NUMBER()</text>
+          <text x="764" y="78" text-anchor="middle" font-size="9.5" fill="#0f172a">RANK: 1, 2, 3, 3, <tspan fill="#be123c" font-weight="800">5!</tspan></text>
+          <text x="764" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">4th Highest = EMPTY!</text>
+          <text x="764" y="122" text-anchor="middle" font-size="9" fill="#334155">RANK skips 4 on tie.</text>
+          <text x="764" y="140" text-anchor="middle" font-size="9" fill="#334155">ROW_NUMBER returns 90k</text>
+          <text x="764" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">&#10060; Wrong for Nth Distinct</text>
+        </svg>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — All 3 Methods for 3rd Highest Distinct Salary (N = 3 &rarr; 90000)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Method A (Modern Best Practice): DENSE_RANK()</span>
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> salary, <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> drnk
+    <span class="kw">FROM</span>   emp_salaries
+)
+<span class="kw">SELECT DISTINCT</span> salary <span class="kw">AS</span> third_highest <span class="kw">FROM</span> ranked <span class="kw">WHERE</span> drnk = <span class="num">3</span>;
+
+<span class="cmt">-- Method B (Scalar Wrapper returns NULL if Nth doesn't exist): DISTINCT + LIMIT/OFFSET</span>
+<span class="kw">SELECT</span> (
+    <span class="kw">SELECT DISTINCT</span> salary <span class="kw">FROM</span> emp_salaries <span class="kw">ORDER BY</span> salary <span class="kw">DESC LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">2</span>
+) <span class="kw">AS</span> third_highest;
+
+<span class="cmt">-- Method C (Classic Portable Correlated Subquery — O(N^2) caveat):</span>
+<span class="kw">SELECT DISTINCT</span> e1.salary <span class="kw">AS</span> third_highest
+<span class="kw">FROM</span>   emp_salaries e1
+<span class="kw">WHERE</span>  (<span class="num">3</span> - <span class="num">1</span>) = (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e2.salary) <span class="kw">FROM</span> emp_salaries e2 <span class="kw">WHERE</span> e2.salary &gt; e1.salary);</code></pre>
+      </div>
+    </div>
+
+    <!-- PATTERN 3 -->
+    <div class="subtype-card" id="pat-3">
+      <div class="subtype-header"><h4>Pattern 3: Top-N Records Per Group (With Ties vs. Strict Cap vs. <code>LATERAL</code>)</h4><span class="tag teal">Window vs LATERAL</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Top 3 Salaries Per Dept (DENSE_RANK vs ROW_NUMBER vs LATERAL)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Solution A: DENSE_RANK() &lt;= 3 (Keeps BOTH tied 90k IT earners!) vs ROW_NUMBER() &lt;= 3 (Strict 3)</span>
+<span class="kw">WITH</span> dept_ranks <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_name, dept_name, salary,
+           <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> drnk,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>, emp_id) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span>   emp_salaries
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> dept_ranks <span class="kw">WHERE</span> drnk &lt;= <span class="num">3</span> <span class="kw">ORDER BY</span> dept_name, drnk, emp_name;
+
+<span class="cmt">-- Solution B (MySQL 8.0.14+ / 8.4): Index-friendly LEFT JOIN LATERAL for strict Top-2 per dept</span>
+<span class="kw">SELECT</span> d.dept_name, top2.emp_name, top2.salary
+<span class="kw">FROM</span>   (<span class="kw">SELECT DISTINCT</span> dept_name <span class="kw">FROM</span> emp_salaries) d
+<span class="kw">LEFT JOIN LATERAL</span> (
+    <span class="kw">SELECT</span> e.emp_name, e.salary <span class="kw">FROM</span> emp_salaries e
+    <span class="kw">WHERE</span>  e.dept_name = d.dept_name <span class="kw">ORDER BY</span> e.salary <span class="kw">DESC</span>, e.emp_id <span class="kw">LIMIT</span> <span class="num">2</span>
+) <span class="kw">AS</span> top2 <span class="kw">ON TRUE</span>;</code></pre>
+      </div>
+      <div class="table-label out">IT Department Contrast: <code>ROW_NUMBER() &lt;= 3</code> (3 Rows) vs. <code>DENSE_RANK() &lt;= 3</code> (4 Rows)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_name</th><th>salary</th><th><code>rn</code></th><th><code>drnk</code></th><th><code>rn &lt;= 3</code></th><th><code>drnk &lt;= 3</code></th></tr></thead>
+        <tbody>
+          <tr><td>Shripadh</td><td>120000</td><td>1</td><td>1</td><td class="ok-cell">Kept</td><td class="ok-cell">Kept</td></tr>
+          <tr><td>Komal</td><td>95000</td><td>2</td><td>2</td><td class="ok-cell">Kept</td><td class="ok-cell">Kept</td></tr>
+          <tr><td>Asha</td><td>90000</td><td>3</td><td>3</td><td class="ok-cell">Kept</td><td class="ok-cell">Kept</td></tr>
+          <tr><td>Rahul</td><td>90000</td><td class="null-cell">4</td><td class="ok-cell">3</td><td class="drop-cell">Dropped</td><td class="ok-cell">Kept (Tie!)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 11.2: TIME-SERIES, STREAKS & GROWTH ANALYTICS (PATTERNS 4–6) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-p4-6">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 11.2</span>
+      <h2>Time-Series, Streaks &amp; Growth Analytics (Patterns 4&ndash;6)</h2>
+    </div>
+
+    <!-- PATTERN 4 -->
+    <div class="subtype-card" id="pat-4">
+      <div class="subtype-header"><h4>Pattern 4: Consecutive Streaks &mdash; &ldquo;Gaps &amp; Islands&rdquo; (3+ Consecutive Login Days)</h4><span class="tag purple">Island Anchor Math</span></div>
+
+      <!-- CUSTOM INLINE SVG #2: GAPS & ISLANDS MATHEMATICAL PROOF -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 880 185" width="880" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gaps and Islands Mathematical Proof via DATE_SUB">
+          <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Gaps &amp; Islands Proof (User 101): Consecutive Dates &minus; Sequential <code>rn</code> = Constant Island Anchor!</text>
+
+          <rect x="20" y="34" width="840" height="26" rx="5" fill="#1e293b"/>
+          <text x="140" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">login_date (DISTINCT)</text>
+          <text x="315" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">ROW_NUMBER (rn)</text>
+          <text x="545" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">DATE_SUB(login_date, INTERVAL rn DAY)</text>
+          <text x="775" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Island Group</text>
+
+          <!-- Island 1 (4 rows) -->
+          <rect x="20" y="64" width="840" height="84" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+          <text x="140" y="83" text-anchor="middle" font-size="10" fill="#0f172a">2026-12-01</text><text x="315" y="83" text-anchor="middle" font-size="10" fill="#0f172a">1</text><text x="545" y="83" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">2026-11-30</text>
+          <text x="140" y="102" text-anchor="middle" font-size="10" fill="#0f172a">2026-12-02</text><text x="315" y="102" text-anchor="middle" font-size="10" fill="#0f172a">2</text><text x="545" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">2026-11-30</text>
+          <text x="140" y="121" text-anchor="middle" font-size="10" fill="#0f172a">2026-12-03</text><text x="315" y="121" text-anchor="middle" font-size="10" fill="#0f172a">3</text><text x="545" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">2026-11-30</text>
+          <text x="140" y="140" text-anchor="middle" font-size="10" fill="#0f172a">2026-12-04</text><text x="315" y="140" text-anchor="middle" font-size="10" fill="#0f172a">4</text><text x="545" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">2026-11-30</text>
+          <text x="775" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">Island #1 (4 Days!)</text>
+
+          <!-- Island 2 (Gap jump) -->
+          <rect x="20" y="152" width="840" height="26" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+          <text x="140" y="169" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">2026-12-07 (Gap!)</text>
+          <text x="315" y="169" text-anchor="middle" font-size="10" fill="#0f172a">5</text>
+          <text x="545" y="169" text-anchor="middle" font-size="10" font-weight="800" fill="#be123c">2026-12-02 (Jumps!)</text>
+          <text x="775" y="169" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">Island #2 (1 Day)</text>
+        </svg>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Deduplicated Gaps &amp; Islands Streak Query (3+ Days)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH</span> distinct_logins <span class="kw">AS</span> (
+    <span class="kw">SELECT DISTINCT</span> user_id, login_date <span class="kw">FROM</span> user_logins  <span class="cmt">-- CRITICAL: dedup same-day logins!</span>
+),
+islands <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> user_id, login_date,
+           <span class="fn">DATE_SUB</span>(login_date, <span class="kw">INTERVAL</span> <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> login_date) <span class="kw">DAY</span>) <span class="kw">AS</span> island_key
+    <span class="kw">FROM</span>   distinct_logins
+)
+<span class="kw">SELECT</span> user_id,
+       <span class="fn">MIN</span>(login_date) <span class="kw">AS</span> streak_start,
+       <span class="fn">MAX</span>(login_date) <span class="kw">AS</span> streak_end,
+       <span class="fn">COUNT</span>(*)        <span class="kw">AS</span> streak_days
+<span class="kw">FROM</span>   islands
+<span class="kw">GROUP BY</span> user_id, island_key
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">3</span>;</code></pre>
+      </div>
+      <div class="table-label out">Exact Output (2 Qualifying Streaks)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>user_id</th><th>streak_start</th><th>streak_end</th><th>streak_days</th></tr></thead>
+        <tbody>
+          <tr><td>101</td><td>2026-12-01</td><td>2026-12-04</td><td class="ok-cell">4</td></tr>
+          <tr><td>102</td><td>2026-12-01</td><td>2026-12-03</td><td class="ok-cell">3</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- PATTERN 5 -->
+    <div class="subtype-card" id="pat-5">
+      <div class="subtype-header"><h4>Pattern 5: Running Totals &amp; Calendar-Aware Moving Averages (<code>ROWS</code> vs. <code>RANGE INTERVAL</code>)</h4><span class="tag teal">Missing Date Proof</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Running Total + 3-Row vs. True 3-Calendar-Day Moving Average</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> store_id, sale_date, revenue,
+       <span class="fn">SUM</span>(revenue) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> store_id <span class="kw">ORDER BY</span> sale_date
+                          <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> running_total,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> store_id <span class="kw">ORDER BY</span> sale_date
+                          <span class="kw">ROWS BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING AND CURRENT ROW</span>), <span class="num">2</span>) <span class="kw">AS</span> ma_3_rows,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> store_id <span class="kw">ORDER BY</span> sale_date
+                          <span class="kw">RANGE BETWEEN INTERVAL</span> <span class="num">2</span> <span class="kw">DAY PRECEDING AND CURRENT ROW</span>), <span class="num">2</span>) <span class="kw">AS</span> ma_3_calendar_days
+<span class="kw">FROM</span>   daily_revenue;</code></pre>
+      </div>
+      <div class="table-label out">Exact Trace Showing Divergence on <code>2026-12-04</code> (After Missing <code>Dec 03</code>!)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>sale_date</th><th>revenue</th><th><code>running_total</code></th><th><code>ma_3_rows</code> (Physical)</th><th><code>ma_3_calendar_days</code> (True 3-Day)</th></tr></thead>
+        <tbody>
+          <tr><td>2026-12-01</td><td>1000.00</td><td>1000.00</td><td>1000.00</td><td>1000.00</td></tr>
+          <tr><td>2026-12-02</td><td>1200.00</td><td>2200.00</td><td>1100.00</td><td>1100.00</td></tr>
+          <tr><td>2026-12-04</td><td class="hl-cell">0.00</td><td>2200.00</td><td class="null-cell">733.33 (Includes Dec 1!)</td><td class="ok-cell">600.00 (Dec 2 &amp; Dec 4 only!)</td></tr>
+          <tr><td>2026-12-05</td><td>1500.00</td><td>3700.00</td><td>900.00</td><td>750.00 (Dec 4 &amp; Dec 5)</td></tr>
+          <tr><td>2026-12-06</td><td>1800.00</td><td>5500.00</td><td>1100.00</td><td>1100.00 (Dec 4, 5, 6)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- PATTERN 6 -->
+    <div class="subtype-card" id="pat-6">
+      <div class="subtype-header"><h4>Pattern 6: Period-over-Period Growth % (DoD / MoM + <code>NULLIF</code> Div/0 Safety)</h4><span class="tag amber">NULLIF Protection</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Day-over-Day Growth % With NULLIF(prev_rev, 0)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">WITH</span> lagged <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> store_id, sale_date, revenue,
+           <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> store_id <span class="kw">ORDER BY</span> sale_date) <span class="kw">AS</span> prev_rev
+    <span class="kw">FROM</span>   daily_revenue
+)
+<span class="kw">SELECT</span> sale_date, revenue, prev_rev,
+       <span class="kw">CASE WHEN</span> prev_rev <span class="kw">IS NULL THEN</span> <span class="str">'Baseline'</span>
+            <span class="kw">WHEN</span> prev_rev = <span class="num">0</span>      <span class="kw">THEN</span> <span class="str">'N/A (Zero Base)'</span>
+            <span class="kw">ELSE</span> <span class="fn">CONCAT</span>(<span class="fn">ROUND</span>((revenue - prev_rev) * <span class="num">100.0</span> / <span class="fn">NULLIF</span>(prev_rev, <span class="num">0</span>), <span class="num">2</span>), <span class="str">'%'</span>)
+       <span class="kw">END AS</span> dod_growth
+<span class="kw">FROM</span>   lagged;</code></pre>
+      </div>
+      <div class="table-label out">Exact Output Trace</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>sale_date</th><th>revenue</th><th>prev_rev</th><th>dod_growth</th></tr></thead>
+        <tbody>
+          <tr><td>2026-12-01</td><td>1000.00</td><td class="null-cell">NULL</td><td>Baseline</td></tr>
+          <tr><td>2026-12-02</td><td>1200.00</td><td>1000.00</td><td class="ok-cell">20.00%</td></tr>
+          <tr><td>2026-12-04</td><td>0.00</td><td>1200.00</td><td class="null-cell">-100.00%</td></tr>
+          <tr><td>2026-12-05</td><td>1500.00</td><td class="hl-cell">0.00</td><td class="hl-cell">N/A (Zero Base)</td></tr>
+          <tr><td>2026-12-06</td><td>1800.00</td><td>1500.00</td><td class="ok-cell">20.00%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 11.3: HIERARCHIES, COHORTS & RELATIONAL GRAPHS (PATTERNS 7–10) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-p7-10">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 11.3</span>
+      <h2>Hierarchies, Cohorts &amp; Relational Graph Patterns (Patterns 7&ndash;10)</h2>
+    </div>
+
+    <!-- PATTERN 7 -->
+    <div class="subtype-card" id="pat-7">
+      <div class="subtype-header"><h4>Pattern 7: Manager-Employee Hierarchies &amp; Earning More Than Manager</h4><span class="tag">Self-Join &amp; Recursive</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Earning More Than Direct Manager + Full Reporting Path</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Query A: Employees earning strictly MORE than their direct manager (-> Komal 95k &gt; Asha 90k)</span>
+<span class="kw">SELECT</span> e.emp_name <span class="kw">AS</span> employee, e.salary <span class="kw">AS</span> emp_sal,
+       m.emp_name <span class="kw">AS</span> manager,  m.salary <span class="kw">AS</span> mgr_sal
+<span class="kw">FROM</span>   emp_salaries e
+<span class="kw">JOIN</span>   emp_salaries m <span class="kw">ON</span> e.manager_id = m.emp_id
+<span class="kw">WHERE</span>  e.salary &gt; m.salary;
+
+<span class="cmt">-- Query B: Full Org Reporting Path (CAST AS CHAR(255) prevents MySQL Error 1406!)</span>
+<span class="kw">WITH RECURSIVE</span> org <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id, emp_name, <span class="num">1</span> <span class="kw">AS</span> lvl, <span class="fn">CAST</span>(emp_name <span class="kw">AS CHAR</span>(<span class="num">255</span>)) <span class="kw">AS</span> reporting_path
+    <span class="kw">FROM</span>   emp_salaries <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> e.emp_id, e.emp_name, o.lvl + <span class="num">1</span>, <span class="fn">CONCAT</span>(o.reporting_path, <span class="str">' &gt; '</span>, e.emp_name)
+    <span class="kw">FROM</span>   org o <span class="kw">JOIN</span> emp_salaries e <span class="kw">ON</span> e.manager_id = o.emp_id
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> org <span class="kw">ORDER BY</span> lvl, emp_id;</code></pre>
+      </div>
+    </div>
+
+    <!-- PATTERN 8 -->
+    <div class="subtype-card" id="pat-8">
+      <div class="subtype-header"><h4>Pattern 8: Customer Retention, Repeat Buyers &amp; Never-Ordered Anti-Join</h4><span class="tag teal">Cohort Analytics</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Never-Ordered Customers &amp; Repeat-Purchase Classification</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Query A: Customers who NEVER placed an order (NULL-safe NOT EXISTS -> Meera)</span>
+<span class="kw">SELECT</span> c.cust_id, c.cust_name
+<span class="kw">FROM</span>   customers c
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> orders o <span class="kw">WHERE</span> o.cust_id = c.cust_id);
+
+<span class="cmt">-- Query B: Tag every order as 'New' vs 'Repeat' &amp; compute Repeat Customer Rate</span>
+<span class="kw">WITH</span> tagged <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> cust_id, order_id, order_date,
+           <span class="kw">CASE WHEN</span> <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> cust_id <span class="kw">ORDER BY</span> order_date, order_id) = <span class="num">1</span>
+                <span class="kw">THEN</span> <span class="str">'New'</span> <span class="kw">ELSE</span> <span class="str">'Repeat'</span>
+           <span class="kw">END AS</span> order_type
+    <span class="kw">FROM</span>   orders
+)
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> cust_id) <span class="kw">AS</span> active_customers,
+       <span class="fn">COUNT</span>(<span class="kw">DISTINCT CASE WHEN</span> order_type = <span class="str">'Repeat'</span> <span class="kw">THEN</span> cust_id <span class="kw">END</span>) <span class="kw">AS</span> repeat_customers,
+       <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT CASE WHEN</span> order_type = <span class="str">'Repeat'</span> <span class="kw">THEN</span> cust_id <span class="kw">END</span>) * <span class="num">100.0</span> / <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> cust_id), <span class="num">2</span>) <span class="kw">AS</span> repeat_rate_pct
+<span class="kw">FROM</span>   tagged;</code></pre>
+      </div>
+      <p style="font-size:13.2px; color:#0f766e;"><strong>Output:</strong> Query A returns <code>4 | Meera</code>; Query B returns <code>active = 3, repeat = 2 (Aarav &amp; Rohan), repeat_rate_pct = 66.67%</code>.</p>
+    </div>
+
+    <!-- CUSTOM INLINE SVG #3: SYMMETRIC PAIRS + INTERVAL OVERLAP GEOMETRY -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 215" width="880" height="215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symmetric Pair Canonical Normalization and Interval Overlap Geometry">
+        <defs><marker id="p9-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker></defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Pattern 9 (Canonical Pair Normalization) &amp; Pattern 10 (Universal Interval Overlap Geometry)</text>
+
+        <!-- Left Panel: Symmetric Pairs -->
+        <rect x="14" y="34" width="410" height="166" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="219" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">Pattern 9: Canonical Key (LEAST / GREATEST)</text>
+        <rect x="30" y="72" width="146" height="32" rx="6" fill="#ffffff" stroke="#1d4ed8"/><text x="103" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">(DEL, BLR, 1740)</text>
+        <rect x="30" y="118" width="146" height="32" rx="6" fill="#ffffff" stroke="#1d4ed8"/><text x="103" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">(BLR, DEL, 1740)</text>
+        <line x1="176" y1="88" x2="238" y2="112" stroke="#1d4ed8" stroke-width="2" marker-end="url(#p9-a)"/>
+        <line x1="176" y1="134" x2="238" y2="116" stroke="#1d4ed8" stroke-width="2" marker-end="url(#p9-a)"/>
+        <rect x="242" y="86" width="166" height="58" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="325" y="108" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">LEAST='BLR' | GREATEST='DEL'</text>
+        <text x="325" y="128" text-anchor="middle" font-size="9.5" fill="#15803d">Collapses into 1 Unique Route!</text>
+
+        <!-- Right Panel: Interval Overlap Geometry -->
+        <rect x="456" y="34" width="410" height="166" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="661" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">Pattern 10: <code>A.start &lt; B.end AND B.start &lt; A.end</code></text>
+
+        <!-- Overlapping -->
+        <text x="472" y="84" font-size="9.5" font-weight="800" fill="#be123c">OVERLAP:</text>
+        <rect x="546" y="70" width="120" height="18" rx="4" fill="#1d4ed8"/><text x="606" y="83" text-anchor="middle" font-size="8.8" fill="#fff">Alice 10:00–11:00</text>
+        <rect x="606" y="92" width="120" height="18" rx="4" fill="#be123c"/><text x="666" y="105" text-anchor="middle" font-size="8.8" fill="#fff">Bob 10:30–11:30</text>
+        <text x="795" y="92" text-anchor="middle" font-size="9.5" font-weight="800" fill="#be123c">&#10004; TRUE</text>
+
+        <!-- Touching -->
+        <text x="472" y="142" font-size="9.5" font-weight="800" fill="#15803d">TOUCHING:</text>
+        <rect x="546" y="128" width="100" height="18" rx="4" fill="#0d9488"/><text x="596" y="141" text-anchor="middle" font-size="8.8" fill="#fff">Bob 10:30–11:30</text>
+        <rect x="646" y="128" width="100" height="18" rx="4" fill="#15803d"/><text x="696" y="141" text-anchor="middle" font-size="8.8" fill="#fff">Carol 11:30–12:30</text>
+        <text x="795" y="141" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">&#10008; FALSE (Safe!)</text>
+
+        <!-- Disjoint -->
+        <text x="472" y="178" font-size="9.5" font-weight="700" fill="#475569">DISJOINT:</text>
+        <rect x="546" y="164" width="80" height="18" rx="4" fill="#64748b"/><text x="586" y="177" text-anchor="middle" font-size="8.5" fill="#fff">11:30–12:30</text>
+        <rect x="666" y="164" width="80" height="18" rx="4" fill="#64748b"/><text x="706" y="177" text-anchor="middle" font-size="8.5" fill="#fff">14:00–15:00</text>
+        <text x="795" y="177" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">&#10008; FALSE</text>
+      </svg>
+    </div>
+
+    <!-- PATTERN 9 -->
+    <div class="subtype-card" id="pat-9">
+      <div class="subtype-header"><h4>Pattern 9: Deduplicating Symmetric / Bidirectional Pairs (<code>flight_routes</code>)</h4><span class="tag">LEAST &amp; GREATEST</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Deduplicate Bidirectional Flight Routes</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> <span class="fn">LEAST</span>(src, dst) <span class="kw">AS</span> city_a, <span class="fn">GREATEST</span>(src, dst) <span class="kw">AS</span> city_b, <span class="fn">MIN</span>(distance_km) <span class="kw">AS</span> distance_km
+<span class="kw">FROM</span>   flight_routes
+<span class="kw">GROUP BY</span> <span class="fn">LEAST</span>(src, dst), <span class="fn">GREATEST</span>(src, dst);
+<span class="cmt">-- Output (3 unique routes): (BLR, DEL, 1740), (BOM, CCU, 1660), (DEL, GOI, 1510)</span></code></pre>
+      </div>
+    </div>
+
+    <!-- PATTERN 10 -->
+    <div class="subtype-card" id="pat-10">
+      <div class="subtype-header"><h4>Pattern 10: Overlapping Date/Time Intervals &amp; Double-Booking Detection (<code>room_bookings</code>)</h4><span class="tag rose">2-Inequality Proof</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Detect Overlapping Room Bookings (Strict &lt; Allows Back-to-Back!)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> a.room_id, a.booking_id <span class="kw">AS</span> b1, a.booked_by <span class="kw">AS</span> user1,
+       b.booking_id <span class="kw">AS</span> b2, b.booked_by <span class="kw">AS</span> user2
+<span class="kw">FROM</span>   room_bookings a
+<span class="kw">JOIN</span>   room_bookings b
+  <span class="kw">ON</span>   a.room_id = b.room_id
+  <span class="kw">AND</span>  a.booking_id &lt; b.booking_id      <span class="cmt">-- Prevents self-match &amp; mirror pairs!</span>
+  <span class="kw">AND</span>  a.start_time &lt; b.end_time        <span class="cmt">-- Universal Overlap Rule (strict &lt; allows touching!)</span>
+  <span class="kw">AND</span>  b.start_time &lt; a.end_time;
+<span class="cmt">-- Output: R1 | 1 (Alice 10:00-11:00) overlaps 2 (Bob 10:30-11:30); Carol (11:30-12:30) is NOT flagged!</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 11.4: MASTER INTERVIEW PATTERN RECOGNITION CHEAT SHEET -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-cheat">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 11.4</span>
+      <h2>Master Interview Pattern Recognition Cheat Sheet</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>When the Interviewer Says...</th><th>Pattern</th><th>Go-To MySQL 8.4 Tool</th><th>#1 Edge Case to Call Out Aloud</th></tr></thead>
+        <tbody>
+          <tr><td>"Remove duplicate emails, keep oldest"</td><td>P1: Dedup</td><td><code>DELETE d FROM tbl d JOIN (ROW_NUMBER)</code></td><td>Avoid Error 1288 (no <code>DELETE FROM cte</code>)</td></tr>
+          <tr><td>"Find Nth highest distinct salary"</td><td>P2: Nth Salary</td><td><code>DENSE_RANK()</code> or <code>DISTINCT LIMIT 1 OFFSET</code></td><td>Ties &amp; returning <code>NULL</code> if N &gt; count</td></tr>
+          <tr><td>"Top 2 earners per department"</td><td>P3: Top-N/Group</td><td><code>DENSE_RANK()</code> or <code>LEFT JOIN LATERAL</code></td><td>Clarify whether ties should be included</td></tr>
+          <tr><td>"Users active 3+ consecutive days"</td><td>P4: Gaps &amp; Islands</td><td><code>DATE_SUB(dt, INTERVAL ROW_NUMBER() DAY)</code></td><td>Deduplicate same-day logins with <code>DISTINCT</code> first!</td></tr>
+          <tr><td>"Running total &amp; 3-day moving avg"</td><td>P5: Moving Avg</td><td><code>RANGE BETWEEN INTERVAL 2 DAY PRECEDING</code></td><td><code>ROWS</code> breaks when calendar dates have gaps</td></tr>
+          <tr><td>"Day-over-Day / MoM % growth"</td><td>P6: Growth %</td><td><code>LAG()</code> + <code>NULLIF(prev, 0)</code></td><td>Division-by-zero on 0-revenue days &amp; first-row <code>NULL</code></td></tr>
+          <tr><td>"Reporting chain / earns &gt; manager"</td><td>P7: Hierarchy</td><td><code>SELF JOIN</code> / <code>WITH RECURSIVE</code></td><td>Widen path with <code>CAST(name AS CHAR(255))</code> (Error 1406)</td></tr>
+          <tr><td>"Never ordered / repeat buyer rate"</td><td>P8: Retention</td><td><code>NOT EXISTS</code> + <code>ROW_NUMBER()</code></td><td>Never use <code>NOT IN</code> on nullable FK columns</td></tr>
+          <tr><td>"Deduplicate (A,B) and (B,A) routes"</td><td>P9: Symmetric</td><td><code>LEAST(a, b)</code> &amp; <code>GREATEST(a, b)</code></td><td>Preserves one-way routes cleanly</td></tr>
+          <tr><td>"Find double-booked rooms"</td><td>P10: Overlaps</td><td><code>a.start &lt; b.end AND b.start &lt; a.end</code></td><td>Use strict <code>&lt;</code> so touching slots don't false-alarm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 11.5: 6 HARD MOCK-INTERVIEW PRACTICE Q&A -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-qa">
+    <div class="chapter-header">
+      <span class="chapter-num rose">Section 11.5</span>
+      <h2>6 Hard Mock-Interview Practice Q&amp;A (All Runnable on <code>mysql_mastery_ch11</code>)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q11.1 -->
+      <div class="q-card" id="q11-1">
+        <div class="q-header"><span class="q-num">Q11.1</span><span class="q-title">Median Salary Per Department in MySQL 8.4 (No <code>PERCENTILE_CONT</code>!)</span></div>
+        <p>Compute the exact Median salary per department on <code>emp_salaries</code>, handling both odd-sized (IT: 5, HR: 3) and even-sized (Finance: 2) departments.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL 8.4 lacks PostgreSQL's <code>PERCENTILE_CONT(0.5)</code>. The universal formula uses <code>ROW_NUMBER()</code> (<code>rn</code>) and <code>COUNT(*) OVER()</code> (<code>cnt</code>): the middle row(s) always satisfy <code>rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2))</code>! For odd <code>cnt = 5</code>, both equal <code>3</code>; for even <code>cnt = 2</code>, they equal <code>1</code> and <code>2</code>, and <code>AVG(salary)</code> averages them!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Exact Median Per Department (Odd &amp; Even)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> ordered <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> dept_name, salary,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name <span class="kw">ORDER BY</span> salary) <span class="kw">AS</span> rn,
+           <span class="fn">COUNT</span>(*)     <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_name)                 <span class="kw">AS</span> cnt
+    <span class="kw">FROM</span>   emp_salaries
+)
+<span class="kw">SELECT</span> dept_name, <span class="fn">ROUND</span>(<span class="fn">AVG</span>(salary), <span class="num">2</span>) <span class="kw">AS</span> median_salary
+<span class="kw">FROM</span>   ordered
+<span class="kw">WHERE</span>  rn <span class="kw">IN</span> (<span class="fn">FLOOR</span>((cnt + <span class="num">1</span>) / <span class="num">2</span>), <span class="fn">CEIL</span>((cnt + <span class="num">1</span>) / <span class="num">2</span>))
+<span class="kw">GROUP BY</span> dept_name;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><strong>IT</strong> (75k, 90k, <strong>90k</strong>, 95k, 120k) &rarr; <code>90000.00</code>; <strong>HR</strong> (50k, <strong>60k</strong>, 80k) &rarr; <code>60000.00</code>; <strong>Finance</strong> (<strong>65k, 85k</strong>) &rarr; <code>75000.00</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>PERCENTILE_CONT(0.5)</code> in MySQL throws Error 1064.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Memorize <code>rn IN (FLOOR((cnt+1)/2), CEIL((cnt+1)/2))</code>—it handles both odd and even counts in one clean expression.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q11.2 -->
+      <div class="q-card" id="q11-2">
+        <div class="q-header"><span class="q-num">Q11.2</span><span class="q-title">Second-Most Recent Activity (Or Only Activity If User Has Just 1)</span></div>
+        <p>On <code>user_activities</code>, return each user's 2nd-most recent activity; if a user has only 1 activity (User 2), return that single activity.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Compute both <code>ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY start_date DESC)</code> and <code>COUNT(*) OVER(PARTITION BY user_id)</code> in one CTE, then filter <code>WHERE rn = 2 OR total_cnt = 1</code>.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — 2nd Most Recent or Sole Activity</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> act <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> *,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> start_date <span class="kw">DESC</span>) <span class="kw">AS</span> rn,
+           <span class="fn">COUNT</span>(*)     <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id)                             <span class="kw">AS</span> total_cnt
+    <span class="kw">FROM</span>   user_activities
+)
+<span class="kw">SELECT</span> user_id, activity, start_date, end_date
+<span class="kw">FROM</span>   act <span class="kw">WHERE</span> rn = <span class="num">2</span> <span class="kw">OR</span> total_cnt = <span class="num">1</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>User 1 &rarr; <code>Dancing</code> (2nd most recent); User 2 &rarr; <code>Hiking</code> (sole activity).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Filtering only <code>WHERE rn = 2</code> silently drops User 2!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Pairing <code>ROW_NUMBER()</code> with <code>COUNT(*) OVER(PARTITION BY ...)</code> handles fallback edge cases in a single pass.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q11.3 -->
+      <div class="q-card" id="q11-3">
+        <div class="q-header"><span class="q-num">Q11.3</span><span class="q-title">Consecutive Login Streak Bug Hunt (Why Omitting <code>DISTINCT</code> Breaks User 102)</span></div>
+        <p>Trace what happens to User 102 (<code>Dec 1, Dec 2, Dec 2, Dec 3</code>) if you run Gaps &amp; Islands directly on <code>user_logins</code> without <code>SELECT DISTINCT</code> first.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Without <code>DISTINCT</code>, the two <code>Dec 2</code> rows get <code>rn = 2</code> and <code>rn = 3</code>! That shifts the island anchor on the second <code>Dec 2</code> from <code>Nov 30</code> to <code>Nov 29</code>—splitting a real 3-day streak into two 2-day streaks and dropping User 102 from <code>HAVING COUNT(*) &gt;= 3</code>!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 Fix</span>
+              <p>Always deduplicate via <code>WITH distinct_logins AS (SELECT DISTINCT user_id, login_date FROM user_logins)</code> (Pattern 4 above).</p>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Without <code>DISTINCT</code>: <code>(Dec 1 - 1 = Nov 30)</code>, <code>(Dec 2 - 2 = Nov 30)</code>, <code>(Dec 2 - 3 = Nov 29)</code>, <code>(Dec 3 - 4 = Nov 29)</code> &rarr; 2 islands of 2 rows (0 streaks &ge; 3!). With <code>DISTINCT</code>: 1 island of 3 days.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming login tables have at most 1 row per user per day—in production, users log in multiple times daily.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Step 1 of every date-streak interview problem is <code>SELECT DISTINCT user_id, login_date</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q11.4 -->
+      <div class="q-card" id="q11-4">
+        <div class="q-header"><span class="q-num">Q11.4</span><span class="q-title">Safe Deduplication in MySQL 8.4 Without Error 1288 or Error 1093</span></div>
+        <p>Why do <code>WITH cte AS (...) DELETE FROM cte WHERE rn &gt; 1;</code> and <code>DELETE FROM dup_users WHERE user_id IN (SELECT ... FROM dup_users);</code> both fail in MySQL 8.4?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL treats a CTE with a window function as non-updatable (<strong>Error 1288: target table is not updatable</strong>), and blocks direct self-referencing subqueries in <code>DELETE</code> (<strong>Error 1093</strong>). Joining <code>dup_users</code> to a derived table in <code>DELETE d FROM dup_users d JOIN (...)</code> solves both cleanly.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <p>See Pattern 1 above: <code>DELETE d FROM dup_users d JOIN (SELECT user_id, ROW_NUMBER() OVER (...) AS rn FROM dup_users) t ON d.user_id = t.user_id WHERE t.rn &gt; 1;</code></p>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Trace</span>
+              <p>Deletes <code>user_id</code> 2, 5, and 6 cleanly with 0 errors.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Memorizing SQL Server's <code>DELETE FROM cte</code> syntax and running it in MySQL.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>In MySQL 8.4, always use multi-table <code>DELETE d FROM tbl d JOIN (...)</code> for window-based deduplication.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q11.5 -->
+      <div class="q-card" id="q11-5">
+        <div class="q-header"><span class="q-num">Q11.5</span><span class="q-title">Market Basket Analysis &mdash; Top Co-Purchased Product Pairs (<code>order_items</code>)</span></div>
+        <p>Find all pairs of products bought together in the same order on <code>order_items</code>, ranked by co-purchase frequency.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Self-join <code>order_items</code> on <code>a.order_id = b.order_id</code> with <code>a.product_id &lt; b.product_id</code> to eliminate self-pairs (Laptop+Laptop) and mirror duplicates (Mouse+Laptop).</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Market Basket Co-Purchased Pairs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> a.product_name <span class="kw">AS</span> prod_1, b.product_name <span class="kw">AS</span> prod_2, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> times_bought_together
+<span class="kw">FROM</span>   order_items a
+<span class="kw">JOIN</span>   order_items b
+  <span class="kw">ON</span>   a.order_id = b.order_id <span class="kw">AND</span> a.product_id &lt; b.product_id
+<span class="kw">GROUP BY</span> a.product_name, b.product_name
+<span class="kw">ORDER BY</span> times_bought_together <span class="kw">DESC</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><code>Laptop + Mouse (2 orders)</code>, <code>Mouse + Keyboard (1 order)</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Using <code>a.product_id != b.product_id</code> doubles every pair with reversed duplicates.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Self-join + <code>a.id &lt; b.id</code> is the universal SQL Market Basket pattern.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q11.6 -->
+      <div class="q-card" id="q11-6">
+        <div class="q-header"><span class="q-num">Q11.6</span><span class="q-title">Pareto 80/20 Analysis &mdash; Products Driving the First 80% of Revenue</span></div>
+        <p>On <code>order_items</code> (Total = <code>10,000</code>), compute each product's cumulative revenue % sorted highest-to-lowest and identify the products contributing to the first 80% of revenue.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Aggregate revenue per product first in CTE 1, then compute cumulative <code>SUM(prod_rev) OVER (ORDER BY prod_rev DESC)</code> divided by grand total <code>SUM(prod_rev) OVER ()</code> in CTE 2.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 — Pareto 80/20 Cumulative Revenue Contribution</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">WITH</span> prod_rev <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> product_name, <span class="fn">SUM</span>(line_total) <span class="kw">AS</span> rev <span class="kw">FROM</span> order_items <span class="kw">GROUP BY</span> product_name
+),
+pareto <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> product_name, rev,
+           <span class="fn">ROUND</span>(<span class="fn">SUM</span>(rev) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> rev <span class="kw">DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>)
+                 * <span class="num">100.0</span> / <span class="fn">SUM</span>(rev) <span class="kw">OVER</span> (), <span class="num">2</span>) <span class="kw">AS</span> cum_pct
+    <span class="kw">FROM</span>   prod_rev
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> pareto <span class="kw">WHERE</span> cum_pct &lt;= <span class="num">80.00</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p><strong>Laptop</strong> = <code>8000 / 10000 = 80.00%</code> (hits 80% alone!), Mouse = <code>92.00%</code>, Keyboard = <code>98.00%</code>, Cable = <code>100.00%</code>.</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>If the first product is 85%, <code>WHERE cum_pct &lt;= 80</code> returns 0 rows—in strict Pareto reports, check <code>prev_cum_pct &lt; 80</code> (via <code>LAG</code>) to include the boundary row that crosses 80%!</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Cumulative <code>SUM() OVER(ORDER BY rev DESC) / SUM() OVER()</code> is the standard SQL Pareto 80/20 formula.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Sidebar Quick Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

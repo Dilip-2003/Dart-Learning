@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 01: MySQL 8.4 LTS Foundations, Execution Lifecycle, NULL (3VL) &amp; CASE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* Sidebar Quick Filter */
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: #1e3a8a; color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .print-btn:hover { opacity: 0.92; }
+  .print-btn:active { transform: scale(0.98); }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 32px 40px 80px;
+    max-width: 1240px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 33px;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 22px;
+    font-size: 15.5px;
+    color: #dbeafe;
+    max-width: 850px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Chapters / Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 23px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18.5px;
+    color: var(--primary-dark);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 20px 0 10px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.def { background: var(--primary-soft); border-color: var(--primary); }
+  .box.def .box-title { color: var(--primary-dark); }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.use { background: var(--purple-soft); border-color: var(--purple); }
+  .box.use .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Pros & Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pros-card, .cons-card {
+    border-radius: 10px;
+    padding: 15px 18px;
+    border: 1px solid;
+  }
+  .pros-card { background: #f0fdf4; border-color: #bbf7d0; }
+  .cons-card { background: #fff1f2; border-color: #fecdd3; }
+  .pros-card h5, .cons-card h5 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pros-card h5 { color: #15803d; }
+  .cons-card h5 { color: #be123c; }
+  .pros-card ul, .cons-card ul { margin: 0; font-size: 13.6px; }
+
+  /* Sub-type Card */
+  .subtype-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 22px 0;
+    background: #fcfdff;
+  }
+  .subtype-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .subtype-header h4 { margin: 0; font-size: 17.5px; color: var(--primary-dark); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag.teal { background: #ccfbf1; color: #115e59; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.rose { background: #ffe4e6; color: #9f1239; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 16px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 12px 0 6px;
+  }
+  .table-label.out { color: #0f766e; }
+  .table-label.in { color: #1d4ed8; }
+  .table-scroll { overflow-x: auto; margin-bottom: 14px; border-radius: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.3px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.4px;
+  }
+  table.out-tbl th { background: #0f766e; }
+  table.in-tbl th { background: #1e40af; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 8px 12px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Chapter-Wise Practice Q&A Block */
+  .qa-section {
+    margin-top: 10px;
+  }
+  .qa-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    font-size: 18px;
+    color: #0f172a;
+    font-weight: 800;
+  }
+  .qa-badge {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .q-num {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+
+  /* 5-Part Professor Solution Blocks */
+  .sol-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.6px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3, .pros-cons { grid-template-columns: 1fr; }
+    .chapter { padding: 20px 18px; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+
+  /* Print-to-PDF */
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .hero { box-shadow: none; page-break-after: always; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .subtype-card, .diagram-box, .code-wrap, .box, .q-card, .pros-cons {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- TOP READING PROGRESS BAR -->
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- FIXED DARK-SLATE SIDEBAR -->
+<nav class="sidebar" aria-label="Chapter 01 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Chapter 01 of 12</span>
+    <h2>MySQL 8.4 LTS Mastery</h2>
+    <p>Foundations, Execution &amp; NULL</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter sections or topics..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Practice Lab Setup</div>
+  <a href="#sec-1-0">1.0 Runnable Lab Setup Script</a>
+  <a href="#sec-1-0-preview" class="sub">&#8627; 4 Dataset Preview Tables</a>
+
+  <div class="nav-group-label">Core Engine Mechanics</div>
+  <a href="#sec-1-1">1.1 Fundamentals &amp; Operators</a>
+  <a href="#sec-1-1-pg" class="sub">&#8627; PG Video vs. MySQL 8.4</a>
+  <a href="#sec-1-2">1.2 10-Step Execution Order</a>
+  <a href="#sec-1-2-trace" class="sub">&#8627; Pipeline Trace &amp; Mysteries</a>
+
+  <div class="nav-group-label">NULL &amp; Row Control</div>
+  <a href="#sec-1-3">1.3 NULL &amp; 3-Valued Logic</a>
+  <a href="#sec-1-3-nullfunc" class="sub">&#8627; IS NULL, &lt;=&gt;, COALESCE, NULLIF</a>
+  <a href="#sec-1-3-agg" class="sub">&#8627; Aggregates &amp; NOT IN Trap</a>
+  <a href="#sec-1-4">1.4 Filtering, Sorting &amp; LIMIT</a>
+  <a href="#sec-1-4-between" class="sub">&#8627; BETWEEN Midnight Trap</a>
+  <a href="#sec-1-4-like" class="sub">&#8627; LIKE, Collation &amp; AND/OR</a>
+  <a href="#sec-1-4-sort" class="sub">&#8627; ORDER BY NULLS LAST &amp; Keyset</a>
+
+  <div class="nav-group-label">Branching &amp; Practice</div>
+  <a href="#sec-1-5">1.5 Conditional Logic (CASE)</a>
+  <a href="#sec-1-5-patterns" class="sub">&#8627; Power Patterns &amp; Traps</a>
+  <a href="#sec-1-6">1.6 Chapter 01 Practice Q&amp;A</a>
+  <a href="#q1-1" class="sub">&#8627; Q1.1 – Q1.5 (5-Part Solutions)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO COVER -->
+  <header class="hero">
+    <span class="kicker">Professor's Visual Reference Textbook &bull; MySQL 8.4 LTS</span>
+    <h1>Chapter 01: MySQL 8.4 LTS Foundations, Execution Lifecycle, NULL (3VL) &amp; CASE</h1>
+    <p class="subtitle">
+      The complete, first-principles foundation for the 12-Chapter MySQL 8.4 LTS Mastery Series. Master how the InnoDB Cost-Based Optimizer executes SQL clauses from <code>FROM</code> to <code>LIMIT</code>, conquer Three-Valued Logic (<code>TRUE</code>, <code>FALSE</code>, <code>UNKNOWN</code>), avoid silent datetime and precedence traps, and run every single query live in MySQL Workbench.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">Pure MySQL 8.4 LTS Syntax</span>
+      <span class="hero-pill">3 Custom Inline SVG Diagrams</span>
+      <span class="hero-pill">Input &rarr; Output Trace Tables</span>
+      <span class="hero-pill">5 Solved Interview Q&amp;A</span>
+      <span class="hero-pill">100% Runnable Lab Setup Script</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.0: RUNNABLE LAB SETUP SCRIPT -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-0">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Section 1.0</span>
+      <h2>Runnable MySQL 8.4 LTS Lab Setup Script (Create &amp; Populate All Chapter 1 Tables)</h2>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">How to Practice Manually in MySQL Workbench or MySQL CLI</span>
+      Click <strong>Copy</strong> on the script below, paste it into a new SQL tab in <strong>MySQL Workbench 8.0/8.4</strong> (or your terminal <code>mysql -u root -p</code>), and run the entire script once. It creates a dedicated <code>mysql_mastery_ch01</code> database with 4 carefully engineered tables so you can execute and verify <strong>every single example query and every single Q&amp;A query</strong> in Chapter 01 live!
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Complete Chapter 01 Lab Setup (mysql_mastery_ch01)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="cmt">-- ============================================================================</span>
+<span class="cmt">-- CHAPTER 01 RUNNABLE LAB SCRIPT (MySQL 8.4 LTS)</span>
+<span class="cmt">-- ============================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_mastery_ch01;
+<span class="kw">CREATE DATABASE</span> mysql_mastery_ch01;
+<span class="kw">USE</span> mysql_mastery_ch01;
+
+<span class="cmt">-- 1. EMPLOYEE TABLE (Execution Order, NULLs, Aggregates, ORDER BY, CASE)</span>
+<span class="kw">CREATE TABLE</span> employee (
+    emp_id     <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    emp_name   <span class="kw">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    dept_name  <span class="kw">VARCHAR</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    salary     <span class="kw">DECIMAL</span>(<span class="num">10</span>, <span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    bonus      <span class="kw">DECIMAL</span>(<span class="num">10</span>, <span class="num">2</span>) <span class="kw">NULL</span>,
+    manager_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NULL</span>
+);
+
+<span class="kw">INSERT INTO</span> employee (emp_id, emp_name, dept_name, salary, bonus, manager_id) <span class="kw">VALUES</span>
+(<span class="str">'E1'</span>, <span class="str">'Rahul'</span>, <span class="str">'IT'</span>,      <span class="num">55000.00</span>, <span class="num">5000.00</span>, <span class="kw">NULL</span>),
+(<span class="str">'E2'</span>, <span class="str">'Manoj'</span>, <span class="str">'IT'</span>,      <span class="num">40000.00</span>, <span class="num">3000.00</span>, <span class="str">'E1'</span>),
+(<span class="str">'E3'</span>, <span class="str">'James'</span>, <span class="str">'IT'</span>,      <span class="num">40000.00</span>, <span class="kw">NULL</span>,    <span class="str">'E1'</span>),
+(<span class="str">'E4'</span>, <span class="str">'Ali'</span>,   <span class="str">'IT'</span>,      <span class="num">25000.00</span>, <span class="num">1000.00</span>, <span class="str">'E2'</span>),
+(<span class="str">'E5'</span>, <span class="str">'Priya'</span>, <span class="str">'HR'</span>,      <span class="num">32000.00</span>, <span class="kw">NULL</span>,    <span class="str">'E1'</span>),
+(<span class="str">'E6'</span>, <span class="str">'Neha'</span>,  <span class="str">'Finance'</span>, <span class="num">18000.00</span>, <span class="num">2000.00</span>, <span class="str">'E1'</span>);
+
+<span class="cmt">-- 2. STORE_METRICS TABLE (COALESCE, IFNULL, NULLIF Division-by-Zero Safety)</span>
+<span class="kw">CREATE TABLE</span> store_metrics (
+    store_id        <span class="kw">INT PRIMARY KEY</span>,
+    store_name      <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    total_revenue   <span class="kw">DECIMAL</span>(<span class="num">10</span>, <span class="num">2</span>) <span class="kw">NOT NULL</span>,
+    order_count     <span class="kw">INT NOT NULL</span>,
+    discount_pct    <span class="kw">DECIMAL</span>(<span class="num">5</span>, <span class="num">2</span>) <span class="kw">NULL</span>,
+    backup_discount <span class="kw">DECIMAL</span>(<span class="num">5</span>, <span class="num">2</span>) <span class="kw">NULL</span>
+);
+
+<span class="kw">INSERT INTO</span> store_metrics <span class="kw">VALUES</span>
+(<span class="num">1</span>, <span class="str">'Store A'</span>, <span class="num">12000.00</span>, <span class="num">4</span>, <span class="num">10.00</span>, <span class="num">5.00</span>),
+(<span class="num">2</span>, <span class="str">'Store B'</span>,  <span class="num">9000.00</span>, <span class="num">3</span>, <span class="kw">NULL</span>,  <span class="num">7.50</span>),
+(<span class="num">3</span>, <span class="str">'Store C'</span>,  <span class="num">5000.00</span>, <span class="num">2</span>, <span class="kw">NULL</span>,  <span class="kw">NULL</span>),
+(<span class="num">4</span>, <span class="str">'Store D'</span>,     <span class="num">0.00</span>, <span class="num">0</span>,  <span class="num">5.00</span>, <span class="kw">NULL</span>);
+
+<span class="cmt">-- 3. ORDERS_LOG TABLE (BETWEEN Midnight Trap &amp; AND/OR Precedence)</span>
+<span class="kw">CREATE TABLE</span> orders_log (
+    order_id      <span class="kw">INT PRIMARY KEY</span>,
+    customer_name <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    country       <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">NOT NULL</span>,
+    status        <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    order_time    <span class="kw">DATETIME NOT NULL</span>,
+    amount        <span class="kw">DECIMAL</span>(<span class="num">10</span>, <span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+
+<span class="kw">INSERT INTO</span> orders_log <span class="kw">VALUES</span>
+(<span class="num">101</span>, <span class="str">'Aarav'</span>,  <span class="str">'IN'</span>, <span class="str">'ACTIVE'</span>,   <span class="str">'2026-03-01 09:15:00'</span>, <span class="num">1500.00</span>),
+(<span class="num">102</span>, <span class="str">'Meera'</span>,  <span class="str">'UK'</span>, <span class="str">'INACTIVE'</span>, <span class="str">'2026-03-15 18:00:00'</span>, <span class="num">2200.00</span>),
+(<span class="num">103</span>, <span class="str">'Rohan'</span>,  <span class="str">'UK'</span>, <span class="str">'ACTIVE'</span>,   <span class="str">'2026-03-31 00:00:00'</span>, <span class="num">3100.00</span>),
+(<span class="num">104</span>, <span class="str">'Diya'</span>,   <span class="str">'IN'</span>, <span class="str">'ACTIVE'</span>,   <span class="str">'2026-03-31 14:30:00'</span>, <span class="num">4200.00</span>),
+(<span class="num">105</span>, <span class="str">'Kabir'</span>,  <span class="str">'US'</span>, <span class="str">'ACTIVE'</span>,   <span class="str">'2026-04-01 00:00:00'</span>, <span class="num">1800.00</span>),
+(<span class="num">106</span>, <span class="str">'Ananya'</span>, <span class="str">'IN'</span>, <span class="str">'INACTIVE'</span>, <span class="str">'2026-03-20 11:45:00'</span>,  <span class="num">900.00</span>);
+
+<span class="cmt">-- 4. EXAM_RESULTS TABLE (CASE Short-Circuit &amp; ELSE Behavior)</span>
+<span class="kw">CREATE TABLE</span> exam_results (
+    student_id   <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    student_name <span class="kw">VARCHAR</span>(<span class="num">40</span>) <span class="kw">NOT NULL</span>,
+    score        <span class="kw">INT NULL</span>
+);
+
+<span class="kw">INSERT INTO</span> exam_results <span class="kw">VALUES</span>
+(<span class="str">'S1'</span>, <span class="str">'Vikram'</span>, <span class="num">95</span>),
+(<span class="str">'S2'</span>, <span class="str">'Pooja'</span>,  <span class="num">72</span>),
+(<span class="str">'S3'</span>, <span class="str">'Arjun'</span>,  <span class="num">50</span>),
+(<span class="str">'S4'</span>, <span class="str">'Sneha'</span>,  <span class="num">38</span>),
+(<span class="str">'S5'</span>, <span class="str">'Dev'</span>,    <span class="kw">NULL</span>);</code></pre>
+    </div>
+
+    <h3 id="sec-1-0-preview">Visual Preview of All 4 Lab Datasets</h3>
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">1. employee (6 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>emp_id</th><th>emp_name</th><th>dept_name</th><th>salary</th><th>bonus</th><th>manager_id</th></tr></thead>
+            <tbody>
+              <tr><td>E1</td><td>Rahul</td><td>IT</td><td>55000.00</td><td>5000.00</td><td class="null-cell">NULL</td></tr>
+              <tr><td>E2</td><td>Manoj</td><td>IT</td><td>40000.00</td><td>3000.00</td><td>E1</td></tr>
+              <tr><td>E3</td><td>James</td><td>IT</td><td>40000.00</td><td class="null-cell">NULL</td><td>E1</td></tr>
+              <tr><td>E4</td><td>Ali</td><td>IT</td><td>25000.00</td><td>1000.00</td><td>E2</td></tr>
+              <tr><td>E5</td><td>Priya</td><td>HR</td><td>32000.00</td><td class="null-cell">NULL</td><td>E1</td></tr>
+              <tr><td>E6</td><td>Neha</td><td>Finance</td><td>18000.00</td><td>2000.00</td><td>E1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">2. store_metrics (4 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>store_name</th><th>revenue</th><th>orders</th><th>disc</th><th>backup</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Store A</td><td>12000.00</td><td>4</td><td>10.00</td><td>5.00</td></tr>
+              <tr><td>2</td><td>Store B</td><td>9000.00</td><td>3</td><td class="null-cell">NULL</td><td>7.50</td></tr>
+              <tr><td>3</td><td>Store C</td><td>5000.00</td><td>2</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td></tr>
+              <tr><td>4</td><td>Store D</td><td>0.00</td><td class="hl-cell">0</td><td>5.00</td><td class="null-cell">NULL</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="table-label in">3. orders_log (6 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>id</th><th>customer</th><th>cntry</th><th>status</th><th>order_time</th><th>amt</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Aarav</td><td>IN</td><td>ACTIVE</td><td>2026-03-01 09:15:00</td><td>1500</td></tr>
+              <tr><td>102</td><td>Meera</td><td>UK</td><td>INACTIVE</td><td>2026-03-15 18:00:00</td><td>2200</td></tr>
+              <tr><td>103</td><td>Rohan</td><td>UK</td><td>ACTIVE</td><td>2026-03-31 00:00:00</td><td>3100</td></tr>
+              <tr><td>104</td><td>Diya</td><td>IN</td><td>ACTIVE</td><td class="hl-cell">2026-03-31 14:30:00</td><td>4200</td></tr>
+              <tr><td>105</td><td>Kabir</td><td>US</td><td>ACTIVE</td><td>2026-04-01 00:00:00</td><td>1800</td></tr>
+              <tr><td>106</td><td>Ananya</td><td>IN</td><td>INACTIVE</td><td>2026-03-20 11:45:00</td><td>900</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-label in">4. exam_results (5 Rows)</div>
+        <div class="table-scroll">
+          <table class="in-tbl">
+            <thead><tr><th>student_id</th><th>student_name</th><th>score</th></tr></thead>
+            <tbody>
+              <tr><td>S1</td><td>Vikram</td><td>95</td></tr>
+              <tr><td>S2</td><td>Pooja</td><td>72</td></tr>
+              <tr><td>S3</td><td>Arjun</td><td class="hl-cell">50</td></tr>
+              <tr><td>S4</td><td>Sneha</td><td>38</td></tr>
+              <tr><td>S5</td><td>Dev</td><td class="null-cell">NULL</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.1: SQL FUNDAMENTALS, RELATIONAL MODEL & MYSQL 8.4 OPERATORS -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 1.1</span>
+      <h2>SQL Fundamentals, Relational Model &amp; MySQL 8.4 LTS Operators</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Declarative Paradigm, Relational Model &amp; InnoDB Optimizer</span>
+      <strong>SQL (Structured Query Language)</strong> is a <em>declarative</em> language: instead of writing imperative loops (like in Java, Python, or Dart) to specify <em>how</em> to scan disk pages, you declare <em>what</em> result set you want. In <strong>MySQL 8.4 LTS</strong>, the <strong>InnoDB Storage Engine</strong> stores every table as a clustered B-Tree ordered by its Primary Key, and the <strong>Cost-Based Optimizer</strong> inspects table statistics, histograms, and indexes to pick the cheapest physical execution plan.<br><br>
+      In E.F. Codd's <strong>Relational Model</strong>: a <strong>Table</strong> is a <em>Relation</em>, a <strong>Row</strong> is a <em>Tuple</em> (one entity record), and a <strong>Column</strong> is an <em>Attribute</em> (a strongly typed property). A <strong>Primary Key (PK)</strong> uniquely identifies every row (never <code>NULL</code>, never duplicated), while a <strong>Foreign Key (FK)</strong> enforces referential links to another table's key.
+    </div>
+
+    <h3>Complete Classification of MySQL 8.4 LTS Operators</h3>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead>
+          <tr><th>Operator Family</th><th>Symbols / Keywords</th><th>Purpose</th><th>MySQL 8.4 Example &amp; Output</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comparison</strong></td>
+            <td><code>=</code>, <code>&lt;&gt;</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&lt;=&gt;</code></td>
+            <td>Compares two expressions; returns <code>1</code> (TRUE), <code>0</code> (FALSE), or <code>NULL</code> (UNKNOWN). <code>&lt;=&gt;</code> is NULL-safe equality.</td>
+            <td><code>SELECT 10 &lt;&gt; 5, NULL &lt;=&gt; NULL;</code> &rarr; <code>1, 1</code></td>
+          </tr>
+          <tr>
+            <td><strong>Arithmetic</strong></td>
+            <td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>DIV</code>, <code>%</code>, <code>MOD</code></td>
+            <td>Numeric math. <code>/</code> always yields decimal; <code>DIV</code> performs integer division; <code>%</code> / <code>MOD()</code> return remainder.</td>
+            <td><code>SELECT 5 / 2, 5 DIV 2, 7 % 2;</code> &rarr; <code>2.5000, 2, 1</code></td>
+          </tr>
+          <tr>
+            <td><strong>Logical</strong></td>
+            <td><code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>IN</code>, <code>BETWEEN</code>, <code>LIKE</code></td>
+            <td>Tests inclusive ranges, discrete sets, wildcard patterns, or combines Boolean predicates (<code>NOT &rarr; AND &rarr; OR</code>).</td>
+            <td><code>salary BETWEEN 25000 AND 40000</code></td>
+          </tr>
+          <tr>
+            <td><strong>String</strong></td>
+            <td><code>CONCAT()</code>, <code>CONCAT_WS()</code></td>
+            <td>Joins strings safely. <code>CONCAT_WS(sep, a, b)</code> skips <code>NULL</code>s automatically!</td>
+            <td><code>CONCAT_WS(' - ', emp_id, emp_name)</code> &rarr; <code>'E1 - Rahul'</code></td>
+          </tr>
+          <tr>
+            <td><strong>Result-Control</strong></td>
+            <td><code>ORDER BY</code>, <code>AS</code>, <code>DISTINCT</code>, <code>LIMIT</code>, <code>CASE</code></td>
+            <td>Controls row sequence, display aliases, tuple deduplication, pagination, and conditional branching.</td>
+            <td><code>SELECT DISTINCT dept_name FROM employee LIMIT 2;</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn" id="sec-1-1-pg">
+      <span class="box-title">PostgreSQL Video vs. MySQL 8.4 LTS Migration Alert (5 Critical Differences)</span>
+      <ol style="margin:6px 0 0;">
+        <li><strong>String Concatenation (<code>||</code> vs. <code>CONCAT</code>):</strong> In default MySQL 8.4, <code>||</code> is logical <strong><code>OR</code></strong> (not string concatenation!). Writing <code>'Rahul' || ' ' || 'IT'</code> returns <code>0</code>. Always use <code>CONCAT(emp_name, ' (', dept_name, ')')</code>.</li>
+        <li><strong>Division Behavior (<code>/</code> vs. <code>DIV</code>):</strong> In PostgreSQL, <code>5 / 2</code> truncates to integer <code>2</code>. In MySQL 8.4, <code>5 / 2</code> returns decimal <code>2.5000</code>; use <code>5 DIV 2</code> when you explicitly want integer division (<code>2</code>).</li>
+        <li><strong>Type Casting (<code>::</code> &amp; <code>AS INT</code> fail in MySQL):</strong> PostgreSQL's <code>price::numeric</code> and <code>CAST(x AS INT)</code> throw syntax errors in MySQL 8.4. Always use <code>CAST(x AS SIGNED)</code> for integers or <code>CAST(x AS DECIMAL(10,2))</code> for decimals.</li>
+        <li><strong>Quoting Spaced Aliases:</strong> MySQL uses backticks (<code>`Yearly Salary`</code>) for spaced aliases (double quotes <code>"Yearly Salary"</code> only work as identifiers if <code>ANSI_QUOTES</code> SQL mode is enabled).</li>
+        <li><strong>Default Case Sensitivity:</strong> MySQL 8.4's default collation (<code>utf8mb4_0900_ai_ci</code>) is <strong>case-insensitive</strong> (<code>'it' = 'IT'</code> is <code>TRUE</code>), whereas PostgreSQL is strictly case-sensitive (<code>FALSE</code>).</li>
+      </ol>
+    </div>
+
+    <h3><code>SELECT *</code> vs. Explicit Projection &amp; Computed Arithmetic</h3>
+    <div class="pros-cons">
+      <div class="pros-card">
+        <h5>Advantages of Explicit Column Lists</h5>
+        <ul>
+          <li><strong>Covering-Index Scans:</strong> InnoDB can satisfy the query purely from a secondary index without touching the clustered table.</li>
+          <li><strong>Lower Network &amp; Memory I/O:</strong> Transfers only needed columns to your backend API.</li>
+          <li><strong>Schema Resilience:</strong> Adding a large <code>JSON</code>/<code>TEXT</code> column later won't break application mappers or spike latency.</li>
+        </ul>
+      </div>
+      <div class="cons-card">
+        <h5>Disadvantages of <code>SELECT *</code> in Production</h5>
+        <ul>
+          <li><strong>Hidden Payload Bloat:</strong> Pulls unused columns on every request.</li>
+          <li><strong>Ambiguity in Joins:</strong> Two joined tables sharing an <code>id</code> column create duplicate output headers.</li>
+          <li><strong>Fragile Positional Code:</strong> Breaks ETL pipelines expecting fixed column indexes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MySQL 8.4 LTS — Explicit Projection, Spaced Backtick Alias &amp; Computed Raise</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code><span class="kw">SELECT</span>
+    emp_id,
+    <span class="fn">CONCAT</span>(emp_name, <span class="str">' ('</span>, dept_name, <span class="str">')'</span>) <span class="kw">AS</span> employee_label,
+    salary <span class="kw">AS</span> monthly_salary,
+    salary * <span class="num">12</span> <span class="kw">AS</span> `Yearly Salary`,
+    <span class="fn">ROUND</span>(salary * <span class="num">1.10</span>, <span class="num">2</span>) <span class="kw">AS</span> after_10pct_raise
+<span class="kw">FROM</span> employee
+<span class="kw">LIMIT</span> <span class="num">4</span>;</code></pre>
+    </div>
+
+    <div class="table-label out">Output of Computed Arithmetic Query (First 4 Rows)</div>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>employee_label</th><th>monthly_salary</th><th>Yearly Salary</th><th>after_10pct_raise</th></tr></thead>
+        <tbody>
+          <tr><td>E1</td><td>Rahul (IT)</td><td>55000.00</td><td>660000.00</td><td>60500.00</td></tr>
+          <tr><td>E2</td><td>Manoj (IT)</td><td>40000.00</td><td>480000.00</td><td>44000.00</td></tr>
+          <tr><td>E3</td><td>James (IT)</td><td>40000.00</td><td>480000.00</td><td>44000.00</td></tr>
+          <tr><td>E4</td><td>Ali (IT)</td><td>25000.00</td><td>300000.00</td><td>27500.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.2: LOGICAL ORDER OF SQL QUERY EXECUTION (10-STEP PIPELINE) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-2">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 1.2</span>
+      <h2>Logical Order of SQL Query Execution (10-Step MySQL 8.4 LTS Pipeline)</h2>
+    </div>
+
+    <p>Although you <strong>write</strong> SQL starting with <code>SELECT</code>, the MySQL 8.4 query engine evaluates clauses in a strict 10-step logical pipeline starting at <code>FROM</code>. Mastering this sequence immediately explains why <code>WHERE</code> cannot see column aliases or window functions.</p>
+
+    <!-- INLINE SVG DIAGRAM #1: 10-STEP EXECUTION PIPELINE -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 880 185" width="880" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="10-Step MySQL 8.4 Logical Query Execution Order">
+        <defs>
+          <marker id="arr-p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+          </marker>
+        </defs>
+        <text x="440" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">True MySQL 8.4 LTS Logical Query Execution Pipeline (Step 1 &rarr; Step 10)</text>
+
+        <!-- Row 1: Steps 1 to 5 -->
+        <rect x="10" y="34" width="148" height="48" rx="8" fill="#1e3a8a"/>
+        <text x="84" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#93c5fd">STEP 1</text>
+        <text x="84" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">FROM / JOIN</text>
+        <line x1="158" y1="58" x2="184" y2="58" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="188" y="34" width="148" height="48" rx="8" fill="#1d4ed8"/>
+        <text x="262" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#bfdbfe">STEP 2</text>
+        <text x="262" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">WHERE</text>
+        <line x1="336" y1="58" x2="362" y2="58" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="366" y="34" width="148" height="48" rx="8" fill="#0f766e"/>
+        <text x="440" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#99f6e4">STEP 3</text>
+        <text x="440" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">GROUP BY</text>
+        <line x1="514" y1="58" x2="540" y2="58" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="544" y="34" width="148" height="48" rx="8" fill="#b45309"/>
+        <text x="618" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#fde68a">STEP 4</text>
+        <text x="618" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">HAVING</text>
+        <line x1="692" y1="58" x2="718" y2="58" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="722" y="34" width="148" height="48" rx="8" fill="#7c3aed"/>
+        <text x="796" y="53" text-anchor="middle" font-size="10" font-weight="700" fill="#ddd6fe">STEP 5</text>
+        <text x="796" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">WINDOW OVER()</text>
+
+        <!-- Wrap connector from Step 5 to Step 6 -->
+        <path d="M 796 82 L 796 102 L 84 102 L 84 114" stroke="#1e3a8a" stroke-width="2" fill="none" marker-end="url(#arr-p1)"/>
+
+        <!-- Row 2: Steps 6 to 10 -->
+        <rect x="10" y="118" width="148" height="48" rx="8" fill="#6d28d9"/>
+        <text x="84" y="136" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e9d5ff">STEP 6 (Aliases Born!)</text>
+        <text x="84" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">SELECT / CASE</text>
+        <line x1="158" y1="142" x2="184" y2="142" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="188" y="118" width="148" height="48" rx="8" fill="#0e7490"/>
+        <text x="262" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#a5f3fc">STEP 7</text>
+        <text x="262" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">DISTINCT</text>
+        <line x1="336" y1="142" x2="362" y2="142" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="366" y="118" width="148" height="48" rx="8" fill="#4338ca"/>
+        <text x="440" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#c7d2fe">STEP 8</text>
+        <text x="440" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">SET OPERATORS</text>
+        <line x1="514" y1="142" x2="540" y2="142" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="544" y="118" width="148" height="48" rx="8" fill="#15803d"/>
+        <text x="618" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#bbf7d0">STEP 9</text>
+        <text x="618" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">ORDER BY</text>
+        <line x1="692" y1="142" x2="718" y2="142" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arr-p1)"/>
+
+        <rect x="722" y="118" width="148" height="48" rx="8" fill="#0f172a"/>
+        <text x="796" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#cbd5e1">STEP 10</text>
+        <text x="796" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">LIMIT / OFFSET</text>
+      </svg>
+      <div class="diagram-caption">Diagram 1.1: Every SQL scoping rule flows directly from this 10-step order — aliases are born at Step 6, after WHERE (Step 2) and Window Functions (Step 5).</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="code-wrap" style="margin:0;">
+        <div class="code-bar"><span>❌ FAILS — Error 1054 (Alias Used in WHERE)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> emp_id, emp_name,
+       salary * <span class="num">12</span> <span class="kw">AS</span> annual_salary
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  annual_salary &gt; <span class="num">400000</span>;
+<span class="cmt">-- Error 1054 (42S22):</span>
+<span class="cmt">-- Unknown column 'annual_salary' in 'where clause'</span></code></pre>
+      </div>
+      <div class="code-wrap" style="margin:0;">
+        <div class="code-bar"><span>✅ WORKS — Complete Multi-Stage Pipeline Query</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> dept_name,
+       <span class="fn">COUNT</span>(*)    <span class="kw">AS</span> emp_count,
+       <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  salary &gt;= <span class="num">20000</span>
+<span class="kw">GROUP BY</span> dept_name
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">2</span>
+<span class="kw">ORDER BY</span> avg_sal <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;</code></pre>
+      </div>
+    </div>
+
+    <div class="table-label out" id="sec-1-2-trace">Step-by-Step Execution Trace on Lab Table <code>employee</code></div>
+    <div class="table-scroll">
+      <table class="out-tbl">
+        <thead><tr><th>Step</th><th>Clause</th><th>Exact Rows / Buckets Surviving</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><code>FROM employee</code></td><td>Loads all 6 rows: E1 (IT, 55k), E2 (IT, 40k), E3 (IT, 40k), E4 (IT, 25k), E5 (HR, 32k), E6 (Finance, 18k).</td></tr>
+          <tr><td><strong>2</strong></td><td><code>WHERE salary &gt;= 20000</code></td><td>Drops <strong>E6 (Neha, 18000)</strong>. 5 rows survive (4 in IT, 1 in HR).</td></tr>
+          <tr><td><strong>3</strong></td><td><code>GROUP BY dept_name</code></td><td>Creates 2 buckets: <code>IT</code> [55k, 40k, 40k, 25k] and <code>HR</code> [32k].</td></tr>
+          <tr><td><strong>4</strong></td><td><code>HAVING COUNT(*) &gt;= 2</code></td><td>Drops <code>HR</code> (count = 1). Keeps <code>IT</code> (count = 4).</td></tr>
+          <tr><td><strong>6</strong></td><td><code>SELECT ...</code></td><td>Computes <code>emp_count = 4</code> and <code>avg_sal = 40000.00</code> for <code>IT</code>.</td></tr>
+          <tr><td><strong>9 &rarr; 10</strong></td><td><code>ORDER BY ... LIMIT 3</code></td><td class="ok-cell">Returns 1 row: <code>IT | 4 | 40000.00</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip">
+      <span class="box-title">5 Classic SQL Mysteries Instantly Explained by Execution Order</span>
+      <ul>
+        <li><strong>Why <code>WHERE annual_salary &gt; 400000</code> fails (Error 1054):</strong> <code>WHERE</code> (Step 2) runs before <code>SELECT</code> (Step 6) creates the alias.</li>
+        <li><strong>Why <code>WHERE RANK() OVER(...) = 1</code> fails (Error 3593):</strong> Window functions run at Step 5—after <code>WHERE</code> (Step 2). Wrap the window function in a CTE (<code>WITH</code>) or derived table first, then filter in the outer <code>WHERE</code>.</li>
+        <li><strong>Why <code>ORDER BY avg_sal DESC</code> works:</strong> <code>ORDER BY</code> (Step 9) runs after <code>SELECT</code> (Step 6), so every alias is visible.</li>
+        <li><strong>Why aggregates fail in <code>WHERE</code>:</strong> <code>WHERE</code> (Step 2) runs before <code>GROUP BY</code> (Step 3) builds group buckets.</li>
+        <li><strong>MySQL <code>HAVING</code> Alias Extension vs. ANSI Standard:</strong> Standard SQL and PostgreSQL forbid <code>HAVING emp_count &gt;= 2</code> (Step 4 precedes Step 6). MySQL permits it as a non-standard extension, but writing <code>HAVING COUNT(*) &gt;= 2</code> keeps your SQL 100% portable.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.3: NULL & THREE-VALUED LOGIC (3VL) -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-3">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 1.3</span>
+      <h2><code>NULL</code> &amp; Three-Valued Logic (3VL: <code>TRUE</code>, <code>FALSE</code>, <code>UNKNOWN</code>)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — NULL Is Not Zero and Not Empty String</span>
+      In SQL, <code>NULL</code> is a marker meaning <em>missing, inapplicable, or unknown</em>. Comparing anything to <code>NULL</code> with <code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, or <code>&gt;</code> yields <strong><code>UNKNOWN</code></strong>—never <code>TRUE</code> or <code>FALSE</code>. Because <code>WHERE</code> only passes rows evaluating strictly to <strong><code>TRUE</code></strong>, any <code>UNKNOWN</code> row is silently dropped.
+    </div>
+
+    <div class="table-label">SQL Three-Valued Logic (3VL) Truth Table</div>
+    <div class="table-scroll">
+      <table class="cmp-tbl">
+        <thead><tr><th>A</th><th>B</th><th><code>A AND B</code></th><th><code>A OR B</code></th><th><code>NOT A</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>TRUE</code></td><td><code>UNKNOWN</code></td><td class="hl-cell"><code>UNKNOWN</code></td><td class="ok-cell"><code>TRUE</code></td><td><code>FALSE</code></td></tr>
+          <tr><td><code>FALSE</code></td><td><code>UNKNOWN</code></td><td><code>FALSE</code></td><td class="hl-cell"><code>UNKNOWN</code></td><td><code>TRUE</code></td></tr>
+          <tr><td><code>UNKNOWN</code></td><td><code>UNKNOWN</code></td><td class="hl-cell"><code>UNKNOWN</code></td><td class="hl-cell"><code>UNKNOWN</code></td><td class="hl-cell"><code>UNKNOWN</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #2: WHERE GATEKEEPER FILTER -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 155" width="860" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WHERE Gatekeeper Filter for TRUE, FALSE, and UNKNOWN">
+        <defs>
+          <marker id="g-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+          <marker id="g-no" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/></marker>
+        </defs>
+        <text x="430" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">The WHERE Gatekeeper Filter: Evaluating <code>WHERE bonus &gt; 2000</code></text>
+
+        <!-- Row 1: TRUE -->
+        <rect x="20" y="34" width="230" height="30" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="135" y="53" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">E1 (Rahul): bonus = 5000</text>
+        <line x1="250" y1="49" x2="345" y2="49" stroke="#15803d" stroke-width="2" marker-end="url(#g-ok)"/>
+        <rect x="350" y="34" width="160" height="30" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="430" y="53" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">TRUE (Passes Gate)</text>
+        <line x1="510" y1="49" x2="605" y2="49" stroke="#15803d" stroke-width="2" marker-end="url(#g-ok)"/>
+        <rect x="610" y="34" width="230" height="30" rx="6" fill="#f0fdf4" stroke="#15803d"/>
+        <text x="725" y="53" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Included in Output</text>
+
+        <!-- Row 2: FALSE -->
+        <rect x="20" y="74" width="230" height="30" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="135" y="93" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">E4 (Ali): bonus = 1000</text>
+        <line x1="250" y1="89" x2="345" y2="89" stroke="#be123c" stroke-width="2" marker-end="url(#g-no)"/>
+        <rect x="350" y="74" width="160" height="30" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="430" y="93" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be123c">FALSE (Blocked)</text>
+        <rect x="610" y="74" width="230" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <text x="725" y="93" text-anchor="middle" font-size="11" fill="#64748b">Discarded</text>
+
+        <!-- Row 3: UNKNOWN -->
+        <rect x="20" y="114" width="230" height="30" rx="6" fill="#fffbeb" stroke="#d97706"/>
+        <text x="135" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">E3 (James): bonus = NULL</text>
+        <line x1="250" y1="129" x2="345" y2="129" stroke="#be123c" stroke-width="2" marker-end="url(#g-no)"/>
+        <rect x="350" y="114" width="160" height="30" rx="6" fill="#fef3c7" stroke="#be123c" stroke-width="2"/>
+        <text x="430" y="133" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">UNKNOWN (Blocked!)</text>
+        <rect x="610" y="114" width="230" height="30" rx="6" fill="#fff1f2" stroke="#be123c" stroke-dasharray="4,3"/>
+        <text x="725" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">Silently Dropped!</text>
+      </svg>
+      <div class="diagram-caption">Diagram 1.2: WHERE only lets strictly TRUE rows through — UNKNOWN from a NULL comparison is blocked just like FALSE.</div>
+    </div>
+
+    <!-- Subtype Card A: IS NULL & <=> -->
+    <div class="subtype-card" id="sec-1-3-nullfunc">
+      <div class="subtype-header"><h4>Sub-Type A: <code>IS NULL</code>, <code>IS NOT NULL</code> &amp; MySQL Null-Safe <code>&lt;=&gt;</code></h4><span class="tag">NULL Testing</span></div>
+      <p>Use <code>IS NULL</code> / <code>IS NOT NULL</code> in standard SQL. MySQL also offers the <strong>Spaceship Operator (<code>&lt;=&gt;</code>)</strong>, which treats two <code>NULL</code>s as equal (returns <code>1</code> instead of <code>NULL</code>).</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Testing NULLs on employee</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Find top-level manager (NULL manager_id) and staff with NULL bonus</span>
+<span class="kw">SELECT</span> emp_id, emp_name, manager_id, bonus,
+       (bonus &lt;=&gt; <span class="kw">NULL</span>) <span class="kw">AS</span> is_bonus_missing
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  manager_id <span class="kw">IS NULL</span> <span class="kw">OR</span> bonus &lt;=&gt; <span class="kw">NULL</span>;</code></pre>
+      </div>
+      <div class="table-label out">Output Trace (3 Matching Rows)</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>emp_id</th><th>emp_name</th><th>manager_id</th><th>bonus</th><th>is_bonus_missing</th></tr></thead>
+        <tbody>
+          <tr><td>E1</td><td>Rahul</td><td class="null-cell">NULL</td><td>5000.00</td><td>0</td></tr>
+          <tr><td>E3</td><td>James</td><td>E1</td><td class="null-cell">NULL</td><td class="ok-cell">1</td></tr>
+          <tr><td>E5</td><td>Priya</td><td>E1</td><td class="null-cell">NULL</td><td class="ok-cell">1</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- Subtype Card B: COALESCE, IFNULL & NULLIF -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Sub-Type B: <code>COALESCE()</code>, <code>IFNULL()</code> &amp; <code>NULLIF()</code> (Division-by-Zero Safety)</h4><span class="tag teal">Safe Fallbacks</span></div>
+      <p><code>COALESCE(a, b, c)</code> returns the <strong>first non-NULL</strong> argument (ANSI standard). <code>IFNULL(a, b)</code> is MySQL's 2-argument shorthand. <code>NULLIF(a, b)</code> returns <code>NULL</code> if <code>a = b</code>, else <code>a</code>—preventing crashes when dividing by <code>0</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — COALESCE, IFNULL &amp; NULLIF on store_metrics</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> store_name,
+       <span class="fn">COALESCE</span>(discount_pct, backup_discount, <span class="num">0</span>) <span class="kw">AS</span> effective_disc,
+       <span class="fn">IFNULL</span>(discount_pct, <span class="num">0</span>)                    <span class="kw">AS</span> primary_disc_only,
+       <span class="fn">ROUND</span>(total_revenue / <span class="fn">NULLIF</span>(order_count, <span class="num">0</span>), <span class="num">2</span>) <span class="kw">AS</span> avg_order_value
+<span class="kw">FROM</span>   store_metrics;</code></pre>
+      </div>
+      <div class="table-label out">Complete 4-Row Output Trace (Store D Safely Avoids Div/0 Error 1365!)</div>
+      <div class="table-scroll">
+        <table class="out-tbl">
+          <thead><tr><th>store_name</th><th>Raw disc / backup</th><th>effective_disc (COALESCE)</th><th>primary_disc_only (IFNULL)</th><th>avg_order_value (NULLIF)</th></tr></thead>
+          <tbody>
+            <tr><td>Store A</td><td>10.00 / 5.00</td><td>10.00</td><td>10.00</td><td>3000.00</td></tr>
+            <tr><td>Store B</td><td>NULL / 7.50</td><td class="ok-cell">7.50 (fallback!)</td><td>0.00</td><td>3000.00</td></tr>
+            <tr><td>Store C</td><td>NULL / NULL</td><td class="hl-cell">0.00 (final fallback)</td><td>0.00</td><td>2500.00</td></tr>
+            <tr><td>Store D</td><td>5.00 / NULL</td><td>5.00</td><td>5.00</td><td class="ok-cell">NULL (0/NULL = safe!)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Subtype Card C: Aggregate Behavior with NULLs -->
+    <div class="subtype-card" id="sec-1-3-agg">
+      <div class="subtype-header"><h4>Sub-Type C: Aggregate Behavior with <code>NULL</code>s on <code>employee.bonus</code></h4><span class="tag amber">AVG Denominator Trap</span></div>
+      <p>Given <code>employee.bonus</code> values <code>[5000, 3000, NULL, 1000, NULL, 2000]</code> across 6 employees, every aggregate except <code>COUNT(*)</code> ignores <code>NULL</code>s:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Verifying Aggregate NULL Behavior</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_rows,
+       <span class="fn">COUNT</span>(bonus) <span class="kw">AS</span> paid_bonuses,
+       <span class="fn">SUM</span>(bonus) <span class="kw">AS</span> sum_bonus,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(bonus), <span class="num">2</span>) <span class="kw">AS</span> avg_ignoring_null,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="fn">COALESCE</span>(bonus, <span class="num">0</span>)), <span class="num">2</span>) <span class="kw">AS</span> avg_all_staff
+<span class="kw">FROM</span>   employee;</code></pre>
+      </div>
+      <div class="table-label out">Exact Calculation Trace</div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>Expression</th><th>Math Performed by MySQL</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>COUNT(*)</code></td><td>Counts all physical rows (including NULL bonuses)</td><td class="ok-cell">6</td></tr>
+          <tr><td><code>COUNT(bonus)</code></td><td>Counts only non-NULL values (E1, E2, E4, E6)</td><td class="hl-cell">4</td></tr>
+          <tr><td><code>SUM(bonus)</code></td><td>5000 + 3000 + 1000 + 2000</td><td class="ok-cell">11000.00</td></tr>
+          <tr><td><code>AVG(bonus)</code></td><td>11000 / <strong>4</strong> (skips E3 &amp; E5 from denominator!)</td><td class="hl-cell">2750.00</td></tr>
+          <tr><td><code>AVG(COALESCE(bonus, 0))</code></td><td>11000 / <strong>6</strong> (treats missing bonus as 0)</td><td class="ok-cell">1833.33</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Deadly Trap: <code>NOT IN</code> + <code>NULL</code> Silently Returns 0 Rows</span>
+      <code>WHERE emp_id NOT IN ('E1', 'E2', NULL)</code> expands to <code>emp_id &lt;&gt; 'E1' AND emp_id &lt;&gt; 'E2' AND emp_id &lt;&gt; NULL</code>. Because <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, the entire <code>AND</code> expression can never be <code>TRUE</code>—wiping out every row in the result set! Always filter <code>IS NOT NULL</code> inside a <code>NOT IN</code> subquery, or use <code>NOT EXISTS</code>.
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.4: ROW FILTERING, SORTING & PAGINATION MASTERY -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-4">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 1.4</span>
+      <h2>Row Filtering, Sorting &amp; Pagination Mastery (MySQL 8.4 LTS)</h2>
+    </div>
+
+    <!-- Subtype Card A: BETWEEN & Midnight Trap -->
+    <div class="subtype-card" id="sec-1-4-between">
+      <div class="subtype-header"><h4>Sub-Type A: <code>BETWEEN</code> &amp; The <code>DATETIME</code> Midnight (<code>00:00:00</code>) Trap</h4><span class="tag rose">Silent Data Loss</span></div>
+      <p><code>BETWEEN low AND high</code> is <strong>inclusive</strong> (<code>&gt;= low AND &lt;= high</code>) and requires the smaller bound first. On <code>DATETIME</code> columns, writing <code>'2026-03-31'</code> implicitly means <code>'2026-03-31 00:00:00'</code>—silently dropping every order placed after midnight on March 31!</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Buggy BETWEEN vs. Index-Safe Half-Open Interval on orders_log</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- ❌ BUGGY: Drops Order 104 ('2026-03-31 14:30:00')!</span>
+<span class="kw">SELECT</span> order_id, customer_name, order_time <span class="kw">FROM</span> orders_log
+<span class="kw">WHERE</span>  order_time <span class="kw">BETWEEN</span> <span class="str">'2026-03-01'</span> <span class="kw">AND</span> <span class="str">'2026-03-31'</span>;
+
+<span class="cmt">-- ✅ CORRECT (SARGable): Captures every second of March &amp; preserves indexes</span>
+<span class="kw">SELECT</span> order_id, customer_name, order_time <span class="kw">FROM</span> orders_log
+<span class="kw">WHERE</span>  order_time &gt;= <span class="str">'2026-03-01'</span> <span class="kw">AND</span> order_time &lt; <span class="str">'2026-04-01'</span>;</code></pre>
+      </div>
+      <div class="table-label out">Row-by-Row Trace on <code>orders_log</code></div>
+      <div class="table-scroll"><table class="out-tbl">
+        <thead><tr><th>order_id</th><th>order_time</th><th><code>BETWEEN '03-01' AND '03-31'</code></th><th><code>&gt;= '03-01' AND &lt; '04-01'</code></th></tr></thead>
+        <tbody>
+          <tr><td>103 (Rohan)</td><td><code>2026-03-31 00:00:00</code></td><td class="ok-cell">Kept</td><td class="ok-cell">Kept</td></tr>
+          <tr><td>104 (Diya)</td><td><code>2026-03-31 14:30:00</code></td><td class="null-cell">DROPPED (Bug!)</td><td class="ok-cell">Kept</td></tr>
+          <tr><td>105 (Kabir)</td><td><code>2026-04-01 00:00:00</code></td><td class="drop-cell">Dropped</td><td class="drop-cell">Dropped</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- Subtype Card B: LIKE & Collation -->
+    <div class="subtype-card" id="sec-1-4-like">
+      <div class="subtype-header"><h4>Sub-Type B: <code>LIKE</code>, <code>ESCAPE</code> &amp; Case-Sensitive Collation in MySQL 8.4</h4><span class="tag purple">Wildcards</span></div>
+      <p>MySQL 8.4's default collation is case-insensitive. To enforce <strong>case-sensitive</strong> matching without using the deprecated <code>BINARY</code> operator, apply <code>COLLATE utf8mb4_0900_as_cs</code>.</p>
+      <div class="table-scroll">
+        <table class="cmp-tbl">
+          <thead><tr><th>Pattern</th><th>Meaning</th><th>Matched Example</th><th>Index Usage</th></tr></thead>
+          <tbody>
+            <tr><td><code>'M%'</code></td><td>Starts with M</td><td>Manoj, Meera</td><td class="ok-cell">Uses B-Tree Index</td></tr>
+            <tr><td><code>'%a'</code></td><td>Ends with a</td><td>Priya, Neha, Diya</td><td class="null-cell">Full Table Scan</td></tr>
+            <tr><td><code>'%an%'</code></td><td>Contains <code>an</code> anywhere</td><td>Manoj, Rohan, Ananya</td><td class="null-cell">Full Table Scan</td></tr>
+            <tr><td><code>'_a%'</code></td><td>2nd character is <code>a</code></td><td>Rahul, Manoj, James, Kabir</td><td class="null-cell">Full Table Scan</td></tr>
+            <tr><td><code>'____'</code></td><td>Exactly 4 characters</td><td>Neha, Diya</td><td class="null-cell">Full Table Scan</td></tr>
+            <tr><td><code>'%50!%%' ESCAPE '!'</code></td><td>Literal <code>50%</code></td><td>50% Off</td><td class="null-cell">Full Table Scan</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Case-Sensitive LIKE with utf8mb4_0900_as_cs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">SELECT</span> emp_name <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  emp_name <span class="kw">COLLATE</span> utf8mb4_0900_as_cs <span class="kw">LIKE</span> <span class="str">'R%'</span>; <span class="cmt">-- Matches 'Rahul', rejects 'rahul'</span></code></pre>
+      </div>
+    </div>
+
+    <!-- Subtype Card C: AND / OR / NOT Precedence -->
+    <div class="subtype-card">
+      <div class="subtype-header"><h4>Sub-Type C: <code>AND</code>, <code>OR</code>, <code>NOT</code> Operator Precedence (<code>NOT &rarr; AND &rarr; OR</code>)</h4><span class="tag amber">Always Bracket OR</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Buggy Unbracketed OR vs. Fixed Query on orders_log</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- ❌ BUGGY: Parsed as (status='ACTIVE' AND country='IN') OR (country='UK')</span>
+<span class="kw">SELECT</span> order_id, customer_name, country, status <span class="kw">FROM</span> orders_log
+<span class="kw">WHERE</span>  status = <span class="str">'ACTIVE'</span> <span class="kw">AND</span> country = <span class="str">'IN'</span> <span class="kw">OR</span> country = <span class="str">'UK'</span>;
+
+<span class="cmt">-- ✅ FIXED: Active orders in IN or UK (cleanest with IN)</span>
+<span class="kw">SELECT</span> order_id, customer_name, country, status <span class="kw">FROM</span> orders_log
+<span class="kw">WHERE</span>  status = <span class="str">'ACTIVE'</span> <span class="kw">AND</span> country <span class="kw">IN</span> (<span class="str">'IN'</span>, <span class="str">'UK'</span>);</code></pre>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="table-label out">Buggy Output (Order 102 INACTIVE Leaks In!)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>id</th><th>customer</th><th>cntry</th><th>status</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Aarav</td><td>IN</td><td>ACTIVE</td></tr>
+              <tr><td class="null-cell">102</td><td class="null-cell">Meera</td><td class="null-cell">UK</td><td class="null-cell">INACTIVE!</td></tr>
+              <tr><td>103</td><td>Rohan</td><td>UK</td><td>ACTIVE</td></tr>
+              <tr><td>104</td><td>Diya</td><td>IN</td><td>ACTIVE</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <div class="table-label out">Fixed Output (Strictly ACTIVE in IN/UK)</div>
+          <div class="table-scroll"><table class="out-tbl">
+            <thead><tr><th>id</th><th>customer</th><th>cntry</th><th>status</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Aarav</td><td>IN</td><td class="ok-cell">ACTIVE</td></tr>
+              <tr><td>103</td><td>Rohan</td><td>UK</td><td class="ok-cell">ACTIVE</td></tr>
+              <tr><td>104</td><td>Diya</td><td>IN</td><td class="ok-cell">ACTIVE</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtype Card D: ORDER BY, NULLS LAST & Pagination -->
+    <div class="subtype-card" id="sec-1-4-sort">
+      <div class="subtype-header"><h4>Sub-Type D: <code>ORDER BY</code>, MySQL <code>NULLS LAST</code> Idiom, <code>DISTINCT</code> &amp; Pagination</h4><span class="tag teal">Sorting &amp; Keyset</span></div>
+      <p>MySQL 8.4 does not have PostgreSQL's <code>NULLS LAST</code> keyword—by default, MySQL sorts <code>NULL</code>s <strong>FIRST</strong> in <code>ASC</code> and <strong>LAST</strong> in <code>DESC</code>. To force <code>NULLS LAST</code> in <code>ASC</code> (or <code>NULLS FIRST</code> in <code>DESC</code>), sort by the boolean expression <code>col IS NULL</code> first (<code>0</code> = non-NULL, <code>1</code> = NULL)!</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — NULLS LAST Idiom, Deterministic Pagination &amp; Keyset Pattern</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- 1. Force NULLS LAST in ASC (0 = non-NULL first, 1 = NULL last)</span>
+<span class="kw">SELECT</span> emp_id, emp_name, bonus <span class="kw">FROM</span> employee
+<span class="kw">ORDER BY</span> bonus <span class="kw">IS NULL ASC</span>, bonus <span class="kw">ASC</span>;
+
+<span class="cmt">-- 2. Force NULLS FIRST in DESC (1 = NULL first, 0 = non-NULL after)</span>
+<span class="kw">SELECT</span> emp_id, emp_name, bonus <span class="kw">FROM</span> employee
+<span class="kw">ORDER BY</span> bonus <span class="kw">IS NULL DESC</span>, bonus <span class="kw">DESC</span>;
+
+<span class="cmt">-- 3. Deterministic Page 2 Pagination (PK tie-breaker prevents tied rows jumping pages)</span>
+<span class="kw">SELECT</span> emp_id, emp_name, salary <span class="kw">FROM</span> employee
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>, emp_id <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> <span class="num">2</span> <span class="kw">OFFSET</span> <span class="num">2</span>;</code></pre>
+      </div>
+      <div class="box tip">
+        <span class="box-title">Production Performance Tip: Keyset (Cursor) Pagination</span>
+        Deep <code>OFFSET 100000</code> forces MySQL to scan and throw away 100,000 rows. For high-traffic infinite-scroll feeds, use Keyset Pagination: <code>WHERE order_id &gt; 104 ORDER BY order_id ASC LIMIT 20</code> — O(log N) instant index lookup!
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.5: CONDITIONAL LOGIC — CASE WHEN -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-5">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Section 1.5</span>
+      <h2>Conditional Logic: <code>CASE WHEN</code> (SQL's <code>if / else if</code> &amp; <code>switch</code>)</h2>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Deep Theory — Searched CASE vs. Simple CASE &amp; Short-Circuiting</span>
+      <code>CASE</code> is a scalar expression that evaluates <code>WHEN</code> branches strictly <strong>top to bottom</strong> and short-circuits at the very first match. <strong>Searched <code>CASE</code></strong> (<code>CASE WHEN cond THEN ...</code>) supports ranges, <code>AND</code>/<code>OR</code>, and <code>IS NULL</code>. <strong>Simple <code>CASE</code></strong> (<code>CASE col WHEN val THEN ...</code>) tests exact equality only—so <code>CASE manager_id WHEN NULL</code> <strong>never matches</strong> (because <code>manager_id = NULL</code> is <code>UNKNOWN</code>)!
+    </div>
+
+    <!-- INLINE SVG DIAGRAM #3: CASE SHORT-CIRCUIT FLOWCHART -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 215" width="860" height="215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CASE Short-Circuit Flowchart">
+        <defs>
+          <marker id="c-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>
+          <marker id="c-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+        </defs>
+        <text x="430" y="20" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">CASE Short-Circuit Flowchart: Tracing Boundary <code>salary = 40000</code> &amp; <code>NULL</code></text>
+
+        <rect x="14" y="62" width="106" height="46" rx="8" fill="#1e3a8a"/>
+        <text x="67" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Input Row</text>
+        <text x="67" y="98" text-anchor="middle" font-size="10.5" fill="#bfdbfe">salary</text>
+        <line x1="120" y1="85" x2="152" y2="85" stroke="#475569" stroke-width="2" marker-end="url(#c-ar)"/>
+
+        <rect x="156" y="56" width="160" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="236" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">WHEN 1</text>
+        <text x="236" y="96" text-anchor="middle" font-size="11" fill="#0f172a">salary &gt;= 50000?</text>
+        <line x1="236" y1="114" x2="236" y2="152" stroke="#15803d" stroke-width="2" marker-end="url(#c-ok)"/>
+        <text x="244" y="136" font-size="10" font-weight="700" fill="#15803d">TRUE</text>
+        <rect x="168" y="156" width="136" height="34" rx="6" fill="#dcfce7" stroke="#15803d"/>
+        <text x="236" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">'Senior Band'</text>
+
+        <line x1="316" y1="85" x2="352" y2="85" stroke="#475569" stroke-width="2" marker-end="url(#c-ar)"/>
+        <text x="334" y="77" text-anchor="middle" font-size="10" fill="#be123c" font-weight="700">NO</text>
+
+        <rect x="356" y="56" width="174" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="443" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">WHEN 2</text>
+        <text x="443" y="96" text-anchor="middle" font-size="11" fill="#0f172a">salary &gt;= 30000?</text>
+        <line x1="443" y1="114" x2="443" y2="152" stroke="#15803d" stroke-width="2" marker-end="url(#c-ok)"/>
+        <text x="451" y="136" font-size="10" font-weight="700" fill="#15803d">40000 STOPS HERE!</text>
+        <rect x="373" y="156" width="140" height="34" rx="6" fill="#fef9c3" stroke="#ca8a04"/>
+        <text x="443" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">'Mid Band'</text>
+
+        <line x1="530" y1="85" x2="566" y2="85" stroke="#475569" stroke-width="2" marker-end="url(#c-ar)"/>
+        <text x="548" y="77" text-anchor="middle" font-size="10" fill="#be123c" font-weight="700">NO</text>
+
+        <rect x="570" y="56" width="132" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="636" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">WHEN 3</text>
+        <text x="636" y="96" text-anchor="middle" font-size="11" fill="#0f172a">salary &gt; 0?</text>
+        <line x1="636" y1="114" x2="636" y2="152" stroke="#15803d" stroke-width="2" marker-end="url(#c-ok)"/>
+        <text x="644" y="136" font-size="10" font-weight="700" fill="#15803d">TRUE</text>
+        <rect x="580" y="156" width="112" height="34" rx="6" fill="#ffedd5" stroke="#ea580c"/>
+        <text x="636" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">'Junior Band'</text>
+
+        <line x1="702" y1="85" x2="736" y2="85" stroke="#475569" stroke-width="2" marker-end="url(#c-ar)"/>
+        <text x="719" y="77" text-anchor="middle" font-size="10" fill="#be123c" font-weight="700">NO / NULL</text>
+
+        <rect x="740" y="56" width="106" height="58" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="793" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">ELSE / Default</text>
+        <text x="793" y="96" text-anchor="middle" font-size="10.5" fill="#881337">NULL (if omitted)</text>
+      </svg>
+      <div class="diagram-caption">Diagram 1.3: Order range conditions from highest to lowest threshold — NULL values fail every comparison and fall directly into ELSE.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="subtype-card" style="margin:0;">
+        <div class="subtype-header"><h4>Searched <code>CASE</code> (<code>if / else if</code>)</h4><span class="tag">Ranges &amp; NULL</span></div>
+        <div class="code-wrap">
+          <div class="code-bar"><span>MySQL 8.4 — Salary Bands on employee</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code><span class="kw">SELECT</span> emp_name, salary,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> salary &gt;= <span class="num">50000</span> <span class="kw">THEN</span> <span class="str">'Senior Band'</span>
+    <span class="kw">WHEN</span> salary &gt;= <span class="num">30000</span> <span class="kw">THEN</span> <span class="str">'Mid Band'</span>
+    <span class="kw">ELSE</span> <span class="str">'Junior Band'</span>
+  <span class="kw">END AS</span> salary_band
+<span class="kw">FROM</span> employee;</code></pre>
+        </div>
+      </div>
+
+      <div class="subtype-card" style="margin:0;">
+        <div class="subtype-header"><h4>Simple <code>CASE</code> (<code>switch</code>)</h4><span class="tag teal">Exact Equality</span></div>
+        <div class="code-wrap">
+          <div class="code-bar"><span>MySQL 8.4 — Department Division Mapping</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code><span class="kw">SELECT</span> emp_name, dept_name,
+  <span class="kw">CASE</span> dept_name
+    <span class="kw">WHEN</span> <span class="str">'IT'</span>      <span class="kw">THEN</span> <span class="str">'Engineering'</span>
+    <span class="kw">WHEN</span> <span class="str">'HR'</span>      <span class="kw">THEN</span> <span class="str">'People Ops'</span>
+    <span class="kw">WHEN</span> <span class="str">'Finance'</span> <span class="kw">THEN</span> <span class="str">'Corporate'</span>
+    <span class="kw">ELSE</span> <span class="str">'Other'</span>
+  <span class="kw">END AS</span> division
+<span class="kw">FROM</span> employee;</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-label out">Concrete Output Trace on <code>exam_results</code>: Without <code>ELSE</code> vs. With <code>ELSE</code></div>
+    <div class="table-scroll"><table class="out-tbl">
+      <thead><tr><th>student_id</th><th>student_name</th><th>score</th><th>Without <code>ELSE</code></th><th>With <code>ELSE 'Absent'</code></th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>Vikram</td><td>95</td><td>Distinction</td><td>Distinction</td></tr>
+        <tr><td>S2</td><td>Pooja</td><td>72</td><td>Pass</td><td>Pass</td></tr>
+        <tr><td>S3</td><td>Arjun</td><td>50</td><td>Pass</td><td>Pass</td></tr>
+        <tr><td>S4</td><td>Sneha</td><td>38</td><td>Fail</td><td>Fail</td></tr>
+        <tr><td>S5</td><td>Dev</td><td class="null-cell">NULL</td><td class="null-cell">NULL</td><td class="ok-cell">Absent</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="subtype-card" id="sec-1-5-patterns">
+      <div class="subtype-header"><h4>Advanced MySQL 8.4 <code>CASE</code> Power Patterns</h4><span class="tag purple">Interview Favorites</span></div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>MySQL 8.4 LTS — Custom Priority ORDER BY &amp; Conditional Counting Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="cmt">-- Pattern 1: Custom business sort order (IT first, Finance second, HR last)</span>
+<span class="kw">SELECT</span> emp_name, dept_name, salary <span class="kw">FROM</span> employee
+<span class="kw">ORDER BY CASE</span> dept_name <span class="kw">WHEN</span> <span class="str">'IT'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">WHEN</span> <span class="str">'Finance'</span> <span class="kw">THEN</span> <span class="num">2</span> <span class="kw">ELSE</span> <span class="num">3</span> <span class="kw">END</span>, salary <span class="kw">DESC</span>;
+
+<span class="cmt">-- Pattern 2: Single-scan status pivot on orders_log (Avoid COUNT(... ELSE 0)!)</span>
+<span class="kw">SELECT</span> country,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'ACTIVE'</span>   <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> active_cnt,
+       <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'INACTIVE'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>)     <span class="kw">AS</span> inactive_cnt
+<span class="kw">FROM</span>   orders_log
+<span class="kw">GROUP BY</span> country;</code></pre>
+      </div>
+      <div class="box warn">
+        <span class="box-title">MySQL 8.4 Reserved Keyword Warning</span>
+        Writing <code>END AS range</code> throws a syntax error in MySQL 8.0/8.4 because <code>RANGE</code> is a reserved keyword (used in Window Frames and Partitioning). Always use descriptive aliases like <code>salary_band</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.6: CHAPTER 01 PRACTICE — 5 EXAM & INTERVIEW Q&A -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-6">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 1.6</span>
+      <h2>Chapter 01 Practice — 5 Exam &amp; Interview Q&amp;A (All Runnable on Section 1.0 Tables)</h2>
+    </div>
+
+    <div class="qa-section">
+      <!-- Q1.1 -->
+      <div class="q-card" id="q1-1">
+        <div class="q-header"><span class="q-num">Q1.1</span><span class="q-title">Fixing Alias Error 1054 &amp; Window Function Error 3593 in <code>WHERE</code></span></div>
+        <p>Using <code>employee</code>, explain why both <code>WHERE annual_sal &gt; 400000</code> and <code>WHERE RANK() OVER(ORDER BY salary DESC) = 1</code> fail in MySQL 8.4, and write the correct runnable queries.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>In the 10-step execution pipeline, <code>WHERE</code> runs at <strong>Step 2</strong>—before Window Functions (<strong>Step 5</strong>) and before <code>SELECT</code> creates column aliases (<strong>Step 6</strong>). Therefore, neither <code>annual_sal</code> nor <code>RANK()</code> exists when <code>WHERE</code> evaluates rows.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 LTS — Fixing Error 1054 &amp; Error 3593</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Fix 1 (Error 1054): Repeat raw expression in WHERE</span>
+<span class="kw">SELECT</span> emp_id, emp_name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_sal
+<span class="kw">FROM</span>   employee
+<span class="kw">WHERE</span>  salary * <span class="num">12</span> &gt; <span class="num">400000</span>
+<span class="kw">ORDER BY</span> annual_sal <span class="kw">DESC</span>;
+
+<span class="cmt">-- Fix 2 (Error 3593): Compute window function inside CTE, filter in outer WHERE</span>
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> emp_id, emp_name, salary,
+           <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+    <span class="kw">FROM</span>   employee
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> ranked <span class="kw">WHERE</span> rnk = <span class="num">1</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Step-by-Step Execution Trace / Output</span>
+              <div class="table-scroll"><table class="out-tbl">
+                <thead><tr><th>Query</th><th>Output Rows on <code>employee</code></th></tr></thead>
+                <tbody>
+                  <tr><td>Fix 1 (<code>annual_sal &gt; 400000</code>)</td><td><code>E1 (Rahul, 660000)</code>, <code>E2 (Manoj, 480000)</code>, <code>E3 (James, 480000)</code></td></tr>
+                  <tr><td>Fix 2 (<code>rnk = 1</code>)</td><td class="ok-cell"><code>E1 | Rahul | 55000.00 | rnk = 1</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Trying to move <code>RANK() OVER(...) = 1</code> into <code>HAVING</code>—<code>HAVING</code> (Step 4) still runs before Window Functions (Step 5) and throws Error 3593.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Aliases work in <code>ORDER BY</code> (not <code>WHERE</code>); window functions must always be wrapped in a CTE or derived table before filtering.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q1.2 -->
+      <div class="q-card" id="q1-2">
+        <div class="q-header"><span class="q-num">Q1.2</span><span class="q-title">Three-Valued Logic &amp; The <code>NOT IN (..., NULL)</code> Wipeout</span></div>
+        <p>On <code>employee</code>, why does <code>SELECT emp_id, emp_name FROM employee WHERE emp_id NOT IN (SELECT manager_id FROM employee);</code> return <strong>0 rows</strong> instead of listing non-managers (E3, E4, E5, E6)?</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>Rahul (<code>E1</code>) has <code>manager_id = NULL</code>. The subquery emits <code>(NULL, 'E1', 'E2')</code>. MySQL expands <code>emp_id NOT IN (NULL, 'E1', 'E2')</code> to <code>emp_id &lt;&gt; NULL AND emp_id &lt;&gt; 'E1' AND emp_id &lt;&gt; 'E2'</code>. Because <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, the <code>AND</code> chain never evaluates to <code>TRUE</code>—wiping out all 6 rows!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 LTS — NULL-Safe Non-Manager Lookup</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- Fix 1 (Best Practice): Filter NULLs inside NOT IN</span>
+<span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> employee
+<span class="kw">WHERE</span>  emp_id <span class="kw">NOT IN</span> (<span class="kw">SELECT</span> manager_id <span class="kw">FROM</span> employee <span class="kw">WHERE</span> manager_id <span class="kw">IS NOT NULL</span>);
+
+<span class="cmt">-- Fix 2 (Most Idiomatic): Correlated NOT EXISTS (immune to NULL)</span>
+<span class="kw">SELECT</span> e1.emp_id, e1.emp_name <span class="kw">FROM</span> employee e1
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.manager_id = e1.emp_id);</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Step-by-Step Output Trace</span>
+              <div class="table-scroll"><table class="out-tbl">
+                <thead><tr><th>Query Version</th><th>Subquery List</th><th>Rows Returned</th></tr></thead>
+                <tbody>
+                  <tr><td>Unfiltered <code>NOT IN</code></td><td><code>(NULL, 'E1', 'E2')</code></td><td class="null-cell">0 rows (Wipeout!)</td></tr>
+                  <tr><td>Filtered <code>NOT IN</code> / <code>NOT EXISTS</code></td><td><code>('E1', 'E2')</code></td><td class="ok-cell">4 rows: E3 (James), E4 (Ali), E5 (Priya), E6 (Neha)</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Assuming <code>NULL</code> is ignored inside <code>NOT IN</code> the way it is ignored inside <code>SUM()</code>—it is NOT ignored; a single <code>NULL</code> poisons the entire <code>NOT IN</code> list.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Whenever a subquery column is nullable, use <strong><code>NOT EXISTS</code></strong> or explicitly add <code>WHERE col IS NOT NULL</code> inside <code>NOT IN</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q1.3 -->
+      <div class="q-card" id="q1-3">
+        <div class="q-header"><span class="q-num">Q1.3</span><span class="q-title">Fixing the <code>DATETIME</code> <code>BETWEEN</code> Midnight Bug &amp; Avoiding Non-SARGable <code>DATE()</code></span></div>
+        <p>Write a query on <code>orders_log</code> to fetch all March 2026 orders without losing Order 104 (<code>2026-03-31 14:30:00</code>) and without disabling an index on <code>order_time</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p><code>BETWEEN '2026-03-01' AND '2026-03-31'</code> stops at <code>00:00:00</code> on March 31, dropping afternoon orders. Wrapping the column in <code>DATE(order_time)</code> fixes correctness but breaks index usage (<strong>non-SARGable</strong>). A half-open interval (<code>&gt;= start AND &lt; next_month</code>) is both 100% accurate and fully index-friendly.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 LTS — SARGable Half-Open Date Range</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> order_id, customer_name, order_time, amount
+<span class="kw">FROM</span>   orders_log
+<span class="kw">WHERE</span>  order_time &gt;= <span class="str">'2026-03-01'</span>
+  <span class="kw">AND</span>  order_time &lt;  <span class="str">'2026-04-01'</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Step-by-Step Output Trace</span>
+              <p>Returns <strong>5 rows</strong> (Orders 101, 102, 103, <strong>104</strong>, 106) and cleanly excludes Order 105 (<code>2026-04-01 00:00:00</code>).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>WHERE YEAR(order_time) = 2026 AND MONTH(order_time) = 3</code> forces InnoDB to evaluate functions on every row, triggering a full table scan (<code>type = ALL</code> in <code>EXPLAIN</code>).</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Keep indexed date columns bare on the left side of <code>&gt;=</code> and <code>&lt;</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q1.4 -->
+      <div class="q-card" id="q1-4">
+        <div class="q-header"><span class="q-num">Q1.4</span><span class="q-title">Implementing <code>NULLS LAST</code> in MySQL 8.4 LTS <code>ORDER BY bonus ASC</code></span></div>
+        <p>Sort <code>employee</code> from lowest bonus to highest bonus, but push employees with <code>NULL</code> bonus (James &amp; Priya) to the <strong>bottom</strong> of the result set.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>MySQL sorts <code>NULL</code> first in <code>ASC</code> order and rejects PostgreSQL's <code>NULLS LAST</code> keyword. Sorting first by <code>bonus IS NULL ASC</code> puts all non-NULL rows (<code>0</code>) ahead of all NULL rows (<code>1</code>), then sorts actual bonuses ascending.</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 LTS — NULLS LAST Idiom</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="kw">SELECT</span> emp_id, emp_name, bonus
+<span class="kw">FROM</span>   employee
+<span class="kw">ORDER BY</span> bonus <span class="kw">IS NULL ASC</span>, bonus <span class="kw">ASC</span>, emp_id <span class="kw">ASC</span>;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace Table</span>
+              <div class="table-scroll"><table class="out-tbl">
+                <thead><tr><th>emp_id</th><th>emp_name</th><th>bonus</th><th><code>bonus IS NULL</code></th></tr></thead>
+                <tbody>
+                  <tr><td>E4</td><td>Ali</td><td>1000.00</td><td>0</td></tr>
+                  <tr><td>E6</td><td>Neha</td><td>2000.00</td><td>0</td></tr>
+                  <tr><td>E2</td><td>Manoj</td><td>3000.00</td><td>0</td></tr>
+                  <tr><td>E1</td><td>Rahul</td><td>5000.00</td><td>0</td></tr>
+                  <tr><td>E3</td><td>James</td><td class="null-cell">NULL</td><td class="hl-cell">1 (Bottom!)</td></tr>
+                  <tr><td>E5</td><td>Priya</td><td class="null-cell">NULL</td><td class="hl-cell">1 (Bottom!)</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Writing <code>ORDER BY bonus ASC NULLS LAST</code> throws <code>Error 1064</code> syntax error in MySQL 8.4.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Remember the 2-part MySQL idiom: <code>ORDER BY col IS NULL ASC, col ASC</code> = <code>NULLS LAST</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Q1.5 -->
+      <div class="q-card" id="q1-5">
+        <div class="q-header"><span class="q-num">Q1.5</span><span class="q-title">Overlapping <code>CASE WHEN</code> Short-Circuit Bug &amp; <code>COUNT(... ELSE 0)</code> Trap</span></div>
+        <p>(a) Fix a grading query on <code>exam_results</code> where Vikram (95) was wrongly labeled <code>'Pass'</code> instead of <code>'Distinction'</code>. (b) Explain why <code>COUNT(CASE WHEN status = 'INACTIVE' THEN 1 ELSE 0 END)</code> on <code>orders_log</code> wrongly returns <code>6</code> instead of <code>2</code>.</p>
+        <details>
+          <summary>Show Detailed 5-Part Professor Solution</summary>
+          <div class="sol-body">
+            <div class="sol-part sol-why">
+              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
+              <p>(a) <code>CASE</code> short-circuits at the first <code>TRUE</code> branch; putting <code>score &gt;= 50</code> before <code>score &gt;= 90</code> makes <code>&gt;= 90</code> unreachable. (b) <code>COUNT()</code> counts <strong>every non-NULL value</strong>—and <code>0</code> is NOT <code>NULL</code>, so <code>ELSE 0</code> counts active rows too!</p>
+            </div>
+            <div class="sol-part sol-sql">
+              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
+              <div class="code-wrap">
+                <div class="code-bar"><span>MySQL 8.4 LTS — Fixed Grading CASE &amp; Fixed Conditional Count</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><code><span class="cmt">-- (a) Order highest threshold first + handle NULL score with ELSE</span>
+<span class="kw">SELECT</span> student_id, student_name, score,
+       <span class="kw">CASE WHEN</span> score &gt;= <span class="num">90</span> <span class="kw">THEN</span> <span class="str">'Distinction'</span>
+            <span class="kw">WHEN</span> score &gt;= <span class="num">50</span> <span class="kw">THEN</span> <span class="str">'Pass'</span>
+            <span class="kw">WHEN</span> score &lt;  <span class="num">50</span> <span class="kw">THEN</span> <span class="str">'Fail'</span>
+            <span class="kw">ELSE</span> <span class="str">'Absent'</span>
+       <span class="kw">END AS</span> grade_status
+<span class="kw">FROM</span>   exam_results;
+
+<span class="cmt">-- (b) Omit ELSE inside COUNT() OR use SUM(... THEN 1 ELSE 0 END)</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'INACTIVE'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>) <span class="kw">AS</span> inactive_via_count,
+       <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'INACTIVE'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> inactive_via_sum
+<span class="kw">FROM</span>   orders_log;</code></pre>
+              </div>
+            </div>
+            <div class="sol-part sol-trace">
+              <span class="sol-label">3. Output Trace</span>
+              <p>(a) Vikram (95) &rarr; <strong>Distinction</strong>, Pooja (72) &amp; Arjun (50) &rarr; <strong>Pass</strong>, Sneha (38) &rarr; <strong>Fail</strong>, Dev (NULL) &rarr; <strong>Absent</strong>.<br>(b) Both <code>inactive_via_count</code> and <code>inactive_via_sum</code> accurately return <strong><code>2</code></strong> (Orders 102 &amp; 106).</p>
+            </div>
+            <div class="sol-part sol-mistake">
+              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
+              <p>Mixing <code>COUNT()</code> with <code>ELSE 0</code>—always pair <code>COUNT()</code> with omitted <code>ELSE</code> (which defaults to <code>NULL</code>), and pair <code>SUM()</code> with <code>ELSE 0</code>.</p>
+            </div>
+            <div class="sol-part sol-takeaway">
+              <span class="sol-label">5. Exam / Interview Takeaway</span>
+              <p>Order <code>CASE</code> thresholds from most specific to least specific, and never put <code>ELSE 0</code> inside <code>COUNT()</code>.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard (document.execCommand fallback + green Copied! state)
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+
+    function markCopied() {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = codeText;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      markCopied();
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(textarea);
+  }
+
+  // Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Live Sidebar Search Filter
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  // Auto-expand all practice solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

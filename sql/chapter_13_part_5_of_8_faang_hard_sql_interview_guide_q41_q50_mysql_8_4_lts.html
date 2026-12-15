@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 13 (Part 5 of 8): FAANG Hard SQL Interview Guide (Q41–Q50) — MySQL 8.4 LTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 286px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+    background: rgba(15, 23, 42, 0.08); z-index: 300;
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed; top: 4px; left: 0; width: var(--sidebar-w);
+    height: calc(100vh - 4px); background: #0f172a; color: #cbd5e1;
+    overflow-y: auto; padding: 20px 16px 36px; border-right: 1px solid #1e293b; z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand { padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; }
+  .sidebar-brand .badge {
+    display: inline-block; background: #be123c; color: #ffffff; font-size: 10px;
+    font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .sidebar-brand h2 { margin: 0; font-size: 16px; color: #ffffff; line-height: 1.28; font-weight: 800; }
+  .sidebar-brand p { margin: 4px 0 0; font-size: 11.8px; color: #94a3b8; }
+
+  .nav-search {
+    width: 100%; padding: 8px 11px; border-radius: 8px; border: 1px solid #334155;
+    background: #1e293b; color: #f8fafc; font-size: 12.5px; font-family: inherit;
+    margin-bottom: 10px; outline: none; transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+  .nav-group-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #64748b; margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block; color: #cbd5e1; text-decoration: none; font-size: 12.4px;
+    padding: 6px 10px; border-radius: 7px; margin-bottom: 2px; transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer; transition: opacity 0.15s;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .print-btn { background: linear-gradient(135deg, #2563eb, #0d9488); color: #ffffff; }
+  .print-btn:hover { opacity: 0.92; }
+
+  /* Main Container */
+  .main { margin-left: var(--sidebar-w); padding: 30px 38px 80px; max-width: 1280px; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff; border-radius: 16px; padding: 38px 44px; margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 31px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; }
+  .hero p.subtitle { margin: 0 0 20px; font-size: 15px; color: #dbeafe; max-width: 880px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15,23,42,0.44); border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 12px; border-radius: 8px; font-size: 12.2px; color: #f8fafc; font-weight: 500;
+  }
+
+  /* Chapter Sections */
+  .chapter {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 30px 34px; margin-bottom: 28px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    border-bottom: 2px solid var(--primary-soft); padding-bottom: 12px; margin-bottom: 20px;
+  }
+  .chapter-num {
+    background: var(--primary); color: #ffffff; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 11px; border-radius: 6px;
+  }
+  .chapter-header h2 { margin: 0; font-size: 22.5px; color: var(--ink); font-weight: 800; }
+
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+    padding: 16px 18px; margin: 16px 0; text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); font-style: italic; }
+
+  /* LeetCode Question Cards */
+  .lc-card {
+    background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid var(--danger);
+    border-radius: 14px; padding: 24px 26px; margin-bottom: 26px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+  }
+  .lc-card.med-hard-card { border-top-color: var(--warn); }
+  .lc-card.hidden-card { display: none; }
+  .lc-header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+  .lc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 9px; }
+  .lc-title-row h3 { margin: 0; font-size: 18.5px; color: var(--ink); font-weight: 800; border: none; padding: 0; flex: 1; }
+  .q-num {
+    background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.04em;
+  }
+  .diff-badge {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .diff-medhard { background: #fef3c7; color: #92400e; }
+  .diff-hard { background: #ffe4e6; color: #9f1239; }
+
+  .lc-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+  .meta-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .comp-pill {
+    font-size: 11.2px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+  }
+  .tag {
+    display: inline-block; font-size: 10.8px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+  }
+
+  .lc-problem-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 16px;
+  }
+  .lc-sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--primary-dark); margin-bottom: 6px;
+  }
+  .trainer-brief {
+    margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+    background: #eff6ff; border-left: 4px solid var(--primary); font-size: 13.8px; color: #1e293b;
+  }
+
+  /* Side-by-Side LeetCode Input / Output Tables */
+  .io-showcase {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px;
+    align-items: start; margin-bottom: 14px;
+  }
+  .io-col {
+    background: #fcfdff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;
+  }
+  .io-banner {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
+  }
+  .in-banner { background: #dbeafe; color: #1e3a8a; }
+  .out-banner { background: #ccfbf1; color: #115e59; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.4px; font-weight: 700; color: #334155; text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 8px 0 5px;
+  }
+  .table-label.in { color: #1d4ed8; }
+  .table-label.out { color: #0f766e; }
+  .table-scroll { overflow-x: auto; margin-bottom: 10px; border-radius: 8px; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff;
+    border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden;
+  }
+  th {
+    background: #1e293b; color: #ffffff; text-align: left; padding: 7px 10px;
+    font-weight: 600; font-size: 12px;
+  }
+  table.in-tbl th { background: #1e40af; }
+  table.out-tbl th { background: #0f766e; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 7px 10px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; color: #713f12; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative; margin: 10px 0 12px; border-radius: 10px; overflow: hidden;
+    background: var(--code-bg); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #1e293b; padding: 6px 13px; font-size: 11.8px; color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .copy-btn {
+    background: #334155; color: #f8fafc; border: none; border-radius: 5px;
+    padding: 4px 10px; font-size: 11.2px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0; padding: 13px 16px; overflow-x: auto; color: #e2e8f0;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.6px; line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.87em;
+    background: #f1f5f9; color: #0f172a; padding: 1.5px 5px; border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Collapsible Solutions & Mini DDL */
+  details.mini-ddl {
+    margin: 8px 0 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 7px 12px;
+  }
+  details.mini-ddl summary {
+    cursor: pointer; font-weight: 600; color: #475569; font-size: 12.6px; user-select: none;
+  }
+  details.sol-details {
+    margin-top: 8px; border-top: 2px dashed #cbd5e1; padding-top: 10px;
+  }
+  details.sol-details > summary {
+    cursor: pointer; font-weight: 800; color: var(--primary); font-size: 14px;
+    user-select: none; padding: 5px 10px; background: #eff6ff; border-radius: 8px;
+    border: 1px solid #bfdbfe; display: inline-block;
+  }
+  details.sol-details > summary:hover { background: #dbeafe; }
+
+  /* 6-Part Pro-Trainer Solution Blocks */
+  .sol-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .sol-part {
+    background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #334155;
+    border-radius: 8px; padding: 13px 16px; font-size: 13.7px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block; font-size: 11.2px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 8px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* 8-Part Roadmap Grid */
+  .roadmap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item {
+    border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12px;
+  }
+  .rm-item.done { background: #f0fdf4; border-color: #86efac; }
+  .rm-item.current { background: #eff6ff; border-color: #2563eb; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.6px; }
+
+  @media (max-width: 1080px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .io-showcase, .roadmap-grid { grid-template-columns: 1fr; }
+    .chapter, .lc-card { padding: 18px 16px; }
+    .hero { padding: 24px 20px; }
+    .hero h1 { font-size: 24px; }
+  }
+
+  @media print {
+    body { background: #ffffff; font-size: 11.5px; }
+    .sidebar, .copy-btn, .side-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .lc-card { page-break-inside: avoid; break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav class="sidebar" aria-label="Chapter 13 Part 5 Navigation">
+  <div class="sidebar-brand">
+    <span class="badge">Chapter 13 &bull; Part 5 of 8</span>
+    <h2>FAANG Hard SQL Interview Pack</h2>
+    <p>Q41–Q50 &bull; Pro-Trainer MySQL 8.4 LTS</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search Q#, Google, Stripe, Median..." aria-label="Search questions">
+
+  <div class="filter-pills">
+    <button type="button" class="fpill active" onclick="setFilter('all', this)">All (10)</button>
+    <button type="button" class="fpill" onclick="setFilter('hard', this)">Hard</button>
+    <button type="button" class="fpill" onclick="setFilter('med-hard', this)">Med-Hard</button>
+    <button type="button" class="fpill" onclick="setFilter('gaps-intervals', this)">Gaps/Intervals</button>
+    <button type="button" class="fpill" onclick="setFilter('recursive-tune', this)">Recursive/Tune</button>
+  </div>
+
+  <div class="nav-group-label">Roadmap &amp; Visual Guide</div>
+  <a href="#sec-roadmap">13.0 Roadmap &amp; Lab Script</a>
+  <a href="#sec-framework">13.1 FAANG Hard Architecture &amp; Traps</a>
+
+  <div class="nav-group-label">Q41–Q50 (FAANG Hard)</div>
+  <a href="#q41">Q41. Stadium Traffic (Google)</a>
+  <a href="#q42">Q42. Median Salary (Stripe)</a>
+  <a href="#q43">Q43. Contiguous Dates (Meta)</a>
+  <a href="#q44">Q44. Missing IDs (Amazon)</a>
+  <a href="#q45">Q45. Report to Head (Google)</a>
+  <a href="#q46">Q46. $70k Hiring Budget (Stripe)</a>
+  <a href="#q47">Q47. 3-Month Cum Sal (Amazon)</a>
+  <a href="#q48">Q48. Purchase Platform (Meta)</a>
+  <a href="#q49">Q49. Merge Intervals (Google)</a>
+  <a href="#q50">Q50. 10M-Row ESR Tune (Stripe)</a>
+
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <span class="kicker">Chapter 13 (Part 5 of 8) &bull; 75-Question Master Interview Series</span>
+    <h1>FAANG Hard SQL Interview Guide: Q41–Q50</h1>
+    <p class="subtitle">
+      Every question includes LeetCode-style side-by-side <strong>Input &amp; Expected Output tables</strong>, runnable <strong>MySQL 8.4 LTS</strong> DDL/INSERT scripts, small part-wise query building, row-by-row visual traces, and deep edge-case matrices for <strong>Google, Amazon, Meta, Netflix, Stripe, Citibank &amp; TCS Prime Hard</strong> rounds.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">10 FAANG Hard Problems (Q41–Q50)</span>
+      <span class="hero-pill">Gaps &amp; Islands + Interval Merging</span>
+      <span class="hero-pill">Recursive CTEs &amp; Cycle Guards</span>
+      <span class="hero-pill">10M-Row ESR Index Tuning</span>
+      <span class="hero-pill">12-Table Unified MySQL 8.4 Lab</span>
+    </div>
+  </header>
+
+  <!-- SECTION 13.0: 8-PART / 75-QUESTION ROADMAP + UNIFIED LAB SCRIPT -->
+  <section class="chapter" id="sec-roadmap">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 13.0</span>
+      <h2>8-Part / 75-Question Master Roadmap &amp; Unified MySQL 8.4 Lab Script</h2>
+    </div>
+    <p>Progress across the complete 75-question MySQL 8.4 LTS interview series:</p>
+    <div class="roadmap-grid">
+      <div class="rm-item done"><strong>Part 1: Q01–Q10</strong>TCS, Infosys, Wipro, Cognizant, Amazon Core</div>
+      <div class="rm-item done"><strong>Part 2: Q11–Q20</strong>TCS Prime, Infosys DSE, Citibank, JPMorgan, Walmart</div>
+      <div class="rm-item done"><strong>Part 3: Q21–Q30</strong>Amazon, Meta, Flipkart, Zomato, Citibank Window Functions</div>
+      <div class="rm-item done"><strong>Part 4: Q31–Q40</strong>Meta, TikTok, Uber, Microsoft, Swiggy CTEs &amp; Cohorts</div>
+      <div class="rm-item current"><strong>Part 5 (THIS FILE): Q41–Q50</strong>Google, Amazon, Meta, Netflix, Stripe FAANG Hard</div>
+      <div class="rm-item"><strong>Part 6: Q51–Q60</strong>Original 25 Pack Upgraded — Set 1</div>
+      <div class="rm-item"><strong>Part 7: Q61–Q70</strong>Original 25 Pack Upgraded — Set 2</div>
+      <div class="rm-item"><strong>Part 8: Q71–Q75</strong>Original 25 Pack Upgraded — Final Capstone + Grand Index</div>
+    </div>
+
+    <p style="margin-top:18px;"><strong>Run Once Locally:</strong> Copy this single script into MySQL Workbench or CLI to create database <code>mysql_interview_ch13_p5</code> with all 12 tables for Q41–Q50:</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Unified Runnable Lab Script — Chapter 13 Part 5 (All 12 Tables for Q41–Q50)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+      <pre><code><span class="cmt">-- =========================================================================</span>
+<span class="cmt">-- CHAPTER 13 (PART 5: Q41–Q50) — UNIFIED RUNNABLE MYSQL 8.4 LTS LAB SCRIPT</span>
+<span class="cmt">-- =========================================================================</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> mysql_interview_ch13_p5;
+<span class="kw">CREATE DATABASE</span> mysql_interview_ch13_p5;
+<span class="kw">USE</span> mysql_interview_ch13_p5;
+
+<span class="cmt">-- Q41: Human Traffic of Stadium (Google / Amazon / Meta / LeetCode 601)</span>
+<span class="kw">CREATE TABLE</span> q41_stadium (id <span class="kw">INT PRIMARY KEY</span>, visit_date <span class="kw">DATE</span>, people <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q41_stadium <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'2026-01-01'</span>,<span class="num">100</span>),(<span class="num">2</span>,<span class="str">'2026-01-02'</span>,<span class="num">90</span>),(<span class="num">3</span>,<span class="str">'2026-01-03'</span>,<span class="num">150</span>),
+  (<span class="num">4</span>,<span class="str">'2026-01-04'</span>,<span class="num">120</span>),(<span class="num">5</span>,<span class="str">'2026-01-05'</span>,<span class="num">80</span>),(<span class="num">6</span>,<span class="str">'2026-01-06'</span>,<span class="num">145</span>),
+  (<span class="num">7</span>,<span class="str">'2026-01-07'</span>,<span class="num">199</span>),(<span class="num">8</span>,<span class="str">'2026-01-08'</span>,<span class="num">188</span>),(<span class="num">9</span>,<span class="str">'2026-01-09'</span>,<span class="num">210</span>);
+
+<span class="cmt">-- Q42: Median Employee Salary Per Company (Google / Meta / Stripe / Citibank / LeetCode 569)</span>
+<span class="kw">CREATE TABLE</span> q42_employee (id <span class="kw">INT PRIMARY KEY</span>, company <span class="kw">VARCHAR</span>(<span class="num">10</span>), salary <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q42_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'A'</span>,<span class="num">2341</span>),(<span class="num">2</span>,<span class="str">'A'</span>,<span class="num">341</span>),(<span class="num">3</span>,<span class="str">'A'</span>,<span class="num">15</span>),(<span class="num">4</span>,<span class="str">'A'</span>,<span class="num">15314</span>),(<span class="num">5</span>,<span class="str">'A'</span>,<span class="num">451</span>),(<span class="num">6</span>,<span class="str">'A'</span>,<span class="num">513</span>),
+  (<span class="num">7</span>,<span class="str">'B'</span>,<span class="num">15</span>),(<span class="num">8</span>,<span class="str">'B'</span>,<span class="num">13</span>),(<span class="num">9</span>,<span class="str">'B'</span>,<span class="num">1154</span>),(<span class="num">10</span>,<span class="str">'B'</span>,<span class="num">1345</span>),(<span class="num">11</span>,<span class="str">'B'</span>,<span class="num">1221</span>),
+  (<span class="num">12</span>,<span class="str">'C'</span>,<span class="num">2345</span>),(<span class="num">13</span>,<span class="str">'C'</span>,<span class="num">2645</span>),(<span class="num">14</span>,<span class="str">'D'</span>,<span class="num">5000</span>);
+
+<span class="cmt">-- Q43: Report Contiguous Dates (Meta / Netflix / Uber / LeetCode 1225)</span>
+<span class="kw">CREATE TABLE</span> q43_failed (fail_date <span class="kw">DATE PRIMARY KEY</span>);
+<span class="kw">CREATE TABLE</span> q43_succeeded (success_date <span class="kw">DATE PRIMARY KEY</span>);
+<span class="kw">INSERT INTO</span> q43_failed <span class="kw">VALUES</span> (<span class="str">'2025-12-31'</span>),(<span class="str">'2026-01-04'</span>),(<span class="str">'2026-01-05'</span>);
+<span class="kw">INSERT INTO</span> q43_succeeded <span class="kw">VALUES</span> (<span class="str">'2025-12-30'</span>),(<span class="str">'2026-01-01'</span>),(<span class="str">'2026-01-02'</span>),(<span class="str">'2026-01-03'</span>),(<span class="str">'2026-01-06'</span>),(<span class="str">'2027-01-01'</span>);
+
+<span class="cmt">-- Q44: Find the Missing Customer IDs (Amazon / TCS Prime / Infosys DSE / LeetCode 1613)</span>
+<span class="kw">CREATE TABLE</span> q44_customers (customer_id <span class="kw">INT PRIMARY KEY</span>, customer_name <span class="kw">VARCHAR</span>(<span class="num">50</span>));
+<span class="kw">INSERT INTO</span> q44_customers <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="str">'Alice'</span>),(<span class="num">4</span>,<span class="str">'Bob'</span>),(<span class="num">7</span>,<span class="str">'Charlie'</span>);
+
+<span class="cmt">-- Q45: All People Report to Head Within 3 Levels (Google / Microsoft / TCS Prime / LeetCode 1270)</span>
+<span class="kw">CREATE TABLE</span> q45_employees (employee_id <span class="kw">INT PRIMARY KEY</span>, employee_name <span class="kw">VARCHAR</span>(<span class="num">50</span>), manager_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q45_employees <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Boss'</span>,<span class="num">1</span>),(<span class="num">3</span>,<span class="str">'Alice'</span>,<span class="num">3</span>),(<span class="num">2</span>,<span class="str">'Bob'</span>,<span class="num">1</span>),(<span class="num">4</span>,<span class="str">'Daniel'</span>,<span class="num">2</span>),
+  (<span class="num">7</span>,<span class="str">'Luis'</span>,<span class="num">4</span>),(<span class="num">8</span>,<span class="str">'Jhon'</span>,<span class="num">3</span>),(<span class="num">9</span>,<span class="str">'Angela'</span>,<span class="num">8</span>),(<span class="num">77</span>,<span class="str">'Robert'</span>,<span class="num">1</span>),(<span class="num">10</span>,<span class="str">'Zara'</span>,<span class="num">7</span>);
+
+<span class="cmt">-- Q46: Seniors &amp; Juniors to Join ($70,000 Budget) (Stripe / Amazon / Citibank / LeetCode 2004)</span>
+<span class="kw">CREATE TABLE</span> q46_candidates (employee_id <span class="kw">INT PRIMARY KEY</span>, experience <span class="kw">VARCHAR</span>(<span class="num">20</span>), salary <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q46_candidates <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Junior'</span>,<span class="num">10000</span>),(<span class="num">9</span>,<span class="str">'Junior'</span>,<span class="num">10000</span>),(<span class="num">2</span>,<span class="str">'Senior'</span>,<span class="num">20000</span>),
+  (<span class="num">11</span>,<span class="str">'Senior'</span>,<span class="num">20000</span>),(<span class="num">13</span>,<span class="str">'Senior'</span>,<span class="num">50000</span>),(<span class="num">4</span>,<span class="str">'Junior'</span>,<span class="num">40000</span>);
+
+<span class="kw">CREATE TABLE</span> q46_candidates_edge (employee_id <span class="kw">INT PRIMARY KEY</span>, experience <span class="kw">VARCHAR</span>(<span class="num">20</span>), salary <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q46_candidates_edge <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="str">'Junior'</span>,<span class="num">10000</span>),(<span class="num">9</span>,<span class="str">'Junior'</span>,<span class="num">10000</span>),(<span class="num">2</span>,<span class="str">'Senior'</span>,<span class="num">80000</span>);
+
+<span class="cmt">-- Q47: Cumulative Salary of an Employee (Amazon / Stripe / JPMorgan / LeetCode 579)</span>
+<span class="kw">CREATE TABLE</span> q47_employee (id <span class="kw">INT</span>, month <span class="kw">INT</span>, salary <span class="kw">INT</span>, <span class="kw">PRIMARY KEY</span> (id, month));
+<span class="kw">INSERT INTO</span> q47_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="num">1</span>,<span class="num">20</span>),(<span class="num">1</span>,<span class="num">2</span>,<span class="num">30</span>),(<span class="num">1</span>,<span class="num">3</span>,<span class="num">40</span>),(<span class="num">1</span>,<span class="num">4</span>,<span class="num">60</span>),(<span class="num">1</span>,<span class="num">7</span>,<span class="num">90</span>),
+  (<span class="num">2</span>,<span class="num">1</span>,<span class="num">20</span>),(<span class="num">2</span>,<span class="num">2</span>,<span class="num">30</span>),(<span class="num">2</span>,<span class="num">4</span>,<span class="num">40</span>),(<span class="num">2</span>,<span class="num">5</span>,<span class="num">50</span>),(<span class="num">3</span>,<span class="num">2</span>,<span class="num">40</span>);
+
+<span class="cmt">-- Q48: User Purchase Platform (Meta / Netflix / Amazon / LeetCode 1127)</span>
+<span class="kw">CREATE TABLE</span> q48_spending (user_id <span class="kw">INT</span>, spend_date <span class="kw">DATE</span>, platform <span class="kw">VARCHAR</span>(<span class="num">20</span>), amount <span class="kw">INT</span>, <span class="kw">PRIMARY KEY</span> (user_id, spend_date, platform));
+<span class="kw">INSERT INTO</span> q48_spending <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'2026-07-01'</span>,<span class="str">'mobile'</span>,<span class="num">100</span>),(<span class="num">1</span>,<span class="str">'2026-07-01'</span>,<span class="str">'desktop'</span>,<span class="num">100</span>),(<span class="num">2</span>,<span class="str">'2026-07-01'</span>,<span class="str">'mobile'</span>,<span class="num">100</span>),
+  (<span class="num">2</span>,<span class="str">'2026-07-02'</span>,<span class="str">'mobile'</span>,<span class="num">100</span>),(<span class="num">3</span>,<span class="str">'2026-07-01'</span>,<span class="str">'desktop'</span>,<span class="num">100</span>),(<span class="num">3</span>,<span class="str">'2026-07-02'</span>,<span class="str">'desktop'</span>,<span class="num">100</span>);
+
+<span class="cmt">-- Q49: Merge Overlapping Meeting / Subscription Intervals (Google / Stripe / Uber / Netflix)</span>
+<span class="kw">CREATE TABLE</span> q49_intervals (interval_id <span class="kw">INT PRIMARY KEY</span>, user_id <span class="kw">INT</span>, start_time <span class="kw">DATETIME</span>, end_time <span class="kw">DATETIME</span>);
+<span class="kw">INSERT INTO</span> q49_intervals <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="num">101</span>,<span class="str">'2026-05-01 09:00:00'</span>,<span class="str">'2026-05-01 12:00:00'</span>),(<span class="num">2</span>,<span class="num">101</span>,<span class="str">'2026-05-01 09:30:00'</span>,<span class="str">'2026-05-01 10:30:00'</span>),
+  (<span class="num">3</span>,<span class="num">101</span>,<span class="str">'2026-05-01 11:00:00'</span>,<span class="str">'2026-05-01 13:00:00'</span>),(<span class="num">4</span>,<span class="num">101</span>,<span class="str">'2026-05-01 13:00:00'</span>,<span class="str">'2026-05-01 14:00:00'</span>),
+  (<span class="num">5</span>,<span class="num">101</span>,<span class="str">'2026-05-01 15:00:00'</span>,<span class="str">'2026-05-01 16:00:00'</span>),(<span class="num">6</span>,<span class="num">102</span>,<span class="str">'2026-05-01 10:00:00'</span>,<span class="str">'2026-05-01 11:00:00'</span>),
+  (<span class="num">7</span>,<span class="num">102</span>,<span class="str">'2026-05-01 10:30:00'</span>,<span class="str">'2026-05-01 12:00:00'</span>);
+
+<span class="cmt">-- Q50: SARGable Refactor &amp; ESR Composite Covering Index (Google / Amazon / Stripe / Citibank)</span>
+<span class="kw">CREATE TABLE</span> q50_orders (
+    order_id <span class="kw">INT PRIMARY KEY</span>, customer_id <span class="kw">INT</span>, status <span class="kw">VARCHAR</span>(<span class="num">20</span>),
+    amount <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>), tax <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>), created_at <span class="kw">DATETIME</span>
+);
+<span class="kw">INSERT INTO</span> q50_orders <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="num">101</span>,<span class="str">'paid'</span>,<span class="num">5200.00</span>,<span class="num">300.00</span>,<span class="str">'2026-03-10 09:15:00'</span>),(<span class="num">2</span>,<span class="num">102</span>,<span class="str">'pending'</span>,<span class="num">6000.00</span>,<span class="num">400.00</span>,<span class="str">'2026-03-11 10:00:00'</span>),
+  (<span class="num">3</span>,<span class="num">103</span>,<span class="str">'paid'</span>,<span class="num">4800.00</span>,<span class="num">500.00</span>,<span class="str">'2026-03-12 14:20:00'</span>),(<span class="num">4</span>,<span class="num">104</span>,<span class="str">'paid'</span>,<span class="num">4200.00</span>,<span class="num">300.00</span>,<span class="str">'2026-03-13 16:00:00'</span>),
+  (<span class="num">5</span>,<span class="num">105</span>,<span class="str">'paid'</span>,<span class="num">7000.00</span>,<span class="num">500.00</span>,<span class="str">'2025-12-31 23:59:59'</span>);</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 13.1: 2 CUSTOM INLINE SVG DIAGRAMS -->
+  <section class="chapter" id="sec-framework">
+    <div class="chapter-header">
+      <span class="chapter-num">Section 13.1</span>
+      <h2>FAANG Hard Pattern Classifier &amp; 5 Deadly MySQL 8.4 Traps Radar</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 900 170" width="900" height="170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FAANG Hard SQL Pattern Classifier">
+        <defs><marker id="p5-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/></marker></defs>
+        <text x="450" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">FAANG Hard SQL Pattern Classifier (5 Core Architectures for Q41–Q50)</text>
+
+        <rect x="300" y="28" width="300" height="28" rx="7" fill="#0f172a"/>
+        <text x="450" y="46" text-anchor="middle" font-size="10.8" font-weight="800" fill="#fff">Identify the Hard Problem Archetype</text>
+
+        <line x1="340" y1="56" x2="94" y2="78" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#p5-a)"/>
+        <line x1="395" y1="56" x2="272" y2="78" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#p5-a)"/>
+        <line x1="450" y1="56" x2="450" y2="78" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#p5-a)"/>
+        <line x1="505" y1="56" x2="628" y2="78" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#p5-a)"/>
+        <line x1="560" y1="56" x2="806" y2="78" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#p5-a)"/>
+
+        <rect x="10" y="82" width="168" height="78" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="94" y="99" text-anchor="middle" font-size="9.8" font-weight="800" fill="#1e3a8a">1. Streaks / Ranges</text>
+        <text x="94" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Gaps &amp; Islands</text>
+        <text x="94" y="131" text-anchor="middle" font-size="8.6" fill="#334155">id - RN() / DATE_SUB</text>
+        <text x="94" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">Q41, Q43</text>
+
+        <rect x="188" y="82" width="168" height="78" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="272" y="99" text-anchor="middle" font-size="9.8" font-weight="800" fill="#0f766e">2. Overlapping Times</text>
+        <text x="272" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="#0d9488">Running MAX(end)</text>
+        <text x="272" y="131" text-anchor="middle" font-size="8.6" fill="#334155">ROWS UNB..1 PREC</text>
+        <text x="272" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#1e3a8a">Q49</text>
+
+        <rect x="366" y="82" width="168" height="78" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="450" y="99" text-anchor="middle" font-size="9.8" font-weight="800" fill="#92400e">3. Sequences / Trees</text>
+        <text x="450" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">WITH RECURSIVE</text>
+        <text x="450" y="131" text-anchor="middle" font-size="8.6" fill="#334155">+ Cycle Guard (&lt;&gt; root)</text>
+        <text x="450" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">Q44, Q45</text>
+
+        <rect x="544" y="82" width="168" height="78" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+        <text x="628" y="99" text-anchor="middle" font-size="9.8" font-weight="800" fill="#5b21b6">4. Budget / Median</text>
+        <text x="628" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="#6d28d9">RANGE / RN+CNT / SUM</text>
+        <text x="628" y="131" text-anchor="middle" font-size="8.6" fill="#334155">Gap-Aware &amp; Matrix</text>
+        <text x="628" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#5b21b6">Q42, Q46, Q47, Q48</text>
+
+        <rect x="722" y="82" width="168" height="78" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="806" y="99" text-anchor="middle" font-size="9.8" font-weight="800" fill="#be123c">5. 10M-Row Tuning</text>
+        <text x="806" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="#be123c">SARGable + ESR Index</text>
+        <text x="806" y="131" text-anchor="middle" font-size="8.6" fill="#334155">Gen Col + EXPLAIN</text>
+        <text x="806" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#9f1239">Q50</text>
+      </svg>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 900 140" width="900" height="140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5 Deadly FAANG Hard Traps in MySQL 8.4 LTS">
+        <text x="450" y="18" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9f1239">5 Deadly FAANG Hard Traps in MySQL 8.4 LTS (Q41–Q50)</text>
+
+        <rect x="10" y="34" width="168" height="94" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="94" y="53" text-anchor="middle" font-size="9.8" font-weight="800" fill="#be123c">1. Error 1690 Underflow</text>
+        <text x="94" y="71" text-anchor="middle" font-size="8.8" fill="#0f172a">ROW_NUMBER() is</text>
+        <text x="94" y="86" text-anchor="middle" font-size="8.8" fill="#0f172a">UNSIGNED &rarr; CAST SIGNED</text>
+        <text x="94" y="112" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9f1239">Hit in: Q41</text>
+
+        <rect x="188" y="34" width="168" height="94" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="272" y="53" text-anchor="middle" font-size="9.8" font-weight="800" fill="#b45309">2. LAG Fails Nesting</text>
+        <text x="272" y="71" text-anchor="middle" font-size="8.8" fill="#0f172a">Nested [9:30,10:30]</text>
+        <text x="272" y="86" text-anchor="middle" font-size="8.8" fill="#0f172a">needs MAX(end_time)</text>
+        <text x="272" y="112" text-anchor="middle" font-size="9.2" font-weight="700" fill="#92400e">Hit in: Q49</text>
+
+        <rect x="366" y="34" width="168" height="94" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="450" y="53" text-anchor="middle" font-size="9.8" font-weight="800" fill="#1e3a8a">3. 70000 - NULL = NULL</text>
+        <text x="450" y="71" text-anchor="middle" font-size="8.8" fill="#0f172a">0 Seniors hired wipes</text>
+        <text x="450" y="86" text-anchor="middle" font-size="8.8" fill="#0f172a">Junior budget! COALESCE</text>
+        <text x="450" y="112" text-anchor="middle" font-size="9.2" font-weight="700" fill="#1e40af">Hit in: Q46</text>
+
+        <rect x="544" y="34" width="168" height="94" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="628" y="53" text-anchor="middle" font-size="9.8" font-weight="800" fill="#0f766e">4. ROWS vs RANGE Gap</text>
+        <text x="628" y="71" text-anchor="middle" font-size="8.8" fill="#0f172a">ROWS grabs Month 1</text>
+        <text x="628" y="86" text-anchor="middle" font-size="8.8" fill="#0f172a">for Month 4! Use RANGE</text>
+        <text x="628" y="112" text-anchor="middle" font-size="9.2" font-weight="700" fill="#115e59">Hit in: Q47</text>
+
+        <rect x="722" y="34" width="168" height="94" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+        <text x="806" y="53" text-anchor="middle" font-size="9.8" font-weight="800" fill="#5b21b6">5. Error 3636 Self-Loop</text>
+        <text x="806" y="71" text-anchor="middle" font-size="8.8" fill="#0f172a">Boss(1) &rarr; Mgr(1) loops</text>
+        <text x="806" y="86" text-anchor="middle" font-size="8.8" fill="#0f172a">Guard id &lt;&gt; 1 + lvl &lt; 3</text>
+        <text x="806" y="112" text-anchor="middle" font-size="9.2" font-weight="700" fill="#5b21b6">Hit in: Q44, Q45</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ALL 10 LEETCODE-STYLE PRO-TRAINER QUESTIONS (Q41–Q50) -->
+  <section id="sec-questions">
+
+    <!-- Q41 -->
+    <article class="lc-card" id="q41" data-diff="hard" data-cat="gaps-intervals" data-search="q41 human traffic stadium consecutive days google amazon meta leetcode 601 gaps islands cast signed error 1690">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q41</span>
+          <h3>Human Traffic of Stadium (3+ Consecutive High-Attendance Days)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Google</span><span class="comp-pill">Amazon</span><span class="comp-pill">Meta</span><span class="comp-pill">LeetCode #601</span></div>
+          <div class="meta-group"><span class="tag">Gaps &amp; Islands</span><span class="tag">CAST AS SIGNED</span><span class="tag">Window COUNT</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Display the records in <code>q41_stadium</code> with <strong>3 or more rows with consecutive <code>id</code>s</strong> where the number of <code>people &gt;= 100</code> for each row. Return ordered by <code>visit_date ASC</code>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Classic Gaps &amp; Islands! Filter <code>people &gt;= 100</code> first, then subtract <code>ROW_NUMBER()</code> from <code>id</code>. <strong>MySQL 8.4 Trap:</strong> <code>ROW_NUMBER()</code> returns <code>BIGINT UNSIGNED</code>—subtracting it from a smaller <code>id</code> throws <strong>Error 1690</strong> unless you write <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q41_stadium (9 Rows — IDs 3–4 Are Only 2 Days; IDs 6–9 Are 4 Days!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id</th><th>visit_date</th><th>people</th></tr></thead><tbody>
+            <tr><td>1</td><td>2026-01-01</td><td>100 (1-day)</td></tr>
+            <tr><td class="drop-cell">2</td><td class="drop-cell">2026-01-02</td><td class="drop-cell">90 (&lt;100)</td></tr>
+            <tr><td>3, 4</td><td>Jan 03, Jan 04</td><td>150, 120 (2-day)</td></tr>
+            <tr><td class="drop-cell">5</td><td class="drop-cell">2026-01-05</td><td class="drop-cell">80 (&lt;100)</td></tr>
+            <tr><td class="ok-cell">6–9</td><td class="ok-cell">Jan 06–Jan 09</td><td class="ok-cell">145, 199, 188, 210</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (4 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id</th><th>visit_date</th><th>people</th></tr></thead><tbody>
+            <tr><td>6</td><td>2026-01-06</td><td class="ok-cell">145</td></tr>
+            <tr><td>7</td><td>2026-01-07</td><td class="ok-cell">199</td></tr>
+            <tr><td>8</td><td>2026-01-08</td><td class="ok-cell">188</td></tr>
+            <tr><td>9</td><td>2026-01-09</td><td class="ok-cell">210</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q41</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q41 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q41_stadium (id <span class="kw">INT PRIMARY KEY</span>, visit_date <span class="kw">DATE</span>, people <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q41_stadium <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'2026-01-01'</span>,<span class="num">100</span>),(<span class="num">2</span>,<span class="str">'2026-01-02'</span>,<span class="num">90</span>),(<span class="num">3</span>,<span class="str">'2026-01-03'</span>,<span class="num">150</span>),
+  (<span class="num">4</span>,<span class="str">'2026-01-04'</span>,<span class="num">120</span>),(<span class="num">5</span>,<span class="str">'2026-01-05'</span>,<span class="num">80</span>),(<span class="num">6</span>,<span class="str">'2026-01-06'</span>,<span class="num">145</span>),
+  (<span class="num">7</span>,<span class="str">'2026-01-07'</span>,<span class="num">199</span>),(<span class="num">8</span>,<span class="str">'2026-01-08'</span>,<span class="num">188</span>),(<span class="num">9</span>,<span class="str">'2026-01-09'</span>,<span class="num">210</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li>Filter to <code>people &gt;= 100</code> first so low-attendance days create gaps in <code>id</code>.</li><li>Compute island anchor <code>grp = id - CAST(ROW_NUMBER() OVER (ORDER BY id) AS SIGNED)</code>. Consecutive IDs share the exact same <code>grp</code>!</li><li>Count island size via <code>COUNT(*) OVER (PARTITION BY grp)</code> and keep <code>&gt;= 3</code>.</li></ol></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q41 (Error 1690-Safe)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH</span> filtered <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, visit_date, people,
+           id - <span class="fn">CAST</span>(<span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> id) <span class="kw">AS SIGNED</span>) <span class="kw">AS</span> grp
+    <span class="kw">FROM</span>   q41_stadium
+    <span class="kw">WHERE</span>  people &gt;= <span class="num">100</span>
+),
+counted <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, visit_date, people,
+           <span class="fn">COUNT</span>(*) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> grp) <span class="kw">AS</span> streak_len
+    <span class="kw">FROM</span>   filtered
+)
+<span class="kw">SELECT</span> id, visit_date, people
+<span class="kw">FROM</span>   counted
+<span class="kw">WHERE</span>  streak_len &gt;= <span class="num">3</span>
+<span class="kw">ORDER BY</span> visit_date;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>id</th><th>rn</th><th><code>grp = id - rn</code></th><th><code>streak_len</code></th><th>Kept?</th></tr></thead><tbody>
+              <tr><td>1</td><td>1</td><td>0</td><td>1</td><td class="drop-cell">No</td></tr>
+              <tr><td>3, 4</td><td>2, 3</td><td>1, 1</td><td>2</td><td class="drop-cell">No (&lt;3)</td></tr>
+              <tr><td>6, 7, 8, 9</td><td>4, 5, 6, 7</td><td class="ok-cell">2, 2, 2, 2</td><td class="ok-cell">4</td><td class="ok-cell">YES!</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>MySQL Error 1690 (Unsigned Underflow)</strong></td><td>If <code>id</code> starts at 0 or is negative, <code>id - ROW_NUMBER()</code> crashes because <code>ROW_NUMBER()</code> is <code>BIGINT UNSIGNED</code>!</td><td>Always wrap with <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code>.</td></tr><tr><td><strong>Exactly 100 People</strong></td><td>Using <code>&gt; 100</code> drops ID 1.</td><td>Use inclusive <code>&gt;= 100</code>.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using 3-way self-joins fails to scale if interviewer asks "Now find 7+ consecutive days." Gaps &amp; Islands scales to any $K$.</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> In MySQL 8.4, always <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code> before subtracting it from any integer column.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q42 -->
+    <article class="lc-card" id="q42" data-diff="hard" data-cat="gaps-intervals" data-search="q42 median employee salary per company even odd google meta stripe citibank leetcode 569 row_number count over">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q42</span>
+          <h3>Median Employee Salary Per Company (Even &amp; Odd Without <code>PERCENTILE_CONT</code>)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Google</span><span class="comp-pill">Meta</span><span class="comp-pill">Stripe</span><span class="comp-pill">Citibank</span><span class="comp-pill">LeetCode #569</span></div>
+          <div class="meta-group"><span class="tag">ROW_NUMBER()</span><span class="tag">COUNT() OVER</span><span class="tag">Even/Odd Median</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Find the <strong>median salary row(s)</strong> for each company in <code>q42_employee</code>. For companies with an <strong>even</strong> count (A: 6, C: 2), return both middle rows; for <strong>odd</strong> counts (B: 5, D: 1), return the single middle row.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> MySQL 8.4 does not have PostgreSQL's <code>PERCENTILE_CONT(0.5)</code>. The universal formula <code>WHERE rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code> magically selects rows <code>3 &amp; 4</code> when <code>cnt = 6</code>, row <code>3</code> when <code>cnt = 5</code>, and row <code>1</code> when <code>cnt = 1</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q42_employee (14 Rows Across 4 Companies)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>company</th><th>Sorted Salaries (id)</th><th>cnt</th></tr></thead><tbody>
+            <tr><td>A</td><td>15(3), 341(2), <strong style="color:#15803d">451(5), 513(6)</strong>, 2341(1), 15314(4)</td><td>6 (Even)</td></tr>
+            <tr><td>B</td><td>13(8), 15(7), <strong style="color:#15803d">1154(9)</strong>, 1221(11), 1345(10)</td><td>5 (Odd)</td></tr>
+            <tr><td>C</td><td><strong style="color:#15803d">2345(12), 2645(13)</strong></td><td>2 (Even)</td></tr>
+            <tr><td>D</td><td><strong style="color:#15803d">5000(14)</strong></td><td>1 (Odd)</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (6 Median Rows)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id</th><th>company</th><th>salary</th></tr></thead><tbody>
+            <tr><td>5</td><td>A</td><td class="ok-cell">451</td></tr>
+            <tr><td>6</td><td>A</td><td class="ok-cell">513</td></tr>
+            <tr><td>9</td><td>B</td><td class="ok-cell">1154</td></tr>
+            <tr><td>12</td><td>C</td><td class="ok-cell">2345</td></tr>
+            <tr><td>13</td><td>C</td><td class="ok-cell">2645</td></tr>
+            <tr><td>14</td><td>D</td><td class="ok-cell">5000</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q42</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q42 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q42_employee (id <span class="kw">INT PRIMARY KEY</span>, company <span class="kw">VARCHAR</span>(<span class="num">10</span>), salary <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q42_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'A'</span>,<span class="num">2341</span>),(<span class="num">2</span>,<span class="str">'A'</span>,<span class="num">341</span>),(<span class="num">3</span>,<span class="str">'A'</span>,<span class="num">15</span>),(<span class="num">4</span>,<span class="str">'A'</span>,<span class="num">15314</span>),(<span class="num">5</span>,<span class="str">'A'</span>,<span class="num">451</span>),(<span class="num">6</span>,<span class="str">'A'</span>,<span class="num">513</span>),
+  (<span class="num">7</span>,<span class="str">'B'</span>,<span class="num">15</span>),(<span class="num">8</span>,<span class="str">'B'</span>,<span class="num">13</span>),(<span class="num">9</span>,<span class="str">'B'</span>,<span class="num">1154</span>),(<span class="num">10</span>,<span class="str">'B'</span>,<span class="num">1345</span>),(<span class="num">11</span>,<span class="str">'B'</span>,<span class="num">1221</span>),
+  (<span class="num">12</span>,<span class="str">'C'</span>,<span class="num">2345</span>),(<span class="num">13</span>,<span class="str">'C'</span>,<span class="num">2645</span>),(<span class="num">14</span>,<span class="str">'D'</span>,<span class="num">5000</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Compute <code>rn = ROW_NUMBER() OVER (PARTITION BY company ORDER BY salary ASC, id ASC)</code> and <code>cnt = COUNT(*) OVER (PARTITION BY company)</code>, then filter <code>rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code>.</p></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q42 (+ Bonus Single Scalar Median Per Company)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="cmt">-- Standard LeetCode #569 Solution (Returns Median Rows)</span>
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, company, salary,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> company <span class="kw">ORDER BY</span> salary <span class="kw">ASC</span>, id <span class="kw">ASC</span>) <span class="kw">AS</span> rn,
+           <span class="fn">COUNT</span>(*)     <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> company) <span class="kw">AS</span> cnt
+    <span class="kw">FROM</span>   q42_employee
+)
+<span class="kw">SELECT</span> id, company, salary
+<span class="kw">FROM</span>   ranked
+<span class="kw">WHERE</span>  rn <span class="kw">BETWEEN</span> cnt / <span class="num">2.0</span> <span class="kw">AND</span> cnt / <span class="num">2.0</span> + <span class="num">1</span>
+<span class="kw">ORDER BY</span> company, salary, id;
+
+<span class="cmt">-- Bonus: Single Scalar Median Value Per Company (A=482.00, B=1154.00, C=2495.00, D=5000.00)</span>
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> company, salary,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> company <span class="kw">ORDER BY</span> salary <span class="kw">ASC</span>, id <span class="kw">ASC</span>) <span class="kw">AS</span> rn,
+           <span class="fn">COUNT</span>(*)     <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> company) <span class="kw">AS</span> cnt
+    <span class="kw">FROM</span>   q42_employee
+)
+<span class="kw">SELECT</span> company, <span class="fn">ROUND</span>(<span class="fn">AVG</span>(salary), <span class="num">2</span>) <span class="kw">AS</span> median_salary
+<span class="kw">FROM</span>   ranked
+<span class="kw">WHERE</span>  rn <span class="kw">BETWEEN</span> cnt / <span class="num">2.0</span> <span class="kw">AND</span> cnt / <span class="num">2.0</span> + <span class="num">1</span>
+<span class="kw">GROUP BY</span> company;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Company A (<code>cnt=6</code>): <code>BETWEEN 3.0 AND 4.0</code> &rarr; rows 3 &amp; 4 (451, 513). Company B (<code>cnt=5</code>): <code>BETWEEN 2.5 AND 3.5</code> &rarr; row 3 (1154). Company D (<code>cnt=1</code>): <code>BETWEEN 0.5 AND 1.5</code> &rarr; row 1 (5000).</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Single-Row Company (D)</strong></td><td><code>cnt / 2.0 = 0.5</code> to <code>1.5</code> &rarr; captures <code>rn = 1</code> cleanly!</td></tr><tr><td><strong>No <code>PERCENTILE_CONT</code> in MySQL 8.4</strong></td><td><code>rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code> works in 100% of SQL dialects.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>RANK()</code> instead of <code>ROW_NUMBER()</code> breaks when duplicate salaries exist at the median position.</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Memorize <code>WHERE rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code>—it is the cleanest even/odd median filter in SQL.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q43 -->
+    <article class="lc-card" id="q43" data-diff="hard" data-cat="gaps-intervals" data-search="q43 report contiguous dates merge consecutive state ranges meta netflix uber leetcode 1225 union all date_sub gaps islands">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q43</span>
+          <h3>Report Contiguous Dates (Merge Consecutive State Ranges &mdash; Gaps &amp; Islands)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Meta</span><span class="comp-pill">Netflix</span><span class="comp-pill">Uber</span><span class="comp-pill">LeetCode #1225</span></div>
+          <div class="meta-group"><span class="tag">UNION ALL</span><span class="tag">DATE_SUB</span><span class="tag">Gaps &amp; Islands</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Combine <code>q43_failed</code> and <code>q43_succeeded</code> for the year <strong>2026</strong> and merge consecutive days of the same state into contiguous <code>(period_state, start_date, end_date)</code> intervals ordered by <code>start_date</code>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Filter 2026 early inside each <code>UNION ALL</code> branch (excluding 2025/2027 boundary dates), then subtract <code>ROW_NUMBER()</code> days via <code>DATE_SUB(dt, INTERVAL rn DAY)</code> partitioned by <code>period_state</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q43_failed &amp; q43_succeeded (Includes 2025 &amp; 2027 Out-of-Year Rows!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>Table</th><th>Dates</th></tr></thead><tbody>
+            <tr><td>q43_failed</td><td><span style="text-decoration:line-through;color:#94a3b8">2025-12-31</span>, 2026-01-04, 2026-01-05</td></tr>
+            <tr><td>q43_succeeded</td><td><span style="text-decoration:line-through;color:#94a3b8">2025-12-30</span>, 2026-01-01..03, 2026-01-06, <span style="text-decoration:line-through;color:#94a3b8">2027-01-01</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (3 Contiguous Periods)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>period_state</th><th>start_date</th><th>end_date</th></tr></thead><tbody>
+            <tr><td class="ok-cell">succeeded</td><td>2026-01-01</td><td>2026-01-03</td></tr>
+            <tr><td class="null-cell">failed</td><td>2026-01-04</td><td>2026-01-05</td></tr>
+            <tr><td class="ok-cell">succeeded</td><td>2026-01-06</td><td>2026-01-06</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q43</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q43 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q43_failed (fail_date <span class="kw">DATE PRIMARY KEY</span>);
+<span class="kw">CREATE TABLE</span> q43_succeeded (success_date <span class="kw">DATE PRIMARY KEY</span>);
+<span class="kw">INSERT INTO</span> q43_failed <span class="kw">VALUES</span> (<span class="str">'2025-12-31'</span>),(<span class="str">'2026-01-04'</span>),(<span class="str">'2026-01-05'</span>);
+<span class="kw">INSERT INTO</span> q43_succeeded <span class="kw">VALUES</span> (<span class="str">'2025-12-30'</span>),(<span class="str">'2026-01-01'</span>),(<span class="str">'2026-01-02'</span>),(<span class="str">'2026-01-03'</span>),(<span class="str">'2026-01-06'</span>),(<span class="str">'2027-01-01'</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Stack 2026 dates from both tables with a <code>period_state</code> label via <code>UNION ALL</code>, compute <code>DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER (PARTITION BY period_state ORDER BY dt) DAY)</code>, then group by <code>(period_state, grp_key)</code> taking <code>MIN(dt)</code> and <code>MAX(dt)</code>.</p></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q43</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH</span> combined <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="str">'failed'</span> <span class="kw">AS</span> period_state, fail_date <span class="kw">AS</span> dt
+    <span class="kw">FROM</span>   q43_failed
+    <span class="kw">WHERE</span>  fail_date &gt;= <span class="str">'2026-01-01'</span> <span class="kw">AND</span> fail_date &lt; <span class="str">'2027-01-01'</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> <span class="str">'succeeded'</span> <span class="kw">AS</span> period_state, success_date <span class="kw">AS</span> dt
+    <span class="kw">FROM</span>   q43_succeeded
+    <span class="kw">WHERE</span>  success_date &gt;= <span class="str">'2026-01-01'</span> <span class="kw">AND</span> success_date &lt; <span class="str">'2027-01-01'</span>
+),
+grouped <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> period_state, dt,
+           <span class="fn">DATE_SUB</span>(dt, <span class="kw">INTERVAL</span> <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> period_state <span class="kw">ORDER BY</span> dt) <span class="kw">DAY</span>) <span class="kw">AS</span> grp_key
+    <span class="kw">FROM</span>   combined
+)
+<span class="kw">SELECT</span> period_state, <span class="fn">MIN</span>(dt) <span class="kw">AS</span> start_date, <span class="fn">MAX</span>(dt) <span class="kw">AS</span> end_date
+<span class="kw">FROM</span>   grouped
+<span class="kw">GROUP BY</span> period_state, grp_key
+<span class="kw">ORDER BY</span> start_date;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Succeeded Jan 01–03 all subtract to <code>2025-12-31</code> (island 1); Jan 06 subtracts <code>4</code> to <code>2026-01-02</code> (island 2, single-day).</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>2025 / 2027 Boundary Dates</strong></td><td>Filtering after grouping corrupts <code>MIN/MAX</code>.</td><td>Filter 2026 inside each <code>UNION ALL</code> branch first!</td></tr><tr><td><strong>Single-Day Island (Jan 06)</strong></td><td>Must return <code>start_date = end_date = 2026-01-06</code>.</td><td><code>MIN(dt)</code> and <code>MAX(dt)</code> both return <code>2026-01-06</code>.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>dt - ROW_NUMBER()</code> in MySQL breaks across month boundaries—always use <code>DATE_SUB(dt, INTERVAL ... DAY)</code>.</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER (PARTITION BY state ORDER BY dt) DAY)</code> is the universal state-range merging formula.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q44 -->
+    <article class="lc-card med-hard-card" id="q44" data-diff="med-hard" data-cat="recursive-tune" data-search="q44 find missing customer ids amazon tcs prime infosys dse leetcode 1613 with recursive left anti-join error 3636">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q44</span>
+          <h3>Find the Missing Customer IDs (Recursive CTE Sequence Generation)</h3>
+          <span class="diff-badge diff-medhard">Med-Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Amazon</span><span class="comp-pill">TCS Prime</span><span class="comp-pill">Infosys DSE</span><span class="comp-pill">LeetCode #1613</span></div>
+          <div class="meta-group"><span class="tag">WITH RECURSIVE</span><span class="tag">LEFT Anti-Join</span><span class="tag">Depth Limit</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Find all <strong>missing <code>customer_id</code>s</strong> between <code>1</code> and the maximum <code>customer_id</code> present in <code>q44_customers</code>, ordered ascending.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Generate the complete integer spine <code>1 .. MAX(customer_id)</code> using <code>WITH RECURSIVE</code>, then <code>LEFT JOIN</code> to <code>q44_customers</code> and keep <code>WHERE c.customer_id IS NULL</code>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q44_customers (MAX = 7)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>customer_id</th><th>customer_name</th></tr></thead><tbody><tr><td>1</td><td>Alice</td></tr><tr><td>4</td><td>Bob</td></tr><tr><td>7</td><td>Charlie</td></tr></tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (4 Missing IDs)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>ids</th></tr></thead><tbody><tr><td class="ok-cell">2</td></tr><tr><td class="ok-cell">3</td></tr><tr><td class="ok-cell">5</td></tr><tr><td class="ok-cell">6</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q44</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q44 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q44_customers (customer_id <span class="kw">INT PRIMARY KEY</span>, customer_name <span class="kw">VARCHAR</span>(<span class="num">50</span>));
+<span class="kw">INSERT INTO</span> q44_customers <span class="kw">VALUES</span> (<span class="num">1</span>,<span class="str">'Alice'</span>),(<span class="num">4</span>,<span class="str">'Bob'</span>),(<span class="num">7</span>,<span class="str">'Charlie'</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Build <code>1..MAX(customer_id)</code> with <code>WITH RECURSIVE</code>, then anti-join against <code>q44_customers</code>.</p></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q44</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH RECURSIVE</span> seq <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">AS</span> id
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> id + <span class="num">1</span>
+    <span class="kw">FROM</span>   seq
+    <span class="kw">WHERE</span>  id &lt; (<span class="kw">SELECT</span> <span class="fn">MAX</span>(customer_id) <span class="kw">FROM</span> q44_customers)
+)
+<span class="kw">SELECT</span> s.id <span class="kw">AS</span> ids
+<span class="kw">FROM</span>   seq s
+<span class="kw">LEFT JOIN</span> q44_customers c <span class="kw">ON</span> s.id = c.customer_id
+<span class="kw">WHERE</span>  c.customer_id <span class="kw">IS NULL</span>
+  <span class="kw">AND EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> q44_customers)  <span class="cmt">-- Empty-table guard!</span>
+<span class="kw">ORDER BY</span> s.id;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p><code>seq</code> emits <code>1,2,3,4,5,6,7</code>; anti-join removes <code>1,4,7</code> &rarr; outputs <code>2, 3, 5, 6</code>.</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Max ID &gt; 1000 (Error 3636)</strong></td><td>MySQL caps recursion at 1000 by default!</td><td>Run <code>SET SESSION cte_max_recursion_depth = 10000;</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td>Without <code>EXISTS</code> guard, anchor emits <code>1</code>!</td><td>Add <code>AND EXISTS (SELECT 1 FROM q44_customers)</code>.</td></tr><tr><td><strong>ID 1 Is Missing</strong></td><td>Starting at <code>MIN(customer_id)</code> misses ID 1.</td><td>Always anchor at <code>SELECT 1</code>.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Writing <code>WHERE id &lt;= (SELECT MAX...)</code> emits <code>8</code> (off-by-one bug!).</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>WITH RECURSIVE</code> + <code>LEFT Anti-Join</code> is the standard MySQL 8.4 pattern for gap detection (no <code>generate_series()</code> needed).</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q45 -->
+    <article class="lc-card med-hard-card" id="q45" data-diff="med-hard" data-cat="recursive-tune" data-search="q45 all people report to head of company within 3 levels google microsoft tcs prime leetcode 1270 with recursive cycle guard error 3636">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q45</span>
+          <h3>All People Report to the Head of Company Within 3 Levels (Cycle Guard!)</h3>
+          <span class="diff-badge diff-medhard">Med-Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Google</span><span class="comp-pill">Microsoft</span><span class="comp-pill">TCS Prime</span><span class="comp-pill">LeetCode #1270</span></div>
+          <div class="meta-group"><span class="tag">WITH RECURSIVE</span><span class="tag">Self-Loop Cycle Guard</span><span class="tag">Depth Cap</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Find all <code>employee_id</code>s in <code>q45_employees</code> who directly or indirectly report to the head of the company (<code>employee_id = 1</code>) within <strong>at most 3 levels</strong>. Exclude the head (<code>1</code>) himself.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Look at Row 1: <code>(1, 'Boss', 1)</code>—the Boss is his own manager! Without <code>AND employee_id &lt;&gt; 1</code>, a recursive CTE spins in an infinite self-loop until MySQL throws <strong>Error 3636</strong>! Also Zara (<code>10</code>) is at Level 4 and must be excluded by <code>WHERE h.lvl &lt; 3</code>.
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q45_employees (9 Rows — Self-Loops on 1 &amp; 3; Level-4 Zara!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>emp_id</th><th>name</th><th>mgr_id</th><th>Depth from Boss(1)</th></tr></thead><tbody>
+            <tr><td>1</td><td>Boss</td><td class="null-cell">1 (Self-Loop!)</td><td>0 (Exclude)</td></tr>
+            <tr><td class="ok-cell">2, 77</td><td>Bob, Robert</td><td>1</td><td class="ok-cell">Level 1</td></tr>
+            <tr><td class="ok-cell">4</td><td>Daniel</td><td>2</td><td class="ok-cell">Level 2</td></tr>
+            <tr><td class="ok-cell">7</td><td>Luis</td><td>4</td><td class="ok-cell">Level 3</td></tr>
+            <tr><td class="drop-cell">10</td><td>Zara</td><td>7</td><td class="drop-cell">Level 4 (&gt;3!)</td></tr>
+            <tr><td class="drop-cell">3, 8, 9</td><td>Alice, Jhon, Angela</td><td>3, 3, 8</td><td class="drop-cell">Disconnected</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (4 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>employee_id</th></tr></thead><tbody><tr><td class="ok-cell">2</td></tr><tr><td class="ok-cell">4</td></tr><tr><td class="ok-cell">7</td></tr><tr><td class="ok-cell">77</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q45</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q45 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q45_employees (employee_id <span class="kw">INT PRIMARY KEY</span>, employee_name <span class="kw">VARCHAR</span>(<span class="num">50</span>), manager_id <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q45_employees <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Boss'</span>,<span class="num">1</span>),(<span class="num">3</span>,<span class="str">'Alice'</span>,<span class="num">3</span>),(<span class="num">2</span>,<span class="str">'Bob'</span>,<span class="num">1</span>),(<span class="num">4</span>,<span class="str">'Daniel'</span>,<span class="num">2</span>),
+  (<span class="num">7</span>,<span class="str">'Luis'</span>,<span class="num">4</span>),(<span class="num">8</span>,<span class="str">'Jhon'</span>,<span class="num">3</span>),(<span class="num">9</span>,<span class="str">'Angela'</span>,<span class="num">8</span>),(<span class="num">77</span>,<span class="str">'Robert'</span>,<span class="num">1</span>),(<span class="num">10</span>,<span class="str">'Zara'</span>,<span class="num">7</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Anchor at Level 1 direct reports of Boss (<code>manager_id = 1 AND employee_id &lt;&gt; 1</code>), recurse downward while <code>h.lvl &lt; 3</code> and <code>e.employee_id &lt;&gt; 1</code>.</p></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q45 (Recursive CTE + 3-Way Self-Join Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH RECURSIVE</span> hierarchy <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> employee_id, <span class="num">1</span> <span class="kw">AS</span> lvl
+    <span class="kw">FROM</span>   q45_employees
+    <span class="kw">WHERE</span>  manager_id = <span class="num">1</span> <span class="kw">AND</span> employee_id &lt;&gt; <span class="num">1</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> e.employee_id, h.lvl + <span class="num">1</span>
+    <span class="kw">FROM</span>   q45_employees e
+    <span class="kw">INNER JOIN</span> hierarchy h <span class="kw">ON</span> e.manager_id = h.employee_id
+    <span class="kw">WHERE</span>  h.lvl &lt; <span class="num">3</span> <span class="kw">AND</span> e.employee_id &lt;&gt; <span class="num">1</span>
+)
+<span class="kw">SELECT</span> employee_id <span class="kw">FROM</span> hierarchy <span class="kw">ORDER BY</span> employee_id;
+
+<span class="cmt">-- Bonus: 3-Way Self-Join Alternative (Fixed 3-Level Depth)</span>
+<span class="kw">SELECT</span> e1.employee_id
+<span class="kw">FROM</span>   q45_employees e1
+<span class="kw">JOIN</span>   q45_employees e2 <span class="kw">ON</span> e1.manager_id = e2.employee_id
+<span class="kw">JOIN</span>   q45_employees e3 <span class="kw">ON</span> e2.manager_id = e3.employee_id
+<span class="kw">WHERE</span>  e3.manager_id = <span class="num">1</span> <span class="kw">AND</span> e1.employee_id &lt;&gt; <span class="num">1</span>;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Lvl 1: {2, 77} &rarr; Lvl 2: {4} &rarr; Lvl 3: {7} &rarr; stops before Lvl 4 (Zara=10).</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Self-Loop (Boss=1 &rarr; 1)</strong></td><td>Infinite loop &rarr; MySQL Error 3636!</td><td>Always guard <code>employee_id &lt;&gt; 1</code>.</td></tr><tr><td><strong>General Multi-Node Cycles (A&rarr;B&rarr;A)</strong></td><td><code>lvl &lt; 3</code> bounds depth, or track <code>path</code> with <code>NOT LIKE CONCAT('%,', e.employee_id, ',%')</code>.</td><td>Path tracking prevents arbitrary graph cycles.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Writing <code>WHERE h.lvl &lt;= 3</code> generates Level 4 (Zara = 10)!</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always include both a cycle guard (<code>&lt;&gt; root</code> or path check) and a depth bound (<code>lvl &lt; max_depth</code>) in recursive hierarchy queries.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q46 -->
+    <article class="lc-card" id="q46" data-diff="hard" data-cat="gaps-intervals" data-search="q46 seniors and juniors 70000 budget allocation stripe amazon citibank leetcode 2004 running sum coalesce null">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q46</span>
+          <h3>Seniors &amp; Juniors to Join ($70,000 Budget Allocation &mdash; <code>COALESCE</code> Trap!)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Stripe</span><span class="comp-pill">Amazon</span><span class="comp-pill">Citibank</span><span class="comp-pill">LeetCode #2004</span></div>
+          <div class="meta-group"><span class="tag">Running SUM() OVER</span><span class="tag">COALESCE Budget Guard</span><span class="tag">Multi-CTE</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>With a <strong>$70,000</strong> hiring budget, hire the maximum number of <strong>Seniors</strong> first (cheapest first), then use the remaining budget to hire the maximum number of <strong>Juniors</strong> (cheapest first). Return <code>(experience, accepted_candidates)</code> for both roles.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Two killer traps: (1) If 0 Seniors fit (<code>q46_candidates_edge</code> where Senior = 80k), <code>SUM(salary)</code> is <code>NULL</code> and <code>70000 - NULL = NULL</code>—wiping out ALL Juniors unless you use <code>70000 - COALESCE(SUM(salary), 0)</code>! (2) Always include <code>employee_id ASC</code> + <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> so tied 20k Seniors don't bundle into 40k on Row 1!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q46_candidates (Main: 6 Rows) &amp; Edge Table (Senior = 80k)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>emp_id</th><th>experience</th><th>salary</th></tr></thead><tbody>
+            <tr><td>2, 11</td><td>Senior</td><td class="ok-cell">20000, 20000 (Sum=40k)</td></tr>
+            <tr><td>13</td><td>Senior</td><td class="drop-cell">50000 (Sum=90k &gt; 70k)</td></tr>
+            <tr><td>1, 9</td><td>Junior</td><td class="ok-cell">10000, 10000 (Sum=20k &le; 30k)</td></tr>
+            <tr><td>4</td><td>Junior</td><td class="drop-cell">40000 (Sum=60k &gt; 30k)</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Main Output (Edge Table &rarr; Senior: 0, Junior: 2!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>experience</th><th>accepted_candidates</th></tr></thead><tbody>
+            <tr><td>Senior</td><td class="ok-cell">2</td></tr>
+            <tr><td>Junior</td><td class="ok-cell">2</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q46</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q46 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q46_candidates (employee_id <span class="kw">INT PRIMARY KEY</span>, experience <span class="kw">VARCHAR</span>(<span class="num">20</span>), salary <span class="kw">INT</span>);
+<span class="kw">INSERT INTO</span> q46_candidates <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'Junior'</span>,<span class="num">10000</span>),(<span class="num">9</span>,<span class="str">'Junior'</span>,<span class="num">10000</span>),(<span class="num">2</span>,<span class="str">'Senior'</span>,<span class="num">20000</span>),
+  (<span class="num">11</span>,<span class="str">'Senior'</span>,<span class="num">20000</span>),(<span class="num">13</span>,<span class="str">'Senior'</span>,<span class="num">50000</span>),(<span class="num">4</span>,<span class="str">'Junior'</span>,<span class="num">40000</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Chain 4 clean CTEs: <code>senior_cum</code> &rarr; <code>hired_seniors</code> &rarr; <code>remaining_budget</code> (with <code>COALESCE</code>!) &rarr; <code>junior_cum</code>, then <code>UNION ALL</code> the two counts.</p></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q46</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH</span> senior_cum <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> employee_id, salary,
+           <span class="fn">SUM</span>(salary) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">ASC</span>, employee_id <span class="kw">ASC</span>
+                             <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> cum_sal
+    <span class="kw">FROM</span>   q46_candidates <span class="kw">WHERE</span> experience = <span class="str">'Senior'</span>
+),
+hired_seniors <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> employee_id, salary <span class="kw">FROM</span> senior_cum <span class="kw">WHERE</span> cum_sal &lt;= <span class="num">70000</span>
+),
+remaining_budget <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="num">70000</span> - <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(salary), <span class="num">0</span>) <span class="kw">AS</span> rem <span class="kw">FROM</span> hired_seniors
+),
+junior_cum <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> employee_id,
+           <span class="fn">SUM</span>(salary) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">ASC</span>, employee_id <span class="kw">ASC</span>
+                             <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> cum_sal
+    <span class="kw">FROM</span>   q46_candidates <span class="kw">WHERE</span> experience = <span class="str">'Junior'</span>
+)
+<span class="kw">SELECT</span> <span class="str">'Senior'</span> <span class="kw">AS</span> experience, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> accepted_candidates <span class="kw">FROM</span> hired_seniors
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> <span class="str">'Junior'</span>, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> junior_cum <span class="kw">WHERE</span> cum_sal &lt;= (<span class="kw">SELECT</span> rem <span class="kw">FROM</span> remaining_budget);</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Main: 2 Seniors hired ($40k) &rarr; <code>rem = $30k</code> &rarr; 2 Juniors hired ($20k). Edge table (<code>q46_candidates_edge</code>): 0 Seniors &rarr; <code>70000 - COALESCE(NULL, 0) = 70000</code> &rarr; 2 Juniors hired!</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>0 Seniors Fit (80k Senior)</strong></td><td><code>70000 - NULL = NULL</code> &rarr; hires 0 Juniors!</td><td><code>70000 - COALESCE(SUM(salary), 0)</code>.</td></tr><tr><td><strong>Tied Salaries Without <code>ROWS</code></strong></td><td>Default <code>RANGE</code> bundles both 20k Seniors into 40k on Row 1 (if budget were 30k, hires 0 instead of 1!).</td><td>Always use <code>ORDER BY salary, employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting <code>COALESCE</code> on empty <code>SUM()</code> is the #1 failure on LeetCode #2004.</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever subtracting an aggregate from a constant budget, ALWAYS wrap <code>SUM()</code> in <code>COALESCE(..., 0)</code>.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q47 -->
+    <article class="lc-card" id="q47" data-diff="hard" data-cat="gaps-intervals" data-search="q47 cumulative salary employee 3-month gap-aware window amazon stripe jpmorgan leetcode 579 range between 2 preceding">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q47</span>
+          <h3>Find Cumulative Salary of an Employee (3-Month Gap-Aware Window)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Amazon</span><span class="comp-pill">Stripe</span><span class="comp-pill">JPMorgan</span><span class="comp-pill">LeetCode #579</span></div>
+          <div class="meta-group"><span class="tag">RANGE BETWEEN 2 PRECEDING</span><span class="tag">Exclude Max Month</span><span class="tag">Gap-Aware</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>For each employee in <code>q47_employee</code>, compute the <strong>3-month cumulative salary</strong> (current month + 2 preceding calendar months) for every month <strong>excluding the employee's most recent month</strong>. Order by <code>id ASC, month DESC</code>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Look at Employee 2 Month 4: Month 3 is <strong>missing</strong>! Using <code>ROWS BETWEEN 2 PRECEDING</code> wrongly grabs Month 1 (20+30+40 = 90), whereas <strong><code>RANGE BETWEEN 2 PRECEDING AND CURRENT ROW</code></strong> strictly sums months in <code>[4-2 .. 4] = [2..4]</code> (30+40 = <strong>70</strong>)!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q47_employee (Emp 2 Missing Month 3; Emp 3 Has Only 1 Month!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id</th><th>(month, salary)</th><th>Max Month (Excluded)</th></tr></thead><tbody>
+            <tr><td>1</td><td>(1,20), (2,30), (3,40), (4,60), <span style="text-decoration:line-through;color:#94a3b8">(7,90)</span></td><td>7</td></tr>
+            <tr><td>2</td><td>(1,20), (2,30), <strong style="color:#be123c">[No 3!]</strong>, (4,40), <span style="text-decoration:line-through;color:#94a3b8">(5,50)</span></td><td>5</td></tr>
+            <tr><td class="drop-cell">3</td><td class="drop-cell">(2,40)</td><td class="drop-cell">2 (All excluded!)</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (7 Rows)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id</th><th>month</th><th>Salary</th></tr></thead><tbody>
+            <tr><td>1</td><td>4</td><td>130</td></tr>
+            <tr><td>1</td><td>3</td><td>90</td></tr>
+            <tr><td>1</td><td>2</td><td>50</td></tr>
+            <tr><td>1</td><td>1</td><td>20</td></tr>
+            <tr><td>2</td><td>4</td><td class="ok-cell">70 (Not 90!)</td></tr>
+            <tr><td>2</td><td>2</td><td>50</td></tr>
+            <tr><td>2</td><td>1</td><td>20</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q47</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q47 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q47_employee (id <span class="kw">INT</span>, month <span class="kw">INT</span>, salary <span class="kw">INT</span>, <span class="kw">PRIMARY KEY</span> (id, month));
+<span class="kw">INSERT INTO</span> q47_employee <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="num">1</span>,<span class="num">20</span>),(<span class="num">1</span>,<span class="num">2</span>,<span class="num">30</span>),(<span class="num">1</span>,<span class="num">3</span>,<span class="num">40</span>),(<span class="num">1</span>,<span class="num">4</span>,<span class="num">60</span>),(<span class="num">1</span>,<span class="num">7</span>,<span class="num">90</span>),
+  (<span class="num">2</span>,<span class="num">1</span>,<span class="num">20</span>),(<span class="num">2</span>,<span class="num">2</span>,<span class="num">30</span>),(<span class="num">2</span>,<span class="num">4</span>,<span class="num">40</span>),(<span class="num">2</span>,<span class="num">5</span>,<span class="num">50</span>),(<span class="num">3</span>,<span class="num">2</span>,<span class="num">40</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Tag each employee's <code>MAX(month) OVER (PARTITION BY id)</code> in a CTE, exclude <code>month = max_month</code>, and compute <code>SUM(salary) OVER (PARTITION BY id ORDER BY month ASC RANGE BETWEEN 2 PRECEDING AND CURRENT ROW)</code>.</p></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q47</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, month, salary,
+           <span class="fn">MAX</span>(month) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> id) <span class="kw">AS</span> max_month
+    <span class="kw">FROM</span>   q47_employee
+)
+<span class="kw">SELECT</span> id, month,
+       <span class="fn">SUM</span>(salary) <span class="kw">OVER</span> (
+           <span class="kw">PARTITION BY</span> id <span class="kw">ORDER BY</span> month <span class="kw">ASC</span>
+           <span class="kw">RANGE BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING AND CURRENT ROW</span>
+       ) <span class="kw">AS</span> Salary
+<span class="kw">FROM</span>   ranked
+<span class="kw">WHERE</span>  month &lt; max_month
+<span class="kw">ORDER BY</span> id <span class="kw">ASC</span>, month <span class="kw">DESC</span>;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Emp 2 Month 4: <code>RANGE BETWEEN 2 PRECEDING</code> looks strictly at months <code>[2, 3, 4]</code> &rarr; Month 2 (30) + Month 4 (40) = <strong>70</strong>. Emp 3 has only Month 2 (<code>2 &lt; 2</code> is FALSE) &rarr; excluded.</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Missing Month 3 (Emp 2)</strong></td><td><code>ROWS BETWEEN 2 PRECEDING</code> sums Months 1+2+4 = <code>90</code>!</td><td>Use <code>RANGE BETWEEN 2 PRECEDING</code>.</td></tr><tr><td><strong>Single-Month Employee (Emp 3)</strong></td><td>Must be excluded completely.</td><td><code>month &lt; max_month</code> excludes Emp 3 automatically.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Confusing <code>ROWS</code> (physical row count) with <code>RANGE</code> (logical numeric/date value offset).</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever a rolling window is defined over numeric/date intervals that may have gaps, ALWAYS use <code>RANGE BETWEEN</code>, never <code>ROWS BETWEEN</code>.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q48 -->
+    <article class="lc-card" id="q48" data-diff="hard" data-cat="gaps-intervals" data-search="q48 user purchase platform desktop mobile both meta netflix amazon leetcode 1127 cross join zero-count matrix">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q48</span>
+          <h3>User Purchase Platform (Desktop Only vs. Mobile Only vs. Both &mdash; Zero-Row Matrix)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Meta</span><span class="comp-pill">Netflix</span><span class="comp-pill">Amazon</span><span class="comp-pill">LeetCode #1127</span></div>
+          <div class="meta-group"><span class="tag">CROSS JOIN Dimension</span><span class="tag">User-Day Classification</span><span class="tag">Zero-Count Matrix</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>For each <code>spend_date</code> in <code>q48_spending</code>, report the total spend and total users who purchased using <code>'desktop'</code> only, <code>'mobile'</code> only, and <code>'both'</code>. Combinations with <strong>0 users must still appear with <code>0, 0</code></strong>.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Two mandatory steps: (1) Classify each <code>(spend_date, user_id)</code> into <code>'desktop'</code>, <code>'mobile'</code>, or <code>'both'</code> BEFORE aggregating (so User 1 on Jul 01 is counted ONLY under <code>'both'</code>!); (2) <code>CROSS JOIN</code> distinct dates &times; 3 platforms + <code>LEFT JOIN</code> so <code>2026-07-02 | both | 0 | 0</code> appears!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q48_spending (6 Rows — User 1 Used Both on Jul 01!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>user_id</th><th>spend_date</th><th>platform</th><th>amount</th></tr></thead><tbody>
+            <tr><td>1</td><td>2026-07-01</td><td class="ok-cell">mobile + desktop</td><td>100 + 100 = 200</td></tr>
+            <tr><td>2</td><td>2026-07-01, 07-02</td><td>mobile</td><td>100, 100</td></tr>
+            <tr><td>3</td><td>2026-07-01, 07-02</td><td>desktop</td><td>100, 100</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (6 Rows — Includes 0, 0!)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>spend_date</th><th>platform</th><th>amt</th><th>users</th></tr></thead><tbody>
+            <tr><td>2026-07-01</td><td>desktop</td><td>100</td><td>1</td></tr>
+            <tr><td>2026-07-01</td><td>mobile</td><td>100</td><td>1</td></tr>
+            <tr><td>2026-07-01</td><td>both</td><td class="ok-cell">200</td><td class="ok-cell">1</td></tr>
+            <tr><td>2026-07-02</td><td>desktop</td><td>100</td><td>1</td></tr>
+            <tr><td>2026-07-02</td><td>mobile</td><td>100</td><td>1</td></tr>
+            <tr><td>2026-07-02</td><td class="hl-cell">both</td><td class="hl-cell">0</td><td class="hl-cell">0</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q48</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q48 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q48_spending (user_id <span class="kw">INT</span>, spend_date <span class="kw">DATE</span>, platform <span class="kw">VARCHAR</span>(<span class="num">20</span>), amount <span class="kw">INT</span>, <span class="kw">PRIMARY KEY</span> (user_id, spend_date, platform));
+<span class="kw">INSERT INTO</span> q48_spending <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="str">'2026-07-01'</span>,<span class="str">'mobile'</span>,<span class="num">100</span>),(<span class="num">1</span>,<span class="str">'2026-07-01'</span>,<span class="str">'desktop'</span>,<span class="num">100</span>),(<span class="num">2</span>,<span class="str">'2026-07-01'</span>,<span class="str">'mobile'</span>,<span class="num">100</span>),
+  (<span class="num">2</span>,<span class="str">'2026-07-02'</span>,<span class="str">'mobile'</span>,<span class="num">100</span>),(<span class="num">3</span>,<span class="str">'2026-07-01'</span>,<span class="str">'desktop'</span>,<span class="num">100</span>),(<span class="num">3</span>,<span class="str">'2026-07-02'</span>,<span class="str">'desktop'</span>,<span class="num">100</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li><strong>CTE 1 (<code>user_day</code>):</strong> Group by <code>(spend_date, user_id)</code>; if <code>COUNT(DISTINCT platform) = 2</code> label <code>'both'</code> else <code>MAX(platform)</code>.</li><li><strong>CTE 2 (<code>date_plat</code>):</strong> Cross-join distinct dates with <code>('desktop', 'mobile', 'both')</code>.</li><li><strong>Outer <code>LEFT JOIN</code>:</strong> Sum <code>COALESCE(SUM(ud.amount), 0)</code> and count <code>COUNT(ud.user_id)</code>.</li></ol></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q48</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH</span> user_day <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> spend_date, user_id,
+           <span class="kw">CASE WHEN</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> platform) = <span class="num">2</span> <span class="kw">THEN</span> <span class="str">'both'</span> <span class="kw">ELSE</span> <span class="fn">MAX</span>(platform) <span class="kw">END AS</span> platform,
+           <span class="fn">SUM</span>(amount) <span class="kw">AS</span> amount
+    <span class="kw">FROM</span>   q48_spending
+    <span class="kw">GROUP BY</span> spend_date, user_id
+),
+platforms <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="str">'desktop'</span> <span class="kw">AS</span> platform <span class="kw">UNION ALL SELECT</span> <span class="str">'mobile'</span> <span class="kw">UNION ALL SELECT</span> <span class="str">'both'</span>
+),
+date_plat <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> d.spend_date, p.platform
+    <span class="kw">FROM</span>   (<span class="kw">SELECT DISTINCT</span> spend_date <span class="kw">FROM</span> q48_spending) d
+    <span class="kw">CROSS JOIN</span> platforms p
+)
+<span class="kw">SELECT</span> dp.spend_date, dp.platform,
+       <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(ud.amount), <span class="num">0</span>) <span class="kw">AS</span> total_amount,
+       <span class="fn">COUNT</span>(ud.user_id)           <span class="kw">AS</span> total_users
+<span class="kw">FROM</span>   date_plat dp
+<span class="kw">LEFT JOIN</span> user_day ud
+  <span class="kw">ON</span>   dp.spend_date = ud.spend_date <span class="kw">AND</span> dp.platform = ud.platform
+<span class="kw">GROUP BY</span> dp.spend_date, dp.platform
+<span class="kw">ORDER BY</span> dp.spend_date, <span class="fn">FIELD</span>(dp.platform, <span class="str">'desktop'</span>, <span class="str">'mobile'</span>, <span class="str">'both'</span>);</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Jul 01: User 1 &rarr; <code>both (200)</code>, User 2 &rarr; <code>mobile (100)</code>, User 3 &rarr; <code>desktop (100)</code>. Jul 02: <code>both</code> has NULL match &rarr; <code>0, 0</code>.</p></div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(*)</code> After <code>LEFT JOIN</code></strong></td><td>Returns <code>total_users = 1</code> for <code>2026-07-02 | both</code>!</td><td>Always use <code>COUNT(ud.user_id)</code>.</td></tr><tr><td><strong>Double-Counting User 1</strong></td><td>Aggregating raw rows counts User 1 in desktop AND mobile.</td><td>Classify per <code>(spend_date, user_id)</code> first!</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting the <code>CROSS JOIN</code> spine drops <code>2026-07-02 | both</code> completely.</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Classify entities to mutually exclusive buckets in CTE 1, then <code>LEFT JOIN</code> onto a <code>CROSS JOIN</code> reporting spine.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q49 -->
+    <article class="lc-card" id="q49" data-diff="hard" data-cat="gaps-intervals" data-search="q49 merge overlapping meeting subscription intervals google stripe uber netflix citibank running max end_time nested interval trap">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q49</span>
+          <h3>Merge Overlapping Meeting / Subscription Intervals (Classic FAANG Interval Merge)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Google</span><span class="comp-pill">Stripe</span><span class="comp-pill">Uber</span><span class="comp-pill">Netflix</span><span class="comp-pill">Citibank</span></div>
+          <div class="meta-group"><span class="tag">Running MAX(end_time)</span><span class="tag">Interval Merging</span><span class="tag">Nested Interval Trap</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">LeetCode-Style Problem Statement</div>
+        <p>Given <code>q49_intervals(interval_id, user_id, start_time, end_time)</code>, merge all overlapping or touching (back-to-back) intervals per <code>user_id</code> into consolidated <code>(user_id, merged_start, merged_end)</code> ranges.</p>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> The #1 FAANG SQL Trap! Row 2 (<code>09:30–10:30</code>) is <strong>nested inside</strong> Row 1 (<code>09:00–12:00</code>). Naive <code>LAG(end_time)</code> on Row 3 (<code>11:00–13:00</code>) compares <code>11:00 &gt; 10:30</code> and WRONGLY starts a new group! You MUST track the <strong>running <code>MAX(end_time)</code></strong> across all preceding rows!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q49_intervals (7 Rows — Row 2 Nested Inside Row 1!)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id</th><th>user</th><th>start_time</th><th>end_time</th></tr></thead><tbody>
+            <tr><td>1</td><td>101</td><td>09:00</td><td>12:00</td></tr>
+            <tr><td>2</td><td>101</td><td class="hl-cell">09:30 (Nested!)</td><td class="hl-cell">10:30</td></tr>
+            <tr><td>3</td><td>101</td><td>11:00</td><td>13:00</td></tr>
+            <tr><td>4</td><td>101</td><td>13:00 (Touch)</td><td>14:00</td></tr>
+            <tr><td>5</td><td>101</td><td>15:00 (Gap)</td><td>16:00</td></tr>
+            <tr><td>6, 7</td><td>102</td><td>10:00, 10:30</td><td>11:00, 12:00</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (3 Merged Intervals)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>user_id</th><th>merged_start</th><th>merged_end</th></tr></thead><tbody>
+            <tr><td>101</td><td class="ok-cell">2026-05-01 09:00:00</td><td class="ok-cell">2026-05-01 14:00:00</td></tr>
+            <tr><td>101</td><td>2026-05-01 15:00:00</td><td>2026-05-01 16:00:00</td></tr>
+            <tr><td>102</td><td>2026-05-01 10:00:00</td><td>2026-05-01 12:00:00</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q49</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q49 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q49_intervals (interval_id <span class="kw">INT PRIMARY KEY</span>, user_id <span class="kw">INT</span>, start_time <span class="kw">DATETIME</span>, end_time <span class="kw">DATETIME</span>);
+<span class="kw">INSERT INTO</span> q49_intervals <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="num">101</span>,<span class="str">'2026-05-01 09:00:00'</span>,<span class="str">'2026-05-01 12:00:00'</span>),(<span class="num">2</span>,<span class="num">101</span>,<span class="str">'2026-05-01 09:30:00'</span>,<span class="str">'2026-05-01 10:30:00'</span>),
+  (<span class="num">3</span>,<span class="num">101</span>,<span class="str">'2026-05-01 11:00:00'</span>,<span class="str">'2026-05-01 13:00:00'</span>),(<span class="num">4</span>,<span class="num">101</span>,<span class="str">'2026-05-01 13:00:00'</span>,<span class="str">'2026-05-01 14:00:00'</span>),
+  (<span class="num">5</span>,<span class="num">101</span>,<span class="str">'2026-05-01 15:00:00'</span>,<span class="str">'2026-05-01 16:00:00'</span>),(<span class="num">6</span>,<span class="num">102</span>,<span class="str">'2026-05-01 10:00:00'</span>,<span class="str">'2026-05-01 11:00:00'</span>),
+  (<span class="num">7</span>,<span class="num">102</span>,<span class="str">'2026-05-01 10:30:00'</span>,<span class="str">'2026-05-01 12:00:00'</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li><strong>CTE 1 (<code>prev_max</code>):</strong> Compute <code>MAX(end_time) OVER (PARTITION BY user_id ORDER BY start_time, end_time, interval_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code>.</li><li><strong>CTE 2 (<code>flagged</code>):</strong> Flag <code>is_new_grp = 1</code> when <code>max_prev_end IS NULL OR start_time &gt; max_prev_end</code>.</li><li><strong>CTE 3 (<code>grouped</code>):</strong> Running <code>SUM(is_new_grp)</code> assigns a unique <code>grp_id</code> to every merged block!</li></ol></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
+            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q49</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">WITH</span> prev_max <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> interval_id, user_id, start_time, end_time,
+           <span class="fn">MAX</span>(end_time) <span class="kw">OVER</span> (
+               <span class="kw">PARTITION BY</span> user_id
+               <span class="kw">ORDER BY</span> start_time <span class="kw">ASC</span>, end_time <span class="kw">ASC</span>, interval_id <span class="kw">ASC</span>
+               <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND</span> <span class="num">1</span> <span class="kw">PRECEDING</span>
+           ) <span class="kw">AS</span> max_prev_end
+    <span class="kw">FROM</span>   q49_intervals
+),
+flagged <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> *,
+           <span class="kw">CASE WHEN</span> max_prev_end <span class="kw">IS NULL OR</span> start_time &gt; max_prev_end <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END AS</span> is_new_grp
+    <span class="kw">FROM</span>   prev_max
+),
+grouped <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> *,
+           <span class="fn">SUM</span>(is_new_grp) <span class="kw">OVER</span> (
+               <span class="kw">PARTITION BY</span> user_id
+               <span class="kw">ORDER BY</span> start_time <span class="kw">ASC</span>, end_time <span class="kw">ASC</span>, interval_id <span class="kw">ASC</span>
+               <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>
+           ) <span class="kw">AS</span> grp_id
+    <span class="kw">FROM</span>   flagged
+)
+<span class="kw">SELECT</span> user_id, <span class="fn">MIN</span>(start_time) <span class="kw">AS</span> merged_start, <span class="fn">MAX</span>(end_time) <span class="kw">AS</span> merged_end
+<span class="kw">FROM</span>   grouped
+<span class="kw">GROUP BY</span> user_id, grp_id
+<span class="kw">ORDER BY</span> user_id, merged_start;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace (User 101)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>id</th><th>Interval</th><th><code>max_prev_end</code></th><th><code>is_new_grp</code></th><th><code>grp_id</code></th></tr></thead><tbody>
+              <tr><td>1</td><td>09:00–12:00</td><td class="null-cell">NULL</td><td>1</td><td>1</td></tr>
+              <tr><td>2</td><td>09:30–10:30</td><td>12:00</td><td>0</td><td>1</td></tr>
+              <tr><td>3</td><td>11:00–13:00</td><td class="ok-cell">12:00 (Remembers #1!)</td><td>0</td><td>1</td></tr>
+              <tr><td>4</td><td>13:00–14:00</td><td>13:00 (13:00 &gt; 13:00 FALSE)</td><td>0</td><td>1</td></tr>
+              <tr><td>5</td><td>15:00–16:00</td><td>14:00 (15:00 &gt; 14:00 TRUE!)</td><td class="hl-cell">1</td><td>2</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Nested Interval (Row 2)</strong></td><td><code>LAG(end_time)</code> sees 10:30 on Row 3 and splits 09:00–14:00!</td><td>Running <code>MAX(end_time)</code> remembers 12:00!</td></tr><tr><td><strong>Touching Intervals (13:00 == 13:00)</strong></td><td>Using <code>&gt;=</code> splits touching meetings; using <code>&gt;</code> merges them.</td><td>Clarify with interviewer: <code>&gt;</code> merges touching, <code>&gt;=</code> keeps separate.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>LAG(end_time)</code> instead of running <code>MAX(end_time)</code>—fails every nested-interval test case!</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>MAX(end_time) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code> + running <code>SUM(is_new_grp)</code> is the #1 FAANG interval-merging algorithm.</p></div>
+        </div>
+      </details>
+    </article>
+
+    <!-- Q50 -->
+    <article class="lc-card" id="q50" data-diff="hard" data-cat="recursive-tune" data-search="q50 sargable query refactor esr composite covering index 10m row production google amazon stripe tcs prime citibank generated column explain">
+      <div class="lc-header">
+        <div class="lc-title-row">
+          <span class="q-num">Q50</span>
+          <h3>SARGable Query Refactor &amp; ESR Composite Covering Index Tuning (10M-Row Production)</h3>
+          <span class="diff-badge diff-hard">Hard</span>
+        </div>
+        <div class="lc-meta-row">
+          <div class="meta-group"><span class="comp-pill">Google</span><span class="comp-pill">Amazon</span><span class="comp-pill">Stripe</span><span class="comp-pill">TCS Prime</span><span class="comp-pill">Citibank</span></div>
+          <div class="meta-group"><span class="tag">SARGable Rewrite</span><span class="tag">ESR Index Rule</span><span class="tag">Generated Column</span><span class="tag">EXPLAIN</span></div>
+        </div>
+      </div>
+
+      <div class="lc-problem-box">
+        <div class="lc-sec-label">Production Performance Problem Statement</div>
+        <p>The legacy query below takes <strong>14 seconds</strong> on a 10-million-row <code>q50_orders</code> table. Diagnose all 3 index-killers, add the optimal MySQL 8.4 LTS schema/index enhancement, and rewrite the query so <code>EXPLAIN</code> eliminates both <code>type = ALL</code> and <code>Using filesort</code>:</p>
+        <div class="code-wrap">
+          <div class="code-bar"><span>&#10060; Slow Legacy Query (Full Table Scan + Filesort on 10M Rows!)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">SELECT</span> order_id, customer_id, status, (amount + tax) <span class="kw">AS</span> total_amt, created_at
+<span class="kw">FROM</span>   q50_orders
+<span class="kw">WHERE</span>  <span class="fn">YEAR</span>(created_at) = <span class="num">2026</span>
+  <span class="kw">AND</span>  <span class="fn">LOWER</span>(status) = <span class="str">'paid'</span>
+  <span class="kw">AND</span>  (amount + tax) &gt; <span class="num">5000</span>
+<span class="kw">ORDER BY</span> created_at <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;</code></pre>
+        </div>
+        <div class="trainer-brief">
+          <strong>Pro-Trainer Translation:</strong> Three simultaneous index-killers: (1) <code>YEAR(created_at)</code> blocks date range seeks, (2) <code>LOWER(status)</code> is redundant under MySQL's case-insensitive <code>utf8mb4_0900_ai_ci</code> collation and kills the index, and (3) <code>(amount + tax) &gt; 5000</code> cannot use a raw column index—fix it with a <strong>Generated Column</strong> + an <strong>ESR Composite Covering Index</strong>!
+        </div>
+      </div>
+
+      <div class="io-showcase">
+        <div class="io-col io-input">
+          <div class="io-banner in-banner">INPUT TABLE(S)</div>
+          <div class="table-label in">q50_orders (5 Sample Rows)</div>
+          <div class="table-scroll"><table class="in-tbl"><thead><tr><th>id</th><th>cust</th><th>status</th><th>amt+tax</th><th>created_at</th></tr></thead><tbody>
+            <tr><td>1</td><td>101</td><td>paid</td><td class="ok-cell">5500.00</td><td>2026-03-10 09:15</td></tr>
+            <tr><td class="drop-cell">2</td><td>102</td><td class="drop-cell">pending</td><td>6400.00</td><td>2026-03-11 10:00</td></tr>
+            <tr><td>3</td><td>103</td><td>paid</td><td class="ok-cell">5300.00</td><td>2026-03-12 14:20</td></tr>
+            <tr><td class="drop-cell">4</td><td>104</td><td>paid</td><td class="drop-cell">4500.00</td><td>2026-03-13 16:00</td></tr>
+            <tr><td class="drop-cell">5</td><td>105</td><td>paid</td><td>7500.00</td><td class="drop-cell">2025-12-31 23:59</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="io-col io-output">
+          <div class="io-banner out-banner">EXPECTED OUTPUT</div>
+          <div class="table-label out">Expected Result (2 Rows, Descending)</div>
+          <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id</th><th>cust</th><th>status</th><th>total_amt</th><th>created_at</th></tr></thead><tbody>
+            <tr><td>3</td><td>103</td><td>paid</td><td class="ok-cell">5300.00</td><td>2026-03-12 14:20:00</td></tr>
+            <tr><td>1</td><td>101</td><td>paid</td><td class="ok-cell">5500.00</td><td>2026-03-10 09:15:00</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <details class="mini-ddl">
+        <summary>Standalone MySQL 8.4 Setup Script for Q50</summary>
+        <div style="margin-top:10px;"><div class="code-wrap">
+          <div class="code-bar"><span>Standalone Setup — Q50 (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+          <pre><code><span class="kw">CREATE TABLE</span> q50_orders (
+    order_id <span class="kw">INT PRIMARY KEY</span>, customer_id <span class="kw">INT</span>, status <span class="kw">VARCHAR</span>(<span class="num">20</span>),
+    amount <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>), tax <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>), created_at <span class="kw">DATETIME</span>
+);
+<span class="kw">INSERT INTO</span> q50_orders <span class="kw">VALUES</span>
+  (<span class="num">1</span>,<span class="num">101</span>,<span class="str">'paid'</span>,<span class="num">5200.00</span>,<span class="num">300.00</span>,<span class="str">'2026-03-10 09:15:00'</span>),(<span class="num">2</span>,<span class="num">102</span>,<span class="str">'pending'</span>,<span class="num">6000.00</span>,<span class="num">400.00</span>,<span class="str">'2026-03-11 10:00:00'</span>),
+  (<span class="num">3</span>,<span class="num">103</span>,<span class="str">'paid'</span>,<span class="num">4800.00</span>,<span class="num">500.00</span>,<span class="str">'2026-03-12 14:20:00'</span>),(<span class="num">4</span>,<span class="num">104</span>,<span class="str">'paid'</span>,<span class="num">4200.00</span>,<span class="num">300.00</span>,<span class="str">'2026-03-13 16:00:00'</span>),
+  (<span class="num">5</span>,<span class="num">105</span>,<span class="str">'paid'</span>,<span class="num">7000.00</span>,<span class="num">500.00</span>,<span class="str">'2025-12-31 23:59:59'</span>);</code></pre>
+        </div></div>
+      </details>
+
+      <details class="sol-details">
+        <summary>Open 6-Part Pro-Trainer Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (ESR Rule)</span><ol><li><strong>E (Equality):</strong> <code>status</code> first.</li><li><strong>S (Sort) + Date Range:</strong> <code>created_at DESC</code> second — satisfies BOTH the 2026 date range AND <code>ORDER BY created_at DESC LIMIT 20</code> with zero filesort!</li><li><strong>R (Secondary Filter) + Covering:</strong> <code>total_amt, customer_id</code> appended (InnoDB automatically appends PK <code>order_id</code>) &rarr; 100% <strong>Covering Index</strong>!</li></ol></div>
+          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1: DDL + Step 2: SARGable Query)</span>
+            <div class="code-wrap"><div class="code-bar"><span>Step 1: Add Generated Column + ESR Composite Covering Index (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">ALTER TABLE</span> q50_orders
+  <span class="kw">ADD COLUMN</span> total_amt <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">GENERATED ALWAYS AS</span> (amount + tax) <span class="kw">STORED</span>;
+
+<span class="kw">CREATE INDEX</span> idx_orders_esr
+  <span class="kw">ON</span> q50_orders (status, created_at <span class="kw">DESC</span>, total_amt, customer_id);</code></pre></div>
+            <div class="code-wrap"><div class="code-bar"><span>Step 2: 100% SARGable Rewrite + EXPLAIN Verification</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+            <pre><code><span class="kw">EXPLAIN</span>
+<span class="kw">SELECT</span> order_id, customer_id, status, total_amt, created_at
+<span class="kw">FROM</span>   q50_orders
+<span class="kw">WHERE</span>  status = <span class="str">'paid'</span>
+  <span class="kw">AND</span>  created_at &gt;= <span class="str">'2026-01-01 00:00:00'</span>
+  <span class="kw">AND</span>  created_at &lt;  <span class="str">'2027-01-01 00:00:00'</span>
+  <span class="kw">AND</span>  total_amt &gt; <span class="num">5000</span>
+<span class="kw">ORDER BY</span> created_at <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;</code></pre></div>
+          </div>
+          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; EXPLAIN Before vs. After Production Trace (10M-Row Table)</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Metric</th><th>&#10060; Legacy Query</th><th>&#9989; Tuned ESR Query</th></tr></thead><tbody>
+              <tr><td><code>type</code></td><td class="null-cell">ALL (Full Table Scan)</td><td class="ok-cell">range (Index Seek)</td></tr>
+              <tr><td><code>rows</code> Examined</td><td class="null-cell">~10,000,000</td><td class="ok-cell">~20 (Early LIMIT stop!)</td></tr>
+              <tr><td><code>Extra</code></td><td class="null-cell">Using where; Using filesort</td><td class="ok-cell">Using where; Using index (0 filesort!)</td></tr>
+              <tr><td>Latency</td><td class="null-cell">~14,000 ms</td><td class="ok-cell">&lt; 2 ms</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
+            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Wrong Column Order <code>(status, total_amt, created_at)</code></strong></td><td>Range-Stop Rule on <code>total_amt &gt; 5000</code> breaks <code>ORDER BY created_at DESC</code> &rarr; forces <code>Using filesort</code>!</td><td>Put <code>created_at DESC</code> ahead of <code>total_amt</code> so InnoDB walks index in exact sort order and stops at 20 rows!</td></tr><tr><td><strong>Using <code>SELECT *</code></strong></td><td>Pulls <code>amount, tax</code> not in index &rarr; breaks <code>Using index</code> (forces bookmark lookups!).</td><td>Explicitly select only indexed columns.</td></tr><tr><td><strong><code>LOWER(status)</code></strong></td><td>Kills index unnecessarily because MySQL's default <code>utf8mb4_0900_ai_ci</code> is already case-insensitive!</td><td>Use bare <code>status = 'paid'</code>.</td></tr></tbody></table></div>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>YEAR(created_at) = 2026</code> instead of half-open range <code>&gt;= '2026-01-01 00:00:00' AND &lt; '2027-01-01 00:00:00'</code>.</li></ul></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Generated Column + ESR Composite Covering Index + SARGable Range + Explicit <code>SELECT</code> = 7,000x speedup on 10M-row MySQL 8.4 tables.</p></div>
+        </div>
+      </details>
+    </article>
+
+  </section>
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Top Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Filter Pills + Live Search
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.lc-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const matchFilter =
+        activeFilter === 'all' ||
+        card.dataset.diff === activeFilter ||
+        card.dataset.cat === activeFilter;
+      const matchText = q === '' || card.dataset.search.includes(q);
+      card.classList.toggle('hidden-card', !(matchFilter && matchText));
+    });
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href.startsWith('#q')) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', target && target.classList.contains('hidden-card'));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  // Expand / Collapse All Solutions
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    document.querySelectorAll('details.sol-details').forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    document.getElementById('toggleAllBtn').textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  // Auto-expand all solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details.sol-details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>
