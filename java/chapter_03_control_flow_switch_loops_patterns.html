@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 03: Control Flow, Switch &amp; Jump Tables, Loops &amp; Patterns — Java &amp; OOP Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #ea580c;
+    --primary-dark: #9a3412;
+    --primary-soft: #fff7ed;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.68;
+    font-size: 15.5px;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ea580c, #f59e0b, #0d9488);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar (Standalone View) */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 6px 10px !important;
+    border-radius: 7px;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 17px;
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+  .nav-search {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .nav-search:focus { border-color: var(--primary); }
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: var(--primary); color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: var(--primary-dark); color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #ea580c, #d97706);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .print-btn:hover { opacity: 0.92; }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 30px 40px 80px;
+    max-width: 1180px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #7c2d12 52%, #c2410c 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 38px 42px;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 31px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    color: #ffedd5;
+    max-width: 850px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.blue { background: var(--blue); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 22.5px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: var(--primary-dark);
+    margin: 26px 0 11px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 15.5px;
+    color: #1e293b;
+    margin: 18px 0 9px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; color: #1e293b; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 800;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.teacher { background: var(--primary-soft); border-color: var(--primary); }
+  .box.teacher .box-title { color: var(--primary-dark); }
+  .box.def { background: var(--blue-soft); border-color: var(--blue); }
+  .box.def .box-title { color: #1e3a8a; }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
+  .box.beyond .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+  .mini-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .mini-card h4 { margin: 0 0 8px; color: var(--primary-dark); font-size: 15px; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 18px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.2px;
+    line-height: 1.58;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  pre code {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .cls { color: #fcd34d; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fdba74; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0 18px;
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px 13px;
+    font-weight: 700;
+    font-size: 12.8px;
+  }
+  td {
+    padding: 9px 13px;
+    border-top: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 18px 0;
+    text-align: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Practice Q&A Cards */
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .q-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+  .sol-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.8px;
+  }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Portal Mode Integration (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar { display: block; }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1120px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: var(--primary-soft); color: var(--primary-dark); }
+  .portal-toc-meta { font-size: 11.5px; font-weight: 600; color: #64748b; }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list { display: grid; }
+  .portal-toc-bar.open .portal-toc-arrow { transform: rotate(180deg); }
+  .portal-toc-arrow { font-size: 11px; color: #475569; transition: transform 0.2s; }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-left-color: var(--primary);
+  }
+  .portal-toc-link.sub { padding-left: 18px; font-size: 12px; color: #64748b; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main { padding: 14px 12px 48px !important; }
+    .hero { padding: 20px 16px !important; border-radius: 12px !important; margin-bottom: 18px !important; }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter { padding: 18px 14px !important; border-radius: 12px !important; margin-bottom: 18px !important; }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    pre { padding: 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track, .portal-toc-bar { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav class="sidebar" aria-label="Chapter 03 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Learning Hub</a>
+    <span class="badge">Chapter 03 &middot; Day 2</span>
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Lectures 07&ndash;08 &middot; Control Flow &amp; Patterns</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Filter topics..." aria-label="Filter sections">
+
+  <div class="nav-group-label">Lecture 07 &middot; Selection &amp; Switch</div>
+  <a href="#sec-3-1">3.1 Flow of Control Overview</a>
+  <a href="#sec-3-2">3.2 if, if-else, Ladder &amp; Bug Trap</a>
+  <a href="#sec-3-3">3.3 switch &amp; JVM Jump Tables</a>
+  <a href="#sec-3-4" class="sub">&#8627; Java 14+ Enhanced switch</a>
+
+  <div class="nav-group-label">Lecture 08 &middot; Loops &amp; Jumps</div>
+  <a href="#sec-3-5">3.4 while, do-while &amp; 6-Step for Loop</a>
+  <a href="#sec-3-6">3.5 Nested Loops &amp; Pattern Blueprint</a>
+  <a href="#sec-3-7" class="sub">&#8627; Floyd's &amp; Pascal's Triangle</a>
+  <a href="#sec-3-8">3.6 break, continue &amp; Labeled Jumps</a>
+  <a href="#sec-3-9" class="sub">&#8627; Prime Check Optimization</a>
+
+  <div class="nav-group-label">Interview &amp; Practice</div>
+  <a href="#sec-3-10">3.7 Practice Questions (6 Q&amp;As)</a>
+
+  <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+</nav>
+
+<main class="main">
+
+  <header class="hero">
+    <span class="kicker">Module 1 &middot; Chapter 03 &middot; Covers Lectures 07 &amp; 08 + Beyond-Lecture Depth</span>
+    <h1>Control Flow: Conditionals, JVM Jump Tables, Loops, Patterns &amp; Labeled Jumps</h1>
+    <p class="subtitle">Learn how Java makes decisions and repeats work efficiently — including why <code>if-else</code> differs drastically from an <code>if</code> chain, how the JVM secretly turns <code>switch</code> into <code>tableswitch</code> O(1) vs <code>lookupswitch</code> O(log n), how to solve any star/number pattern cleanly, and how Modern Java 21's arrow <code>switch</code> removes fall-through bugs forever.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">if / if-else-if Ladder</span>
+      <span class="hero-pill">tableswitch vs lookupswitch</span>
+      <span class="hero-pill">Java 14+ Arrow switch &amp; yield</span>
+      <span class="hero-pill">6-Step for Loop Flow</span>
+      <span class="hero-pill">Pattern Master Formula</span>
+      <span class="hero-pill">Labeled break outer;</span>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.1 & 3.2: SELECTION STATEMENTS                               -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-3-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Lecture 07 &middot; Part A</span>
+      <h2>3.1 Flow of Control: Selection, Iteration &amp; Jump Statements</h2>
+    </div>
+
+    <p>Normally, Java executes lines straight down inside <code>main()</code> from top to bottom (1 &rarr; 2 &rarr; 3). Real software needs roads that branch and repeat. Java gives you three families of <strong>Flow of Control</strong> statements:</p>
+
+    <div class="grid-3">
+      <div class="mini-card">
+        <h4>1. Selection (Branching)</h4>
+        <p>Take one path or another based on a condition: <code>if</code>, <code>if-else</code>, <code>if-else-if</code> ladder, nested <code>if</code>, <code>switch</code>.</p>
+      </div>
+      <div class="mini-card">
+        <h4>2. Iteration (Loops)</h4>
+        <p>Repeat a block while a condition holds: <code>for</code>, <code>while</code>, <code>do-while</code>, enhanced <code>for-each</code>.</p>
+      </div>
+      <div class="mini-card">
+        <h4>3. Jumps</h4>
+        <p>Teleport out of a block or skip a turn: <code>break</code>, <code>continue</code>, labeled jumps, and <code>return</code>.</p>
+      </div>
+    </div>
+
+    <h3 id="sec-3-2">3.2 <code>if</code>, <code>if-else</code>, Nested <code>if</code> &amp; The Independent-<code>if</code> Trap</h3>
+    <p>Every <code>if (expression)</code> requires a strict <strong><code>boolean</code></strong> inside the parentheses. Unlike C/C++, Java will NOT accept numbers like <code>if (1)</code> or <code>if (x = 5)</code> — that prevents thousands of accidental assignment bugs at compile time!</p>
+
+    <div class="box danger">
+      <span class="box-title">Lecture 07 Bug Watch &mdash; Multiple <code>if</code>s vs. <code>if-else-if</code> Ladder!</span>
+      <p>Look carefully at the code your teacher demonstrated in <code>Lecture 07/Demo.java</code> when checking <code>int age = 50;</code>:</p>
+      <ul>
+        <li>If you write separate <code>if (age &gt; 80) ... if (age &gt; 60) ... if (age &gt; 40) ... if (age &gt; 20) ... else ...</code>, Java checks <strong>every single <code>if</code> independently</strong>! For <code>age = 50</code>, BOTH <code>age &gt; 40</code> AND <code>age &gt; 20</code> are true, so it prints TWO conflicting messages (<code>"You are becoming old"</code> AND <code>"You are young"</code>)!</li>
+        <li>Fixing it with <code><strong>else if</strong></code> turns it into a mutually exclusive ladder: the moment ONE branch matches, Java executes it and <strong>skips the entire rest of the ladder</strong>! Also notice an <code>else</code> ONLY belongs to the nearest preceding <code>if</code> unless wrapped in curly braces <code>{ }</code>.</li>
+      </ul>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Lecture07_Selection.java &mdash; Even/Odd, Grade Ladder &amp; Leap Year</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">Demo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> marks = <span class="num">82</span>;
+
+        <span class="cmt">// 1. Mutually exclusive if-else-if ladder (Order from highest to lowest!)</span>
+        <span class="kw">if</span> (marks &gt;= <span class="num">90</span>) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Grade A"</span>);
+        } <span class="kw">else if</span> (marks &gt;= <span class="num">75</span>) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Grade B"</span>);  <span class="cmt">// Stops here! Doesn't check >= 60 or >= 40</span>
+        } <span class="kw">else if</span> (marks &gt;= <span class="num">60</span>) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Grade C"</span>);
+        } <span class="kw">else if</span> (marks &gt;= <span class="num">40</span>) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Grade D"</span>);
+        } <span class="kw">else</span> {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Fail"</span>);
+        }
+
+        <span class="cmt">// 2. Practice PDF Bonus: Leap Year check</span>
+        <span class="kw">int</span> year = <span class="num">2024</span>;
+        <span class="kw">boolean</span> isLeap = (year % <span class="num">400</span> == <span class="num">0</span>) || (year % <span class="num">4</span> == <span class="num">0</span> &amp;&amp; year % <span class="num">100</span> != <span class="num">0</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(year + (isLeap ? <span class="str">" is Leap Year"</span> : <span class="str">" is NOT Leap Year"</span>));
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.3: SWITCH & JVM JUMP TABLES                                 -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-3-3">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Lecture 07 &middot; Part B</span>
+      <h2>3.3 <code>switch</code> Statement &amp; How the JVM Builds Jump Tables</h2>
+    </div>
+
+    <p>When checking one variable against many fixed values (<code>==</code>), why does Java provide <code>switch</code> instead of a huge <code>if-else-if</code> chain? Because <code>switch</code> has two massive differences from <code>if-else-if</code>:</p>
+    <ol>
+      <li><strong>Equality Only:</strong> <code>switch</code> can ONLY check exact equality against compile-time constants (no <code>i &gt; 50</code> ranges or inequalities!). Allowed classic types: <code>byte</code>, <code>short</code>, <code>int</code>, <code>char</code>, <code>enum</code>, and <code>String</code> (since JDK 7). Duplicate <code>case</code> values are compile errors.</li>
+      <li><strong>Internal Optimization (Jump Tables!):</strong> An <code>if-else-if</code> ladder checks conditions sequentially one-by-one — O(n). Inside the compiled <code>.class</code> bytecode, <code>javac</code> compiles a <code>switch</code> into one of TWO JVM jump-table instructions depending on how closely spaced your case numbers are:</li>
+    </ol>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 215" width="840" height="215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JVM tableswitch O(1) vs lookupswitch O(log n)">
+        <!-- Left: tableswitch -->
+        <rect x="16" y="14" width="392" height="186" rx="12" fill="#f0fdf4" stroke="#0d9488" stroke-width="2"/>
+        <text x="212" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f766e">1. tableswitch &mdash; Dense Cases (O(1) Instant Jump!)</text>
+        <text x="212" y="56" text-anchor="middle" font-size="11" fill="#334155">e.g. case 1, case 2, case 3, case 4</text>
+
+        <rect x="38" y="72" width="80" height="44" rx="6" fill="#0f172a"/>
+        <text x="78" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">[0] case 1</text>
+        <text x="78" y="108" text-anchor="middle" font-size="10" fill="#86efac">&rarr; addr 1</text>
+
+        <rect x="124" y="72" width="80" height="44" rx="6" fill="#0f172a"/>
+        <text x="164" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">[1] case 2</text>
+        <text x="164" y="108" text-anchor="middle" font-size="10" fill="#86efac">&rarr; addr 2</text>
+
+        <rect x="210" y="72" width="80" height="44" rx="6" fill="#0f172a"/>
+        <text x="250" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">[2] case 3</text>
+        <text x="250" y="108" text-anchor="middle" font-size="10" fill="#86efac">&rarr; addr 3</text>
+
+        <rect x="296" y="72" width="88" height="44" rx="6" fill="#1e293b" stroke="#64748b"/>
+        <text x="340" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#cbd5e1">[3] case 4</text>
+        <text x="340" y="108" text-anchor="middle" font-size="10" fill="#94a3b8">&rarr; addr 4</text>
+
+        <text x="212" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Array-style direct offset: index = i - minCase</text>
+        <text x="212" y="162" text-anchor="middle" font-size="11" fill="#475569">Even with 100 consecutive cases, JVM jumps directly in 1 step!</text>
+        <text x="212" y="182" text-anchor="middle" font-size="10.5" fill="#0f766e">Fastest possible lookup &bull; Small extra slots OK if gaps are tiny</text>
+
+        <!-- Right: lookupswitch -->
+        <rect x="432" y="14" width="392" height="186" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="628" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e3a8a">2. lookupswitch &mdash; Sparse Cases (O(log n) Binary Search)</text>
+        <text x="628" y="56" text-anchor="middle" font-size="11" fill="#334155">e.g. case 1, case 1000, case 100000</text>
+
+        <rect x="456" y="72" width="108" height="44" rx="6" fill="#0f172a"/>
+        <text x="510" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">key: 1</text>
+        <text x="510" y="107" text-anchor="middle" font-size="10" fill="#cbd5e1">&rarr; addr A</text>
+
+        <rect x="574" y="72" width="108" height="44" rx="6" fill="#0f172a"/>
+        <text x="628" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">key: 1000</text>
+        <text x="628" y="107" text-anchor="middle" font-size="10" fill="#cbd5e1">&rarr; addr B</text>
+
+        <rect x="692" y="72" width="112" height="44" rx="6" fill="#0f172a"/>
+        <text x="748" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">key: 100000</text>
+        <text x="748" y="107" text-anchor="middle" font-size="10" fill="#cbd5e1">&rarr; addr C</text>
+
+        <text x="628" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">Sorted (key, target) pairs &rarr; Binary Search!</text>
+        <text x="628" y="162" text-anchor="middle" font-size="11" fill="#475569">Avoids wasting 99,997 null slots in memory for sparse keys.</text>
+        <text x="628" y="182" text-anchor="middle" font-size="10.5" fill="#1d4ed8">Note: String switch compiles to hashCode() lookupswitch + equals()!</text>
+      </svg>
+      <div class="diagram-caption">Figure 3.1: Inside the JVM bytecode for switch — why dense integers get O(1) tableswitch while sparse integers get space-saving O(log n) lookupswitch.</div>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Classic <code>switch</code> Fall-Through Bug (Missing <code>break;</code>)</span>
+      <p>In classic <code>case 1: ...</code> syntax, once a matching <code>case</code> enters, execution <strong>falls straight through into the next cases</strong> (ignoring their labels!) until it hits a <code>break;</code> or the closing <code>}</code>! Even in <code>Lecture 07/Demo2.java</code>'s nested switch example, forgetting <code>break;</code> after <code>case 5:</code> makes execution spill directly into <code>default:</code>!</p>
+    </div>
+
+    <div class="code-wrap" id="sec-3-4">
+      <div class="code-bar"><span>ModernSwitchJava21.java &mdash; Classic vs. JDK 14+ Enhanced Arrow Switch</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">SwitchDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cmt">// 1. Classic Switch (Remember break;!)</span>
+        <span class="kw">int</span> day = <span class="num">3</span>;
+        <span class="kw">switch</span> (day) {
+            <span class="kw">case</span> <span class="num">1</span>: <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Monday"</span>); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">2</span>: <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Tuesday"</span>); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">3</span>: <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Wednesday"</span>); <span class="kw">break</span>;
+            <span class="kw">default</span>: <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Other day"</span>);
+        }
+
+        <span class="cmt">// 2. BEYOND THE LECTURE (JDK 14+ Enhanced Switch Expression):</span>
+        <span class="cmt">// -&gt; Arrow syntax has ZERO fall-through! Multiple values per case allowed!</span>
+        <span class="cls">String</span> dayType = <span class="kw">switch</span> (day) {
+            <span class="kw">case</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span> -&gt; <span class="str">"Weekday"</span>;
+            <span class="kw">case</span> <span class="num">6</span>, <span class="num">7</span> -&gt; {
+                <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Relaxing!"</span>);
+                <span class="kw">yield</span> <span class="str">"Weekend"</span>; <span class="cmt">// 'yield' returns a value from a multi-line block</span>
+            }
+            <span class="kw">default</span> -&gt; <span class="str">"Invalid Day"</span>;
+        };
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Type: "</span> + dayType);
+    }
+}</code></pre>
+    </div>
+
+    <div class="box beyond">
+      <span class="box-title">Beyond the Lecture &mdash; Java 7 <code>String</code> Switch Null Trap &amp; Java 21 Pattern Switch</span>
+      <ul>
+        <li><code>switch (str)</code> throws a <code>NullPointerException</code> if <code>str</code> is <code>null</code>! Before Java 21, always check <code>if (str != null)</code> first.</li>
+        <li>In <strong>Java 21 LTS</strong>, you can even handle null gracefully inside the switch itself: <code>case null -&gt; System.out.println("Missing input");</code> and match types with pattern matching!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.5: WHILE, DO-WHILE & 6-STEP FOR LOOP                        -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-3-5">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Lecture 08 &middot; Part A</span>
+      <h2>3.4 Loops in Java: <code>while</code>, <code>do-while</code> &amp; The 6-Step <code>for</code> Loop</h2>
+    </div>
+
+    <p>Instead of copy-pasting <code>System.out.println(i); i++;</code> ten times, loops let you repeat a block automatically.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Loop</th>
+            <th>Category</th>
+            <th>Minimum Runs (If False Initially)</th>
+            <th>Best Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>for (init; cond; step)</code></td>
+            <td>Entry-Controlled</td>
+            <td><strong>0 times</strong></td>
+            <td>When you know how many iterations you want (counting 1..N, arrays, patterns).</td>
+          </tr>
+          <tr>
+            <td><code>while (cond)</code></td>
+            <td>Entry-Controlled</td>
+            <td><strong>0 times</strong></td>
+            <td>When repetition depends on a runtime event (reading a file until EOF, game loop).</td>
+          </tr>
+          <tr>
+            <td><code>do { ... } while (cond);</code></td>
+            <td><strong>Exit-Controlled</strong></td>
+            <td><strong>At least 1 time!</strong></td>
+            <td>Menus! Display menu options <em>1. Play Game, 2. Load, 3. Exit</em> once before checking choice.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="6-Step Execution Order of Java for Loop">
+        <rect x="20" y="20" width="800" height="44" rx="10" fill="#0f172a"/>
+        <text x="420" y="48" text-anchor="middle" font-size="14" font-family="JetBrains Mono, monospace" font-weight="700" fill="#e2e8f0">
+          for ( <tspan fill="#38bdf8">[1] int i = 1;</tspan>  <tspan fill="#fbbf24">[2] i &lt;= 5;</tspan>  <tspan fill="#f472b6">[4] i++</tspan> ) {  <tspan fill="#86efac">[3] Body</tspan>  }
+        </text>
+
+        <rect x="30" y="92" width="165" height="54" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="112" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">Step 1: Initialization</text>
+        <text x="112" y="132" text-anchor="middle" font-size="10.5" fill="#475569">Runs ONCE at start</text>
+
+        <line x1="195" y1="119" x2="225" y2="119" stroke="#334155" stroke-width="2"/>
+        <polygon points="225,119 218,114 218,124" fill="#334155"/>
+
+        <rect x="228" y="92" width="175" height="54" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <text x="315" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Step 2: Condition</text>
+        <text x="315" y="132" text-anchor="middle" font-size="10.5" fill="#78350f">If false &rarr; EXIT loop!</text>
+
+        <line x1="403" y1="119" x2="433" y2="119" stroke="#15803d" stroke-width="2"/>
+        <polygon points="433,119 426,114 426,124" fill="#15803d"/>
+
+        <rect x="436" y="92" width="165" height="54" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+        <text x="518" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">Step 3: Loop Body</text>
+        <text x="518" y="132" text-anchor="middle" font-size="10.5" fill="#15803d">Executes statements</text>
+
+        <line x1="601" y1="119" x2="631" y2="119" stroke="#9a3412" stroke-width="2"/>
+        <polygon points="631,119 624,114 624,124" fill="#9a3412"/>
+
+        <rect x="634" y="92" width="175" height="54" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+        <text x="721" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">Step 4: Update (i++)</text>
+        <text x="721" y="132" text-anchor="middle" font-size="10.5" fill="#7c2d12">Then back to Step 2!</text>
+
+        <path d="M 721 92 L 721 76 L 315 76 L 315 92" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <polygon points="315,92 310,85 320,85" fill="#9a3412"/>
+      </svg>
+      <div class="diagram-caption">Figure 3.2: Exact control flow of a Java for-loop (Notice semicolon after do { } while(cond); and NO semicolon at the end of for(...)!).</div>
+    </div>
+
+    <ul>
+      <li><strong>Comma-Separated Multi-Variable Trick (Lecture 08):</strong> You can initialize and update multiple loop variables of the <em>same type</em> together:
+        <code>for (int i = 1, j = 1; i &lt;= 10 &amp;&amp; j &lt;= 5; i++, j += 2) { System.out.println(i * j); }</code></li>
+      <li><strong>Infinite Loop Forms:</strong> <code>while (true) { ... }</code> or <code>for (;;) { ... }</code> — both run forever until a <code>break;</code> or <code>return;</code> exits them.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.6 & 3.7: NESTED LOOPS & PATTERN PRINTING                    -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-3-6">
+    <div class="chapter-header">
+      <span class="chapter-num">Lecture 08 &middot; Part B</span>
+      <h2>3.5 Nested Loops &amp; The 3-Step Pattern Printing Blueprint</h2>
+    </div>
+
+    <p>When one loop sits inside another loop, for every single tick of the <strong>outer loop</strong> (<code>i = 1..n</code>), the <strong>inner loop</strong> (<code>j = 1..m</code>) runs all the way from start to finish — giving <code>n &times; m</code> total iterations!</p>
+
+    <div class="box how">
+      <span class="box-title">How to Crack ANY Star/Number Pattern Without Memorizing</span>
+      <ol>
+        <li><strong>Step 1 &mdash; Count the Rows:</strong> Your outer loop <code>for (int i = 1; i &lt;= n; i++)</code> ALWAYS runs once per row.</li>
+        <li><strong>Step 2 &mdash; Count What's Inside Row <code>i</code>:</strong> Look at Row <code>i</code> and find the formula connecting <code>i</code> to: (a) how many <strong>leading spaces</strong> come first, and (b) how many <strong>stars/numbers</strong> come next!</li>
+        <li><strong>Step 3 &mdash; Move to Next Line:</strong> At the end of the outer loop body (AFTER the inner loops finish), call <code>System.out.println();</code>. Inside the inner loops, always use <code>System.out.print(...);</code> (without <code>ln</code>)!</li>
+      </ol>
+    </div>
+
+    <div class="code-wrap" id="sec-3-7">
+      <div class="code-bar"><span>PatternMastery.java &mdash; Right Triangle, Pyramid, Floyd's &amp; Pascal's Triangle</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">Patterns</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> n = <span class="num">5</span>;
+
+        <span class="cmt">// Pattern A: Centered Star Pyramid (n = 5 rows)</span>
+        <span class="cmt">// Row i has (n - i) spaces, followed by i "* " stars</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+            <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">1</span>; s &lt;= n - i; s++) <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">" "</span>);
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= i; j++)     <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"* "</span>);
+            <span class="cls">System</span>.out.<span class="fn">println</span>();
+        }
+
+        <span class="cmt">// Pattern B: Floyd's Triangle (Q13 from Lecture 08 Practice PDF)</span>
+        <span class="cmt">// Continuous counter outside loops: 1 / 2 3 / 4 5 6 / 7 8 9 10</span>
+        <span class="kw">int</span> num = <span class="num">1</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">5</span>; i++) {
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= i; j++) {
+                <span class="cls">System</span>.out.<span class="fn">print</span>(num++ + <span class="str">" "</span>);
+            }
+            <span class="cls">System</span>.out.<span class="fn">println</span>();
+        }
+
+        <span class="cmt">// Pattern C: Pascal's Triangle (Q14 Bonus Hard — Binomial Formula!)</span>
+        <span class="cmt">//val(row, col+1) = val(row, col) * (row - col) / (col + 1)</span>
+        <span class="kw">for</span> (<span class="kw">int</span> row = <span class="num">0</span>; row &lt; n; row++) {
+            <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">0</span>; s &lt; n - row - <span class="num">1</span>; s++) <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">" "</span>);
+            <span class="kw">int</span> val = <span class="num">1</span>;
+            <span class="kw">for</span> (<span class="kw">int</span> col = <span class="num">0</span>; col &lt;= row; col++) {
+                <span class="cls">System</span>.out.<span class="fn">print</span>(val + <span class="str">" "</span>);
+                val = val * (row - col) / (col + <span class="num">1</span>);
+            }
+            <span class="cls">System</span>.out.<span class="fn">println</span>();
+        }
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.8 & 3.9: BREAK, CONTINUE, LABELS & PRIME OPTIMIZATION       -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-3-8">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Lecture 08 &middot; Part C</span>
+      <h2>3.6 Jump Statements: <code>break</code>, <code>continue</code> &amp; Labeled Loops</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4><code>break;</code> vs. <code>continue;</code></h4>
+        <ul>
+          <li><code>break;</code> <strong>immediately terminates</strong> the innermost loop (or <code>switch</code>) and jumps to the line right after it.</li>
+          <li><code>continue;</code> <strong>skips only the remaining body of the current iteration</strong> and jumps straight to the update step (<code>i++</code> in <code>for</code>, or condition check in <code>while</code>).</li>
+          <li><em>While-loop trap:</em> In a <code>while</code> loop, if <code>i++</code> sits <em>after</em> <code>continue;</code>, it creates an <strong>infinite loop</strong>! Put <code>i++</code> before <code>continue;</code> or use a <code>for</code> loop.</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>Labeled Jumps (<code>break outer;</code>)</h4>
+        <p>By default, <code>break</code> only exits the <em>innermost</em> loop. To exit ALL nested loops at once (or even a labeled code block!), attach a label like <code>outer:</code> directly above the loop header and call <code>break outer;</code> or <code>continue outer;</code>.</p>
+        <p><em>Rule:</em> A labeled <code>break outer;</code> works ONLY if the statement is inside the block/loop named <code>outer</code> (Java does NOT allow arbitrary C-style <code>goto</code>!).</p>
+      </div>
+    </div>
+
+    <div class="code-wrap" id="sec-3-9">
+      <div class="code-bar"><span>LabeledBreakAndPrime.java &mdash; Nested Exit &amp; O(&radic;n) Prime Optimization</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">JumpDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cmt">// 1. Labeled break exits BOTH outer and inner loops instantly</span>
+        outer: <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">10</span>; i++) {
+            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">1</span>; j &lt;= i; j++) {
+                <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"* "</span>);
+                <span class="kw">if</span> (j &gt;= <span class="num">5</span>) {
+                    <span class="kw">break</span> outer; <span class="cmt">// Stops everything at row 5!</span>
+                }
+            }
+            <span class="cls">System</span>.out.<span class="fn">println</span>();
+        }
+
+        <span class="cmt">// 2. Prime Check: Lecture version (i &lt; p) vs BEYOND-LECTURE O(&radic;n) version</span>
+        <span class="kw">int</span> p = <span class="num">29</span>;
+        <span class="kw">boolean</span> isPrime = p &gt; <span class="num">1</span>; <span class="cmt">// Edge case: 0, 1, and negatives are NOT prime!</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">2</span>; i * i &lt;= p; i++) {
+            <span class="kw">if</span> (p % i == <span class="num">0</span>) {
+                isPrime = <span class="kw">false</span>;
+                <span class="kw">break</span>; <span class="cmt">// Found a divisor -&gt; no need to test further!</span>
+            }
+        }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"\n"</span> + p + (isPrime ? <span class="str">" is Prime"</span> : <span class="str">" is Not Prime"</span>));
+    }
+}</code></pre>
+    </div>
+
+    <div class="box beyond">
+      <span class="box-title">Beyond the Lecture &mdash; Why <code>i * i &lt;= p</code> Beats <code>i &lt; p</code>!</span>
+      <p>In Lecture 08, the naive loop checked divisors from <code>2</code> up to <code>p - 1</code>. For <code>p = 1,000,000,007</code> (prime), that takes <strong>1 billion steps</strong> (~1 second). Checking only up to <code>&radic;p</code> (written cleanly as <code>i * i &lt;= p</code>) works because factors always come in pairs <code>a &times; b = p</code> — one of them MUST be <code>&le; &radic;p</code>! That reduces 1,000,000,000 steps down to just <strong>31,622 steps</strong> (over 30,000&times; faster)! Also remember: <code>p &lt;= 1</code> is NEVER prime.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3.10: PRACTICE & INTERVIEW QUESTIONS (6 Q&As)                 -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-3-10">
+    <div class="chapter-header">
+      <span class="chapter-num">Mastery Check</span>
+      <h2>3.7 Practice &amp; Interview Questions (L07&ndash;L08)</h2>
+    </div>
+
+    <!-- Q1 -->
+    <div class="q-card">
+      <div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is printed if <code>break;</code> is missing inside a classic <code>switch</code> statement: <code>int x = 2; switch(x) { case 1: print(1); case 2: print(2); case 3: print(3); break; default: print(9); }</code>?</span></div>
+      <details>
+        <summary>Click to view 4-Part Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <code>23</code> (both case 2 AND case 3 execute!).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p><code>x</code> matches <code>case 2</code>, so execution jumps to <code>print(2)</code>. Since there is no <code>break;</code>, Java falls straight through into <code>case 3</code> without checking whether <code>x == 3</code>, runs <code>print(3)</code>, and finally hits <code>break;</code> before reaching <code>default</code>.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">3. Modern Fix</span><p>Use Java 14+ arrow syntax (<code>case 2 -&gt; System.out.print(2);</code>) — fall-through does not exist with arrows!</p></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card">
+      <div class="q-header"><span class="q-num">Q2</span><span class="q-title">When does the JVM compile a <code>switch</code> into <code>tableswitch</code> vs. <code>lookupswitch</code>, and what happens for <code>switch (String)</code>?</span></div>
+      <details>
+        <summary>Click to view 4-Part Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>tableswitch</code> (O(1))</strong> is chosen when case values are dense/contiguous (<code>1, 2, 3, 4</code>), building an indexed jump table. <strong><code>lookupswitch</code> (O(log n))</strong> is chosen when case values are sparse/wide apart (<code>1, 1000, 100000</code>), storing sorted key-target pairs and using binary search.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. How String Switch Works</span><p><code>javac</code> transforms <code>switch (str)</code> into two steps under the hood: first a <code>lookupswitch</code> on <code>str.hashCode()</code>, and then an <code>if (str.equals(...))</code> check to handle hash collisions (and throws <code>NullPointerException</code> if <code>str</code> is <code>null</code>).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">3. Interview Takeaway</span><p>That's why dense integer switches beat long <code>if-else-if</code> ladders in hot loops or state machines.</p></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card">
+      <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Spot the infinite loop trap: <code>int i = 0; while (i &lt; 5) { if (i == 2) continue; System.out.print(i); i++; }</code></span></div>
+      <details>
+        <summary>Click to view 4-Part Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <code>01</code> and then hangs in an <strong>infinite loop</strong> forever!</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p>When <code>i</code> becomes <code>2</code>, <code>continue;</code> jumps straight back to <code>while (i &lt; 5)</code>, skipping the <code>i++;</code> statement at the bottom! So <code>i</code> stays <code>2</code> forever.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">3. Takeaway</span><p>In a <code>for</code> loop, <code>continue;</code> still runs the <code>i++</code> update step — in a <code>while</code> loop, it skips anything written after <code>continue;</code>!</p></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card">
+      <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does Lecture 07's <code>if (age &gt; 80) ... if (age &gt; 60) ... if (age &gt; 40) ... else ...</code> fail for <code>age = 50</code>, and what else is tricky about <code>if (x = 5)</code>?</span></div>
+      <details>
+        <summary>Click to view 4-Part Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Separate <code>if</code> blocks are independent, so <code>age = 50</code> satisfies both <code>&gt; 40</code> and <code>&gt; 20</code> and prints two answers (and the trailing <code>else</code> attaches ONLY to the last <code>if (age &gt; 20)</code>!). Meanwhile <code>if (x = 5)</code> won't even compile in Java because <code>x = 5</code> evaluates to an <code>int</code>, not a <code>boolean</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">2. Subtle Java Exception</span><p>Wait — if <code>b</code> is a <code>boolean</code>, <code>if (b = true)</code> DOES compile because assigning a <code>boolean</code> returns a <code>boolean</code>! Always write <code>if (b)</code> or <code>if (b == true)</code> so you never confuse <code>=</code> and <code>==</code>.</p></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-card">
+      <div class="q-header"><span class="q-num">Q5</span><span class="q-title">How do you print the Binary Alternating Triangle (Q11 from Lecture 08 PDF): <code>1</code> / <code>0 1</code> / <code>1 0 1</code> / <code>0 1 0 1</code>?</span></div>
+      <details>
+        <summary>Click to view 4-Part Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-trace"><span class="sol-label">1. The Row+Col Parity Secret</span><p>Label rows <code>i = 1..5</code> and columns <code>j = 1..i</code>:<br>At <code>(1,1)</code>: <code>1+1 = 2</code> (even &rarr; print <code>1</code>). At <code>(2,1)</code>: <code>2+1 = 3</code> (odd &rarr; print <code>0</code>). At <code>(2,2)</code>: <code>2+2 = 4</code> (even &rarr; print <code>1</code>)!</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">2. Clean 1-Line Logic</span><p>Inside the nested loop: <code>System.out.print(((i + j) % 2 == 0 ? 1 : 0) + " ");</code> — works for any <code>n</code>!</p></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-card">
+      <div class="q-header"><span class="q-num">Q6</span><span class="q-title">How many times does the inner body execute in nested loops <code>for (int i = 1; i &lt;= 5; i++) for (int j = 1; j &lt;= i; j++)</code> vs <code>for (int j = 1; j &lt;= 5; j++)</code>?</span></div>
+      <details>
+        <summary>Click to view 4-Part Solution</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Square loop (<code>j = 1..5</code>): <code>5 &times; 5 = 25</code> times (<code>n &times; m</code>).<br>Triangle loop (<code>j = 1..i</code>): <code>1 + 2 + 3 + 4 + 5 = 15</code> times (general formula: <code>n(n + 1) / 2</code> — still <strong>O(n<sup>2</sup>)</strong> time complexity in DSA!).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">2. Interview Takeaway</span><p>Even though a triangle loop runs half as many times as a square loop, both scale quadratically — which is why nested loops matter deeply for DSA time limits.</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    function markCopied() {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    }
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      markCopied();
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initPortalMode() {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>&#128209; On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => bar.classList.remove('open'));
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+</script>
+</body>
+</html>

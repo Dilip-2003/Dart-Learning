@@ -428,5 +428,68 @@ window.LEARNING_HUB_SUBJECTS = [
         ]
       }
     ]
+  },
+  {
+    id: "java",
+    name: "Java & OOP",
+    shortName: "Java",
+    icon: "☕",
+    badge: "Java 21 LTS",
+    accent: "#ea580c",
+    accentSoft: "#fff7ed",
+    tagline: "Core Java Internals, Complete OOP Mastery, Relationships, SOLID & Design Patterns",
+    megabookUrl: null,
+    groups: [
+      {
+        title: "Module 1: Java Foundations & Internals",
+        chapters: [
+          {
+            id: "java_01",
+            badge: "Day 1 · L01–02",
+            badgeColor: "#ea580c",
+            title: "Chapter 01: Why Java, Bytecode (WORA), JVM, JRE, JDK & JIT",
+            shortTitle: "Ch 01: JVM, JRE, JDK & JIT",
+            subtitle: "Platform = CPU + OS, C/C++ vs Java Bytecode, Translator Analogy, Interpreter + JIT & Java 21 Updates",
+            lessons: "Lectures 01–02",
+            file: "java/chapter_01_java_foundations_jvm_jre_jdk_jit.html"
+          },
+          {
+            id: "java_02",
+            badge: "Day 1–2 · L03–06",
+            badgeColor: "#0d9488",
+            title: "Chapter 02: Data Types, 2's Complement, IEEE 754, Casting & Operators",
+            shortTitle: "Ch 02: Data Types & Operators",
+            subtitle: "8 Primitives, Number Systems, 2's Complement, IEEE 754 Precision, Casting/Promotion & Bitwise Shifts",
+            lessons: "Lectures 03–06",
+            file: "java/chapter_02_data_types_casting_operators.html"
+          },
+          {
+            id: "java_03",
+            badge: "Day 2 · L07–08",
+            badgeColor: "#1d4ed8",
+            title: "Chapter 03: Control Flow, Switch Jump Tables, Loops & Patterns",
+            shortTitle: "Ch 03: Control Flow & Loops",
+            subtitle: "if-else-if Ladders, tableswitch vs lookupswitch, Enhanced switch, 6-Step for Loop, Patterns & Labeled Jumps",
+            lessons: "Lectures 07–08",
+            file: "java/chapter_03_control_flow_switch_loops_patterns.html"
+          }
+        ]
+      },
+      {
+        title: "Module 2: Arrays, Memory Internals & Methods",
+        chapters: [
+          {
+            id: "java_04",
+            badge: "Day 3 · L09–11",
+            badgeColor: "#6d28d9",
+            title: "Chapter 04: Arrays, Stack vs. Heap, Methods, Overloading & Recursion",
+            shortTitle: "Ch 04: Arrays, Memory & Methods",
+            subtitle: "1D/2D/Jagged Arrays, Heap Addressing & CPU Cache, Function Overloading, LIFO Call Stack & Recursion",
+            lessons: "Lectures 09–11",
+            file: "java/chapter_04_arrays_memory_methods_recursion.html"
+          }
+        ]
+      }
+    ]
   }
 ];
