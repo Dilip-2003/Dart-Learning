@@ -441,52 +441,67 @@ window.LEARNING_HUB_SUBJECTS = [
     megabookUrl: null,
     groups: [
       {
-        title: "Module 1: Java Foundations & Internals",
+        title: "Module 1: Java Foundations & Control Flow",
         chapters: [
           {
             id: "java_01",
-            badge: "Day 1 · L01–02",
+            badge: "Ch 01 · L01–02",
             badgeColor: "#ea580c",
             title: "Chapter 01: Why Java, Bytecode (WORA), JVM, JRE, JDK & JIT",
             shortTitle: "Ch 01: JVM, JRE, JDK & JIT",
-            subtitle: "Platform = CPU + OS, C/C++ vs Java Bytecode, Translator Analogy, Interpreter + JIT & Java 21 Updates",
+            subtitle: "Platform = CPU + OS, C/C++ vs Java Bytecode, Interpreter + JIT, javap -c & Java 21 Updates",
             lessons: "Lectures 01–02",
             file: "java/chapter_01_java_foundations_jvm_jre_jdk_jit.html"
           },
           {
             id: "java_02",
-            badge: "Day 1–2 · L03–06",
+            badge: "Ch 02 · L03–04",
             badgeColor: "#0d9488",
-            title: "Chapter 02: Data Types, 2's Complement, IEEE 754, Casting & Operators",
-            shortTitle: "Ch 02: Data Types & Operators",
-            subtitle: "8 Primitives, Number Systems, 2's Complement, IEEE 754 Precision, Casting/Promotion & Bitwise Shifts",
-            lessons: "Lectures 03–06",
-            file: "java/chapter_02_data_types_casting_operators.html"
+            title: "Chapter 02: Primitives, Keywords vs. Literals, 2's Complement & IEEE 754",
+            shortTitle: "Ch 02: Primitives & IEEE 754",
+            subtitle: "51 Keywords vs 3 Literals, Binary/Octal/Hex, 8 Primitives, 2's Complement (-128..+127) & BigDecimal",
+            lessons: "Lectures 03–04",
+            file: "java/chapter_02_primitives_number_systems_2s_complement_ieee754.html"
           },
           {
             id: "java_03",
-            badge: "Day 2 · L07–08",
+            badge: "Ch 03 · L05–06",
             badgeColor: "#1d4ed8",
-            title: "Chapter 03: Control Flow, Switch Jump Tables, Loops & Patterns",
-            shortTitle: "Ch 03: Control Flow & Loops",
-            subtitle: "if-else-if Ladders, tableswitch vs lookupswitch, Enhanced switch, 6-Step for Loop, Patterns & Labeled Jumps",
-            lessons: "Lectures 07–08",
-            file: "java/chapter_03_control_flow_switch_loops_patterns.html"
-          }
-        ]
-      },
-      {
-        title: "Module 2: Arrays, Memory Internals & Methods",
-        chapters: [
+            title: "Chapter 03: Type Casting, Promotion Rules, Operators & Bitwise Shifts",
+            shortTitle: "Ch 03: Casting & Operators",
+            subtitle: "Widening/Narrowing, 4 Promotion Rules, Compound +=, Short-Circuit &&/||, Bitwise Shifts & XOR Swap",
+            lessons: "Lectures 05–06",
+            file: "java/chapter_03_casting_type_promotion_operators_bitwise.html"
+          },
           {
             id: "java_04",
-            badge: "Day 3 · L09–11",
+            badge: "Ch 04 · L07",
             badgeColor: "#6d28d9",
-            title: "Chapter 04: Arrays, Stack vs. Heap, Methods, Overloading & Recursion",
-            shortTitle: "Ch 04: Arrays, Memory & Methods",
-            subtitle: "1D/2D/Jagged Arrays, Heap Addressing & CPU Cache, Function Overloading, LIFO Call Stack & Recursion",
-            lessons: "Lectures 09–11",
-            file: "java/chapter_04_arrays_memory_methods_recursion.html"
+            title: "Chapter 04: Control Flow Part 1 — Conditionals, Switch & Pattern Matching",
+            shortTitle: "Ch 04: Conditionals & Switch",
+            subtitle: "if-else-if Ladders, Dangling else, javac tableswitch vs lookupswitch & Java 21 Pattern Matching",
+            lessons: "Lecture 07",
+            file: "java/chapter_04_control_flow_selection_switch_pattern_matching.html"
+          },
+          {
+            id: "java_05",
+            badge: "Ch 05 · L08",
+            badgeColor: "#b45309",
+            title: "Chapter 05: Control Flow Part 2 — Loops, Patterns & TCS Number Logic",
+            shortTitle: "Ch 05: Loops & TCS Math",
+            subtitle: "while/do-while/for/for-each, Labeled Jumps, Pattern Blueprint & Overflow-Safe TCS Math Loops",
+            lessons: "Lecture 08",
+            file: "java/chapter_05_loops_patterns_and_tcs_number_logic.html"
+          },
+          {
+            id: "java_m1_bank",
+            badge: "Module 1 · 10 Q&As",
+            badgeColor: "#be123c",
+            title: "Module 1 Interview Bank: 10 Real-Time TCS & Big-Tech Questions",
+            shortTitle: "M1 Interview Bank (10 Q&As)",
+            subtitle: "5 Theory Deep-Dives + 5 Verified 6-Step Coding Solutions (Prime, Palindrome, Set Bits, XOR, Strong)",
+            lessons: "TCS & Product Prep",
+            file: "java/module_01_interview_bank.html"
           }
         ]
       }
