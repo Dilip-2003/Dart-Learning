@@ -504,6 +504,61 @@ window.LEARNING_HUB_SUBJECTS = [
             file: "java/module_01_interview_bank.html"
           }
         ]
+      },
+      {
+        title: "Module 2: Arrays, Memory & Functions",
+        chapters: [
+          {
+            id: "java_06",
+            badge: "Ch 06 · L09–10 P1",
+            badgeColor: "#0d9488",
+            title: "Chapter 06: 1D Arrays, Linear RAM Internals & Interview Patterns",
+            shortTitle: "Ch 06: 1D Arrays & Memory",
+            subtitle: "Heap Allocation, Base + Size × i, CPU Cache, Pass-by-Value & 5 Solved Array Problems (Brute Force → Optimal)",
+            lessons: "Lectures 09–10 (P1)",
+            file: "java/chapter_06_1d_arrays_ram_internals_and_interview_problems.html"
+          },
+          {
+            id: "java_07",
+            badge: "Ch 07 · L09–10 P2",
+            badgeColor: "#1d4ed8",
+            title: "Chapter 07: 2D, Jagged & 3D Arrays — Linear RAM & Matrix Problems",
+            shortTitle: "Ch 07: 2D, Jagged & 3D Arrays",
+            subtitle: "Why RAM Is 1D Linear, Row-Major vs Java Array of References, Jagged/3D & Solved Matrix Problems",
+            lessons: "Lectures 09–10 (P2)",
+            file: "java/chapter_07_2d_jagged_3d_arrays_and_matrix_problems.html"
+          },
+          {
+            id: "java_08",
+            badge: "Ch 08 · L11 P1",
+            badgeColor: "#6d28d9",
+            title: "Chapter 08: Functions (Methods), Overloading, Varargs & Pass-by-Value",
+            shortTitle: "Ch 08: Methods & Pass-by-Value",
+            subtitle: "4 Signatures, Overloading Rules, Scope, Varargs (int...) & Solved Math Methods (GCD/LCM, Fast Power)",
+            lessons: "Lecture 11 (P1)",
+            file: "java/chapter_08_methods_overloading_scope_varargs_pass_by_value.html"
+          },
+          {
+            id: "java_09",
+            badge: "Ch 09 · L11 P2",
+            badgeColor: "#ea580c",
+            title: "Chapter 09: Call Stack & Recursion Mastery",
+            shortTitle: "Ch 09: Call Stack & Recursion",
+            subtitle: "LIFO Stack Frames, Base Case vs StackOverflowError, fib(0)=0 O(2^n) Tree vs O(n) Iter & Solved Problems",
+            lessons: "Lecture 11 (P2)",
+            file: "java/chapter_09_call_stack_and_recursion_mastery.html"
+          },
+          {
+            id: "java_m2_bank",
+            badge: "Module 2 · 10 Q&As",
+            badgeColor: "#be123c",
+            title: "Module 2 Interview Bank: 10 Real-Time TCS & Big-Tech Questions",
+            shortTitle: "M2 Interview Bank (10 Q&As)",
+            subtitle: "5 Theory Deep-Dives + 5 Verified Coding Solutions (Move Zeroes, Kadane, Dutch Flag, Two Sum, Missing XOR)",
+            lessons: "TCS & Product Prep",
+            file: "java/module_02_interview_bank.html"
+          }
+        ]
       }
     ]
   }
