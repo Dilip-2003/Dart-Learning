@@ -24,7 +24,7 @@
 | Ch 14 | DONE | 6 | 1 (suite covering Temperature, List.copyOf, ScoreCard) | 0 (teaching fragments labeled) | Fixed `<title>`, added `BigDecimal` note, error-handling note, `List.copyOf`, 5-step immutable & shallow `record`, Quick Revision. Report: `java-review/reports/ch14_report.md` |
 | Ch 15 | DONE | 6 | 2 (+1 neg. test) | 1 (`module-info.java` fragment) | Fixed `<title>`, added runnable 2-pkg example + exact `protected` error, JPMS intro (JEP 261), JEP 409, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch15_report.md` |
 | Ch 16 | DONE | 6 | 1 (suite covering all demos & traps) | 0 (JEP 513 prose-only) | Fixed `<title>`, fixed `super(...)` private-field claim, field-hiding warning, added full init order & parent-ctor-override trap, JEP 513, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch16_report.md` |
-| Ch 17 | TODO | — | — | — | Existing (`chapter_17_compile_time_polymorphism_and_method_hiding.html`) |
+| Ch 17 | DONE | 6 | 1 (suite covering all demos) | 0 | Fixed `<title>`, **real bug:** Q1 `"String: null"`→`"String"`, wrapped fragments, added `char`/`int`/`long` overload demo, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch17_report.md` |
 | Ch 18 | TODO | — | — | — | Existing (`chapter_18_runtime_polymorphism_dynamic_dispatch_and_casting.html`) |
 | Ch 19 | TODO | — | — | — | Existing (`chapter_19_abstraction_and_abstract_classes.html`) |
 | Ch 20 | TODO | — | — | — | Existing (`chapter_20_interfaces_and_modern_java_contracts.html`) |
