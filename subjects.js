@@ -895,6 +895,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 27–28",
             file: "java/chapter_29_generics_type_erasure_and_wildcards.html",
           },
+          {
+            id: "java_30",
+            badge: "Ch 30 · L29–31",
+            badgeColor: "#1d4ed8",
+            title: "Chapter 30: Collections Hierarchy, Iterators & Lists",
+            shortTitle: "Ch 30: Lists & Iterators",
+            subtitle:
+              "Collection vs Map, Fail-Fast CME Best-Effort (2nd-to-Last Trap), ArrayList vs LinkedList & Legacy Vector/Stack",
+            lessons: "Lectures 29–31",
+            file: "java/chapter_30_collections_hierarchy_iterators_and_lists.html",
+          },
         ],
       },
     ],
