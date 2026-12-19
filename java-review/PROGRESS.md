@@ -17,7 +17,7 @@
 | Ch 07 | DONE | 6 | 1 (suite covering matrix problems & traps) | 0 (`JaggedAnd3DDemo` not run separately) | Fixed spiral Ring 2 dry run (`1 <= 0`), added Row/Col Sum, shallow `clone()` & `Arrays.fill` traps, Quick Revision. Report: `java-review/reports/ch07_report.md` |
 | Ch 08 | DONE | 6 | 1 (suite covering math methods & varargs) | 0 (`MethodOverloadingDemo` not run separately) | Removed 3 duplicate Fig 8.1s, fixed `gcd` `MIN_VALUE` overflow, fixed `fastPow` final square + added `modPow`, Quick Revision. Report: `java-review/reports/ch08_report.md` |
 | Ch 09 | DONE | 6 | 1 (suite covering all recursion methods) | 0 | Renamed to Fundamentals, unified `fib*` to `long`, added `fibMemo` (`99` calls for `n=50`) & `powerRec`, fixed `sumDigits(MIN_VALUE)`, Quick Revision. Report: `java-review/reports/ch09_report.md` |
-| Ch 10 | TODO | — | — | — | Existing (`chapter_10_oop_foundations_classes_objects_and_references.html`) |
+| Ch 10 | DONE | 6 | 3 | 0 (1 fragment labeled) | Fixed `<title>`, Q1 `static` Heap vs Metaspace bug, JEP 358 (14 opt-in/15 default), wrapped `IslandOfIsolation`, added `BankAccount` side-by-side, Quick Revision. Report: `java-review/reports/ch10_report.md` |
 | Ch 11 | TODO | — | — | — | Existing (`chapter_11_constructors_this_keyword_and_chaining.html`) |
 | Ch 12 | TODO | — | — | — | Existing (`chapter_12_object_memory_layout_and_pass_by_value_copy.html`) |
 | Ch 13 | TODO | — | — | — | Existing (`chapter_13_static_and_final_keywords.html`) |

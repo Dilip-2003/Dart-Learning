@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 10: OOP Foundations — Classes, Objects &amp; References — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -620,6 +620,7 @@
   <a href="#sec-10-4">10.4 Anonymous Objects, GC &amp; NPE</a>
   <a href="#sec-10-5">10.5 Why Java Is "Almost" Pure OOP</a>
   <a href="#sec-10-qa">10.6 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-10-rev">10.7 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -644,7 +645,45 @@
 
     <p>In procedural code, storing data for multiple students means creating separate parallel arrays (<code>String[] names</code>, <code>int[] rolls</code>, <code>double[] cgpas</code>). This breaks down in four ways: (1) <strong>Data Fragmentation</strong> (sorting one array without the others corrupts records), (2) <strong>No Invariant Protection</strong> (any line can set <code>cgpa = -5.0</code>), (3) <strong>Bloated Parameters</strong> (passing 5+ variables to every helper), and (4) <strong>No State-Behavior Binding</strong> (data and functions live apart).</p>
 
-    <p>OOP solves this by grouping <strong>Variables (State)</strong> and <strong>Methods (Behavior)</strong> into one blueprint called a <code>class</code>. Let us examine a clean, minimal <code>Student</code> class line by line:</p>
+    <p>OOP solves this by grouping <strong>Variables (State)</strong> and <strong>Methods (Behavior)</strong> into one blueprint called a <code>class</code>. Compare a procedural <code>BankAccount</code> (loose data) with an OOP <code>BankAccount</code> (state + guarded behavior):</p>
+
+    <div class="grid-2">
+      <div class="code-wrap">
+        <div class="code-bar"><span>Procedural Fragment (Unguarded State)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="cmt">// Loose variables; any code can corrupt balance</span>
+<span class="cls">String</span> owner = <span class="str">"Asha"</span>;
+<span class="cls">BigDecimal</span> balance = <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1000.00"</span>);
+<span class="cmt">// Nothing stops balance = new BigDecimal("-500");</span></code></pre>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>BankAccountOop.java &mdash; OOP Class (State + Behavior)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">import</span> java.math.BigDecimal;
+
+<span class="kw">public class</span> <span class="cls">BankAccountOop</span> {
+    <span class="kw">private</span> <span class="cls">BigDecimal</span> balance;
+
+    <span class="kw">public</span> <span class="cls">BankAccountOop</span>(<span class="cls">BigDecimal</span> initial) {
+        <span class="kw">if</span> (initial.<span class="fn">signum</span>() &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Negative balance"</span>);
+        <span class="kw">this</span>.balance = initial;
+    }
+
+    <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="cls">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount.<span class="fn">signum</span>() &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Amount must be positive"</span>);
+        balance = balance.<span class="fn">add</span>(amount);
+    }
+
+    <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">getBalance</span>() { <span class="kw">return</span> balance; }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">BankAccountOop</span> acc = <span class="kw">new</span> <span class="cls">BankAccountOop</span>(<span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1000.00"</span>));
+        acc.<span class="fn">deposit</span>(<span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"250.50"</span>));
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Balance: "</span> + acc.<span class="fn">getBalance</span>()); <span class="cmt">// Balance: 1250.50</span>
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <p>Now let us examine a minimal <code>Student</code> class line by line (<code>BigDecimal</code> is introduced in Ch 02 for exact money; <code>private</code> and constructors follow in Ch 11 and Ch 14):</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>FirstClassDemo.java &mdash; Blueprint, Instance Variables &amp; Instance Method</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -676,7 +715,7 @@
 
     <p>Every runtime <strong>Object</strong> created from a class has three defining properties:</p>
     <ul>
-      <li><strong>Identity:</strong> Its unique Heap memory address (which is why <code>s1 == s2</code> is <code>false</code> for two separate objects even if both have <code>name = "Aarav"</code>).</li>
+      <li><strong>Identity:</strong> Its unique Heap identity (which is why <code>s1 == s2</code> is <code>false</code> for two separate objects even if both have <code>name = "Aarav"</code>; see Ch 26 for <code>==</code> vs. <code>.equals()</code>).</li>
       <li><strong>State:</strong> The current values stored in its instance variables (<code>name = "Aarav", rollNo = 101</code>).</li>
       <li><strong>Behavior:</strong> The instance methods defined on its class (<code>introduce()</code>).</li>
     </ul>
@@ -774,21 +813,28 @@
         <p>Writing <code>new Student().introduce();</code> allocates a Heap object, calls <code>introduce()</code> once, and stores <em>no</em> Stack reference. After that line finishes, the object has zero incoming references and is immediately eligible for Garbage Collection.</p>
       </div>
       <div class="mini-card">
-        <h4>2. Helpful <code>NullPointerException</code></h4>
-        <p>If you write <code>Student s = null; s.introduce();</code>, there is no Heap address to follow. Since Java 14+, the JVM prints the exact cause: <code>Cannot invoke "Student.introduce()" because "s" is null</code>.</p>
+        <h4>2. Helpful <code>NullPointerException</code> (<a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener">JEP 358</a>)</h4>
+        <p>If you write <code>Student s = null; s.introduce();</code>, there is no Heap address to follow. Introduced as opt-in in <strong>Java 14</strong> (<code>-XX:+ShowCodeDetailsInExceptionMessages</code>) and enabled <strong>by default from Java 15</strong>, the JVM prints the exact cause: <code>Cannot invoke "Student.introduce()" because "s" is null</code>.</p>
       </div>
     </div>
 
     <div class="code-wrap">
       <div class="code-bar"><span>IslandOfIsolation.java &mdash; Cyclic References Collected by JVM Tracing GC</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Node</span> { <span class="cls">Node</span> partner; }
+      <pre><code><span class="kw">public class</span> <span class="cls">IslandOfIsolation</span> {
+    <span class="kw">static class</span> <span class="cls">Node</span> {
+        <span class="cls">Node</span> partner;
+    }
 
-<span class="cls">Node</span> n1 = <span class="kw">new</span> <span class="cls">Node</span>();
-<span class="cls">Node</span> n2 = <span class="kw">new</span> <span class="cls">Node</span>();
-n1.partner = n2;  <span class="cmt">// n1 points to n2</span>
-n2.partner = n1;  <span class="cmt">// n2 points back to n1</span>
-n1 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer points to n1</span>
-n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer points to n2 -> Island of Isolation!</span></code></pre>
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Node</span> n1 = <span class="kw">new</span> <span class="cls">Node</span>();
+        <span class="cls">Node</span> n2 = <span class="kw">new</span> <span class="cls">Node</span>();
+        n1.partner = n2;  <span class="cmt">// n1 points to n2</span>
+        n2.partner = n1;  <span class="cmt">// n2 points back to n1</span>
+        n1 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer points to n1</span>
+        n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer points to n2 -&gt; Island of Isolation</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Both nodes now unreachable from GC Roots"</span>);
+    }
+}</code></pre>
     </div>
     <p><strong>Why Both Objects Still Get Garbage Collected:</strong> Even though <code>n1</code> and <code>n2</code> still point to each other, <em>neither</em> can be reached from any live GC Root (Stack variables or <code>static</code> fields). Because the JVM uses <strong>Tracing Garbage Collection</strong> (starting from GC Roots) rather than naive reference counting, the entire unreachable cycle is reclaimed cleanly.</p>
   </section>
@@ -802,8 +848,8 @@ n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer p
     <p>A classic TCS and product-company interview question asks: <em>"Is Java a 100% pure Object-Oriented language?"</em> In a 100% pure OOP language (like Smalltalk), every single data item &mdash; even an integer or boolean &mdash; is an object, and every operation is a method call. Java is <strong>almost pure OOP</strong> for three deliberate engineering reasons:</p>
     <ul>
       <li><strong>1. Eight Primitive Types:</strong> <code>byte, short, int, long, float, double, char, boolean</code> are raw values, not objects. They have no methods, do not inherit from <code>java.lang.Object</code>, and exist for raw CPU speed and compact memory (no 12-byte object header).</li>
-      <li><strong>2. <code>static</code> Members Without Objects:</strong> Static fields and methods belong to the class itself rather than any object instance (for example, <code>Math.sqrt(16)</code> or <code>main(String[] args)</code> runs before any object is constructed).</li>
-      <li><strong>3. Primitive Bytecode Operators:</strong> Arithmetic and bitwise operators (<code>a + b</code>, <code>x &amp; 1</code>) execute as direct JVM primitive instructions (<code>iadd</code>, <code>iand</code>) rather than method dispatches. Wrapper classes (<code>Integer</code>, <code>Double</code>) bridge primitives when objects are required (e.g., <code>ArrayList&lt;Integer&gt;</code>).</li>
+      <li><strong>2. <code>static</code> Members Without Objects:</strong> Static fields and methods (see Ch 13) belong to the class itself rather than any object instance (for example, <code>Math.sqrt(16)</code> or <code>main(String[] args)</code>).</li>
+      <li><strong>3. Primitive Bytecode Operators:</strong> Arithmetic and bitwise operators (<code>a + b</code>, <code>x &amp; 1</code>) execute as direct JVM primitive instructions (<code>iadd</code>, <code>iand</code>) rather than method dispatches. Wrapper classes (<code>Integer</code>, <code>Double</code> — see Ch 24) bridge primitives when objects are required (e.g., <code>ArrayList&lt;Integer&gt;</code> — see Ch 30).</li>
     </ul>
   </section>
 
@@ -811,8 +857,8 @@ n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer p
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>10.6 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the difference between a Class and an Object in terms of memory allocation?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A Class is a blueprint loaded once into Metaspace and consumes no object instance memory; an Object is a runtime instance allocated on the Heap every time <code>new</code> executes.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Class metadata (method bytecode, field descriptors, static variables) lives per-class. Each <code>new Student()</code> call allocates a fresh Heap block for that object's own instance fields.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A Class's metadata (bytecode, field descriptors, constant pool metadata) is loaded into <strong>Metaspace</strong> once per classloader; <strong>objects and <code>static</code> fields live on the Heap</strong> (in HotSpot, static fields are stored with the <code>java.lang.Class</code> object on the Heap since JDK 8).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Each <code>new Student()</code> call allocates a fresh Heap block for that object's own instance fields (see Ch 12 &amp; Ch 13). Metaspace holds class metadata, not <code>static</code> field values or object instances.</p></div>
       <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>Creating 1,000 <code>Student</code> objects creates 1,000 separate <code>name/rollNo</code> blocks on the Heap, all sharing the same class methods.</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>Student s1;</code> creates an object &mdash; it only declares a Stack reference variable; no Heap object exists until <code>new Student()</code> runs.</p></div>
     </div></details></div>
@@ -841,7 +887,7 @@ n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer p
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Is Java a 100% pure Object-Oriented language?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; Java is almost pure OOP, primarily because of its 8 primitive types, <code>static</code> class-level members, and primitive operators.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Why / Design Trade-off</span><p>Pure OOP languages like Smalltalk wrap even integers as full Heap objects, adding header and pointer overhead. Java kept <code>int</code>, <code>double</code>, etc. as raw values for C-like speed and compact memory.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Bridge</span><p>Wrapper classes (<code>Integer</code>, <code>Double</code>) allow primitives to participate in object-only APIs such as <code>ArrayList&lt;Integer&gt;</code>.</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Bridge</span><p>Wrapper classes (<code>Integer</code>, <code>Double</code> — see Ch 24) allow primitives to participate in object-only APIs such as <code>ArrayList&lt;Integer&gt;</code> (see Ch 30).</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Answering "Yes, because everything is inside a class" without mentioning primitives and <code>static</code> methods.</p></div>
     </div></details></div>
 
@@ -851,6 +897,22 @@ n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer p
       <div class="sol-part sol-code"><span class="sol-label">3. Non-Public Classes</span><p>A file can contain multiple package-private (non-<code>public</code>) top-level classes, each compiling into its own <code>.class</code> bytecode file.</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing two <code>public class</code> declarations in one <code>.java</code> file &mdash; Java allows at most one top-level <code>public</code> class per file.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-10-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>10.7 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Memory Split (HotSpot JDK 8+):</strong> Class metadata lives in <strong>Metaspace</strong>; objects and <strong><code>static</code> fields</strong> live on the <strong>Heap</strong> (consistent with Ch 13).</li>
+        <li><strong>Aliasing:</strong> <code>Student s3 = s1;</code> copies the reference, not the object; check Ch 26 for <code>==</code> vs. <code>.equals()</code>.</li>
+        <li><strong>GC &amp; NPE:</strong> Tracing GC collects cyclic Islands of Isolation unreachable from GC Roots (see Ch 37). Helpful NPE messages (JEP 358): opt-in in Java 14, default from Java 15.</li>
+        <li><strong>Almost Pure OOP:</strong> 8 primitives, <code>static</code> members, and primitive operators keep Java fast and compact.</li>
+      </ul>
+    </div>
   </section>
 
 </main>
