@@ -824,6 +824,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lecture 18",
             file: "java/chapter_24_wrapper_classes_and_autoboxing.html",
           },
+          {
+            id: "java_25",
+            badge: "Ch 25 · L19",
+            badgeColor: "#1d4ed8",
+            title: "Chapter 25: Nested & Inner Classes",
+            shortTitle: "Ch 25: Nested & Inner Classes",
+            subtitle:
+              "Static Nested vs Member Inner (this$0 Leak Risk), Local & Effectively Final Capture, Anonymous vs Lambda",
+            lessons: "Lecture 19",
+            file: "java/chapter_25_nested_and_inner_classes.html",
+          },
         ],
       },
     ],
