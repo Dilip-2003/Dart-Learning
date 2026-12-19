@@ -9,7 +9,7 @@
 | Chapter | Status | Q&A count | Snippets compiled | Snippets not compiled | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Ch 01 | DONE | 6 | 2 | 0 (1 CLI fragment executed; JDK 25 JEP 512 not runtime-verified) | Fixed Applet removal claim, `Demo.java` title, 4-part Q&As, JEP links, Quick Revision box, tone & absolutes. Report: `java-review/reports/ch01_report.md` |
-| Ch 02 | TODO | — | — | — | Existing (`chapter_02_primitives_number_systems_2s_complement_ieee754.html`) |
+| Ch 02 | DONE | 6 | 2 | 0 | Fixed `<title>`, `2-Step`→`3-Step`, real `printf("%.20f")` output, JEP 443/456, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch02_report.md` |
 | Ch 03 | TODO | — | — | — | Existing (`chapter_03_casting_type_promotion_operators_bitwise.html`) |
 | Ch 04 | TODO | — | — | — | Existing (`chapter_04_control_flow_selection_switch_pattern_matching.html`) |
 | Ch 05 | TODO | — | — | — | Existing (`chapter_05_loops_patterns_and_tcs_number_logic.html`) |
