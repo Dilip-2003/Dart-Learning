@@ -1032,6 +1032,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 53–55",
             file: "java/chapter_40_locks_and_atomic_cas_concurrency.html",
           },
+          {
+            id: "java_41",
+            badge: "Ch 41 · L56–57",
+            badgeColor: "#6d28d9",
+            title: "Chapter 41: Executors, CompletableFuture & Virtual Threads",
+            shortTitle: "Ch 41: Executors & Loom",
+            subtitle:
+              "ThreadPoolExecutor Queue-Before-Max Rule, CompletableFuture, Virtual Threads (JEP 444) & Pinning (JEP 491)",
+            lessons: "Lectures 56–57",
+            file: "java/chapter_41_executors_completablefuture_and_virtual_threads.html",
+          },
         ],
       },
     ],

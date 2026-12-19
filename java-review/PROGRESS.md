@@ -53,5 +53,5 @@
 | Ch 38 | DONE | 6 | 1 (suite covering start/run, states, daemon) | 0 | New chapter built, 2 SVGs, `Runnable` real reasons (no "faster"), all 6 `Thread.State` values, registered in `subjects.js`. Report: `java-review/reports/ch38_report.md` |
 | Ch 39 | DONE | 6 | 1 (suite covering race, sync, wait/notifyAll) | 0 | New chapter built, 2 SVGs, `volatile` happens-before, 4 Coffman conditions, `while+wait`, registered in `subjects.js`. Report: `java-review/reports/ch39_report.md` |
 | Ch 40 | DONE | 5 | 1 (suite covering locks, CAS, ABA, LongAdder) | 0 | New chapter built, 2 SVGs, `StampedLock` non-reentrant, `AtomicStampedReference`, registered in `subjects.js`. Report: `java-review/reports/ch40_report.md` |
-| Ch 41 | TODO | — | — | — | New (`chapter_41_executors_completablefuture_and_virtual_threads.html`) |
+| Ch 41 | DONE | 6 | 1 (suite covering pool, Future, CF, VT) | 0 (JEP 491 not runnable on JDK 21) | New chapter built, 2 SVGs, 6 Q&As, JEP 444/491 version-qualified pinning, registered in `subjects.js`. Report: `java-review/reports/ch41_report.md` |
 | Module 6 Bank | TODO | — | — | — | New (`module_06_interview_bank.html`) |
