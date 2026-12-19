@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 11: Constructors, this Keyword &amp; Chaining — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -617,8 +617,9 @@
   <a href="#sec-11-1">11.1 Constructor Rules &amp; javac Synthesis</a>
   <a href="#sec-11-2">11.2 Default Trap &amp; private Constructors</a>
   <a href="#sec-11-3">11.3 All 4 Uses of this (Step-by-Step)</a>
-  <a href="#sec-11-4">11.4 OutOfMemoryError vs StackOverflow</a>
-  <a href="#sec-11-qa">11.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-11-qa">11.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-11-4">11.5 Appendix: OOM vs StackOverflow</a>
+  <a href="#sec-11-rev">11.6 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -675,7 +676,7 @@
         </thead>
         <tbody>
           <tr><td>1</td><td>Name must <strong>exactly match</strong> the class name (case-sensitive).</td><td><code>javac</code> treats it as a regular method (requiring a return type) or throws a compile error.</td></tr>
-          <tr><td>2</td><td><strong>No return type &mdash; not even <code>void</code>!</strong></td><td>Writing <code>void Student()</code> compiles as a <em>regular method</em>, NOT a constructor!</td></tr>
+          <tr><td>2</td><td><strong>No return type &mdash; not even <code>void</code></strong></td><td>Writing <code>void Student()</code> compiles as a <em>regular method</em>, not a constructor.</td></tr>
           <tr><td>3</td><td>Cannot be <code>abstract</code>, <code>static</code>, <code>final</code>, or <code>synchronized</code>.</td><td>Compile-time error ("modifier not allowed here").</td></tr>
           <tr><td>4</td><td>Can use any access modifier: <code>public</code>, <code>protected</code>, package-private, or <code>private</code>.</td><td>A <code>private</code> constructor prevents external <code>new</code> calls (used in Utility &amp; Singleton classes).</td></tr>
           <tr><td>5</td><td>Executes <strong>once per <code>new</code></strong>; cannot be invoked via <code>obj.Student()</code>.</td><td>Compile error unless you accidentally wrote a method with the same name.</td></tr>
@@ -685,12 +686,17 @@
 
     <div class="box how">
       <span class="box-title">Under the Hood: What <code>javac</code> Actually Emits Inside Every Constructor</span>
-      <ol>
-        <li>Call <code>super(...)</code> (or <code>this(...)</code> if you chained to another constructor in the same class).</li>
-        <li>Run any inline instance field initializers (e.g., <code>int credits = 18;</code>) in top-to-bottom source order.</li>
-        <li>Run any instance initializer blocks (<code>{ ... }</code>) in top-to-bottom source order.</li>
-        <li>Execute your constructor body statements.</li>
-      </ol>
+      <p>The exact sequence depends on whether the constructor delegates with <code>this(...)</code> or calls <code>super(...)</code> (see Ch 16):</p>
+      <ul>
+        <li><strong>If the constructor calls <code>this(...)</code>:</strong> <code>javac</code> invokes the target constructor in the same class and then executes this constructor's body. It does <strong>not</strong> run inline field initializers or instance initializer blocks here (otherwise they would run twice).</li>
+        <li><strong>If the constructor calls <code>super(...)</code> (explicitly or implicitly):</strong>
+          <ol>
+            <li>Call <code>super(...)</code>.</li>
+            <li>Run inline instance field initializers (e.g., <code>int credits = 18;</code>) and instance initializer blocks (<code>{ ... }</code>) in top-to-bottom source order.</li>
+            <li>Execute this constructor's body statements.</li>
+          </ol>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -823,23 +829,18 @@
 <span class="cmt">// Caller: new Student().setName("Aarav").setRoll(101).register();</span></code></pre>
     </div>
     <p><strong>Line-by-Line Explanation:</strong> Normally a setter returns <code>void</code>, so you cannot chain another method after it. Here, <code>setName("Aarav")</code> has return type <code>Student</code> and ends with <code>return this;</code> &mdash; meaning it returns the exact same Heap address (<code>@1000</code>). That lets <code>.setRoll(101)</code> run on <code>@1000</code> immediately, and <code>.register()</code> passes <code>this</code> (<code>@1000</code>) to <code>Portal.enroll(s)</code>.</p>
-  </section>
 
-  <section class="chapter" id="sec-11-4">
-    <div class="chapter-header">
-      <span class="chapter-num purple">Part B &middot; Memory Exhaustion</span>
-      <h2>11.4 Heap <code>OutOfMemoryError</code> vs. <code>StackOverflowError</code></h2>
+    <div class="box warn">
+      <span class="box-title">Two More Constructor Patterns &amp; Traps to Know</span>
+      <ul>
+        <li><strong>Copy Constructor (Preview — full deep-copy details in Ch 12):</strong> Java has no built-in C++-style copy constructor, so you write one yourself: <code>Student(Student other) { this(other.name, other.rollNo); }</code>. Note that copying mutable object fields requires copying them recursively (deep copy).</li>
+        <li><strong>Trap — Calling an Overridable Method From a Constructor (see Ch 16 &amp; Ch 18):</strong> If <code>Parent()</code> calls an overridden method <code>greet()</code>, dynamic dispatch invokes <code>Child.greet()</code> <em>before</em> <code>Child</code>'s field initializers (like <code>String msg = "Hello";</code>) have run, printing <code>Child msg = null</code>.</li>
+      </ul>
     </div>
-
-    <p>Every <code>new</code> allocation consumes space on the shared <strong>Heap</strong>, whereas every method/constructor invocation pushes a frame onto the thread's private <strong>Call Stack</strong>:</p>
-    <ul>
-      <li><strong>Heap <code>OutOfMemoryError: Java heap space</code>:</strong> Occurs if objects are created in a loop <em>and retained</em> (for example, added to an ever-growing <code>List</code> or array), preventing the Garbage Collector from reclaiming them until <code>-Xmx</code> is exhausted.</li>
-      <li><strong>Call Stack <code>StackOverflowError</code>:</strong> Occurs when infinite recursion fills the thread's fixed ~1 MB Call Stack. Both extend <code>VirtualMachineError</code> (a subclass of <code>Error</code>, not <code>Exception</code>).</li>
-    </ul>
   </section>
 
   <section class="chapter" id="sec-11-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>11.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>11.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What happens if you write <code>public void Student() { ... }</code> inside class <code>Student</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It compiles cleanly as a <strong>regular method</strong> named <code>Student()</code>, NOT a constructor, so <code>new Student()</code> will NOT run it.</p></div>
@@ -863,10 +864,10 @@
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why must <code>this(...)</code> be the first statement in a constructor, and can a constructor call both <code>this(...)</code> and <code>super(...)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>this(...)</code> must be the first statement so the object is fully initialized before the caller runs any statements on it; and <strong>no</strong>, a constructor cannot call both <code>this(...)</code> and <code>super(...)</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>Both <code>this(...)</code> and <code>super(...)</code> must be the very first statement, so only one can appear. Ultimately, the last constructor in the <code>this(...)</code> chain calls <code>super(...)</code> once.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Java 22+ Note</span><p>Flexible Constructor Bodies in newer JDKs allow pre-validation before <code>this(...)</code>/<code>super(...)</code>, while standard Java 21 LTS enforces first-statement placement.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Putting <code>System.out.println(...)</code> or field assignments before <code>this(...)</code> on Java 21.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In Java 21 LTS (without preview flags), <code>this(...)</code> or <code>super(...)</code> must be the first statement so superclass and delegated state are initialized before the constructor body can access <code>this</code>. And <strong>no</strong>, a constructor cannot call both <code>this(...)</code> and <code>super(...)</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>A constructor either delegates to another constructor in the same class (<code>this(...)</code>) or invokes a superclass constructor (<code>super(...)</code>). At the end of a <code>this(...)</code> chain, the final constructor calls <code>super(...)</code> once, and field/instance initializers run only there.</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Java 25 Update (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>)</span><p>Flexible Constructor Bodies (finalized in <strong>Java 25</strong>, JEP 513) allow a prologue of statements (e.g., argument validation and safe computations) <em>before</em> <code>this(...)</code> or <code>super(...)</code>, provided the prologue does not reference the instance under construction (<code>this</code>). <em>(Not runtime-verified on installed JDK 21.)</em></p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Putting <code>System.out.println(...)</code> before <code>this(...)</code> on Java 21, or claiming a constructor runs field initializers before calling <code>this(...)</code>.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">If <code>A()</code> calls <code>this(5);</code> and then prints <code>"A1"</code>, while <code>A(int x)</code> prints <code>"A2"</code>, what is the output?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
@@ -880,8 +881,36 @@
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>StackOverflowError</code> occurs when a thread's Call Stack runs out of frame space (infinite recursion); <code>OutOfMemoryError</code> occurs when the Heap runs out of space for live objects.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Memory Regions</span><p>Each thread has a private Stack (~1 MB), whereas all threads share one Heap (<code>-Xmx</code>). Both errors extend <code>java.lang.VirtualMachineError</code> (subclass of <code>Error</code>).</p></div>
       <div class="sol-part sol-code"><span class="sol-label">3. Typical Causes</span><p>Missing base case in recursion &rarr; <code>StackOverflowError</code>; unbounded <code>List</code>/cache growth or memory leak &rarr; <code>OutOfMemoryError</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking creating unreferenced objects in a loop always causes <code>OutOfMemoryError</code> &mdash; GC collects unreachable objects automatically.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking creating unreferenced objects in a loop always causes <code>OutOfMemoryError</code> &mdash; GC (see Ch 37) reclaims unreachable objects automatically.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-11-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Appendix &middot; Memory Exhaustion</span>
+      <h2>11.5 Heap <code>OutOfMemoryError</code> vs. <code>StackOverflowError</code></h2>
+    </div>
+    <p>Moved to the end as a reference companion: every <code>new</code> allocation consumes space on the shared <strong>Heap</strong>, whereas every method/constructor invocation pushes a frame onto the thread's private <strong>Call Stack</strong>:</p>
+    <ul>
+      <li><strong>Heap <code>OutOfMemoryError: Java heap space</code>:</strong> Occurs if objects are created in a loop <em>and retained</em> (for example, added to an ever-growing <code>List</code> — see Ch 30 — or array), preventing the Garbage Collector (see Ch 37) from reclaiming them until <code>-Xmx</code> is exhausted.</li>
+      <li><strong>Call Stack <code>StackOverflowError</code>:</strong> Occurs when unbounded recursion fills the thread's fixed ~1 MB Call Stack. Both extend <code>VirtualMachineError</code> (a subclass of <code>Error</code>, not <code>Exception</code> — see Ch 36).</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="sec-11-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>11.6 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Rules:</strong> Exact class name, no return type (not even <code>void</code>), cannot be <code>static</code>/<code>final</code>/<code>abstract</code>/<code>synchronized</code>; default no-arg constructor disappears once you define any explicit constructor.</li>
+        <li><strong>Init Order:</strong> Field initializers and instance blocks run only in constructors that call <code>super(...)</code> (not in those delegating via <code>this(...)</code>).</li>
+        <li><strong><code>this</code>:</strong> Resolves shadowing (<code>this.field</code>), chains constructors (<code>this(...)</code> — reverse/LIFO print order), enables fluent chaining (<code>return this;</code>), and passes current instance.</li>
+        <li><strong>Java 25 Update:</strong> Flexible Constructor Bodies finalized in Java 25 (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>). Avoid calling overridable methods from constructors (see Ch 16 &amp; Ch 18).</li>
+      </ul>
+    </div>
   </section>
 
 </main>
