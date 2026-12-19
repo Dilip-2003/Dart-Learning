@@ -27,7 +27,7 @@
 | Ch 17 | DONE | 6 | 1 (suite covering all demos) | 0 | Fixed `<title>`, **real bug:** Q1 `"String: null"`→`"String"`, wrapped fragments, added `char`/`int`/`long` overload demo, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch17_report.md` |
 | Ch 18 | DONE | 6 | 1 (suite covering all demos & traps) | 0 | Fixed `<title>`, added `equals` overload trap, ctor dispatch puzzle (`null` vs `CONST_READY`), JIT devirtualization, `Advanced / optional`, JEP 394/441, Quick Revision. Report: `java-review/reports/ch18_report.md` |
 | Ch 19 | DONE | 6 | 1 (+1 neg. test) | 0 | Fixed `<title>`, **confirmed compile bug:** Q1 `void pay()`→`protected void pay()`, added `main` + `BigDecimal` note, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch19_report.md` |
-| Ch 20 | TODO | — | — | — | Existing (`chapter_20_interfaces_and_modern_java_contracts.html`) |
+| Ch 20 | DONE | 6 | 1 (suite covering all demos) | 0 | Fixed `<title>`, added constant-interface anti-pattern, `@FunctionalInterface` lambda & `sealed interface` (JEP 409/441), 4-part Q&As, Quick Revision. Report: `java-review/reports/ch20_report.md` |
 | Ch 21 | TODO | — | — | — | Existing (`chapter_21_object_relationships_association_aggregation_composition.html`) |
 | Ch 22 | TODO | — | — | — | Existing (`chapter_22_solid_principles_in_java.html`) |
 | Ch 23 | TODO | — | — | — | Existing (`chapter_23_design_patterns_singleton_factory_builder_strategy.html`) — not yet reviewed |
