@@ -47,7 +47,7 @@
 | Ch 33 | DONE | 5 | 1 (suite covering overflow, chaining, TreeSet) | 0 | New chapter built, 1 SVG, verified `a - b` overflow & `TreeSet` size 1 vs `HashSet` size 2, registered in `subjects.js`. Report: `java-review/reports/ch33_report.md` |
 | Module 5 Bank | DONE | 10 | 1 (5 6-step coding answers) | 0 | New bank built (5 theory + 5 verified 6-step Collections/Heap/Sort problems), registered in `subjects.js`. Report: `java-review/reports/m5_bank_report.md` |
 | Ch 34 | DONE | 5 | 1 (suite covering 4 method refs & 6 interfaces) | 0 | New chapter built, 1 SVG, verified all 4 `::` kinds, registered in `subjects.js`. Report: `java-review/reports/ch34_report.md` |
-| Ch 35 | TODO | — | — | — | New (`chapter_35_stream_api_optional_and_parallel_streams.html`) |
+| Ch 35 | DONE | 6 | 1 (suite covering laziness, collectors, Optional) | 0 | New chapter built, 2 SVGs, verified lazy trace & `orElse` vs `orElseGet`, parallel stream pitfalls, registered in `subjects.js`. Report: `java-review/reports/ch35_report.md` |
 | Ch 36 | TODO | — | — | — | New (`chapter_36_exception_handling_and_try_with_resources.html`) |
 | Ch 37 | TODO | — | — | — | New (`chapter_37_jvm_memory_architecture_and_garbage_collection.html`) |
 | Ch 38 | TODO | — | — | — | New (`chapter_38_multithreading_foundations_and_lifecycle.html`) |

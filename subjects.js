@@ -966,6 +966,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lecture 38",
             file: "java/chapter_34_functional_interfaces_lambdas_method_references.html",
           },
+          {
+            id: "java_35",
+            badge: "Ch 35 · L39–42",
+            badgeColor: "#1d4ed8",
+            title: "Chapter 35: Stream API, Optional & Parallel Streams",
+            shortTitle: "Ch 35: Streams & Optional",
+            subtitle:
+              "Lazy Trace, map vs flatMap, Collectors (toMap Dup Key), orElse vs orElseGet & Parallel Stream Pitfalls",
+            lessons: "Lectures 39–42",
+            file: "java/chapter_35_stream_api_optional_and_parallel_streams.html",
+          },
         ],
       },
     ],
