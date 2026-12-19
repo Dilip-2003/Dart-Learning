@@ -906,6 +906,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 29–31",
             file: "java/chapter_30_collections_hierarchy_iterators_and_lists.html",
           },
+          {
+            id: "java_31",
+            badge: "Ch 31 · L32–34",
+            badgeColor: "#6d28d9",
+            title: "Chapter 31: Sets, Maps & HashMap Internals",
+            shortTitle: "Ch 31: Sets & HashMap",
+            subtitle:
+              "OpenJDK HashMap (Spreading, 0.75, Treeify 8/64), Mutable Key Bug, LinkedHashMap LRU & ConcurrentHashMap",
+            lessons: "Lectures 32–34",
+            file: "java/chapter_31_sets_maps_and_hashmap_internals.html",
+          },
         ],
       },
     ],
