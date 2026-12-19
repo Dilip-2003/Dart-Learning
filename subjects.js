@@ -868,6 +868,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 25–26",
             file: "java/chapter_28_strings_pool_immutability_and_builders.html",
           },
+          {
+            id: "java_m4_bank",
+            badge: "Module 4 · 10 Q&As",
+            badgeColor: "#be123c",
+            title: "Module 4 Interview Bank: 10 Core Java & String Questions",
+            shortTitle: "M4 Core Java Bank (10 Q&As)",
+            subtitle:
+              "5 Theory Deep-Dives + 5 Verified 6-Step String Coding Solutions (Rotation, Sliding Window, Compression, Anagrams, Reverse Words)",
+            lessons: "TCS & Product Prep",
+            file: "java/module_04_interview_bank.html",
+          },
         ],
       },
     ],
