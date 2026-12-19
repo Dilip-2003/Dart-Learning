@@ -952,6 +952,22 @@ window.LEARNING_HUB_SUBJECTS = [
           },
         ],
       },
+      {
+        title: "Module 6: Functional Java, Exceptions, JVM GC & Concurrency",
+        chapters: [
+          {
+            id: "java_34",
+            badge: "Ch 34 · L38",
+            badgeColor: "#0d9488",
+            title: "Chapter 34: Functional Interfaces, Lambdas & Method References",
+            shortTitle: "Ch 34: Lambdas & ::",
+            subtitle:
+              "SAM Rule, Effectively Final, Lambda this, java.util.function & All 4 Method Reference Kinds",
+            lessons: "Lecture 38",
+            file: "java/chapter_34_functional_interfaces_lambdas_method_references.html",
+          },
+        ],
+      },
     ],
   },
 ];
