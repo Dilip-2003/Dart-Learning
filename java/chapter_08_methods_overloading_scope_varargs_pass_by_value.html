@@ -628,6 +628,7 @@
 
   <div class="nav-group-label">Interview &amp; Practice</div>
   <a href="#sec-8-qa">8.4 TCS &amp; Interview Q&amp;As (6)</a>
+  <a href="#sec-8-rev">8.5 Quick Revision</a>
 
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
@@ -712,7 +713,7 @@
         <line x1="604" y1="92" x2="632" y2="92" stroke="#475569" stroke-width="2"/><polygon points="632,92 625,87 625,97" fill="#475569"/>
         <rect x="634" y="56" width="170" height="72" rx="8" fill="#fef2f2" stroke="#be123c" stroke-width="1.8"/><text x="719" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">4. Varargs</text><text x="719" y="102" text-anchor="middle" font-size="11" fill="#be123c">void f(int... x)</text><text x="719" y="118" text-anchor="middle" font-size="10" fill="#475569">Lowest priority</text>
       </svg>
-      <div class="diagram-caption">Figure 8.1: javac resolves overloaded methods at compile time using strict 4-tier priority.</div>
+      <div class="diagram-caption">Figure 8.1: <code>javac</code> resolves overloaded methods at compile time using 4-tier priority (see Ch 24 for autoboxing details).</div>
     </div>
   </section>
 
@@ -750,20 +751,6 @@
     }
 }</code></pre>
     </div>
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="javac Overload Resolution Order and Pass-by-Value Stack Copy">
-        <rect x="16" y="16" width="808" height="132" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">javac Compile-Time Overload Resolution Priority (When Calling f(5))</text>
-        <rect x="34" y="56" width="170" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/><text x="119" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">1. Exact Match</text><text x="119" y="102" text-anchor="middle" font-size="11" fill="#1d4ed8">void f(int x)</text><text x="119" y="118" text-anchor="middle" font-size="10" fill="#475569">Highest priority</text>
-        <line x1="204" y1="92" x2="232" y2="92" stroke="#475569" stroke-width="2"/><polygon points="232,92 225,87 225,97" fill="#475569"/>
-        <rect x="234" y="56" width="170" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/><text x="319" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">2. Widening</text><text x="319" y="102" text-anchor="middle" font-size="11" fill="#0f766e">void f(long x)</text><text x="319" y="118" text-anchor="middle" font-size="10" fill="#475569">int &rarr; long &rarr; double</text>
-        <line x1="404" y1="92" x2="432" y2="92" stroke="#475569" stroke-width="2"/><polygon points="432,92 425,87 425,97" fill="#475569"/>
-        <rect x="434" y="56" width="170" height="72" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/><text x="519" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">3. Autoboxing</text><text x="519" y="102" text-anchor="middle" font-size="11" fill="#ea580c">void f(Integer x)</text><text x="519" y="118" text-anchor="middle" font-size="10" fill="#475569">int &rarr; Integer</text>
-        <line x1="604" y1="92" x2="632" y2="92" stroke="#475569" stroke-width="2"/><polygon points="632,92 625,87 625,97" fill="#475569"/>
-        <rect x="634" y="56" width="170" height="72" rx="8" fill="#fef2f2" stroke="#be123c" stroke-width="1.8"/><text x="719" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">4. Varargs</text><text x="719" y="102" text-anchor="middle" font-size="11" fill="#be123c">void f(int... x)</text><text x="719" y="118" text-anchor="middle" font-size="10" fill="#475569">Lowest priority</text>
-      </svg>
-      <div class="diagram-caption">Figure 8.1: javac resolves overloaded methods at compile time using strict 4-tier priority.</div>
-    </div>
   </section>
 
   <section class="chapter" id="sec-8-problems">
@@ -781,13 +768,14 @@
       <h4>Approach 1: Brute Force (Scan Downward from <code>min(a, b)</code> to <code>1</code>)</h4>
       <p><strong>How a Beginner Thinks:</strong> Any common divisor of <code>a</code> and <code>b</code> cannot exceed <code>min(|a|, |b|)</code>. Start at <code>i = min(|a|, |b|)</code> and count down to <code>1</code>; the very first <code>i</code> that divides both (<code>a % i == 0 &amp;&amp; b % i == 0</code>) is the greatest common divisor.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>GcdBrute.java &mdash; O(min(|a|, |b|)) Time</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-        <pre><code><span class="kw">static int</span> <span class="fn">gcdBrute</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
-    a = <span class="cls">Math</span>.<span class="fn">abs</span>(a); b = <span class="cls">Math</span>.<span class="fn">abs</span>(b);
-    <span class="kw">if</span> (a == <span class="num">0</span>) <span class="kw">return</span> b;
-    <span class="kw">if</span> (b == <span class="num">0</span>) <span class="kw">return</span> a;
-    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="cls">Math</span>.<span class="fn">min</span>(a, b); i &gt;= <span class="num">1</span>; i--) {
-        <span class="kw">if</span> (a % i == <span class="num">0</span> &amp;&amp; b % i == <span class="num">0</span>) <span class="kw">return</span> i;
+        <div class="code-bar"><span>GcdBrute.java &mdash; Method Fragment (O(min(|a|, |b|)) Time)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">static long</span> <span class="fn">gcdBrute</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">long</span> x = <span class="cls">Math</span>.<span class="fn">abs</span>((<span class="kw">long</span>) a); <span class="cmt">// widen first: avoids Math.abs(Integer.MIN_VALUE) overflow</span>
+    <span class="kw">long</span> y = <span class="cls">Math</span>.<span class="fn">abs</span>((<span class="kw">long</span>) b);
+    <span class="kw">if</span> (x == <span class="num">0</span>) <span class="kw">return</span> y;
+    <span class="kw">if</span> (y == <span class="num">0</span>) <span class="kw">return</span> x;
+    <span class="kw">for</span> (<span class="kw">long</span> i = <span class="cls">Math</span>.<span class="fn">min</span>(x, y); i &gt;= <span class="num">1</span>; i--) {
+        <span class="kw">if</span> (x % i == <span class="num">0</span> &amp;&amp; y % i == <span class="num">0</span>) <span class="kw">return</span> i;
     }
     <span class="kw">return</span> <span class="num">1</span>;
 }</code></pre>
@@ -804,21 +792,22 @@
       &bull; Iter 3: <code>b = 6 != 0</code> &rarr; <code>rem = 12 % 6 = 0</code> &rarr; <code>a = 6, b = 0</code>.<br>
       &bull; Loop ends (<code>b == 0</code>), returns <code>6</code>. Then <code>lcm(48, 18) = (48 / 6) * 18 = 8 * 18 = 144</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>GcdLcmOptimal.java &mdash; O(log(min(a,b))) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-        <pre><code><span class="kw">static int</span> <span class="fn">gcd</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
-    a = <span class="cls">Math</span>.<span class="fn">abs</span>(a);
-    b = <span class="cls">Math</span>.<span class="fn">abs</span>(b);
-    <span class="kw">while</span> (b != <span class="num">0</span>) {
-        <span class="kw">int</span> rem = a % b;
-        a = b;
-        b = rem;
+        <div class="code-bar"><span>GcdLcmOptimal.java &mdash; Method Fragment (O(log(min(a,b))) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">static long</span> <span class="fn">gcd</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">long</span> x = <span class="cls">Math</span>.<span class="fn">abs</span>((<span class="kw">long</span>) a); <span class="cmt">// handles Integer.MIN_VALUE safely</span>
+    <span class="kw">long</span> y = <span class="cls">Math</span>.<span class="fn">abs</span>((<span class="kw">long</span>) b);
+    <span class="kw">while</span> (y != <span class="num">0</span>) {
+        <span class="kw">long</span> rem = x % y;
+        x = y;
+        y = rem;
     }
-    <span class="kw">return</span> a;
+    <span class="kw">return</span> x;
 }
 
 <span class="kw">static long</span> <span class="fn">lcm</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
     <span class="kw">if</span> (a == <span class="num">0</span> || b == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
-    <span class="kw">return</span> (<span class="kw">long</span>) (a / <span class="fn">gcd</span>(a, b)) * b;
+    <span class="kw">long</span> g = <span class="fn">gcd</span>(a, b);
+    <span class="kw">return</span> <span class="cls">Math</span>.<span class="fn">abs</span>(((<span class="kw">long</span>) a / g) * (<span class="kw">long</span>) b);
 }</code></pre>
       </div>
     </div>
@@ -832,7 +821,7 @@
       <h4>Approach 1: Brute Force (Repeated Multiplication)</h4>
       <p><strong>How a Beginner Thinks:</strong> Initialize <code>res = 1</code> and multiply <code>res *= base</code> inside a loop <code>exp</code> times.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>PowerBrute.java &mdash; O(exp) Time</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>PowerBrute.java &mdash; Method Fragment (O(exp) Time)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static long</span> <span class="fn">powBrute</span>(<span class="kw">long</span> base, <span class="kw">int</span> exp) {
     <span class="kw">long</span> res = <span class="num">1</span>;
     <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; exp; i++) res *= base;
@@ -852,31 +841,29 @@
       &bull; Step 3: <code>2</code> is even &rarr; <code>res = 4</code>, <code>base = 256</code>, <code>exp = 1</code>.<br>
       &bull; Step 4: <code>1</code> is odd &rarr; <code>res = 4 &times; 256 = 1024</code>, <code>base = 65536</code>, <code>exp = 0</code> &rarr; returns <code>1024</code> in 4 steps!</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>FastPowerOptimal.java &mdash; O(log exp) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>FastPowerOptimal.java &mdash; Method Fragment (Binary &amp; Modular Exponentiation)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static long</span> <span class="fn">fastPow</span>(<span class="kw">long</span> base, <span class="kw">int</span> exp) {
     <span class="kw">long</span> res = <span class="num">1</span>;
     <span class="kw">while</span> (exp &gt; <span class="num">0</span>) {
         <span class="kw">if</span> ((exp &amp; <span class="num">1</span>) == <span class="num">1</span>) res *= base;
-        base *= base;
         exp &gt;&gt;= <span class="num">1</span>;
+        <span class="kw">if</span> (exp &gt; <span class="num">0</span>) base *= base; <span class="cmt">// skip unneeded squaring on final iteration</span>
+    }
+    <span class="kw">return</span> res;
+}
+
+<span class="cmt">// Real-world variant: modular exponentiation (modPow(2, 1_000_000_000L, 1_000_000_007L) == 140625001)</span>
+<span class="kw">static long</span> <span class="fn">modPow</span>(<span class="kw">long</span> base, <span class="kw">long</span> exp, <span class="kw">long</span> mod) {
+    <span class="kw">long</span> res = <span class="num">1</span> % mod;
+    base = ((base % mod) + mod) % mod;
+    <span class="kw">while</span> (exp &gt; <span class="num">0</span>) {
+        <span class="kw">if</span> ((exp &amp; <span class="num">1</span>) == <span class="num">1</span>) res = (res * base) % mod;
+        exp &gt;&gt;= <span class="num">1</span>;
+        <span class="kw">if</span> (exp &gt; <span class="num">0</span>) base = (base * base) % mod;
     }
     <span class="kw">return</span> res;
 }</code></pre>
       </div>
-    </div>
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="javac Overload Resolution Order and Pass-by-Value Stack Copy">
-        <rect x="16" y="16" width="808" height="132" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">javac Compile-Time Overload Resolution Priority (When Calling f(5))</text>
-        <rect x="34" y="56" width="170" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/><text x="119" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">1. Exact Match</text><text x="119" y="102" text-anchor="middle" font-size="11" fill="#1d4ed8">void f(int x)</text><text x="119" y="118" text-anchor="middle" font-size="10" fill="#475569">Highest priority</text>
-        <line x1="204" y1="92" x2="232" y2="92" stroke="#475569" stroke-width="2"/><polygon points="232,92 225,87 225,97" fill="#475569"/>
-        <rect x="234" y="56" width="170" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/><text x="319" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">2. Widening</text><text x="319" y="102" text-anchor="middle" font-size="11" fill="#0f766e">void f(long x)</text><text x="319" y="118" text-anchor="middle" font-size="10" fill="#475569">int &rarr; long &rarr; double</text>
-        <line x1="404" y1="92" x2="432" y2="92" stroke="#475569" stroke-width="2"/><polygon points="432,92 425,87 425,97" fill="#475569"/>
-        <rect x="434" y="56" width="170" height="72" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/><text x="519" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">3. Autoboxing</text><text x="519" y="102" text-anchor="middle" font-size="11" fill="#ea580c">void f(Integer x)</text><text x="519" y="118" text-anchor="middle" font-size="10" fill="#475569">int &rarr; Integer</text>
-        <line x1="604" y1="92" x2="632" y2="92" stroke="#475569" stroke-width="2"/><polygon points="632,92 625,87 625,97" fill="#475569"/>
-        <rect x="634" y="56" width="170" height="72" rx="8" fill="#fef2f2" stroke="#be123c" stroke-width="1.8"/><text x="719" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">4. Varargs</text><text x="719" y="102" text-anchor="middle" font-size="11" fill="#be123c">void f(int... x)</text><text x="719" y="118" text-anchor="middle" font-size="10" fill="#475569">Lowest priority</text>
-      </svg>
-      <div class="diagram-caption">Figure 8.1: javac resolves overloaded methods at compile time using strict 4-tier priority.</div>
     </div>
   </section>
 
@@ -913,8 +900,8 @@
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why divide <code>a / gcd(a, b)</code> before multiplying by <code>b</code> in LCM?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>a * b</code> can overflow 32-bit <code>int</code> even when the final LCM fits comfortably inside <code>int</code> or <code>long</code>.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Why It Is Safe</span><p>Since <code>gcd(a, b)</code> divides <code>a</code> evenly by definition, <code>a / gcd(a, b)</code> is always an exact integer with zero remainder, and is smaller than <code>a</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>For <code>a = 100_000, b = 100_000</code>, <code>a * b = 10<sup>10</sup></code> overflows 32-bit <code>int</code>, whereas <code>(a / 100_000) * b = 100_000</code> never overflows.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>(long) (a * b) / gcd(a, b)</code> — the multiplication still happens in <code>int</code> <em>before</em> the cast to <code>long</code>!</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>For <code>a = 100_000, b = 100_000</code>, <code>a * b = 10<sup>10</sup></code> overflows 32-bit <code>int</code>, whereas <code>(a / 100_000) * b = 100_000</code> avoids premature multiplication overflow.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>(long) (a * b) / gcd(a, b)</code> — the multiplication still happens in <code>int</code> <em>before</em> the cast to <code>long</code>.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What happens to a block variable declared inside an <code>if</code> statement after <code>}</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
@@ -923,19 +910,21 @@
       <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>If you need the value after the <code>if</code> block, declare the variable <em>before</em> the <code>if</code> statement and assign it inside.</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Trying to declare another variable with the same name in an outer-to-inner nested block (illegal in Java, unlike C/C++), even though sequential sibling blocks can reuse the same name.</p></div>
     </div></details></div>
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="javac Overload Resolution Order and Pass-by-Value Stack Copy">
-        <rect x="16" y="16" width="808" height="132" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">javac Compile-Time Overload Resolution Priority (When Calling f(5))</text>
-        <rect x="34" y="56" width="170" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/><text x="119" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">1. Exact Match</text><text x="119" y="102" text-anchor="middle" font-size="11" fill="#1d4ed8">void f(int x)</text><text x="119" y="118" text-anchor="middle" font-size="10" fill="#475569">Highest priority</text>
-        <line x1="204" y1="92" x2="232" y2="92" stroke="#475569" stroke-width="2"/><polygon points="232,92 225,87 225,97" fill="#475569"/>
-        <rect x="234" y="56" width="170" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/><text x="319" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">2. Widening</text><text x="319" y="102" text-anchor="middle" font-size="11" fill="#0f766e">void f(long x)</text><text x="319" y="118" text-anchor="middle" font-size="10" fill="#475569">int &rarr; long &rarr; double</text>
-        <line x1="404" y1="92" x2="432" y2="92" stroke="#475569" stroke-width="2"/><polygon points="432,92 425,87 425,97" fill="#475569"/>
-        <rect x="434" y="56" width="170" height="72" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/><text x="519" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">3. Autoboxing</text><text x="519" y="102" text-anchor="middle" font-size="11" fill="#ea580c">void f(Integer x)</text><text x="519" y="118" text-anchor="middle" font-size="10" fill="#475569">int &rarr; Integer</text>
-        <line x1="604" y1="92" x2="632" y2="92" stroke="#475569" stroke-width="2"/><polygon points="632,92 625,87 625,97" fill="#475569"/>
-        <rect x="634" y="56" width="170" height="72" rx="8" fill="#fef2f2" stroke="#be123c" stroke-width="1.8"/><text x="719" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">4. Varargs</text><text x="719" y="102" text-anchor="middle" font-size="11" fill="#be123c">void f(int... x)</text><text x="719" y="118" text-anchor="middle" font-size="10" fill="#475569">Lowest priority</text>
-      </svg>
-      <div class="diagram-caption">Figure 8.1: javac resolves overloaded methods at compile time using strict 4-tier priority.</div>
+  </section>
+
+  <section class="chapter" id="sec-8-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>8.5 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Overloading:</strong> Resolved at compile time by <code>javac</code> using name + parameter list (never return type alone); priority: Exact &rarr; Widening &rarr; Boxing (see Ch 24) &rarr; Varargs.</li>
+        <li><strong>Varargs:</strong> At most one per method, must be last; lowered to an array by <code>javac</code> (0 args passes empty array, not <code>null</code>).</li>
+        <li><strong>Pass-by-Value:</strong> Primitives copy value; references copy Heap address (mutations visible, reassignment is local).</li>
+        <li><strong>Math Methods:</strong> Widen to <code>long</code> before <code>Math.abs</code> in <code>gcd</code> (handles <code>Integer.MIN_VALUE</code>); divide before multiplying in <code>lcm</code>; guard final squaring in <code>fastPow</code> and use <code>modPow</code> for large exponents.</li>
+      </ul>
     </div>
   </section>
 

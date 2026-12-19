@@ -15,7 +15,7 @@
 | Ch 05 | DONE | 6 | 4 | 0 | Added Fig 5.2, Palindrome & Count Digits (6-step), Constraints, renamed code bars, wrapped LoopsOverview, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch05_report.md` |
 | Ch 06 | DONE | 6 | 1 (suite covering all methods) | 0 | Fixed `secondLargest` `[MIN,5]` bug (`hasFirst`), `2x` writes, Heap/escape-analysis caveat, header note, Dual-Pivot worst case, Quick Revision. Report: `java-review/reports/ch06_report.md` |
 | Ch 07 | DONE | 6 | 1 (suite covering matrix problems & traps) | 0 (`JaggedAnd3DDemo` not run separately) | Fixed spiral Ring 2 dry run (`1 <= 0`), added Row/Col Sum, shallow `clone()` & `Arrays.fill` traps, Quick Revision. Report: `java-review/reports/ch07_report.md` |
-| Ch 08 | TODO | — | — | — | Existing (`chapter_08_methods_overloading_scope_varargs_pass_by_value.html`) |
+| Ch 08 | DONE | 6 | 1 (suite covering math methods & varargs) | 0 (`MethodOverloadingDemo` not run separately) | Removed 3 duplicate Fig 8.1s, fixed `gcd` `MIN_VALUE` overflow, fixed `fastPow` final square + added `modPow`, Quick Revision. Report: `java-review/reports/ch08_report.md` |
 | Ch 09 | TODO | — | — | — | Existing (`chapter_09_call_stack_and_recursion_mastery.html`) |
 | Ch 10 | TODO | — | — | — | Existing (`chapter_10_oop_foundations_classes_objects_and_references.html`) |
 | Ch 11 | TODO | — | — | — | Existing (`chapter_11_constructors_this_keyword_and_chaining.html`) |
