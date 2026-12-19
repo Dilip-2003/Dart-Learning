@@ -939,6 +939,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 36–37",
             file: "java/chapter_33_comparable_vs_comparator_sorting.html",
           },
+          {
+            id: "java_m5_bank",
+            badge: "Module 5 · 10 Q&As",
+            badgeColor: "#be123c",
+            title: "Module 5 Interview Bank: 10 Generics, Collections & Sorting Questions",
+            shortTitle: "M5 Collections Bank (10 Q&As)",
+            subtitle:
+              "5 Theory Deep-Dives + 5 Verified 6-Step Solutions (Two Sum, Top K, Valid Parens, Kth Largest, Merge Intervals)",
+            lessons: "TCS & Product Prep",
+            file: "java/module_05_interview_bank.html",
+          },
         ],
       },
     ],
