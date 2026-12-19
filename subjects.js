@@ -857,6 +857,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 21 & 23",
             file: "java/chapter_27_immutable_classes_and_enums.html",
           },
+          {
+            id: "java_28",
+            badge: "Ch 28 · L25–26",
+            badgeColor: "#ea580c",
+            title: "Chapter 28: Strings, String Pool, Immutability & Builders",
+            shortTitle: "Ch 28: Strings & StringBuilder",
+            subtitle:
+              "Heap SCP (Java 7+), Constant Folding, intern(), Compact Strings (JEP 254) & 4 6-Step TCS String Problems",
+            lessons: "Lectures 25–26",
+            file: "java/chapter_28_strings_pool_immutability_and_builders.html",
+          },
         ],
       },
     ],
