@@ -14,7 +14,7 @@
 | Ch 04 | DONE | 6 | 3 | 0 | Fixed heading 4.3 (`javac`), removed `Lecture07`/`Practice PDF`, wrapped `PatternMatchingSwitch21`, cited JEP 441, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch04_report.md` |
 | Ch 05 | DONE | 6 | 4 | 0 | Added Fig 5.2, Palindrome & Count Digits (6-step), Constraints, renamed code bars, wrapped LoopsOverview, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch05_report.md` |
 | Ch 06 | DONE | 6 | 1 (suite covering all methods) | 0 | Fixed `secondLargest` `[MIN,5]` bug (`hasFirst`), `2x` writes, Heap/escape-analysis caveat, header note, Dual-Pivot worst case, Quick Revision. Report: `java-review/reports/ch06_report.md` |
-| Ch 07 | TODO | — | — | — | Existing (`chapter_07_2d_jagged_3d_arrays_and_matrix_problems.html`) |
+| Ch 07 | DONE | 6 | 1 (suite covering matrix problems & traps) | 0 (`JaggedAnd3DDemo` not run separately) | Fixed spiral Ring 2 dry run (`1 <= 0`), added Row/Col Sum, shallow `clone()` & `Arrays.fill` traps, Quick Revision. Report: `java-review/reports/ch07_report.md` |
 | Ch 08 | TODO | — | — | — | Existing (`chapter_08_methods_overloading_scope_varargs_pass_by_value.html`) |
 | Ch 09 | TODO | — | — | — | Existing (`chapter_09_call_stack_and_recursion_mastery.html`) |
 | Ch 10 | TODO | — | — | — | Existing (`chapter_10_oop_foundations_classes_objects_and_references.html`) |

@@ -623,12 +623,14 @@
   <a href="#sec-7-2">7.2 Jagged &amp; 3D Arrays</a>
 
   <div class="nav-group-label">Part B &middot; Solved Matrix Problems</div>
-  <a href="#m1">P1: Both Diagonals Sum</a>
-  <a href="#m2">P2: Square &amp; Rect Transpose</a>
-  <a href="#m3">P3: Spiral Order Traversal</a>
+  <a href="#m0">P1: Row &amp; Column Sums</a>
+  <a href="#m1">P2: Both Diagonals Sum</a>
+  <a href="#m2">P3: Square &amp; Rect Transpose</a>
+  <a href="#m3">P4: Spiral Order Traversal</a>
 
   <div class="nav-group-label">Interview &amp; Practice</div>
   <a href="#sec-7-qa">7.4 TCS &amp; Interview Q&amp;As (6)</a>
+  <a href="#sec-7-rev">7.5 Quick Revision</a>
 
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
@@ -757,6 +759,14 @@
         </tbody>
       </table>
     </div>
+
+    <div class="box warn">
+      <span class="box-title">Two Common 2D Array Traps: Shallow <code>clone()</code> &amp; <code>Arrays.fill()</code> Shared Row</span>
+      <ul>
+        <li><strong><code>m.clone()</code> Is Shallow (see Ch 12, Ch 26):</strong> Cloning a 2D array copies only the outer reference array — both matrices still share the exact same inner row objects. Changing <code>copy[0][0] = 99;</code> also mutates <code>orig[0][0]</code> to <code>99</code>. Copy each row individually (<code>m[i].clone()</code>) for a deep copy of primitive rows.</li>
+        <li><strong><code>Arrays.fill(m, row)</code> Shares One Row:</strong> Passing a single <code>int[] row = new int[3];</code> into <code>Arrays.fill(m, row)</code> puts the <em>same</em> row reference into every slot of <code>m</code>. Writing <code>m[0][1] = 7;</code> makes <code>m[1][1]</code> become <code>7</code> too (output: <code>[[0, 7, 0], [0, 7, 0]]</code>).</li>
+      </ul>
+    </div>
   </section>
 
   <!-- ===================================================================== -->
@@ -768,16 +778,44 @@
       <h2>7.3 Solved Matrix Interview Problems (Brute Force &rarr; Optimal)</h2>
     </div>
 
+    <!-- M0 -->
+    <div class="q-card" id="m0">
+      <div class="q-header"><span class="q-num">P1 &middot; Traversal</span><span class="q-title">Row-Wise &amp; Column-Wise Sums</span></div>
+      <p><strong>1. Problem Statement:</strong> Given an <code>R &times; C</code> rectangular matrix <code>m</code>, print the sum of each row and the sum of each column.<br>
+      <strong>Sample Input / Output:</strong> <code>[[1,2,3],[4,5,6],[7,8,9]]</code> &rarr; Rows: <code>6, 15, 24</code> | Cols: <code>12, 15, 18</code>. &nbsp;<strong>Constraints:</strong> <code>0 &le; R, C &le; 10<sup>4</sup></code>.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Each cell contributes to exactly one row and one column, so visiting every cell once per pass is optimal: <strong><code>O(R &times; C)</code> time</strong> and <strong><code>O(1)</code> extra space</strong> (using <code>long</code> accumulators to avoid 32-bit <code>int</code> overflow on large values).</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code> or empty matrix (return immediately); jagged rows (for row sums use <code>m[r].length</code>; column sums assume rectangular rows or guard <code>if (c &lt; m[r].length)</code>); negative values and overflow (use <code>long</code>).</p>
+      <p><strong>4. Dry Run (<code>[[1,2,3],[4,5,6],[7,8,9]]</code>):</strong> Row 0: <code>1+2+3=6</code>, Row 1: <code>4+5+6=15</code>, Row 2: <code>7+8+9=24</code>; Col 0: <code>1+4+7=12</code>, Col 1: <code>2+5+8=15</code>, Col 2: <code>3+6+9=18</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>RowColSums.java &mdash; Method Fragment (O(R&times;C) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">static void</span> <span class="fn">printRowColSums</span>(<span class="kw">int</span>[][] m) {
+    <span class="kw">if</span> (m == <span class="kw">null</span> || m.length == <span class="num">0</span>) <span class="kw">return</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">0</span>; r &lt; m.length; r++) {
+        <span class="kw">long</span> rowSum = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; m[r].length; c++) rowSum += m[r][c];
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Row "</span> + r + <span class="str">" sum = "</span> + rowSum);
+    }
+    <span class="kw">int</span> cols = m[<span class="num">0</span>].length;
+    <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; cols; c++) {
+        <span class="kw">long</span> colSum = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">0</span>; r &lt; m.length; r++) colSum += m[r][c];
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Col "</span> + c + <span class="str">" sum = "</span> + colSum);
+    }
+}</code></pre>
+      </div>
+      <p><strong>6. Line-by-Line Explanation:</strong> First nested loop scans row-by-row using <code>m[r].length</code> (safe even for jagged rows); second nested loop fixes column <code>c</code> and scans down rows <code>r</code> (for rectangular matrices).</p>
+    </div>
+
     <!-- M1 -->
     <div class="q-card" id="m1">
-      <div class="q-header"><span class="q-num">P1 &middot; Matrix Math</span><span class="q-title">Sum of Both Diagonals in a Square Matrix</span></div>
+      <div class="q-header"><span class="q-num">P2 &middot; Matrix Math</span><span class="q-title">Sum of Both Diagonals in a Square Matrix</span></div>
       <p><strong>1. Problem Statement:</strong> Given an <code>n &times; n</code> square matrix <code>m</code>, return the sum of all elements on the primary diagonal (top-left to bottom-right) and secondary diagonal (top-right to bottom-left). If <code>n</code> is odd, the center element lies on both diagonals and must be counted <strong>only once</strong>.<br>
       <strong>Sample Input / Output:</strong> <code>[[1,2,3],[4,5,6],[7,8,9]] &rarr; (1 + 5 + 9) + (3 + 7) = 25</code> (<code>5</code> counted once).</p>
 
       <h4>Approach 1: Brute Force (Scan All <code>n &times; n</code> Cells)</h4>
       <p><strong>How a Beginner Thinks:</strong> Visit every cell <code>(i, j)</code> using nested loops. A cell belongs to the primary diagonal if <code>i == j</code>, and to the secondary diagonal if <code>i + j == n - 1</code>. Using a single <code>if (i == j || i + j == n - 1)</code> automatically counts the center cell once.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>DiagonalSumBrute.java &mdash; O(n^2) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>DiagonalSumBrute.java &mdash; Method Fragment (O(n^2) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static int</span> <span class="fn">diagonalSumBrute</span>(<span class="kw">int</span>[][] m) {
     <span class="kw">if</span> (m == <span class="kw">null</span> || m.length == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
     <span class="kw">int</span> n = m.length, sum = <span class="num">0</span>;
@@ -802,7 +840,7 @@
       &bull; <code>i = 1</code>: add <code>m[1][1] = 5</code>; <code>1 != 1</code> is false &rarr; skip duplicate (<code>sum = 9</code>).<br>
       &bull; <code>i = 2</code>: add <code>m[2][2] = 9</code>; <code>2 != 0</code> &rarr; add <code>m[2][0] = 7</code> (<code>sum = 25</code>).</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>DiagonalSumOptimal.java &mdash; O(n) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>DiagonalSumOptimal.java &mdash; Method Fragment (O(n) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static int</span> <span class="fn">diagonalSumOptimal</span>(<span class="kw">int</span>[][] m) {
     <span class="kw">if</span> (m == <span class="kw">null</span> || m.length == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
     <span class="kw">int</span> n = m.length, sum = <span class="num">0</span>;
@@ -817,7 +855,7 @@
 
     <!-- M2 -->
     <div class="q-card" id="m2">
-      <div class="q-header"><span class="q-num">P2 &middot; TCS Digital</span><span class="q-title">Matrix Transpose (Rectangular <code>O(R&times;C)</code> Space vs. Square In-Place <code>O(1)</code> Space)</span></div>
+      <div class="q-header"><span class="q-num">P3 &middot; TCS Digital</span><span class="q-title">Matrix Transpose (Rectangular <code>O(R&times;C)</code> Space vs. Square In-Place <code>O(1)</code> Space)</span></div>
       <p><strong>1. Problem Statement:</strong> Given an <code>R &times; C</code> matrix <code>m</code>, compute its transpose where rows become columns: <code>res[j][i] = m[i][j]</code>.<br>
       <strong>Sample Input / Output:</strong> Rectangular <code>[[1,2,3],[4,5,6]]</code> (<code>2&times;3</code>) &rarr; <code>[[1,4],[2,5],[3,6]]</code> (<code>3&times;2</code>).</p>
 
@@ -833,7 +871,7 @@
       &bull; <code>i = 1</code>: swap <code>(1,2)&harr;(2,1)</code> (<code>6&harr;8</code>).<br>
       &bull; <code>i = 2</code>: <code>j = 3 &lt; 3</code> false &rarr; done! Result: <code>[[1,4,7],[2,5,8],[3,6,9]]</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>MatrixTranspose.java &mdash; Square In-Place &amp; Rectangular</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>MatrixTranspose.java &mdash; Method Fragment (Square In-Place &amp; Rectangular)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static void</span> <span class="fn">transposeSquare</span>(<span class="kw">int</span>[][] m) {
     <span class="kw">if</span> (m == <span class="kw">null</span> || m.length &lt;= <span class="num">1</span>) <span class="kw">return</span>;
     <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; m.length; i++) {
@@ -857,7 +895,7 @@
 
     <!-- M3 -->
     <div class="q-card" id="m3">
-      <div class="q-header"><span class="q-num">P3 &middot; Big-Tech Classic</span><span class="q-title">Spiral Order Traversal (4 Shrinking Boundaries)</span></div>
+      <div class="q-header"><span class="q-num">P4 &middot; Big-Tech Classic</span><span class="q-title">Spiral Order Traversal (4 Shrinking Boundaries)</span></div>
       <p><strong>1. Problem Statement:</strong> Given an <code>R &times; C</code> matrix <code>m</code>, print all elements in clockwise spiral order starting from <code>m[0][0]</code>.<br>
       <strong>Sample Input / Output:</strong> <code>[[1,2,3],[4,5,6],[7,8,9]] &rarr; 1 2 3 6 9 8 7 4 5</code>.</p>
 
@@ -872,9 +910,9 @@
       <p><strong>Complexity &amp; Dry Run (<code>[[1,2,3],[4,5,6],[7,8,9]]</code>):</strong><br>
       &bull; Every cell is visited and printed <strong>exactly once</strong> &rarr; <strong><code>O(R &times; C)</code> time</strong> and <strong><code>O(1)</code> extra space</strong>.<br>
       &bull; Ring 1 (<code>top=0, bot=2, left=0, right=2</code>): Top prints <code>1 2 3</code> (<code>top=1</code>); Right prints <code>6 9</code> (<code>right=1</code>); Bottom prints <code>8 7</code> (<code>bot=1</code>); Left prints <code>4</code> (<code>left=1</code>).<br>
-      &bull; Ring 2 (<code>top=1, bot=1, left=1, right=1</code>): Top prints <code>5</code> (<code>top=2</code>). Right loop <code>2 &lt;= 1</code> skips; Bottom guard <code>2 &lt;= 1</code> skips; Left guard <code>1 &lt;= 1</code> has <code>r = 1 &gt;= 2</code> false. Loop ends!</p>
+      &bull; Ring 2 (<code>top=1, bot=1, left=1, right=1</code>): Top prints <code>5</code> (<code>top=2</code>). Right loop (<code>r=2; r&lt;=1</code>) skips and decrements <code>right</code> to <code>0</code>. Bottom guard (<code>top &lt;= bottom</code> &rarr; <code>2 &lt;= 1</code>) is false, so it skips. Left guard (<code>left &lt;= right</code> &rarr; <code>1 &lt;= 0</code>) is false, so it skips. Outer loop ends.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>SpiralMatrix.java &mdash; O(R*C) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>SpiralMatrix.java &mdash; Method Fragment (O(R*C) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static void</span> <span class="fn">printSpiral</span>(<span class="kw">int</span>[][] m) {
     <span class="kw">if</span> (m == <span class="kw">null</span> || m.length == <span class="num">0</span>) <span class="kw">return</span>;
     <span class="kw">int</span> top = <span class="num">0</span>, bottom = m.length - <span class="num">1</span>, left = <span class="num">0</span>, right = m[<span class="num">0</span>].length - <span class="num">1</span>;
@@ -940,9 +978,9 @@
       <details><summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because each element of a 2D array is an <code>int[]</code> reference, not an <code>int</code>. Use <code>Arrays.deepToString(matrix2D)</code> for 2D/3D arrays.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p><code>Arrays.toString(Object[])</code> calls <code>String.valueOf(elem)</code> on each top-level element. Since arrays do not override <code>Object.toString()</code>, each <code>int[]</code> row prints as <code>[I@hashcode</code>. <code>Arrays.deepToString(...)</code> recursively inspects nested arrays.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p><code>Arrays.toString(Object[])</code> calls <code>String.valueOf(elem)</code> on each top-level element. Since arrays do not override <code>Object.toString()</code> (see Ch 26), each <code>int[]</code> row prints as <code>[I@hashcode</code>. <code>Arrays.deepToString(...)</code> recursively inspects nested arrays.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>Arrays.toString(m)</code> &rarr; <code>[[I@15db9742, [I@6d06d69c]</code>; <code>Arrays.deepToString(m)</code> &rarr; <code>[[1, 2], [3, 4]]</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>Arrays.equals(m1, m2)</code> to compare 2D arrays — it compares row references instead of contents! Always use <code>Arrays.deepEquals(m1, m2)</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>Arrays.equals(m1, m2)</code> to compare 2D arrays — it compares row references instead of contents. Use <code>Arrays.deepEquals(m1, m2)</code>.</p></div>
         </div>
       </details>
     </div>
@@ -964,11 +1002,27 @@
       <details><summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Each 1D row is contiguous in Heap memory, so row-by-row traversal hits sequential CPU L1 Cache Lines, whereas column-by-column jumps across separate Heap row objects on every iteration.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Hardware Internals</span><p>When the CPU reads <code>m[r][0]</code>, it fetches a ~64-byte Cache Line containing <code>m[r][0..15]</code> into ultra-fast L1 cache. A row-major loop uses all 16 cached ints immediately. A column-major loop reads <code>m[0][c]</code>, then dereferences a completely different Heap address for <code>m[1][c]</code>, causing frequent cache misses.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Hardware Internals (Advanced / optional)</span><p>When the CPU reads <code>m[r][0]</code>, it typically fetches a ~64-byte Cache Line containing <code>m[r][0..15]</code> into L1 cache. A row-major loop uses those cached ints sequentially. A column-major loop reads <code>m[0][c]</code>, then dereferences a separate Heap array for <code>m[1][c]</code>, increasing cache misses.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Rule of Thumb</span><p>Prefer <code>for (int r = 0; r &lt; R; r++) for (int c = 0; c &lt; C; c++) sum += m[r][c];</code> whenever traversal order does not matter.</p></div>
           <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking both loops have identical real-world runtime just because both are asymptotically <code>O(R &times; C)</code>.</p></div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-7-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>7.5 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>RAM Layout:</strong> Physical RAM is 1D linear; Java 2D arrays are arrays of references to separate 1D Heap row arrays (enabling jagged arrays).</li>
+        <li><strong>Printing &amp; Comparing:</strong> Use <code>Arrays.deepToString(m)</code> and <code>Arrays.deepEquals(m1, m2)</code> for nested arrays.</li>
+        <li><strong>Copying Traps:</strong> <code>m.clone()</code> is shallow on 2D arrays; <code>Arrays.fill(m, row)</code> puts the same row reference in every slot.</li>
+        <li><strong>Spiral Guards:</strong> Check <code>if (top &lt;= bottom)</code> before Bottom scan and <code>if (left &lt;= right)</code> before Left scan; on Ring 2 of a <code>3&times;3</code> matrix, <code>right</code> becomes <code>0</code> so <code>left &lt;= right</code> is <code>1 &lt;= 0</code> (false).</li>
+      </ul>
     </div>
   </section>
 
