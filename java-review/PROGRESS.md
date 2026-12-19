@@ -37,7 +37,7 @@
 | Ch 24 | DONE | 6 | 1 (+1 neg. test + javap + cache flag) | 0 | New chapter built, compiled/run with default & `IntegerCache.high=200`, registered in `subjects.js`, 1 SVG, 4 output checks, 6 Q&As, Quick Revision. Report: `java-review/reports/ch24_report.md` |
 | Ch 25 | DONE | 5 | 1 (+ javap -p + .class check) | 0 | New chapter built, verified `this$0` & anonymous vs lambda `.class` files, registered in `subjects.js`, 1 SVG, 5 Q&As, Quick Revision. Report: `java-review/reports/ch25_report.md` |
 | Ch 26 | DONE | 6 | 1 (suite covering Scanner, HashMap, overload, clone) | 0 | New chapter built, verified Scanner pitfall, `Object`/interfaces JLS §9.2, `equals`/`hashCode`, copy ctor, registered in `subjects.js`. Report: `java-review/reports/ch26_report.md` |
-| Ch 27 | TODO | — | — | — | New (`chapter_27_immutable_classes_and_enums.html`) |
+| Ch 27 | DONE | 6 | 1 (suite covering immutable, record, enum) | 0 | New chapter built, verified bidirectional defensive copies, shallow `record`, enum abstract methods & `EnumSet`/`EnumMap`, registered in `subjects.js`. Report: `java-review/reports/ch27_report.md` |
 | Ch 28 | TODO | — | — | — | New (`chapter_28_strings_pool_immutability_and_builders.html`) |
 | Module 4 Bank | TODO | — | — | — | New (`module_04_interview_bank.html`) |
 | Ch 29 | TODO | — | — | — | New (`chapter_29_generics_type_erasure_and_wildcards.html`) |

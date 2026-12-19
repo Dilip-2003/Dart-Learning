@@ -846,6 +846,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 20 & 22",
             file: "java/chapter_26_io_object_class_equals_hashcode_clone.html",
           },
+          {
+            id: "java_27",
+            badge: "Ch 27 · L21 & L23",
+            badgeColor: "#b45309",
+            title: "Chapter 27: Immutable Classes & Enums",
+            shortTitle: "Ch 27: Immutability & Enums",
+            subtitle:
+              "5 Rules & Defensive Copies, Shallow record Trap, Enum Ctors, Abstract Constant Bodies, EnumSet & EnumMap",
+            lessons: "Lectures 21 & 23",
+            file: "java/chapter_27_immutable_classes_and_enums.html",
+          },
         ],
       },
     ],
