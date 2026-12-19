@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 14: Encapsulation, Data Hiding &amp; Invariants — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -619,6 +619,7 @@
   <a href="#sec-14-3">14.3 Mutable Reference Escape &amp; Defensive Copy</a>
   <a href="#sec-14-4">14.4 Entity vs. Immutable Value Object</a>
   <a href="#sec-14-qa">14.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-14-rev">14.6 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -656,10 +657,10 @@
 }</code></pre>
     </div>
 
-    <p><strong>Why Stage 2 Fails:</strong> Making <code>balance</code> <code>private</code> is only <strong>Data Hiding</strong>. Because <code>setBalance(b)</code> blindly accepts any number without validation, it offers zero protection &mdash; callers can still pass <code>-5000</code> or <code>Double.NaN</code>! <strong>True Encapsulation</strong> combines Data Hiding with <strong>Invariant Enforcement</strong>: exposing only meaningful domain operations that guarantee the object can <em>never</em> enter an illegal state:</p>
+    <p><strong>Why Stage 2 Fails:</strong> Making <code>balance</code> <code>private</code> is only <strong>Data Hiding</strong>. Because <code>setBalance(b)</code> blindly accepts any number without validation, it offers no invariant protection &mdash; callers can still pass <code>-5000</code> or <code>Double.NaN</code>. <strong>True Encapsulation</strong> combines Data Hiding with <strong>Invariant Enforcement</strong>: exposing domain operations that keep the object in a valid state. <em>(Note: <code>double</code> is simplified for teaching here so we can illustrate <code>Double.isNaN</code>; real financial code should use <code>BigDecimal</code> — see Ch 02.)</em></p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>Stage 3: EncapsulatedBankAccount.java &mdash; Hiding + Invariant Enforcement</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Stage 3: EncapsulatedBankAccount.java &mdash; Class Fragment (Hiding + Invariants)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">class</span> <span class="cls">BankAccount</span> {
     <span class="kw">private double</span> balance; <span class="cmt">// Hidden: outsiders CANNOT write acc.balance = -5000</span>
 
@@ -692,7 +693,8 @@
       <ul>
         <li><strong><code>private double balance;</code>:</strong> Hides the field at compile time. Any external code writing <code>acc.balance</code> fails to compile.</li>
         <li><strong><code>Double.isNaN(amount)</code> guard:</strong> Remember IEEE 754 from Chapter 02: <code>Double.NaN &lt;= 0</code> evaluates to <code>false</code>! Checking <code>isNaN</code> explicitly prevents <code>NaN</code> from slipping past <code>&lt;= 0</code> and poisoning <code>balance</code>.</li>
-        <li><strong>No <code>setBalance(...)</code>:</strong> A real bank account never lets callers overwrite the balance arbitrarily; state transitions happen only through audited <code>deposit()</code> and <code>withdraw()</code> methods.</li>
+        <li><strong>No <code>setBalance(...)</code>:</strong> A real bank account does not let callers overwrite the balance arbitrarily; state transitions happen through audited <code>deposit()</code> and <code>withdraw()</code> methods.</li>
+        <li><strong>Why <code>deposit()</code> Throws vs. <code>withdraw()</code> Returns <code>boolean</code>:</strong> In this example, <code>deposit()</code> throws <code>IllegalArgumentException</code> on invalid arguments, while <code>withdraw()</code> returns <code>false</code> to signal an expected insufficient-funds/invalid outcome. In production APIs, keep one consistent convention (either throw domain exceptions for all failures or return a typed result object).</li>
       </ul>
     </div>
   </section>
@@ -755,10 +757,10 @@
     <p>Marking an array or <code>List</code> field <code>private</code> is <strong>not enough</strong> if your constructor stores the caller's reference directly or your getter returns the internal reference directly:</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>MutableEscapeTrap.java &mdash; Why Private Arrays &amp; Lists Still Leak</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// BROKEN: Returns internal Heap reference @3000 directly!</span>
+      <div class="code-bar"><span>MutableEscapeTrap.java &mdash; Fragment (Defensive Copying)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// BROKEN (inside a class): Returns internal Heap reference directly</span>
 <span class="kw">public int</span>[] <span class="fn">getScoresBroken</span>() { <span class="kw">return</span> scores; }
-<span class="cmt">// Caller writes: rep.getScoresBroken()[0] = 0;  &lt;- Silently corrupts private state!</span>
+<span class="cmt">// Caller writes: rep.getScoresBroken()[0] = 0;  &lt;- Silently corrupts private state</span>
 
 <span class="cmt">// SAFE: Defensive Copy on Input + Defensive Copy / Unmodifiable View on Output</span>
 <span class="kw">class</span> <span class="cls">StudentReport</span> {
@@ -767,14 +769,37 @@
 
     <span class="fn">StudentReport</span>(<span class="kw">int</span>[] scores, <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; tags) {
         <span class="kw">this</span>.scores = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length); <span class="cmt">// Copy array on entry</span>
-        <span class="kw">this</span>.tags = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(tags);                    <span class="cmt">// Copy list on entry</span>
+        <span class="kw">this</span>.tags = <span class="cls">List</span>.<span class="fn">copyOf</span>(tags); <span class="cmt">// Java 10+ unmodifiable copy (see Ch 30)</span>
     }
 
     <span class="kw">public int</span>[] <span class="fn">getScores</span>() { <span class="kw">return</span> <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length); }
     <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; <span class="fn">getTags</span>() { <span class="kw">return</span> <span class="cls">Collections</span>.<span class="fn">unmodifiableList</span>(tags); }
 }</code></pre>
     </div>
-    <p><strong>Line-by-Line Defense:</strong> Copying in the constructor stops callers from mutating the original <code>scores[]</code> or <code>tags</code> list after constructing <code>StudentReport</code>. Returning <code>Arrays.copyOf(...)</code> and <code>Collections.unmodifiableList(...)</code> stops callers from mutating internal state through the getters.</p>
+    <p><strong>Line-by-Line Defense:</strong> Copying in the constructor stops callers from mutating the original <code>scores[]</code> or <code>tags</code> list (see Ch 30 for <code>List</code> / <code>ArrayList</code> / <code>Collections.unmodifiableList</code>) after constructing <code>StudentReport</code>. Returning <code>Arrays.copyOf(...)</code> and <code>List.copyOf(...)</code> / <code>Collections.unmodifiableList(...)</code> prevents mutation through the getters (note: <code>List.copyOf</code> rejects <code>null</code> elements, whereas <code>new ArrayList&lt;&gt;(tags)</code> allows them).</p>
+
+    <div class="box beyond">
+      <span class="box-title">Preview: 5 Steps to an Immutable Class &amp; Shallow <code>record</code> Warning (see Ch 27)</span>
+      <ol style="margin-bottom:8px;">
+        <li>Declare the class <code>final</code> (prevents subclasses from overriding getters).</li>
+        <li>Make all fields <code>private final</code>.</li>
+        <li>Provide no setters or mutator methods.</li>
+        <li>Defensively copy mutable inputs in the constructor (e.g., arrays, lists, dates).</li>
+        <li>Return defensive copies or unmodifiable views from getters.</li>
+      </ol>
+      <p style="margin-bottom:0;"><strong>Java 16+ <code>record</code> Note:</strong> Records are only <em>shallowly</em> immutable — an <code>int[]</code> component is still mutable unless you copy it in both a <strong>compact constructor</strong> and an overridden accessor:</p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ScoreCard.java &mdash; Compact Constructor Validation &amp; Defensive Copy</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">record</span> <span class="cls">ScoreCard</span>(<span class="cls">String</span> name, <span class="kw">int</span>[] scores) {
+    <span class="cls">ScoreCard</span> {
+        <span class="kw">if</span> (name == <span class="kw">null</span> || name.<span class="fn">isBlank</span>()) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Blank name"</span>);
+        scores = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length);
+    }
+    @<span class="cls">Override</span> <span class="kw">public int</span>[] <span class="fn">scores</span>() { <span class="kw">return</span> <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length); }
+}</code></pre>
+    </div>
   </section>
 
   <section class="chapter" id="sec-14-4">
@@ -838,9 +863,25 @@
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should a class provide a getter without a setter?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>For read-only attributes, system-generated IDs, immutable value objects, and fields governed by domain rules (like <code>accountId</code> or <code>balance</code>).</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Domain Example</span><p>An order's <code>orderId</code> and <code>createdAt</code> timestamp are set once at creation and should never be mutated afterward.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Java 16+ Alternative</span><p>For pure immutable data carriers, Java <code>record Point(int x, int y) {}</code> generates <code>private final</code> fields and read-only accessors automatically.</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Java 16+ Alternative</span><p>For pure immutable data carriers, Java <code>record Point(int x, int y) {}</code> generates <code>private final</code> fields and read-only accessors automatically (remember: records are shallowly immutable — see Ch 27).</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Adding <code>setId()</code> or <code>setBalance()</code> blindly out of habit.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-14-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>14.6 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Data Hiding vs. Encapsulation:</strong> <code>private</code> fields alone are Data Hiding; bundling them with invariant-enforcing domain methods is Encapsulation.</li>
+        <li><strong>Money Note:</strong> Use <code>BigDecimal</code> for real financial calculations (see Ch 02); <code>double</code> in Stage 1–3 is simplified for teaching.</li>
+        <li><strong>Defensive Copying:</strong> Copy mutable arrays/lists in both constructor and getter (<code>Arrays.copyOf</code>, <code>List.copyOf</code>, <code>Collections.unmodifiableList</code> — see Ch 30).</li>
+        <li><strong>Records &amp; Immutability:</strong> <code>record</code> is shallowly immutable; use a compact constructor + copying accessor for mutable components (see Ch 27).</li>
+      </ul>
+    </div>
   </section>
 
 </main>

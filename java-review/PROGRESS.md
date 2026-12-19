@@ -21,7 +21,7 @@
 | Ch 11 | DONE | 6 | 1 (suite covering chaining, copy & trap) | 0 (JEP 513 not runnable on JDK 21) | Fixed `<title>`, init-order bug (`this(...)`), moved OOM/SOF to Appendix 11.5, cited JEP 513 (Java 25), added copy-ctor & overridable trap, Quick Revision. Report: `java-review/reports/ch11_report.md` |
 | Ch 12 | DONE | 6 | 1 (suite covering swap, mutate & deep copy) | 0 (JEP 450/519 not runnable on JDK 21) | Fixed `<title>`, item 3 formatting, tagged `Advanced / optional`, added JEP 450/519 note, forward refs, Quick Revision. Report: `java-review/reports/ch12_report.md` |
 | Ch 13 | DONE | 6 | 1 (suite covering folding, init order & final) | 0 (JEP 512 not runnable on JDK 21) | Fixed `<title>`, Q1 JEP 512, added static nested/effectively-final/inheritance init order, Quick Revision. Report: `java-review/reports/ch13_report.md` |
-| Ch 14 | TODO | — | — | — | Existing (`chapter_14_encapsulation_data_hiding_and_invariants.html`) |
+| Ch 14 | DONE | 6 | 1 (suite covering Temperature, List.copyOf, ScoreCard) | 0 (teaching fragments labeled) | Fixed `<title>`, added `BigDecimal` note, error-handling note, `List.copyOf`, 5-step immutable & shallow `record`, Quick Revision. Report: `java-review/reports/ch14_report.md` |
 | Ch 15 | TODO | — | — | — | Existing (`chapter_15_packages_imports_and_access_modifiers.html`) |
 | Ch 16 | TODO | — | — | — | Existing (`chapter_16_inheritance_and_super_keyword.html`) |
 | Ch 17 | TODO | — | — | — | Existing (`chapter_17_compile_time_polymorphism_and_method_hiding.html`) |
