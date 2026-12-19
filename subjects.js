@@ -999,6 +999,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 45–46",
             file: "java/chapter_37_jvm_memory_architecture_and_garbage_collection.html",
           },
+          {
+            id: "java_38",
+            badge: "Ch 38 · L47–49",
+            badgeColor: "#ea580c",
+            title: "Chapter 38: Multithreading Foundations & Lifecycle",
+            shortTitle: "Ch 38: Threads & Lifecycle",
+            subtitle:
+              "Runnable vs Thread, start() vs run(), 6 Thread.State Values, sleep/join/yield & Daemon Threads",
+            lessons: "Lectures 47–49",
+            file: "java/chapter_38_multithreading_foundations_and_lifecycle.html",
+          },
         ],
       },
     ],
