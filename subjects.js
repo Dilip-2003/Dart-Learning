@@ -977,6 +977,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 39–42",
             file: "java/chapter_35_stream_api_optional_and_parallel_streams.html",
           },
+          {
+            id: "java_36",
+            badge: "Ch 36 · L43–44",
+            badgeColor: "#6d28d9",
+            title: "Chapter 36: Exception Handling & try-with-resources",
+            shortTitle: "Ch 36: Exceptions & TWR",
+            subtitle:
+              "Error vs Exception, finally Return Traps, System.exit, Multi-Catch & Suppressed Exceptions",
+            lessons: "Lectures 43–44",
+            file: "java/chapter_36_exception_handling_and_try_with_resources.html",
+          },
         ],
       },
     ],
