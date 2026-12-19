@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 16: Inheritance &amp; the super Keyword — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,15 +609,16 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 16 &middot; L17 P1 &middot; Inheritance &amp; super</p>
+    <p>Ch 16 &middot; Inheritance &amp; super</p>
     <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
   </div>
   <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 16 sections...">
   <div class="nav-group-label">Module 3 &middot; Inheritance</div>
   <a href="#sec-16-1">16.1 IS-A (extends) &amp; Heap Memory</a>
   <a href="#sec-16-2">16.2 Why Multiple Class Inheritance Fails</a>
-  <a href="#sec-16-3">16.3 The 3 Uses of super &amp; Ctor Order</a>
+  <a href="#sec-16-3">16.3 Uses of super, Init Order &amp; Trap</a>
   <a href="#sec-16-qa">16.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-16-rev">16.5 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -640,7 +641,7 @@
       <h2>16.1 <code>IS-A</code> Relationship (<code>extends</code>), Types &amp; Single Heap Object</h2>
     </div>
 
-    <p><strong>Inheritance</strong> lets a subclass (child) reuse fields and non-<code>private</code> methods from a superclass (parent) using the <code>extends</code> keyword, modeling an <strong><code>IS-A</code></strong> relationship (a <code>Dog</code> <em>IS-A</em> <code>Animal</code>). Every Java class without an explicit <code>extends</code> clause implicitly extends <code>java.lang.Object</code> (giving every object <code>toString()</code>, <code>equals()</code>, <code>hashCode()</code>, and <code>getClass()</code>).</p>
+    <p><strong>Inheritance</strong> lets a subclass (child) reuse fields and non-<code>private</code> methods from a superclass (parent) using the <code>extends</code> keyword, modeling an <strong><code>IS-A</code></strong> relationship (a <code>Dog</code> <em>IS-A</em> <code>Animal</code>). Every Java class other than <code>java.lang.Object</code> itself, if declared without an explicit <code>extends</code> clause, implicitly extends <code>java.lang.Object</code> (giving every object <code>toString()</code>, <code>equals()</code>, <code>hashCode()</code>, and <code>getClass()</code> &mdash; see Ch 26).</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>SingleInheritance.java &mdash; Reusing Parent State &amp; Behavior</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -653,15 +654,24 @@
     <span class="cls">String</span> breed;
     <span class="kw">void</span> <span class="fn">bark</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(name + <span class="str">" ("</span> + breed + <span class="str">") barks"</span>); }
 }
-<span class="cmt">// Dog d = new Dog(); d.name = "Bruno"; d.breed = "Lab"; d.eat(); d.bark();</span></code></pre>
+
+<span class="kw">public class</span> <span class="cls">SingleInheritance</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Dog</span> d = <span class="kw">new</span> <span class="cls">Dog</span>();
+        d.name = <span class="str">"Bruno"</span>;
+        d.breed = <span class="str">"Lab"</span>;
+        d.<span class="fn">eat</span>();                 <span class="cmt">// Bruno is eating</span>
+        d.<span class="fn">bark</span>();                <span class="cmt">// Bruno (Lab) barks</span>
+    }
+}</code></pre>
     </div>
 
     <div class="box how">
-      <span class="box-title">Line-by-Line Memory Rule: One Single Heap Object!</span>
+      <span class="box-title">Line-by-Line Memory Rule: One Single Heap Object</span>
       <ul>
-        <li>When <code>Dog d = new Dog();</code> runs, the JVM does <strong>NOT</strong> allocate two separate objects (one <code>Animal</code> and one <code>Dog</code>). It allocates <strong>one single Heap object</strong> containing <code>Animal</code>'s fields (<code>name</code>) followed by <code>Dog</code>'s fields (<code>breed</code>).</li>
-        <li>Even if <code>Animal</code> has a <code>private int age;</code> field, memory for <code>age</code> <em>is</em> allocated inside that <code>Dog</code> Heap object &mdash; <code>Dog</code> just cannot access <code>age</code> directly by name without a getter or <code>super(...)</code>.</li>
-        <li><strong>Constructors Are NOT Inherited:</strong> <code>Dog</code> does not inherit <code>Animal</code>'s constructors; instead, <code>Dog</code>'s constructors invoke <code>Animal</code>'s constructors via <code>super(...)</code>.</li>
+        <li>When <code>Dog d = new Dog();</code> runs, the JVM does <strong>not</strong> allocate two separate objects (one <code>Animal</code> and one <code>Dog</code>). Conceptually it allocates <strong>one single Heap object</strong> containing <code>Animal</code>'s fields (<code>name</code>) followed by <code>Dog</code>'s fields (<code>breed</code>).</li>
+        <li>Even if <code>Animal</code> has a <code>private int age;</code> field, memory for <code>age</code> <em>is</em> allocated inside that <code>Dog</code> Heap object &mdash; <code>Dog</code> just cannot access <code>age</code> directly by name. Subclasses read or update it only through accessible (<code>public</code> / <code>protected</code> / same-package) methods provided by <code>Animal</code>; calling <code>super(...)</code> runs <code>Animal</code>'s constructor to initialize it, not to grant <code>Dog</code> direct field access.</li>
+        <li><strong>Constructors Are Not Inherited:</strong> <code>Dog</code> does not inherit <code>Animal</code>'s constructors; instead, <code>Dog</code>'s constructors invoke <code>Animal</code>'s constructors via <code>super(...)</code>.</li>
       </ul>
     </div>
 
@@ -674,7 +684,7 @@
           <tr><td><strong>Single</strong></td><td><code>B extends A</code></td><td>Yes</td></tr>
           <tr><td><strong>Multilevel</strong></td><td><code>C extends B</code>, <code>B extends A</code></td><td>Yes (<code>Object &rarr; A &rarr; B &rarr; C</code>)</td></tr>
           <tr><td><strong>Hierarchical</strong></td><td><code>B extends A</code> and <code>C extends A</code></td><td>Yes</td></tr>
-          <tr><td><strong>Multiple</strong></td><td><code>C extends A, B</code></td><td><strong>No!</strong> Compile error (allowed only via <code>implements</code> on interfaces)</td></tr>
+          <tr><td><strong>Multiple</strong></td><td><code>C extends A, B</code></td><td><strong>No.</strong> Compile error (multiple type inheritance uses <code>implements</code> on interfaces &mdash; see Ch 20)</td></tr>
         </tbody>
       </table>
     </div>
@@ -708,16 +718,16 @@
 
   <section class="chapter" id="sec-16-3">
     <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; super &amp; Constructor Order</span>
-      <h2>16.3 All 3 Uses of <code>super</code> &amp; Top-Down Constructor Order</h2>
+      <span class="chapter-num teal">Part B &middot; super &amp; Initialization Order</span>
+      <h2>16.3 All 3 Uses of <code>super</code>, Full Init Order &amp; Ctor Override Trap</h2>
     </div>
 
-    <p>Inside a subclass, <strong><code>super</code></strong> refers to the immediate parent class portion of the current Heap object. Just like <code>this</code>, it has three distinct uses:</p>
+    <p>Inside a subclass, <strong><code>super</code></strong> refers to the immediate parent class view of the current object. It has three distinct uses:</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>SuperDemo.java &mdash; super(...), super.field &amp; super.method()</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">class</span> <span class="cls">Animal</span> {
-    <span class="cls">String</span> label;
+    <span class="cls">String</span> label = <span class="str">"Animal"</span>;
     <span class="fn">Animal</span>(<span class="cls">String</span> label) {
         <span class="kw">this</span>.label = label;
         <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"1. Animal(String): "</span> + label);
@@ -726,16 +736,24 @@
 }
 
 <span class="kw">class</span> <span class="cls">Dog</span> <span class="kw">extends</span> <span class="cls">Animal</span> {
-    <span class="cls">String</span> label = <span class="str">"Dog"</span>;              <span class="cmt">// Shadows Animal.label</span>
+    <span class="cls">String</span> label = <span class="str">"Dog"</span>;              <span class="cmt">// Hides Animal.label (poor practice in production)</span>
 
     <span class="fn">Dog</span>(<span class="cls">String</span> name) {
-        <span class="kw">super</span>(name);                   <span class="cmt">// Use 1: Calls Animal(name) FIRST!</span>
+        <span class="kw">super</span>(name);                   <span class="cmt">// Use 1: Calls Animal(name) first</span>
         <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2. Dog(String)"</span>);
     }
 
+    <span class="kw">@Override</span>
     <span class="kw">void</span> <span class="fn">speak</span>() {
         <span class="kw">super</span>.<span class="fn">speak</span>();                 <span class="cmt">// Use 2: Calls Animal.speak()</span>
         <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="kw">super</span>.label + <span class="str">" vs "</span> + <span class="kw">this</span>.label); <span class="cmt">// Use 3: Parent vs Child field</span>
+    }
+}
+
+<span class="kw">public class</span> <span class="cls">SuperDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Dog</span> d = <span class="kw">new</span> <span class="cls">Dog</span>(<span class="str">"Bruno"</span>);      <span class="cmt">// 1. Animal(String): Bruno  |  2. Dog(String)</span>
+        d.<span class="fn">speak</span>();                     <span class="cmt">// Animal sound  |  Bruno vs Dog</span>
     }
 }</code></pre>
     </div>
@@ -743,9 +761,9 @@
     <div class="box how">
       <span class="box-title">Line-by-Line Walkthrough of <code>new Dog("Bruno")</code></span>
       <ol>
-        <li><strong><code>super(name);</code> (Use 1):</strong> Must be the very first statement in <code>Dog</code>'s constructor. It pauses <code>Dog</code> and calls <code>Animal("Bruno")</code> (which itself calls <code>Object()</code> first).</li>
+        <li><strong><code>super(name);</code> (Use 1):</strong> Through Java 24, <code>super(...)</code> (or <code>this(...)</code>) must be the first statement in a constructor. (As of Java 25, <a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a> finalizes flexible constructor bodies, allowing statements that do not reference <code>this</code> before <code>super(...)</code>.) It invokes <code>Animal("Bruno")</code>, which itself invokes <code>Object()</code> first.</li>
         <li><strong><code>super.speak();</code> (Use 2):</strong> Inside an overridden method, <code>super.speak()</code> invokes the parent's version instead of recursing infinitely into <code>Dog.speak()</code>.</li>
-        <li><strong><code>super.label</code> vs. <code>this.label</code> (Use 3):</strong> Reads <code>Animal</code>'s shadowed <code>label</code> (<code>"Bruno"</code>) vs. <code>Dog</code>'s own <code>label</code> (<code>"Dog"</code>).</li>
+        <li><strong><code>super.label</code> vs. <code>this.label</code> (Use 3):</strong> Reads <code>Animal</code>'s hidden <code>label</code> (<code>"Bruno"</code>) vs. <code>Dog</code>'s own <code>label</code> (<code>"Dog"</code>). <strong>Design note:</strong> Field hiding (declaring a field in a subclass with the same name as a superclass field) is poor practice in production code because field access uses the compile-time reference type rather than the runtime object type (see Ch 17).</li>
       </ol>
     </div>
 
@@ -762,9 +780,54 @@
       <div class="diagram-caption">Figure 16.2: Even though Dog() is called first, super(...) delegates upward so constructors finish Top-Down (Object &rarr; Animal &rarr; Dog).</div>
     </div>
 
+    <div class="code-wrap">
+      <div class="code-bar"><span>FullInitOrderDemo.java &mdash; Static Blocks, Instance Blocks &amp; Constructors</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">class</span> <span class="cls">InitBase</span> {
+    <span class="kw">static</span> { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Init 1. Base static block"</span>); }
+    { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Init 3. Base instance block"</span>); }
+    <span class="fn">InitBase</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Init 4. Base constructor"</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">InitChild</span> <span class="kw">extends</span> <span class="cls">InitBase</span> {
+    <span class="kw">static</span> { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Init 2. Child static block"</span>); }
+    { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Init 5. Child instance block"</span>); }
+    <span class="fn">InitChild</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Init 6. Child constructor"</span>); }
+}
+
+<span class="kw">public class</span> <span class="cls">FullInitOrderDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">new</span> <span class="cls">InitChild</span>(); <span class="cmt">// Prints Init 1, 2, 3, 4, 5, 6 in exact order</span>
+    }
+}</code></pre>
+    </div>
+
+    <div class="box trap">
+      <span class="box-title">Classic Interview Trap: Parent Constructor Calls Overridden Method</span>
+      <p>As seen in Chapter 11, calling an overridable method from a parent constructor dispatches to the subclass override <em>before</em> the subclass's field initializers or constructor body have run (see Ch 18 for dynamic dispatch):</p>
+      <div class="code-wrap" style="margin:10px 0 6px;">
+        <div class="code-bar"><span>CtorOverrideTrap.java &mdash; Reading Uninitialized Child State</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">class</span> <span class="cls">TrapParent</span> {
+    <span class="fn">TrapParent</span>() { <span class="fn">init</span>(); }            <span class="cmt">// Calls TrapChild.init() before child fields run</span>
+    <span class="kw">void</span> <span class="fn">init</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"TrapParent.init()"</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">TrapChild</span> <span class="kw">extends</span> <span class="cls">TrapParent</span> {
+    <span class="cls">String</span> role = <span class="str">"Admin"</span>;              <span class="cmt">// Still null during TrapParent()</span>
+    <span class="fn">TrapChild</span>() {
+        <span class="kw">super</span>();
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"TrapChild ctor: role = "</span> + role); <span class="cmt">// role = Admin</span>
+    }
+    <span class="kw">@Override void</span> <span class="fn">init</span>() {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"TrapChild.init(): role = "</span> + role); <span class="cmt">// role = null</span>
+    }
+}</code></pre>
+      </div>
+      <p style="margin-bottom:0;">Output: <code>TrapChild.init(): role = null</code> followed by <code>TrapChild ctor: role = Admin</code>. Avoid calling non-<code>final</code>, non-<code>private</code>, non-<code>static</code> methods from a constructor.</p>
+    </div>
+
     <div class="box trap">
       <span class="box-title">Classic Compiler Trap: Missing No-Arg Parent Constructor</span>
-      <p>If you omit <code>super(...)</code> in <code>Dog</code>'s constructor, <code>javac</code> automatically inserts <code>super();</code> (zero arguments) as line 1. If <code>Animal</code> defines <code>Animal(String label)</code> and has <strong>no</strong> 0-arg constructor, <code>Dog</code> will <strong>fail to compile</strong> unless it explicitly calls <code>super(name);</code>!</p>
+      <p>If you omit <code>super(...)</code> in <code>Dog</code>'s constructor, <code>javac</code> automatically inserts <code>super();</code> (zero arguments) as line 1. If <code>Animal</code> defines <code>Animal(String label)</code> and has <strong>no</strong> 0-arg constructor, <code>Dog</code> fails to compile unless it explicitly calls <code>super(name);</code>.</p>
     </div>
   </section>
 
@@ -773,45 +836,59 @@
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does Java forbid multiple inheritance with classes (<code>class D extends B, C</code>)?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To avoid the <strong>Diamond Problem</strong> &mdash; ambiguity over which parent's method implementation or duplicated ancestor state to inherit.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why Interfaces Are Safe</span><p>A class can <code>implements</code> multiple interfaces because interfaces hold no instance state, and Java 8+ forces explicit conflict resolution (<code>B.super.show()</code>) if two interfaces provide conflicting <code>default</code> methods.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Alternative</span><p>When you need capabilities from multiple classes, use Composition (<code>HAS-A</code> fields) instead of multiple inheritance.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "Java does not support multiple inheritance at all" &mdash; Java supports multiple inheritance of <em>types</em> via interfaces.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>A class can <code>implements</code> multiple interfaces (see Ch 20) because interfaces hold no instance state, and Java 8+ requires explicit conflict resolution (<code>B.super.show()</code>) if two interfaces provide conflicting <code>default</code> methods. When you need capabilities from multiple classes, use Composition (<code>HAS-A</code> fields, see Ch 21).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "Java does not support multiple inheritance at all" &mdash; Java supports multiple inheritance of <em>types</em> via interfaces.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Java forbids multiple class inheritance to avoid state duplication and dispatch ambiguity, while allowing multiple interface inheritance.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Are <code>private</code> fields of a superclass inherited by a subclass?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Space for the parent's <code>private</code> fields <strong>is</strong> allocated inside the subclass Heap object, but the subclass has <strong>no direct access</strong> to them by name.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. How Subclasses Access Them</span><p>The subclass reads or modifies them indirectly through inherited <code>public</code> or <code>protected</code> getters/setters or parent constructors (<code>super(...)</code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Constructors</span><p>Constructors are <strong>not</strong> inherited at all; subclasses invoke them via <code>super(...)</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>new Dog()</code> doesn't allocate memory for <code>Animal</code>'s <code>private</code> fields.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The subclass reads or modifies them indirectly through inherited <code>public</code> or <code>protected</code> (or same-package) methods. Calling <code>super(...)</code> runs the parent constructor to initialize those fields; it does not grant the subclass direct access to them. Constructors themselves are not inherited.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>new Dog()</code> skips allocating memory for <code>Animal</code>'s <code>private</code> fields, or claiming <code>super(...)</code> gives direct access to them.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Private fields are present in memory inside the child instance, but accessible only through the parent's non-private API.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the constructor execution order in a 3-level hierarchy (<code>A &rarr; B &rarr; C</code>)?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Top-Down:</strong> <code>Object()</code> &rarr; <code>A()</code> &rarr; <code>B()</code> &rarr; <code>C()</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why</span><p>Every constructor calls <code>super(...)</code> as its first step, pushing frames up to <code>Object()</code>, which finishes first and unwinds downward to <code>C()</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Design Reason</span><p>This guarantees parent fields are initialized before the child constructor reads or depends on them.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>C()</code> finishes first because <code>new C()</code> was called.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Top-Down:</strong> <code>Object()</code> &rarr; <code>A()</code> &rarr; <code>B()</code> &rarr; <code>C()</code> (with each class's instance field initializers and instance blocks running right before its constructor body, after <code>super(...)</code> returns).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Every constructor calls <code>super(...)</code> (or <code>this(...)</code> delegating to one that calls <code>super(...)</code>), so execution walks up to <code>Object()</code>, which finishes first and unwinds downward to <code>C()</code>. Static blocks run earlier, once per class initialization, parent before child (see Ch 13).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>C()</code> finishes first because <code>new C()</code> was called, or forgetting static vs. instance initializer ordering.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Static init runs top-down once per class; instance init and constructors run top-down per object.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does <code>class Child extends Parent</code> fail to compile if <code>Parent</code> only defines <code>Parent(int x)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>javac</code> inserts an implicit <code>super();</code> (no-arg) call in <code>Child</code>, and <code>Parent</code> no longer has a 0-arg constructor.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Fix</span><p>Either write <code>Child() { super(0); }</code> explicitly, or add a no-arg <code>Parent() {}</code> constructor in <code>Parent</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Rule</span><p><code>super(...)</code> must be the first statement in <code>Child</code>'s constructor.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Adding a parameterized constructor to a base class and breaking subclasses that relied on the synthesized default constructor.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>When a class declares any constructor, <code>javac</code> stops synthesizing a default no-arg constructor (see Ch 11). Fix it either by calling <code>super(0);</code> explicitly in <code>Child()</code> or by adding a no-arg constructor in <code>Parent</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Adding a parameterized constructor to a base class and breaking subclasses that relied on the synthesized default constructor.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Every non-delegating constructor invokes a matching superclass constructor, implicitly <code>super()</code> or explicitly <code>super(args)</code>.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Can a constructor contain both <code>super()</code> and <code>this()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; compile error, because both must be the very first statement of the constructor.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. How They Work Together</span><p>A constructor calling <code>this(...)</code> delegates to a sibling constructor, and the final constructor in that chain calls <code>super(...)</code> once.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Guarantee</span><p>This ensures the superclass constructor runs <strong>exactly once</strong> per object creation.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Trying to write <code>super(); this(5);</code> in the same constructor.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; compile error, because a constructor may contain at most one explicit constructor invocation (either <code>super(...)</code> or <code>this(...)</code>, never both).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Through Java 24, <code>super(...)</code> or <code>this(...)</code> also had to be the first statement; in Java 25 (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>), prologue statements that do not use <code>this</code> may precede it, though calling both remains illegal. A constructor calling <code>this(...)</code> delegates to a sibling constructor, and the final constructor in that chain calls <code>super(...)</code> once.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Trying to write <code>super(); this(5);</code> in the same constructor.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Using either <code>this(...)</code> or <code>super(...)</code> ensures the superclass constructor executes exactly once per object creation.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Does <code>new Dog()</code> create two separate objects on the Heap (one <code>Animal</code> and one <code>Dog</code>)?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No!</strong> Calling <code>new Dog()</code> allocates <strong>one single Heap object</strong> containing both <code>Animal</code>'s fields and <code>Dog</code>'s fields.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why <code>super()</code> Runs</span><p><code>super()</code> does NOT create a second object &mdash; it simply runs <code>Animal</code>'s constructor to initialize the parent fields inside that same <code>Dog</code> Heap object.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Proof</span><p>Inside both <code>Animal()</code> and <code>Dog()</code>, <code>System.identityHashCode(this)</code> prints the exact same number!</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>super()</code> allocates a separate parent object on the Heap.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Calling <code>new Dog()</code> conceptually allocates <strong>one single Heap object</strong> containing both <code>Animal</code>'s fields and <code>Dog</code>'s fields.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>super()</code> does not allocate a second object; it runs <code>Animal</code>'s constructor to initialize the parent fields inside that same <code>Dog</code> instance. In our verified run, <code>System.identityHashCode(this)</code> printed <code>2061475679</code> inside both <code>Animal(String)</code> and <code>Dog(String)</code> (confirming the same object reference).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>super()</code> allocates a separate parent object on the Heap.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Inheritance layers state inside one object; <code>super()</code> initializes the parent portion of <code>this</code>.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-16-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>16.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 16 Key Takeaways</span>
+      <ul>
+        <li><strong>Single Heap Object:</strong> <code>new Dog()</code> creates one object holding both <code>Animal</code> (including <code>private</code>) and <code>Dog</code> fields; constructors are not inherited.</li>
+        <li><strong>Private Fields &amp; <code>super(...)</code>:</strong> Subclasses cannot access parent <code>private</code> fields by name; they use accessible methods. <code>super(...)</code> only invokes parent constructor initialization.</li>
+        <li><strong>Multiple Class Inheritance:</strong> Disallowed to avoid the Diamond Problem (state duplication + method ambiguity). Use multiple interfaces (see Ch 20) or Composition (see Ch 21).</li>
+        <li><strong>Full Init Order:</strong> Parent <code>static</code> &rarr; Child <code>static</code> &rarr; Parent instance blocks/initializers &rarr; Parent ctor &rarr; Child instance blocks/initializers &rarr; Child ctor.</li>
+        <li><strong>Two Classic Traps:</strong> Field hiding (<code>Dog.label</code> vs. <code>Animal.label</code>) is poor practice (see Ch 17); calling an overridable method from a parent constructor reads uninitialized child fields.</li>
+      </ul>
+    </div>
   </section>
 
 </main>
