@@ -928,6 +928,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lecture 35",
             file: "java/chapter_32_queues_arraydeque_and_priorityqueue.html",
           },
+          {
+            id: "java_33",
+            badge: "Ch 33 · L36–37",
+            badgeColor: "#ea580c",
+            title: "Chapter 33: Comparable vs. Comparator Sorting",
+            shortTitle: "Ch 33: Comparable & Comparator",
+            subtitle:
+              "a - b Overflow Trap, Integer.compare, comparing().thenComparing() & TreeSet compareTo vs equals",
+            lessons: "Lectures 36–37",
+            file: "java/chapter_33_comparable_vs_comparator_sorting.html",
+          },
         ],
       },
     ],

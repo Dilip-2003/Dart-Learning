@@ -44,7 +44,7 @@
 | Ch 30 | DONE | 6 | 1 (suite covering CME & CopyOnWriteArrayList) | 0 | New chapter built, 2 SVGs, verified 2nd-to-last no-CME trap, ~1.5x OpenJDK caveat, registered in `subjects.js`. Report: `java-review/reports/ch30_report.md` |
 | Ch 31 | DONE | 6 | 1 (suite covering mutable key, spread, LRU) | 0 | New chapter built, 2 SVGs, OpenJDK HashMap caveats, accurate `ConcurrentHashMap` (CAS + per-bin sync), registered in `subjects.js`. Report: `java-review/reports/ch31_report.md` |
 | Ch 32 | DONE | 5 | 1 (suite covering ArrayDeque & PriorityQueue) | 0 | New chapter built, 2 SVGs, verified unsorted `toString()` & `offer(null)` NPE, registered in `subjects.js`. Report: `java-review/reports/ch32_report.md` |
-| Ch 33 | TODO | — | — | — | New (`chapter_33_comparable_vs_comparator_sorting.html`) |
+| Ch 33 | DONE | 5 | 1 (suite covering overflow, chaining, TreeSet) | 0 | New chapter built, 1 SVG, verified `a - b` overflow & `TreeSet` size 1 vs `HashSet` size 2, registered in `subjects.js`. Report: `java-review/reports/ch33_report.md` |
 | Module 5 Bank | TODO | — | — | — | New (`module_05_interview_bank.html`) |
 | Ch 34 | TODO | — | — | — | New (`chapter_34_functional_interfaces_lambdas_method_references.html`) |
 | Ch 35 | TODO | — | — | — | New (`chapter_35_stream_api_optional_and_parallel_streams.html`) |
