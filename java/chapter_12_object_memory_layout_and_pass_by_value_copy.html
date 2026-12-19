@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 12: Object Memory Layout &amp; Pass-by-Value Copy — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -618,6 +618,7 @@
   <a href="#sec-12-2">12.2 Pass-by-Value Swap &amp; Mutation Proof</a>
   <a href="#sec-12-3">12.3 Alias vs. Shallow vs. Deep Copy</a>
   <a href="#sec-12-qa">12.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-12-rev">12.5 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -636,11 +637,11 @@
 
   <section class="chapter" id="sec-12-1">
     <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Heap Anatomy</span>
+      <span class="chapter-num">Part A &middot; Heap Anatomy (Advanced / optional)</span>
       <h2>12.1 HotSpot 64-bit Object Layout (Header + Fields + Padding)</h2>
     </div>
 
-    <p>Why should a Java developer care about how many bytes an object occupies? Suppose your backend caches <strong>10 million</strong> <code>Student</code> objects in RAM. If each object takes 32 bytes instead of 16 bytes, that single design choice costs an extra <strong>160 MB</strong> of Heap (and extra Garbage Collection pauses). In 64-bit HotSpot JVM (with <strong>Compressed OOPs</strong> enabled, the default for heaps under 32 GB), every object on the Heap consists of three regions:</p>
+    <p><em>Advanced / optional (HotSpot implementation details, not JVM spec guarantees):</em> Suppose a backend caches <strong>10 million</strong> <code>Student</code> objects in RAM. If each object takes 32 bytes instead of 16 bytes, that costs an extra <strong>160 MB</strong> of Heap (and extra Garbage Collection work — see Ch 37). In 64-bit HotSpot JVM (with <strong>Compressed OOPs</strong> enabled, the default for heaps under 32 GB), each object typically consists of three regions:</p>
 
     <div class="grid-2">
       <div class="mini-card">
@@ -656,14 +657,19 @@
         <ul>
           <li>Primitives occupy: <code>1B</code> (<code>byte</code>, <code>boolean</code>), <code>2B</code> (<code>short</code>, <code>char</code>), <code>4B</code> (<code>int</code>, <code>float</code>), <code>8B</code> (<code>long</code>, <code>double</code>).</li>
           <li>Object references occupy <strong><code>4B</code></strong> with Compressed OOPs (<code>+UseCompressedOops</code>) or <code>8B</code> if disabled (<code>-XX:-UseCompressedOops</code>).</li>
-          <li><strong>Field Reordering:</strong> Unlike C/C++ structs, HotSpot reorders fields within a class (8B &rarr; 4B &rarr; 2B &rarr; 1B) to pack small fields into alignment gaps! (Superclass fields always come first, aligned to 8 bytes, followed by subclass fields.)</li>
+          <li><strong>Field Reordering:</strong> Unlike C/C++ structs, HotSpot typically reorders fields within a class (8B &rarr; 4B &rarr; 2B &rarr; 1B) to pack small fields into alignment gaps. (Superclass fields precede subclass fields.)</li>
         </ul>
       </div>
     </div>
 
-    <div class="box how">
-      <span class="box-title">3. Why 8-Byte Alignment Padding Exists (And the 32 GB Compressed OOPs Math)</span>
-      <p>Every Java object's total size is rounded up to a <strong>multiple of 8 bytes</strong>. Why? On a 64-bit CPU, memory addresses are 64 bits (8 bytes) wide. If objects are forced to start only at addresses divisible by 8 (whose last 3 binary bits are always <code>000</code>), a <strong>32-bit</strong> pointer can store <code>address &gt;&gt; 3</code> and address <code>2<sup>32</sup> &times; 8 bytes = <strong>32 GB</strong></code> of Heap using only 4 bytes per reference instead of 8! That cuts pointer memory nearly in half.</p>
+    <div class="mini-card" style="margin:14px 0;">
+      <h4>3. Why 8-Byte Alignment Padding Exists (And the 32 GB Compressed OOPs Math)</h4>
+      <p style="margin-bottom:0;">In standard HotSpot layout, each object's total size is rounded up to a <strong>multiple of 8 bytes</strong>. On a 64-bit CPU, memory addresses are 64 bits wide. When objects start at addresses divisible by 8 (lowest 3 bits are <code>000</code>), a <strong>32-bit</strong> compressed reference can store <code>address &gt;&gt; 3</code> and address up to <code>2<sup>32</sup> &times; 8 bytes = <strong>32 GB</strong></code> of Heap using 4 bytes per reference instead of 8.</p>
+    </div>
+
+    <div class="box beyond">
+      <span class="box-title">Java 24 / 25 Update: Compact Object Headers (<a href="https://openjdk.org/jeps/450" target="_blank" rel="noopener">JEP 450</a> &amp; <a href="https://openjdk.org/jeps/519" target="_blank" rel="noopener">JEP 519</a>)</span>
+      <p style="margin-bottom:0;">The 12-byte header (8B Mark Word + 4B Compressed Klass Pointer) shown below is the classic HotSpot layout on Java 21. <strong>Compact Object Headers</strong> (experimental in Java 24 via JEP 450; promoted to a product feature in Java 25 via JEP 519, enabled with <code>-XX:+UseCompactObjectHeaders</code>) reduce HotSpot object headers on 64-bit x64/AArch64 from 96&ndash;128 bits down to <strong>64 bits (8 bytes)</strong>. <em>(Not runtime-verified on installed JDK 21.)</em></p>
     </div>
 
     <div class="diagram-box">
@@ -691,7 +697,7 @@
         <rect x="635" y="134" width="70" height="28" fill="#e2e8f0" stroke="#94a3b8"/><text x="670" y="153" text-anchor="middle" font-size="10.5" fill="#475569">4B Pad</text>
         <text x="720" y="153" font-size="11.5" font-weight="800" fill="#15803d">= 32 Bytes</text>
       </svg>
-      <div class="diagram-caption">Figure 12.1: Person fits its 4-byte int into the alignment gap of an empty object, so Empty and Person are both 16 bytes!</div>
+      <div class="diagram-caption">Figure 12.1: In classic HotSpot layout (Compressed OOPs), Person fits its 4-byte int into Empty's alignment gap, so both are 16 bytes (JEP 519 reduces headers further on JDK 25 when enabled).</div>
     </div>
 
     <div class="table-scroll">
@@ -719,7 +725,7 @@
     <p>One of the most common interview questions is: <em>"If Java is always pass-by-value, why does modifying an object inside a method change the caller's object, yet swapping two objects inside a method does not?"</em> Let us compare both cases side by side:</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>SwapVsMutate.java &mdash; Reference Reassignment vs. Heap Mutation</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>SwapVsMutate.java &mdash; Method Fragment (Reassignment vs. Mutation)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">static void</span> <span class="fn">swapRefs</span>(<span class="cls">Student</span> a, <span class="cls">Student</span> b) {
     <span class="cls">Student</span> tmp = a;  <span class="cmt">// tmp = @1000</span>
     a = b;            <span class="cmt">// a = @2048 (ONLY local Stack variable 'a' changes!)</span>
@@ -770,40 +776,40 @@
         <text x="696" y="64" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">s1(@1000)   deep(@2048)</text>
         <text x="696" y="92" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">&darr;              &darr;</text>
         <text x="696" y="116" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#15803d">Addr(@3000)  Addr(@4000)</text>
-        <text x="696" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">100% isolated!</text>
+        <text x="696" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Isolated mutable state</text>
       </svg>
-      <div class="diagram-caption">Figure 12.2: A Copy Constructor must also copy nested mutable objects (like Address, int[], or ArrayList) for a true Deep Copy.</div>
+      <div class="diagram-caption">Figure 12.2: A Copy Constructor must also copy nested mutable objects (like Address, int[], or ArrayList — see Ch 30) for a true Deep Copy.</div>
     </div>
 
     <h3>1. Reference Alias (<code>Student s2 = s1;</code>)</h3>
-    <p>No <code>new</code> keyword runs, so zero Heap memory is allocated. Both <code>s1</code> and <code>s2</code> hold <code>@1000</code> (<code>s1 == s2</code> is <code>true</code>). Any change through <code>s2</code> is immediately visible through <code>s1</code>.</p>
+    <p>No <code>new</code> keyword runs, so zero Heap memory is allocated. Both <code>s1</code> and <code>s2</code> hold <code>@1000</code> (<code>s1 == s2</code> is <code>true</code>). Any change through <code>s2</code> is visible through <code>s1</code>.</p>
 
     <h3>2. Shallow Copy Constructor (The Nested Mutable Trap)</h3>
     <div class="code-wrap">
-      <div class="code-bar"><span>ShallowCopyTrap.java &mdash; Outer Object Copied, Inner Object Shared</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>ShallowCopyTrap.java &mdash; Constructor Fragment</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="cls">Student</span>(<span class="cls">Student</span> other) {
-    <span class="kw">this</span>.name = other.name;   <span class="cmt">// String is immutable -&gt; safe to share</span>
-    <span class="kw">this</span>.addr = other.addr;   <span class="cmt">// TRAP: copies @3000! s1.addr == copy.addr is TRUE</span>
+    <span class="kw">this</span>.name = other.name;   <span class="cmt">// String is immutable (see Ch 28) -&gt; safe to share</span>
+    <span class="kw">this</span>.addr = other.addr;   <span class="cmt">// TRAP: copies @3000! s1.addr == copy.addr is true</span>
 }</code></pre>
     </div>
-    <p><strong>Why This Leaks:</strong> <code>s1 == copy</code> is <code>false</code> (they are two separate outer <code>Student</code> objects), <em>but</em> <code>s1.addr == copy.addr</code> is <code>true</code>! Writing <code>s1.addr.city = "Mumbai";</code> silently changes <code>copy.addr.city</code> to <code>"Mumbai"</code> as well.</p>
+    <p><strong>Why This Leaks:</strong> <code>s1 == copy</code> is <code>false</code> (they are two separate outer <code>Student</code> objects), <em>but</em> <code>s1.addr == copy.addr</code> is <code>true</code>. Writing <code>s1.addr.city = "Mumbai";</code> also changes <code>copy.addr.city</code> to <code>"Mumbai"</code>.</p>
 
     <h3>3. Deep Copy Constructor (Null-Safe Across Objects, Arrays &amp; Lists)</h3>
     <div class="code-wrap">
-      <div class="code-bar"><span>DeepCopyDemo.java &mdash; Isolating Nested Objects, int[] Arrays &amp; Lists</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>DeepCopyDemo.java &mdash; Constructor Fragment (Objects, int[] &amp; ArrayList)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="cls">Student</span>(<span class="cls">Student</span> other) {
-    <span class="kw">this</span>.name  = other.name; <span class="cmt">// Immutable String: safe to share</span>
+    <span class="kw">this</span>.name  = other.name; <span class="cmt">// Immutable String (see Ch 28): safe to share</span>
     <span class="kw">this</span>.addr  = (other.addr == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="kw">new</span> <span class="cls">Address</span>(other.addr);
     <span class="kw">this</span>.marks = (other.marks == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(other.marks, other.marks.length);
-    <span class="kw">this</span>.tags  = (other.tags == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(other.tags);
+    <span class="kw">this</span>.tags  = (other.tags == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(other.tags); <span class="cmt">// see Ch 30</span>
 }</code></pre>
     </div>
     <div class="box how">
       <span class="box-title">Line-by-Line Explanation of Deep Copy</span>
       <ul>
-        <li><strong><code>this.name = other.name;</code>:</strong> <code>String</code> is immutable, so sharing it is 100% safe and saves memory.</li>
-        <li><strong><code>new Address(other.addr)</code>:</strong> Calls <code>Address</code>'s own copy constructor to allocate a brand-new <code>Address</code> on the Heap (guarded against <code>null</code> to prevent NPE).</li>
-        <li><strong><code>Arrays.copyOf(...)</code> &amp; <code>new ArrayList&lt;&gt;(other.tags)</code>:</strong> Allocates fresh Heap storage for the array and list so mutating <code>s1.marks[0] = 0</code> or <code>s1.tags.add("AI")</code> never affects the copy!</li>
+        <li><strong><code>this.name = other.name;</code>:</strong> <code>String</code> is immutable (see Ch 28), so sharing it is safe and avoids extra allocation.</li>
+        <li><strong><code>new Address(other.addr)</code>:</strong> Calls <code>Address</code>'s own copy constructor to allocate a new <code>Address</code> on the Heap (guarded against <code>null</code> to prevent NPE).</li>
+        <li><strong><code>Arrays.copyOf(...)</code> &amp; <code>new ArrayList&lt;&gt;(other.tags)</code>:</strong> Allocates fresh Heap storage for the array and list (see Ch 30) so mutating <code>s1.marks[0] = 0</code> or <code>s1.tags.add("AI")</code> does not affect the copy.</li>
       </ul>
     </div>
   </section>
@@ -840,18 +846,34 @@
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why is a Copy Constructor preferred over <code>Object.clone()</code> in modern Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Copy constructors require no marker interface (<code>Cloneable</code>), throw no checked <code>CloneNotSupportedException</code>, require no type cast, and allow copying <code>final</code> fields.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Copy constructors require no marker interface (<code>Cloneable</code> — see Ch 26), throw no checked <code>CloneNotSupportedException</code>, require no type cast, and allow copying <code>final</code> fields.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Why <code>clone()</code> Is Flawed</span><p><code>Object.clone()</code> is <code>protected</code>, performs only a shallow bitwise copy, and bypasses constructors completely.</p></div>
       <div class="sol-part sol-code"><span class="sol-label">3. Clean Pattern</span><p>Write <code>public Student(Student other) { ... }</code> or a static factory <code>Student.copyOf(other)</code>.</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Implementing <code>Cloneable</code> without overriding <code>clone()</code> as <code>public</code>, or assuming <code>super.clone()</code> deep-copies nested lists/arrays.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why does a <code>String</code> field NOT need deep copying inside a Copy Constructor?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>String</code> is <strong>immutable</strong> in Java &mdash; neither the original nor the copy can mutate the characters inside the shared <code>String</code> object.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>String</code> is <strong>immutable</strong> in Java (see Ch 28) &mdash; neither the original nor the copy can mutate the characters inside the shared <code>String</code> object.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. What Happens on Reassignment</span><p>Writing <code>copy.name = "Riya";</code> only points <code>copy.name</code> to a different <code>String</code> object; <code>s1.name</code> still points to <code>"Aarav"</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Contrast</span><p>Mutable fields like <code>StringBuilder</code>, <code>int[]</code>, <code>ArrayList</code>, or <code>Address</code> <em>must</em> be deep-copied because their internal contents can be mutated in place.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>new String(other.name)</code> unnecessarily &mdash; that wastes Heap memory with zero safety benefit.</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Contrast</span><p>Mutable fields like <code>StringBuilder</code> (see Ch 28), <code>int[]</code>, <code>ArrayList</code> (see Ch 30), or <code>Address</code> must be deep-copied because their internal contents can be mutated in place.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>new String(other.name)</code> unnecessarily &mdash; that allocates extra Heap memory with no safety benefit.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-12-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>12.5 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Object Layout (Advanced / optional, HotSpot):</strong> Classic Java 21 Compressed OOPs uses 12B header (16B for arrays) + fields + 8B alignment padding. Compact Object Headers: experimental in Java 24 (JEP 450), product feature in Java 25 (JEP 519, <code>-XX:+UseCompactObjectHeaders</code>) shrinking headers to 64 bits (8B).</li>
+        <li><strong>Pass-by-Value:</strong> <code>swap(s1, s2)</code> exchanges local reference copies only; <code>s.name = "Riya"</code> mutates the shared Heap object.</li>
+        <li><strong>Copy Levels:</strong> Alias (same object) vs. Shallow Copy (new outer, shared mutable inner) vs. Deep Copy (new outer + copied nested mutable objects/arrays/lists).</li>
+        <li><strong>Immutable Fields:</strong> <code>String</code> (see Ch 28) is safe to share; copy constructors are generally preferred over <code>Object.clone()</code> (see Ch 26).</li>
+      </ul>
+    </div>
   </section>
 
 </main>

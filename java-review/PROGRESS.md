@@ -19,7 +19,7 @@
 | Ch 09 | DONE | 6 | 1 (suite covering all recursion methods) | 0 | Renamed to Fundamentals, unified `fib*` to `long`, added `fibMemo` (`99` calls for `n=50`) & `powerRec`, fixed `sumDigits(MIN_VALUE)`, Quick Revision. Report: `java-review/reports/ch09_report.md` |
 | Ch 10 | DONE | 6 | 3 | 0 (1 fragment labeled) | Fixed `<title>`, Q1 `static` Heap vs Metaspace bug, JEP 358 (14 opt-in/15 default), wrapped `IslandOfIsolation`, added `BankAccount` side-by-side, Quick Revision. Report: `java-review/reports/ch10_report.md` |
 | Ch 11 | DONE | 6 | 1 (suite covering chaining, copy & trap) | 0 (JEP 513 not runnable on JDK 21) | Fixed `<title>`, init-order bug (`this(...)`), moved OOM/SOF to Appendix 11.5, cited JEP 513 (Java 25), added copy-ctor & overridable trap, Quick Revision. Report: `java-review/reports/ch11_report.md` |
-| Ch 12 | TODO | — | — | — | Existing (`chapter_12_object_memory_layout_and_pass_by_value_copy.html`) |
+| Ch 12 | DONE | 6 | 1 (suite covering swap, mutate & deep copy) | 0 (JEP 450/519 not runnable on JDK 21) | Fixed `<title>`, item 3 formatting, tagged `Advanced / optional`, added JEP 450/519 note, forward refs, Quick Revision. Report: `java-review/reports/ch12_report.md` |
 | Ch 13 | TODO | — | — | — | Existing (`chapter_13_static_and_final_keywords.html`) |
 | Ch 14 | TODO | — | — | — | Existing (`chapter_14_encapsulation_data_hiding_and_invariants.html`) |
 | Ch 15 | TODO | — | — | — | Existing (`chapter_15_packages_imports_and_access_modifiers.html`) |
