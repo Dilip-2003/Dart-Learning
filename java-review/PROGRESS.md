@@ -30,7 +30,7 @@
 | Ch 20 | DONE | 6 | 1 (suite covering all demos) | 0 | Fixed `<title>`, added constant-interface anti-pattern, `@FunctionalInterface` lambda & `sealed interface` (JEP 409/441), 4-part Q&As, Quick Revision. Report: `java-review/reports/ch20_report.md` |
 | Ch 21 | DONE | 6 | 1 (suite covering copy, comp & fragile base class) | 0 | Fixed `<title>`, added Dependency (`USES-A`), `List.copyOf` in `College` (Ch 14 consistency), runnable `InstrumentedHashSet`/`InstrumentedSet` (`6` vs `3`), Quick Revision. Report: `java-review/reports/ch21_report.md` |
 | Ch 22 | DONE | 6 | 1 (suite covering S/O/L/I/D) | 0 | Fixed `<title>`, added `FestiveDiscount` (OCP), violating+refactored LSP & ISP code, `When not to apply` per principle, `BigDecimal` note, Quick Revision. Report: `java-review/reports/ch22_report.md` |
-| Ch 23 | TODO | — | — | — | Existing (`chapter_23_design_patterns_singleton_factory_builder_strategy.html`) — not yet reviewed |
+| Ch 23 | DONE | 6 | 1 (suite + reflection tests) | 0 | Fixed `<title>`, added Fig 23.1 (2 SVGs), Bill Pugh & Enum reflection tests, `null`-safe Factory, validated Builder, runnable Strategy, Quick Revision. Report: `java-review/reports/ch23_report.md` |
 | Module 1 Bank | TODO | — | — | — | Existing (`module_01_interview_bank.html`) |
 | Module 2 Bank | TODO | — | — | — | Existing (`module_02_interview_bank.html`) |
 | Module 3 Bank | TODO | — | — | — | Existing (`module_03_interview_bank.html`) — not yet reviewed |

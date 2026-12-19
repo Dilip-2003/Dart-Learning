@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 23: Design Patterns — Singleton, Factory, Builder &amp; Strategy — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 23 &middot; Bonus P2 &middot; Design Patterns</p>
+    <p>Ch 23 &middot; Design Patterns</p>
     <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
   </div>
   <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 23 sections...">
@@ -618,6 +618,7 @@
   <a href="#sec-23-2">23.2 Factory Method Pattern</a>
   <a href="#sec-23-3">23.3 Builder &amp; Strategy Patterns</a>
   <a href="#sec-23-qa">23.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-23-rev">23.5 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -642,31 +643,56 @@
 
     <p><strong>Goal:</strong> Ensure a class has <strong>only one instance</strong> in the JVM (for example, a configuration manager or connection pool) and provide a global access point. Every Singleton starts with a <strong><code>private</code> constructor</strong>.</p>
 
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Double-Checked Locking Singleton Flow">
+        <rect x="16" y="16" width="808" height="122" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">Double-Checked Locking (DCL) with volatile instance</text>
+        <rect x="34" y="56" width="170" height="62" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="119" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">1. instance == null?</text><text x="119" y="102" text-anchor="middle" font-size="10" fill="#475569">Fast path (no lock)</text>
+        <line x1="204" y1="87" x2="246" y2="87" stroke="#475569" stroke-width="2"/><polygon points="246,87 239,82 239,92" fill="#475569"/>
+        <rect x="248" y="56" width="180" height="62" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="338" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">2. synchronized(cls)</text><text x="338" y="102" text-anchor="middle" font-size="10" fill="#475569">Acquires class monitor</text>
+        <line x1="428" y1="87" x2="470" y2="87" stroke="#475569" stroke-width="2"/><polygon points="470,87 463,82 463,92" fill="#475569"/>
+        <rect x="472" y="56" width="160" height="62" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="552" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">3. instance == null?</text><text x="552" y="102" text-anchor="middle" font-size="10" fill="#475569">Prevents double init</text>
+        <line x1="632" y1="87" x2="674" y2="87" stroke="#475569" stroke-width="2"/><polygon points="674,87 667,82 667,92" fill="#475569"/>
+        <rect x="676" y="56" width="132" height="62" rx="8" fill="#0f172a"/><text x="742" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">4. volatile write</text><text x="742" y="102" text-anchor="middle" font-size="10" fill="#86efac">Publishes safely</text>
+      </svg>
+      <div class="diagram-caption">Figure 23.1: DCL skips locking on subsequent reads while volatile prevents publishing a partially constructed object (see Ch 39).</div>
+    </div>
+
     <div class="code-wrap">
-      <div class="code-bar"><span>DoubleCheckedSingleton.java &mdash; Why volatile Is Mandatory</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>AppConfig.java &mdash; DCL with volatile, Bill Pugh Holder &amp; Enum Singleton</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">class</span> <span class="cls">AppConfig</span> {
-    <span class="kw">private static volatile</span> <span class="cls">AppConfig</span> instance; <span class="cmt">// 'volatile' prevents instruction reordering!</span>
+    <span class="kw">private static volatile</span> <span class="cls">AppConfig</span> instance; <span class="cmt">// Prevents unsafe publication / reordering</span>
     <span class="kw">private</span> <span class="fn">AppConfig</span>() { }
 
     <span class="kw">public static</span> <span class="cls">AppConfig</span> <span class="fn">getInstance</span>() {
         <span class="kw">if</span> (instance == <span class="kw">null</span>) {                 <span class="cmt">// Check 1: avoids lock overhead after init</span>
             <span class="kw">synchronized</span> (<span class="cls">AppConfig</span>.<span class="kw">class</span>) {
-                <span class="kw">if</span> (instance == <span class="kw">null</span>) {         <span class="cmt">// Check 2: only 1 thread creates it</span>
+                <span class="kw">if</span> (instance == <span class="kw">null</span>) {         <span class="cmt">// Check 2: ensures single creation</span>
                     instance = <span class="kw">new</span> <span class="cls">AppConfig</span>();
                 }
             }
         }
         <span class="kw">return</span> instance;
     }
-}</code></pre>
+}
+
+<span class="kw">class</span> <span class="cls">BillPughSingleton</span> {
+    <span class="kw">private</span> <span class="fn">BillPughSingleton</span>() { }
+    <span class="kw">private static class</span> <span class="cls">Holder</span> {
+        <span class="kw">private static final</span> <span class="cls">BillPughSingleton</span> INSTANCE = <span class="kw">new</span> <span class="cls">BillPughSingleton</span>();
+    }
+    <span class="kw">public static</span> <span class="cls">BillPughSingleton</span> <span class="fn">getInstance</span>() { <span class="kw">return</span> <span class="cls">Holder</span>.INSTANCE; }
+}
+
+<span class="kw">enum</span> <span class="cls">Registry</span> { INSTANCE; } <span class="cmt">// See Ch 27 for enum internals</span></code></pre>
     </div>
 
     <div class="box trap">
-      <span class="box-title">Why <code>volatile</code> + Enum Singleton Matter in Interviews</span>
+      <span class="box-title">Why <code>volatile</code>, Reflection &amp; Serialization Matter in Interviews</span>
       <ul>
-        <li><strong>Why <code>volatile</code> Is Mandatory in DCL:</strong> <code>new AppConfig()</code> has 3 steps: (1) allocate memory, (2) run constructor, (3) assign reference to <code>instance</code>. Without <code>volatile</code>, the CPU/JIT can reorder steps 2 and 3, letting a second thread see a non-null <em>partially constructed</em> object!</li>
-        <li><strong>Bill Pugh Static Inner Class:</strong> <code>private static class Holder { static final AppConfig INSTANCE = new AppConfig(); }</code> &mdash; lazy-loaded and 100% thread-safe via JVM class-loading guarantees without <code>synchronized</code>!</li>
-        <li><strong>Enum Singleton (<code>enum Registry { INSTANCE; }</code>):</strong> Recommended by <em>Effective Java</em> because it is automatically immune to Reflection attacks and Serialization creating a second instance.</li>
+        <li><strong>Why <code>volatile</code> Is Required in DCL (see Ch 39):</strong> Constructing <code>new AppConfig()</code> involves allocating memory, running the constructor, and assigning the reference to <code>instance</code>. Without <code>volatile</code>, instruction reordering can let another thread observe a non-null <em>partially constructed</em> object.</li>
+        <li><strong>Bill Pugh Static Inner Class:</strong> Uses JVM class-initialization synchronization (JLS &sect;12.4.2) to lazily initialize <code>INSTANCE</code> without explicit <code>synchronized</code> code. However, like DCL, a <code>private</code> constructor alone does <em>not</em> stop Reflection (<code>ctor.setAccessible(true); ctor.newInstance();</code> &mdash; verified: produces a second instance) or Serialization (unless <code>readResolve()</code> is defined).</li>
+        <li><strong>Enum Singleton (<code>enum Registry { INSTANCE; }</code>, see Ch 27):</strong> Recommended by <em>Effective Java</em> because Java prevents reflective creation of enum constants (verified error: <code>IllegalArgumentException: Cannot reflectively create enum objects</code>) and serialization resolves enum constants to the existing instance.</li>
       </ul>
     </div>
   </section>
@@ -677,13 +703,24 @@
       <h2>23.2 Factory Method Pattern (Decoupling <code>new</code>)</h2>
     </div>
 
-    <p>If callers directly write <code>new SmsNotification()</code> everywhere, adding a new <code>PushNotification</code> forces you to hunt down every <code>new</code> call. A <strong>Factory</strong> centralizes object creation behind an interface:</p>
+    <p>If callers directly write <code>new SmsNotification()</code> everywhere, adding a new <code>PushNotification</code> forces you to hunt down every <code>new</code> call. A <strong>Factory</strong> centralizes object creation behind an interface (see Ch 20 &amp; Ch 22):</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>NotificationFactory.java &mdash; Returning Interface Contract</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">NotificationFactory</span> {
+      <pre><code><span class="kw">import</span> java.util.Locale;
+
+<span class="kw">interface</span> <span class="cls">Notification</span> { <span class="kw">void</span> <span class="fn">send</span>(<span class="cls">String</span> msg); }
+<span class="kw">class</span> <span class="cls">SmsNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
+    <span class="ja">@Override public void</span> <span class="fn">send</span>(<span class="cls">String</span> msg) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"SMS: "</span> + msg); }
+}
+<span class="kw">class</span> <span class="cls">EmailNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
+    <span class="ja">@Override public void</span> <span class="fn">send</span>(<span class="cls">String</span> msg) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Email: "</span> + msg); }
+}
+
+<span class="kw">class</span> <span class="cls">NotificationFactory</span> {
     <span class="kw">static</span> <span class="cls">Notification</span> <span class="fn">create</span>(<span class="cls">String</span> type) {
-        <span class="kw">return switch</span> (type.<span class="fn">toUpperCase</span>()) {
+        <span class="kw">if</span> (type == <span class="kw">null</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Type cannot be null"</span>);
+        <span class="kw">return switch</span> (type.<span class="fn">toUpperCase</span>(<span class="cls">Locale</span>.ROOT)) {
             <span class="kw">case</span> <span class="str">"SMS"</span>   -&gt; <span class="kw">new</span> <span class="cls">SmsNotification</span>();
             <span class="kw">case</span> <span class="str">"EMAIL"</span> -&gt; <span class="kw">new</span> <span class="cls">EmailNotification</span>();
             <span class="kw">default</span>      -&gt; <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Unknown: "</span> + type);
@@ -709,28 +746,61 @@
 
         <rect x="434" y="16" width="390" height="122" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
         <text x="629" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">Strategy Pattern (Behavioral)</text>
-        <text x="629" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">sorter.setStrategy(new MergeSort())</text>
-        <text x="629" y="88" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f766e">sorter.setStrategy(new QuickSort())</text>
+        <text x="629" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">sorter.setStrategy(new BubbleSortStrategy())</text>
+        <text x="629" y="88" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f766e">sorter.setStrategy(new QuickSortStrategy())</text>
         <text x="629" y="116" text-anchor="middle" font-size="10.5" fill="#475569">Swaps algorithms at runtime via Composition</text>
       </svg>
-      <div class="diagram-caption">Figure 23.1: Builder constructs complex immutable objects step-by-step; Strategy swaps behavior at runtime.</div>
+      <div class="diagram-caption">Figure 23.2: Builder constructs complex immutable objects step-by-step; Strategy swaps behavior at runtime.</div>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>HttpRequestBuilder.java &mdash; Fluent Immutable Construction</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>HttpRequest.java &mdash; Fluent Immutable Construction with Validation</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">class</span> <span class="cls">HttpRequest</span> {
-    <span class="kw">final</span> <span class="cls">String</span> url;
-    <span class="kw">final int</span> timeoutMs;
+    <span class="kw">private final</span> <span class="cls">String</span> url;
+    <span class="kw">private final int</span> timeoutMs;
     <span class="kw">private</span> <span class="fn">HttpRequest</span>(<span class="cls">Builder</span> b) { <span class="kw">this</span>.url = b.url; <span class="kw">this</span>.timeoutMs = b.timeoutMs; }
+
+    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">getUrl</span>()   { <span class="kw">return</span> url; }
+    <span class="kw">public int</span> <span class="fn">getTimeoutMs</span>() { <span class="kw">return</span> timeoutMs; }
 
     <span class="kw">static class</span> <span class="cls">Builder</span> {
         <span class="kw">private final</span> <span class="cls">String</span> url;
         <span class="kw">private int</span> timeoutMs = <span class="num">3000</span>; <span class="cmt">// Sensible default</span>
-        <span class="fn">Builder</span>(<span class="cls">String</span> url) { <span class="kw">this</span>.url = url; }
-        <span class="cls">Builder</span> <span class="fn">timeout</span>(<span class="kw">int</span> ms) { <span class="kw">this</span>.timeoutMs = ms; <span class="kw">return this</span>; }
+        <span class="fn">Builder</span>(<span class="cls">String</span> url) {
+            <span class="kw">if</span> (url == <span class="kw">null</span> || url.<span class="fn">isBlank</span>()) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"URL required"</span>);
+            <span class="kw">this</span>.url = url;
+        }
+        <span class="cls">Builder</span> <span class="fn">timeout</span>(<span class="kw">int</span> ms) {
+            <span class="kw">if</span> (ms &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"timeout must be &gt; 0"</span>);
+            <span class="kw">this</span>.timeoutMs = ms;
+            <span class="kw">return this</span>;
+        }
         <span class="cls">HttpRequest</span> <span class="fn">build</span>() { <span class="kw">return new</span> <span class="cls">HttpRequest</span>(<span class="kw">this</span>); }
     }
 }</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>StrategyDemo.java &mdash; Swapping Sorting Algorithms at Runtime</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">interface</span> <span class="cls">SortStrategy</span> { <span class="kw">void</span> <span class="fn">sort</span>(<span class="kw">int</span>[] arr); }
+
+<span class="kw">class</span> <span class="cls">BubbleSortStrategy</span> <span class="kw">implements</span> <span class="cls">SortStrategy</span> {
+    <span class="ja">@Override public void</span> <span class="fn">sort</span>(<span class="kw">int</span>[] arr) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sorting with BubbleSort ("</span> + arr.length + <span class="str">" items)"</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">QuickSortStrategy</span> <span class="kw">implements</span> <span class="cls">SortStrategy</span> {
+    <span class="ja">@Override public void</span> <span class="fn">sort</span>(<span class="kw">int</span>[] arr) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sorting with QuickSort ("</span> + arr.length + <span class="str">" items)"</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">Sorter</span> {
+    <span class="kw">private</span> <span class="cls">SortStrategy</span> strategy;
+    <span class="fn">Sorter</span>(<span class="cls">SortStrategy</span> strategy) { <span class="kw">this</span>.strategy = strategy; }
+    <span class="kw">void</span> <span class="fn">setStrategy</span>(<span class="cls">SortStrategy</span> strategy) { <span class="kw">this</span>.strategy = strategy; }
+    <span class="kw">void</span> <span class="fn">execute</span>(<span class="kw">int</span>[] arr) { strategy.<span class="fn">sort</span>(arr); }
+}
+
+<span class="cmt">// Sorter s = new Sorter(new BubbleSortStrategy()); s.execute(new int[]{3,1,2}); // BubbleSort (3 items)</span>
+<span class="cmt">// s.setStrategy(new QuickSortStrategy()); s.execute(new int[]{3,1,2});          // QuickSort (3 items)</span></code></pre>
     </div>
   </section>
 
@@ -738,46 +808,59 @@
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>23.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why is <code>volatile</code> required in Double-Checked Locking (DCL) Singleton?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To prevent instruction reordering during <code>instance = new AppConfig()</code>, ensuring other threads never observe a half-constructed object.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Reordering Hazard</span><p>Without <code>volatile</code>, a thread can assign the Heap address to <code>instance</code> before the constructor finishes initializing fields.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Alternatives</span><p>Bill Pugh static inner class or <code>enum</code> Singleton.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Synchronizing the entire <code>getInstance()</code> method, which hurts performance on every single read after initialization.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To establish a happens-before relationship (see Ch 39) and prevent unsafe publication during <code>instance = new AppConfig()</code>, so other threads do not observe a partially constructed object.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Without <code>volatile</code>, the compiler or CPU may make the assigned reference visible before the constructor finishes initializing fields. Alternatives include Bill Pugh's static holder class or an <code>enum</code> Singleton.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Synchronizing the entire <code>getInstance()</code> method unconditionally (adds lock contention on every read after init), or omitting <code>volatile</code> in DCL.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>DCL without <code>volatile</code> is broken under the Java Memory Model; prefer Bill Pugh or <code>enum</code> for simplicity.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is an <code>enum</code> considered the safest Singleton implementation in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because the JVM guarantees an <code>enum</code> constant is instantiated only once and is immune to both <strong>Reflection</strong> (<code>setAccessible(true)</code>) and <strong>Serialization</strong> creating duplicate instances.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Limitation</span><p><code>enum</code> Singletons are eagerly initialized when the enum loads and cannot extend another class.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Syntax</span><p><code>enum Registry { INSTANCE; }</code></p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming a <code>private</code> constructor alone stops Reflection from calling <code>Constructor.newInstance()</code>.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because Java enforces a single instance per <code>enum</code> constant (see Ch 27) and guards against both <strong>Reflection</strong> (<code>Constructor.newInstance</code> throws <code>IllegalArgumentException</code>) and <strong>Serialization</strong> creating duplicates.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>enum Registry { INSTANCE; }</code> initializes lazily when <code>Registry</code> is first initialized (JLS &sect;12.4.1), not at JVM startup, though it cannot extend another class (all enums extend <code>java.lang.Enum</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming a <code>private</code> constructor alone blocks Reflection (verified: <code>setAccessible(true)</code> can instantiate a second <code>BillPughSingleton</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use an <code>enum</code> Singleton when you need resistance to reflection and serialization with minimal code.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What problem does the Builder Pattern solve compared to overloaded constructors?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It eliminates the <strong>Telescoping Constructor</strong> anti-pattern (constructors with 6&ndash;10 optional parameters where callers easily swap two <code>int</code> or <code>String</code> arguments) while still producing an immutable object.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. JDK Example</span><p><code>StringBuilder</code> and <code>java.net.http.HttpRequest.newBuilder()</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Mechanism</span><p>Each setter on <code>Builder</code> uses <code>return this;</code> (from Chapter 11!) and <code>build()</code> validates and returns the final immutable object.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using mutable setters directly on the target class instead of a separate <code>Builder</code>, losing immutability.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Each fluent method on <code>Builder</code> uses <code>return this;</code> (see Ch 11) and validates parameters before <code>build()</code> creates the immutable <code>HttpRequest</code>. JDK examples include <code>StringBuilder</code> (see Ch 28) and <code>java.net.http.HttpRequest.newBuilder()</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Putting mutable setters directly on the target class instead of a separate <code>Builder</code>, losing immutability.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Builder keeps immutable objects readable and safe when there are several optional or same-typed parameters.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How does the Strategy Pattern relate to SOLID's Open/Closed Principle?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Strategy encapsulates interchangeable algorithms behind an interface (e.g., <code>Comparator&lt;T&gt;</code> or <code>DiscountPolicy</code>), letting you add new strategies without modifying the context class.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. JDK Example</span><p><code>Collections.sort(list, comparator)</code> &mdash; you pass any sorting strategy at runtime!</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Relationship</span><p>Uses Composition (<code>HAS-A</code> strategy field) + Polymorphism.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing Strategy (behavioral, swaps algorithm) with Factory (creational, returns new object).</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Strategy encapsulates interchangeable algorithms behind an interface (e.g., <code>Comparator&lt;T&gt;</code>, see Ch 33, or <code>DiscountPolicy</code>, see Ch 22), letting you add new strategies without modifying the context class.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>It combines Composition (<code>HAS-A</code> strategy field, see Ch 21) with Polymorphism. In the JDK, <code>Collections.sort(list, comparator)</code> (see Ch 30 &amp; Ch 33) accepts any sorting strategy at runtime.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing Strategy (behavioral, swaps algorithm) with Factory (creational, returns new object).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Strategy replaces hardcoded algorithm branches with injectable, swappable implementations.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Give two real-world examples of the Factory Pattern in the standard JDK.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, <code>List.of(...)</code>, and <code>Integer.valueOf(...)</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Benefit</span><p>Callers depend only on the returned interface/supertype while the factory chooses the concrete implementation or cached instance.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>List.of(1, 2)</code> returns an internal optimized immutable list class hidden from callers.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Exposing concrete subclass constructors directly in public APIs when implementations may change.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, <code>List.of(...)</code> (see Ch 30), and <code>Integer.valueOf(...)</code> (see Ch 24).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Callers depend only on the returned interface/supertype while the factory selects the concrete implementation or cached instance (for example, <code>List.of(1, 2)</code> returns an unmodifiable <code>List</code> whose concrete class is unspecified).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Exposing concrete subclass constructors directly in public APIs when implementations may change.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Static factory methods hide concrete types, allow caching, and carry descriptive names.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should you avoid the Singleton Pattern?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Avoid Singletons for mutable global state in unit-tested applications because global state leaks between tests and hides dependencies (violating DIP).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Modern Alternative</span><p>Let a Dependency Injection container (like Spring) manage a single shared bean scope while keeping the class itself a normal testable class.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Safe Singleton Use</span><p>Stateless helpers or truly global read-only configuration/logging registries.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Turning every service class into a static Singleton, making mocking impossible.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Avoid Singletons for mutable global state in unit-tested applications because global state leaks between tests and hides dependencies (violating DIP, see Ch 22).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Modern applications often let a Dependency Injection container (such as Spring) manage a single shared instance scope while keeping the class itself a regular testable class. Reserve hand-rolled Singletons for stateless helpers or truly global registries.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Turning every service class into a static Singleton, making mocking and parallel testing much harder.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer constructor-injected single-scope objects over global static Singletons in testable systems.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-23-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>23.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 23 Key Takeaways</span>
+      <ul>
+        <li><strong>Singleton:</strong> DCL requires <code>volatile</code> (see Ch 39) to avoid unsafe publication. Bill Pugh uses JLS &sect;12.4.2 class-init locking. Both can still be bypassed via Reflection/Serialization; <code>enum</code> Singleton resists both.</li>
+        <li><strong>Factory Method:</strong> Centralizes object creation behind an interface; guard against <code>null</code>/unknown keys.</li>
+        <li><strong>Builder:</strong> Uses fluent <code>return this;</code> methods (Ch 11) with validation to build immutable objects without telescoping constructors.</li>
+        <li><strong>Strategy:</strong> Encapsulates interchangeable algorithms behind an interface (Ch 20/22) swapped via Composition (Ch 21).</li>
+      </ul>
+    </div>
   </section>
 
 </main>
