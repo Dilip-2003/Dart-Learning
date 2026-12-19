@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #ea580c;
+    --primary-dark: #9a3412;
+    --primary-soft: #fff7ed;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.68;
+    font-size: 15.5px;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ea580c, #f59e0b, #0d9488);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar (Standalone View) */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #fb923c; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: var(--primary); color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: var(--primary-dark); color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #ea580c, #d97706);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .print-btn:hover { opacity: 0.92; }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 30px 40px 80px;
+    max-width: 1180px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #7c2d12 52%, #c2410c 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 38px 42px;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 31px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    color: #ffedd5;
+    max-width: 850px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.blue { background: var(--blue); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 22.5px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: var(--primary-dark);
+    margin: 26px 0 11px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 15.5px;
+    color: #1e293b;
+    margin: 18px 0 9px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; color: #1e293b; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 800;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.teacher { background: var(--primary-soft); border-color: var(--primary); }
+  .box.teacher .box-title { color: var(--primary-dark); }
+  .box.def { background: var(--blue-soft); border-color: var(--blue); }
+  .box.def .box-title { color: #1e3a8a; }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
+  .box.beyond .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+  .mini-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .mini-card h4 { margin: 0 0 8px; color: var(--primary-dark); font-size: 15px; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 18px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.2px;
+    line-height: 1.58;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  pre code {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .cls { color: #fcd34d; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fdba74; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0 18px;
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px 13px;
+    font-weight: 700;
+    font-size: 12.8px;
+  }
+  td {
+    padding: 9px 13px;
+    border-top: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 18px 0;
+    text-align: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Practice Q&A Cards */
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .q-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+  .sol-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.8px;
+  }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Portal Mode Integration (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar { display: block; }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1120px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: var(--primary-soft); color: var(--primary-dark); }
+  .portal-toc-meta { font-size: 11.5px; font-weight: 600; color: #64748b; }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list { display: grid; }
+  .portal-toc-bar.open .portal-toc-arrow { transform: rotate(180deg); }
+  .portal-toc-arrow { font-size: 11px; color: #475569; transition: transform 0.2s; }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-left-color: var(--primary);
+  }
+  .portal-toc-link.sub { padding-left: 18px; font-size: 12px; color: #64748b; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main { padding: 14px 12px 48px !important; }
+    .hero { padding: 20px 16px !important; border-radius: 12px !important; margin-bottom: 18px !important; }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter { padding: 18px 14px !important; border-radius: 12px !important; margin-bottom: 18px !important; }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    pre { padding: 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track, .portal-toc-bar { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Module 3 &middot; 30 OOP Q&amp;As</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search 30 OOP Q&As...">
+  <div class="nav-group-label">30 Interview Questions</div>
+  <a href="#m3-part-a">Part A: Objects, Layout &amp; Copy (Q1&ndash;Q6)</a>
+  <a href="#m3-part-b">Part B: static, final &amp; Access (Q7&ndash;Q12)</a>
+  <a href="#m3-part-c">Part C: Inheritance &amp; Poly (Q13&ndash;Q18)</a>
+  <a href="#m3-part-d">Part D: Abstraction &amp; Relations (Q19&ndash;Q24)</a>
+  <a href="#m3-part-e">Part E: SOLID &amp; Patterns (Q25&ndash;Q30)</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 3 &middot; Complete OOP Interview Bank</div>
+    <h1>Module 3 Interview Bank: 30 In-Depth OOP Questions</h1>
+    <p class="subtitle">30 real-time TCS (NQT / Ninja / Digital / Prime) and Big-Tech OOP interview questions covering JVM Memory Layout, Constructors, <code>static</code>/<code>final</code>, Encapsulation, Access Matrix, Inheritance, Dynamic Dispatch (<code>vtable</code>), Interfaces, Aggregation/Composition, SOLID Principles, and Design Patterns &mdash; every question answered with 4-part depth, full Java code, and line-by-line explanations.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">30 In-Depth 4-Part Q&amp;As</span>
+      <span class="hero-pill">30 Full Java Code Examples</span>
+      <span class="hero-pill">Line-by-Line Explanations</span>
+      <span class="hero-pill">TCS &amp; Product Traps</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="m3-part-a">
+    <div class="chapter-header"><span class="chapter-num">Part A &middot; Q1&ndash;Q6</span><h2>Objects, Memory Layout, Constructors &amp; Copy Semantics</h2></div>
+    <div class="q-card" id="q1">
+      <div class="q-header"><span class="q-num">Q1 &middot; TCS NQT · Memory</span><span class="q-title">What happens step-by-step when the JVM executes <code>Student s1 = new Student();</code>, and what is an Island of Isolation?</span></div>
+      <details open><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>1. Class loading check in Metaspace. 2. Heap allocation + default zero-initialization. 3. Constructor execution. 4. Heap address stored in Stack variable <code>s1</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p><code>s1</code> is a 4-byte reference on the Stack; the <code>Student</code> object lives on the Heap. In an <strong>Island of Isolation</strong>, two objects point to each other while zero GC Roots (Stack/static refs) point to them. Tracing GC collects both.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q01_ObjectAndIsland.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Node { Node partner; }
+public class Q01_ObjectAndIsland {
+    public static void main(String[] args) {
+        Node n1 = new Node(); // Heap @1000
+        Node n2 = new Node(); // Heap @2048
+        n1.partner = n2;      // @1000 -> @2048
+        n2.partner = n1;      // @2048 -> @1000
+        n1 = null;            // Stack drops @1000
+        n2 = null;            // Stack drops @2048 -> Island of Isolation!
+    }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Lines 4&ndash;5 allocate two separate Heap nodes. Lines 6&ndash;7 link them in a cycle. Lines 8&ndash;9 clear both Stack references; neither node is reachable from <code>main</code>, so Tracing GC reclaims both.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking <code>Node n1;</code> allocates a Heap object (it allocates nothing until <code>new</code> runs) or thinking cyclic objects leak memory in Java.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q2">
+      <div class="q-header"><span class="q-num">Q2 &middot; TCS Digital · Constructors</span><span class="q-title">Why is <code>public void Student()</code> NOT a constructor, and what is the Disappearing Default Constructor trap?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A constructor must have <strong>zero return type &mdash; not even <code>void</code></strong>. Adding <code>void</code> makes it a regular method. Also, <code>javac</code> only generates a no-arg constructor if you write <em>zero</em> constructors.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Once you add any custom constructor like <code>Student(String name)</code>, <code>javac</code> stops synthesizing the no-arg constructor, breaking any caller calling <code>new Student()</code>.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q02_ConstructorTrap.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Student {
+    String name;
+    Student(String name) { this.name = name; } // Removes default Student()!
+    void Student() { System.out.println("Regular method, NOT ctor"); }
+}
+// new Student("Aarav"); -> compiles
+// new Student();        -> COMPILE ERROR unless Student() {} is added</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 3 defines a 1-arg constructor, which causes <code>javac</code> to omit the free no-arg constructor. Line 4 has <code>void</code>, so it compiles as an ordinary method and never runs during <code>new</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Writing <code>void Student()</code> and wondering why initialization code inside it never ran during <code>new Student()</code>.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q3">
+      <div class="q-header"><span class="q-num">Q3 &middot; TCS Ninja · this Keyword</span><span class="q-title">Explain all 4 uses of <code>this</code> and why <code>this(...)</code> constructor chaining prints in reverse order.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>this</code> is an implicit reference to the current Heap object: (1) <code>this.field</code> resolves shadowing, (2) <code>this(...)</code> chains constructors, (3) <code>return this;</code> enables fluent chaining, (4) <code>enroll(this)</code> passes the current object.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Because <code>this(...)</code> must be the <strong>first statement</strong>, the outer constructor pauses before its print lines. The innermost constructor finishes first and pops off the Call Stack, unwinding outward in LIFO reverse order.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q03_ThisChaining.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Box {
+    int w;
+    Box() { this(10); System.out.println("2. No-arg"); }
+    Box(int w) { this.w = w; System.out.println("1. 1-arg: " + w); }
+    Box setW(int w) { this.w = w; return this; } // Fluent return this
+}
+// new Box().setW(25); -> Prints "1. 1-arg: 10" then "2. No-arg" </code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> <code>new Box()</code> pushes <code>Box()</code>, which immediately calls <code>Box(10)</code> on line 3. Line 4 sets <code>this.w = 10</code> and prints first; then <code>Box()</code> resumes and prints second. <code>setW(25)</code> returns <code>this</code> so calls can chain.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Writing <code>w = w;</code> (assigns parameter to itself) or placing <code>this(...)</code> after another statement.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q4">
+      <div class="q-header"><span class="q-num">Q4 &middot; Product / JVM · Object Size</span><span class="q-title">How much Heap memory do <code>new Object()</code>, <code>Person { int age; }</code>, and <code>new int[3]</code> consume in 64-bit HotSpot?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>new Object()</code> = <strong>16B</strong>; <code>Person { int age; }</code> = <strong>16B</strong>; <code>new int[3]</code> = <strong>32B</strong> (with default Compressed OOPs).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Objects have a <strong>12B Header</strong> (8B Mark Word + 4B Compressed Klass Ptr), padded to 8B alignment (12B &rarr; 16B). <code>Person</code>'s 4B <code>int</code> fills the 4B padding gap! Arrays add a 4B <code>length</code> field (16B header + 12B elements = 28B &rarr; 32B).</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q04_ObjectSizeDemo.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Empty { }                               // 12B hdr + 4B pad = 16B
+class Person { int age; }                     // 12B hdr + 4B int = 16B
+class BadOrder { byte a; long b; byte c; }    // Reordered: 12 + 8+1+1 + 2pad = 24B
+int[] arr = new int[3];                       // 16B array hdr + 12B + 4pad = 32B</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> HotSpot reorders fields (<code>8B &rarr; 4B &rarr; 2B &rarr; 1B</code>) so <code>BadOrder</code> packs <code>long b</code> first, then <code>a</code> and <code>c</code> together, saving 8 bytes compared to naive C struct layout.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Assuming <code>new Object()</code> takes 0 bytes or thinking Java uses declaration-order padding.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q5">
+      <div class="q-header"><span class="q-num">Q5 &middot; TCS Prime · Pass-by-Value</span><span class="q-title">Why does <code>swap(Student a, Student b)</code> fail to swap <code>s1</code> and <code>s2</code>, while <code>a.name = "X"</code> mutates <code>s1</code>?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java is <strong>100% Pass-by-Value</strong>. Passing an object reference copies its Heap address (e.g., <code>@1000</code>) into the parameter.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Swapping local variables <code>a</code> and <code>b</code> only swaps the copies inside <code>swap</code>'s Stack Frame. However, <code>a.name = "X"</code> follows <code>@1000</code> to the Heap and mutates the shared object.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q05_PassByValue.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>static void swap(Student a, Student b) {
+    Student tmp = a; a = b; b = tmp; // Only swaps local Stack copies!
+}
+static void rename(Student s) {
+    s.name = "Riya";                 // Follows copied @1000 -> mutates Heap!
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> <code>swap(s1, s2)</code> exchanges local <code>a</code> and <code>b</code>, then its Stack Frame pops, leaving <code>s1</code> and <code>s2</code> untouched. <code>rename(s1)</code> dereferences <code>@1000</code> via <code>.</code> and updates the Heap field.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Saying "Java uses pass-by-reference for objects" &mdash; Java always passes reference values by value.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q6">
+      <div class="q-header"><span class="q-num">Q6 &middot; Amazon / TCS · Copy Semantics</span><span class="q-title">Contrast Reference Alias (<code>s2 = s1</code>), Shallow Copy, and Deep Copy. Why doesn't <code>String</code> need deep copying?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Alias:</strong> 0 new objects. <strong>Shallow Copy:</strong> new outer object, nested mutable fields shared. <strong>Deep Copy:</strong> new outer object AND recursively copied nested mutable objects/arrays. <code>String</code> is immutable so sharing is safe.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>In a shallow copy, <code>this.addr = other.addr;</code> copies the nested Heap address directly, so mutating <code>s1.addr.city</code> corrupts the copy too.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q06_DeepCopy.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Student {
+    String name; Address addr; int[] marks;
+    Student(Student other) { // Deep Copy Constructor
+        this.name = other.name; // Immutable String: safe to share
+        this.addr = (other.addr == null) ? null : new Address(other.addr);
+        this.marks = (other.marks == null) ? null : Arrays.copyOf(other.marks, other.marks.length);
+    }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 4 shares the immutable <code>String</code>. Line 5 allocates a fresh <code>Address</code> on the Heap. Line 6 allocates a fresh <code>int[]</code> array via <code>Arrays.copyOf</code>, isolating both mutable fields.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Using <code>Object.clone()</code> blindly &mdash; <code>super.clone()</code> only performs a shallow copy.</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="m3-part-b">
+    <div class="chapter-header"><span class="chapter-num blue">Part B &middot; Q7&ndash;Q12</span><h2><code>static</code>, <code>final</code>, Encapsulation &amp; Access Modifiers</h2></div>
+    <div class="q-card" id="q7">
+      <div class="q-header"><span class="q-num">Q7 &middot; TCS NQT · static</span><span class="q-title">Where do <code>static</code> variables live in JDK 8+, and why can't a <code>static</code> method access instance variables directly?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Class metadata lives in <strong>Metaspace</strong> while <code>Class</code> objects and <code>static</code> variables live on the <strong>Heap</strong>. A <code>static</code> method has <strong>no <code>this</code> reference</strong>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Because a <code>static</code> method can be invoked without any object (<code>Student.print(s)</code>), there is no <code>this</code> pointer to resolve instance fields unless an explicit object parameter is passed.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q07_StaticNoThis.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Student {
+    String name;
+    static int count = 0; // Shared by all objects
+    static void printName(Student s) {
+        // System.out.println(name); // COMPILE ERROR: no 'this'!
+        System.out.println(s.name + " | total=" + count);
+    }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 3 declares one shared <code>count</code> for the class. Line 5 fails because <code>name</code> requires an object (<code>this</code>). Line 6 works by reading <code>s.name</code> through the explicit parameter <code>s</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Trying to use <code>this</code> or <code>super</code> inside a <code>static</code> method or <code>static {}</code> block.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q8">
+      <div class="q-header"><span class="q-num">Q8 &middot; TCS Digital · Execution Order</span><span class="q-title">What is the exact execution order of <code>static {}</code>, instance <code>{}</code>, and constructors across Parent &amp; Child classes?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>1. Parent <code>static {}</code> &rarr; 2. Child <code>static {}</code> &rarr; 3. Parent <code>{}</code> &rarr; 4. Parent ctor &rarr; 5. Child <code>{}</code> &rarr; 6. Child ctor.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p><code>static {}</code> blocks run once per class at load time. Each <code>new Child()</code> runs Parent's instance block + constructor before Child's instance block + constructor.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q08_InitOrder.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Parent {
+    static { System.out.println("1. Parent static"); }
+    {        System.out.println("3. Parent instance"); }
+    Parent() { System.out.println("4. Parent ctor"); }
+}
+class Child extends Parent {
+    static { System.out.println("2. Child static"); }
+    {        System.out.println("5. Child instance"); }
+    Child() { System.out.println("6. Child ctor"); }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Calling <code>new Child()</code> once prints 1 &rarr; 2 &rarr; 3 &rarr; 4 &rarr; 5 &rarr; 6. Calling <code>new Child()</code> a second time skips 1 and 2 and prints 3 &rarr; 4 &rarr; 5 &rarr; 6.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking Child's instance initializer block runs before Parent's constructor.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q9">
+      <div class="q-header"><span class="q-num">Q9 &middot; Product · Constant Folding</span><span class="q-title">Why does reading <code>Config.MAX</code> (<code>static final int MAX = 100;</code>) NOT trigger <code>Config</code>'s <code>static {}</code> block?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>MAX = 100</code> is a <strong>compile-time constant</strong>, so <code>javac</code> inlines <code>100</code> directly at the call site without loading <code>Config.class</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Per JLS &sect;12.4.1, reading a compile-time constant does not initialize the class. A runtime expression like <code>Math.random()</code> forces class loading and runs <code>static {}</code>.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q09_ConstantFolding.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Config {
+    static { System.out.println("Config loaded!"); }
+    static final int MAX = 100;                          // Folded by javac
+    static final int SEED = (int) (Math.random() * 100); // Runtime value
+}
+// System.out.println(Config.MAX);  -> Prints 100 (NO "Config loaded!")
+// System.out.println(Config.SEED); -> Prints "Config loaded!" then SEED</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 3 is replaced with literal <code>100</code> at compile time. Line 4 cannot be known until runtime, so accessing <code>Config.SEED</code> initializes <code>Config</code> and runs line 2.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Assuming every access to a <code>static</code> field initializes its class.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q10">
+      <div class="q-header"><span class="q-num">Q10 &middot; TCS NQT · final Keyword</span><span class="q-title">Explain the <code>final</code> reference trap and why <code>String</code> and <code>Integer</code> are declared <code>final</code>.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <code>final</code> reference locks the variable's Heap address, <strong>not</strong> the mutable contents of the Heap object. <code>String</code> is <code>final</code> to protect immutability and security.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>In <code>final int[] a = {1, 2};</code>, <code>a = new int[3];</code> fails to compile, while <code>a[0] = 99;</code> succeeds cleanly.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q10_FinalRefTrap.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>final int[] nums = {10, 20};
+nums[0] = 99;             // LEGAL! Mutates Heap array at @100
+// nums = new int[]{1,2}; // COMPILE ERROR: cannot reassign final ref
+
+final class Secret { }    // Cannot be extended (like String, Integer, Math)</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 1 locks <code>nums</code> to address <code>@100</code>. Line 2 follows <code>@100</code> and changes element <code>0</code>. Line 3 tries to change <code>nums</code> itself and is rejected by <code>javac</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking <code>final List&lt;String&gt; list = new ArrayList&lt;&gt;();</code> makes the list immutable (use <code>List.of()</code>).</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q11">
+      <div class="q-header"><span class="q-num">Q11 &middot; Infosys / TCS · Encapsulation</span><span class="q-title">Why is <code>private</code> + blind setters NOT true Encapsulation, and how does Defensive Copying protect private arrays?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>True Encapsulation = <strong>Data Hiding</strong> (<code>private</code>) + <strong>Invariant Enforcement</strong> + <strong>Defensive Copying</strong> for mutable fields.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Returning <code>scores</code> directly from <code>getScores()</code> exposes the internal Heap array; callers can write <code>rep.getScores()[0] = 0;</code> and bypass validation.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q11_DefensiveEncapsulation.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Report {
+    private final int[] scores;
+    Report(int[] scores) { this.scores = Arrays.copyOf(scores, scores.length); }
+    public int[] getScores() { return Arrays.copyOf(scores, scores.length); }
+}
+// input[0] = 0; or rep.getScores()[0] = 0; leaves internal scores intact!</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 3 copies the caller's array on entry so external edits don't leak in. Line 4 copies the internal array on exit so caller edits don't mutate internal state.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Forgetting <code>Double.isNaN(amount)</code> in floating-point validation (<code>NaN &lt;= 0</code> is <code>false</code>!) or omitting defensive copies.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q12">
+      <div class="q-header"><span class="q-num">Q12 &middot; Wipro / TCS Prime · Access Modifiers</span><span class="q-title">Explain the cross-package <code>protected</code> reference trap in Java.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Across packages, <code>pkgB.Child extends pkgA.Parent</code> can access a <code>protected</code> member via <code>this</code> or a <code>Child</code> reference, <strong>but NOT via a <code>Parent</code> reference</strong>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Allowing <code>p.secret</code> on a <code>Parent</code> reference across packages would let <code>Child</code> inspect protected internals of an unrelated sibling <code>pkgC.OtherChild</code>.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q12_ProtectedTrap.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>package pkgB;
+import pkgA.Parent;
+public class Child extends Parent {
+    void test() {
+        System.out.println(this.secret); // LEGAL: via Child 'this'
+        Child c = new Child();
+        System.out.println(c.secret);    // LEGAL: via Child ref
+        Parent p = new Parent();
+        // System.out.println(p.secret); // COMPILE ERROR across packages!
+    }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Lines 5 and 7 access <code>secret</code> through the subclass type (<code>Child</code>), which is legal. Line 9 tries to access <code>secret</code> through a raw <code>Parent</code> reference across packages, which <code>javac</code> rejects.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Testing <code>protected</code> only inside the same package (where <code>p.secret</code> works because package access applies!).</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="m3-part-c">
+    <div class="chapter-header"><span class="chapter-num teal">Part C &middot; Q13&ndash;Q18</span><h2>Inheritance, <code>super</code>, Overloading, Hiding &amp; <code>vtable</code></h2></div>
+    <div class="q-card" id="q13">
+      <div class="q-header"><span class="q-num">Q13 &middot; TCS NQT · Inheritance Memory</span><span class="q-title">Does <code>new Child()</code> allocate two Heap objects, and are <code>private</code> fields of <code>Parent</code> inherited?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>One single Heap object</strong> is allocated containing both Parent and Child fields. Space for <code>private</code> Parent fields IS allocated inside that object, though Child cannot access them directly by name.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p><code>super(...)</code> initializes the Parent portion of that same <code>this</code> Heap object without creating a second object.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q13_SingleHeapObject.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Parent {
+    private int id = 42;
+    Parent() { System.out.println("Parent id=" + System.identityHashCode(this)); }
+    int getId() { return id; }
+}
+class Child extends Parent {
+    Child() { System.out.println("Child  id=" + System.identityHashCode(this)); }
+}
+// Both print the EXACT same identityHashCode!</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Calling <code>new Child()</code> allocates one object. <code>Child()</code> invokes <code>Parent()</code> via implicit <code>super()</code>; printing <code>identityHashCode(this)</code> in both proves it is the exact same Heap object.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking <code>super()</code> creates a separate Parent object on the Heap.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q14">
+      <div class="q-header"><span class="q-num">Q14 &middot; TCS Digital · Diamond & super</span><span class="q-title">Why does Java forbid multiple class inheritance, and why can't <code>super()</code> and <code>this()</code> appear in the same constructor?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Multiple class inheritance is forbidden to avoid the <strong>Diamond Problem</strong>. <code>super()</code> and <code>this()</code> cannot coexist because <strong>both must be the very first statement</strong>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>If a constructor calls <code>this(...)</code>, the last constructor in that chain calls <code>super(...)</code> once, ensuring Parent initializes once.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q14_SuperVsThis.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Parent { Parent(int x) { System.out.println("Parent: " + x); } }
+class Child extends Parent {
+    Child() { this(99); }         // Delegates to sibling Child(int)
+    Child(int x) { super(x); }    // Calls Parent(int) once!
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Because <code>Parent</code> has no 0-arg constructor, <code>Child(int)</code> must explicitly write <code>super(x)</code> on line 4. <code>Child()</code> chains via <code>this(99)</code> so <code>Parent(int)</code> runs once.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Saying Java has no multiple inheritance at all &mdash; Java supports multiple inheritance of types via interfaces.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q15">
+      <div class="q-header"><span class="q-num">Q15 &middot; Product · Compile-Time Poly</span><span class="q-title">In method overloading, what happens for <code>show(null)</code> with <code>show(Object)</code> vs. <code>show(String)</code> vs. <code>show(Integer)</code>?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>With <code>Object</code> + <code>String</code>, <code>show(null)</code> calls <code>show(String)</code> (most specific). Adding <code>show(Integer)</code> causes a <strong>compile error (ambiguous)</strong>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Overload resolution happens at compile time using 4 tiers: Exact &rarr; Widening &rarr; Autoboxing &rarr; Varargs. <code>javac</code> picks the most specific subtype for <code>null</code>.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q15_OverloadTraps.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>static void show(Object o) { System.out.println("Object"); }
+static void show(String s) { System.out.println("String"); }
+// static void show(Integer i) { } // Uncommenting makes show(null) AMBIGUOUS!
+public static void main(String[] args) {
+    show(null);             // Prints "String" (most specific)
+    Object obj = "Hello";
+    show(obj);              // Prints "Object" (compile-time ref type!)
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 5 resolves to <code>show(String)</code> because <code>String</code> is a subtype of <code>Object</code>. Line 7 resolves to <code>show(Object)</code> because <code>obj</code>'s declared type is <code>Object</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking <code>show(null)</code> throws <code>NullPointerException</code> &mdash; it prints <code>String</code>.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q16">
+      <div class="q-header"><span class="q-num">Q16 &middot; TCS Prime · Method & Field Hiding</span><span class="q-title">If <code>Parent p = new Child();</code>, what do <code>p.staticMethod()</code> and <code>p.x</code> resolve to?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Both resolve to <strong><code>Parent</code></strong> (the compile-time reference type), NOT <code>Child</code>!</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p><code>static</code> methods undergo <strong>Method Hiding</strong> (<code>invokestatic Parent.m</code>) and fields undergo <strong>Field Hiding</strong>; neither uses dynamic dispatch.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q16_MethodAndFieldHiding.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Parent { int x = 10; static void greet() { System.out.println("Parent"); } }
+class Child extends Parent { int x = 20; static void greet() { System.out.println("Child"); } }
+
+Parent p = new Child();
+p.greet();                    // Prints "Parent" (Method Hiding)
+System.out.println(p.x);      // Prints 10 (Field Hiding)</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Even though the Heap object is <code>Child</code>, line 5 calls <code>Parent.greet()</code> and line 6 reads <code>Parent.x</code> because both bind at compile time to <code>p</code>'s reference type (<code>Parent</code>).</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Putting <code>@Override</code> on a <code>static</code> or <code>private</code> method (compile error!).</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q17">
+      <div class="q-header"><span class="q-num">Q17 &middot; TCS Digital · Overriding Rules</span><span class="q-title">State the 5 rules of Method Overriding, Covariant Return Types, and why visibility cannot be narrowed.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Same name &amp; params; same or <strong>covariant subtype</strong> return; same or <strong>wider</strong> visibility; same/narrower checked exceptions; cannot override <code>static</code>/<code>private</code>/<code>final</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>By Liskov Substitution, narrowing <code>public</code> to <code>protected</code> or throwing broader checked exceptions would break callers holding a <code>Parent</code> reference.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q17_CovariantOverride.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Animal {
+    Animal adopt() { return this; }
+    protected void speak() { System.out.println("Animal"); }
+}
+class Dog extends Animal {
+    @Override Dog adopt() { return this; }      // Covariant return (Dog IS-A Animal)
+    @Override public void speak() { System.out.println("Bark"); } // Wider access OK
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 6 narrows the return type from <code>Animal</code> to <code>Dog</code> (legal since Java 5). Line 7 widens visibility from <code>protected</code> to <code>public</code> (legal).</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Omitting <code>public</code> when overriding a <code>public</code> method (leaves it package-private and fails to compile!).</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q18">
+      <div class="q-header"><span class="q-num">Q18 &middot; Amazon / TCS · vtable & Casting</span><span class="q-title">How does Dynamic Method Dispatch (<code>vtable</code>) work, and how does Java 16+ <code>instanceof</code> prevent <code>ClassCastException</code>?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>At runtime, <code>invokevirtual</code> follows the Heap object's Klass Pointer to its class's <strong><code>vtable</code></strong> and invokes the actual object's overridden method.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Reference type controls compile-time visibility; Heap object type controls runtime dispatch. Pattern matching <code>instanceof</code> checks and binds in one safe step.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q18_VtableAndCasting.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>Animal a = new Dog();           // Upcasting (implicit)
+a.speak();                      // vtable dispatches to Dog.speak()
+// a.fetch();                   // COMPILE ERROR: Animal lacks fetch()
+if (a instanceof Dog d) {       // Safe Java 16+ Pattern Matching
+    d.fetch();                  // Executes Dog.fetch() without ClassCastException
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 2 dispatches dynamically via <code>Dog</code>'s <code>vtable</code>. Line 4 checks at runtime whether <code>a</code> is a <code>Dog</code> and binds <code>d</code> safely for line 5.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Downcasting blindly like <code>(Dog) c</code> when <code>c</code> holds a <code>Cat</code> (throws <code>ClassCastException</code>).</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="m3-part-d">
+    <div class="chapter-header"><span class="chapter-num purple">Part D &middot; Q19&ndash;Q24</span><h2>Abstraction, Interfaces &amp; Object Relationships</h2></div>
+    <div class="q-card" id="q19">
+      <div class="q-header"><span class="q-num">Q19 &middot; TCS NQT · Abstraction</span><span class="q-title">Differentiate Encapsulation vs. Abstraction, and explain why an <code>abstract</code> class CAN have constructors.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Encapsulation</strong> hides data/invariants inside a class; <strong>Abstraction</strong> hides complexity behind a contract. Abstract classes have constructors so subclasses can initialize inherited fields via <code>super(...)</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Even though <code>new Payment(500)</code> fails to compile, <code>new UpiPayment(500)</code> runs <code>Payment(500)</code> via <code>super(500)</code>.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q19_AbstractConstructor.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>abstract class Payment {
+    protected final double amount;
+    Payment(double amount) { this.amount = amount; } // Called via super()
+    public final void process() { pay(); System.out.println("Paid " + amount); }
+    protected abstract void pay();
+}
+class UpiPayment extends Payment {
+    UpiPayment(double amt) { super(amt); }
+    protected void pay() { System.out.println("UPI gateway"); }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 3 validates/sets <code>amount</code> when <code>UpiPayment</code> calls <code>super(amt)</code> on line 8. Line 4 is a <code>final</code> Template Method calling the abstract <code>pay()</code> hook.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Saying "abstract classes cannot have constructors" or confusing Encapsulation with Abstraction.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q20">
+      <div class="q-header"><span class="q-num">Q20 &middot; Infosys / TCS · Abstract Traps</span><span class="q-title">Why are <code>abstract final</code>, <code>abstract private</code>, and <code>abstract static</code> illegal in Java?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>abstract</code> requires overriding/subclassing, whereas <code>final</code>, <code>private</code>, and <code>static</code> all forbid overriding.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>However, an <code>abstract</code> class <em>can</em> have separate concrete <code>final</code> and <code>static</code> methods alongside its <code>abstract</code> methods.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q20_AbstractModifiers.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>abstract class Base {
+    abstract void hook();              // Must be overridden
+    final void workflow() { hook(); }  // Legal: concrete final method
+    static void info() { }             // Legal: concrete static method
+    // abstract final void bad1();     // COMPILE ERROR
+    // abstract private void bad2();   // COMPILE ERROR
+    // abstract static void bad3();    // COMPILE ERROR
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Lines 3&ndash;4 are completely legal inside an <code>abstract</code> class. Lines 5&ndash;7 fail to compile because those modifiers contradict <code>abstract</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Confusing "an abstract class cannot be <code>final</code>" with "an abstract class cannot have a <code>final</code> method".</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q21">
+      <div class="q-header"><span class="q-num">Q21 &middot; TCS Digital · Java 8/9 Interfaces</span><span class="q-title">Why were <code>default</code>, <code>static</code>, and <code>private</code> methods added to Interfaces, and how is Diamond conflict resolved?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java 8 added <code>default</code> (backward-compatible evolution) and <code>static</code> (utility methods, NOT inherited). Java 9 added <code>private</code> helpers. Conflicts resolve via <code>InterfaceA.super.m()</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>If a superclass (class) and an interface both define the same concrete method, the <strong>class always wins</strong> over the interface <code>default</code> method.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q21_InterfaceDiamond.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>interface A { default void log() { helper("A"); } private void helper(String s) { System.out.println(s); } }
+interface B { default void log() { System.out.println("B"); } static void info() { } }
+class C implements A, B {
+    @Override public void log() { A.super.log(); } // Explicit Diamond fix!
+}
+// B.info(); works; C.info(); COMPILE ERROR (static interface methods not inherited)</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 1 uses a Java 9 <code>private</code> helper. Line 4 resolves the <code>A</code> vs <code>B</code> default conflict with <code>A.super.log()</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Calling <code>C.info()</code> &mdash; interface <code>static</code> methods are never inherited by implementing classes.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q22">
+      <div class="q-header"><span class="q-num">Q22 &middot; TCS NQT · Abstract vs Interface</span><span class="q-title">Compare Abstract Class vs. Interface, and contrast Marker Interface vs. Functional Interface.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Use an <strong>abstract class</strong> for <code>IS-A</code> hierarchies sharing state/constructors; use an <strong>interface</strong> for <code>CAN-DO</code> capabilities and multiple inheritance of types.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>A <strong>Marker Interface</strong> has 0 abstract methods (<code>Serializable</code>); a <strong>Functional Interface</strong> (<code>@FunctionalInterface</code>) has exactly <strong>1 abstract method (SAM)</strong> and powers lambdas.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q22_FunctionalInterface.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>@FunctionalInterface
+interface Discount {
+    double apply(double amount);          // Single Abstract Method (SAM)
+    default void printTag() { }           // Allowed: default does NOT break SAM!
+}
+// Usage with Lambda: Discount student = amt -> amt * 0.85;</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> <code>@FunctionalInterface</code> verifies at compile time that <code>Discount</code> has exactly one abstract method (<code>apply</code>), allowing line 6's lambda expression.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Forgetting <code>public</code> when implementing an interface method in a class.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q23">
+      <div class="q-header"><span class="q-num">Q23 &middot; TCS Digital · Relationships</span><span class="q-title">Distinguish Association, Aggregation, and Composition with concrete Java code clues.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Association:</strong> general <code>HAS-A</code>. <strong>Aggregation:</strong> weak ownership (child passed in from outside; survives parent). <strong>Composition:</strong> strong ownership (child created inside parent; dies with parent).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Look at where <code>new</code> is called: outside the parent = Aggregation; inside the parent's constructor with a <code>private final</code> field = Composition.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q23_AggVsComp.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>// AGGREGATION: Student created outside -> survives if College = null
+class College { private List&lt;Student&gt; list; College(List&lt;Student&gt; list) { this.list = list; } }
+
+// COMPOSITION: Engine created inside Car -> GC'd when Car = null
+class Car { private final Engine eng; Car(int hp) { this.eng = new Engine(hp); } }</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> <code>College</code> receives <code>list</code> from the caller, so <code>Student</code> objects outlive <code>College</code>. <code>Car</code> creates and hides <code>Engine</code>, owning its entire lifecycle.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Exposing a composed component via a public getter like <code>getEngine()</code>.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q24">
+      <div class="q-header"><span class="q-num">Q24 &middot; Product · Composition vs Inheritance</span><span class="q-title">Why should you favor Composition over Inheritance, and what is the Fragile Base Class problem?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Inheritance couples subclasses to parent internals (<strong>Fragile Base Class</strong>) and can leak invalid methods (<code>Stack extends Vector</code>).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Wrapping a <code>private final</code> dependency and forwarding calls protects invariants and lets you swap implementations without breaking callers.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q24_CompositionOverInheritance.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class SafeStack&lt;T&gt; {
+    private final Deque&lt;T&gt; store = new ArrayDeque&lt;&gt;(); // Composition!
+    public void push(T item) { store.push(item); }
+    public T pop() { return store.pop(); }
+}
+// Callers CANNOT call add(0, item) to break LIFO order!</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Instead of extending <code>ArrayList</code> or <code>Vector</code>, <code>SafeStack</code> owns a private <code>ArrayDeque</code> and exposes only <code>push</code> and <code>pop</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Extending concrete classes solely to reuse helper methods when <code>IS-A</code> is false.</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="m3-part-e">
+    <div class="chapter-header"><span class="chapter-num">Part E &middot; Q25&ndash;Q30</span><h2>SOLID Principles, Design Patterns &amp; Tricky Output Trace</h2></div>
+    <div class="q-card" id="q25">
+      <div class="q-header"><span class="q-num">Q25 &middot; Product · SRP & OCP</span><span class="q-title">Explain Single Responsibility (SRP) and Open/Closed (OCP) with a concrete refactor example.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>SRP:</strong> One cohesive reason to change. <strong>OCP:</strong> Open for extension, closed for modification.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Separate unrelated concerns (math vs. DB vs. PDF) for SRP, and replace growing <code>if-else</code> chains with an interface for OCP.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q25_SRP_OCP.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>interface DiscountPolicy { double apply(double amt); } // OCP abstraction
+class StudentDiscount implements DiscountPolicy { public double apply(double a) { return a * 0.85; } }
+class CheckoutService {
+    double finalPrice(double amt, DiscountPolicy p) { return p.apply(amt); } // Never edited!
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Adding a new <code>VipDiscount</code> only requires adding a new class implementing <code>DiscountPolicy</code>; <code>CheckoutService</code> stays untouched.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking SRP means "1 method per class" &mdash; cohesive methods serving one actor belong together.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q26">
+      <div class="q-header"><span class="q-num">Q26 &middot; Product · LSP & ISP</span><span class="q-title">Why does <code>Square extends Rectangle</code> violate LSP, and how do you spot an ISP violation?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>LSP:</strong> <code>Square</code> breaks <code>Rectangle</code>'s contract of independent width/height. <strong>ISP:</strong> Clients forced to implement unused methods.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Model both as <code>Shape</code> (LSP) and split fat interfaces into small role interfaces (ISP).</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q26_LSP_ISP.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>interface Shape { int area(); } // LSP fix: no mutable setWidth/setHeight trap
+class Rectangle implements Shape { int w, h; public int area() { return w * h; } }
+class Square implements Shape { int side; public int area() { return side * side; } }
+
+interface Workable { void work(); } // ISP: Robot implements Workable without eat()</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Removing mutable <code>Square extends Rectangle</code> prevents area surprises. Splitting <code>Workable</code> from <code>Feedable</code> stops <code>Robot</code> from throwing <code>UnsupportedOperationException</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Throwing <code>UnsupportedOperationException</code> in an override &mdash; almost always an LSP or ISP smell.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q27">
+      <div class="q-header"><span class="q-num">Q27 &middot; Spring / Product · DIP vs DI</span><span class="q-title">What is the difference between Dependency Inversion Principle (DIP) and Dependency Injection (DI)?</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>DIP</strong> is the principle (depend on abstractions, not concretions); <strong>DI</strong> is the technique (passing dependencies via constructor/setter) to achieve DIP.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Injecting an interface via constructor decouples business logic from concrete drivers and makes unit testing trivial.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q27_DIP_DI.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>interface MessageSender { void send(String msg); }
+class NotificationService {
+    private final MessageSender sender;
+    NotificationService(MessageSender sender) { this.sender = sender; } // DI!
+    void alert(String msg) { sender.send(msg); }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> <code>NotificationService</code> never calls <code>new EmailSender()</code>; tests can inject a fake <code>MessageSender</code> lambda: <code>new NotificationService(m -&gt; {})</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Calling <code>new ConcreteClass()</code> directly inside high-level service constructors.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q28">
+      <div class="q-header"><span class="q-num">Q28 &middot; Amazon / TCS Prime · Singleton</span><span class="q-title">Write a thread-safe Double-Checked Locking Singleton and explain why <code>volatile</code> is mandatory (plus Enum Singleton).</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>private static volatile AppConfig instance;</code> prevents instruction reordering during construction. <code>enum</code> Singletons are immune to Reflection &amp; Serialization.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Without <code>volatile</code>, another thread can read a non-null <code>instance</code> before its constructor finishes initializing fields.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q28_SingletonDCL.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class AppConfig {
+    private static volatile AppConfig instance; // Prevents reordering
+    private AppConfig() { }
+    static AppConfig getInstance() {
+        if (instance == null) {
+            synchronized (AppConfig.class) {
+                if (instance == null) instance = new AppConfig();
+            }
+        }
+        return instance;
+    }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Outer <code>if</code> avoids locking once initialized; <code>synchronized</code> serializes creation; inner <code>if</code> prevents two waiting threads from creating two instances.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Omitting <code>volatile</code> in DCL or assuming a <code>private</code> constructor blocks Reflection.</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q29">
+      <div class="q-header"><span class="q-num">Q29 &middot; Product · Factory & Builder</span><span class="q-title">When do you use Factory Method vs. Builder Pattern? Give JDK examples of each.</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Factory</strong> chooses which subtype to instantiate (<code>List.of</code>, <code>Integer.valueOf</code>). <strong>Builder</strong> constructs complex immutable objects step-by-step (<code>HttpRequest.newBuilder</code>).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Builder solves Telescoping Constructors (many optional parameters) cleanly with fluent <code>return this;</code> setters.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q29_FactoryAndBuilder.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class HttpRequest {
+    final String url; final int timeout;
+    private HttpRequest(Builder b) { this.url = b.url; this.timeout = b.timeout; }
+    static class Builder {
+        private final String url; private int timeout = 3000;
+        Builder(String url) { this.url = url; }
+        Builder timeout(int ms) { this.timeout = ms; return this; }
+        HttpRequest build() { return new HttpRequest(this); }
+    }
+}</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> <code>Builder</code> holds mutable temporary fields with sensible defaults, then <code>build()</code> passes <code>this</code> to <code>HttpRequest</code>'s <code>private</code> constructor to produce an immutable object.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Confusing Builder (1 complex type built in steps) with Factory (1 of multiple subtypes returned).</p></div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card" id="q30">
+      <div class="q-header"><span class="q-num">Q30 &middot; TCS Prime · Tricky Output Trace</span><span class="q-title">Trace the exact output: <code>Parent</code> constructor calls <code>show()</code> (overridden in <code>Child</code> with <code>int x = 20</code>).</span></div>
+      <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
+        <div class="sol-body">
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <strong><code>0</code></strong> (NOT <code>20</code>!), because <code>Parent()</code> runs and dynamically dispatches <code>Child.show()</code> <em>before</em> <code>Child</code>'s field initializer <code>int x = 20</code> executes!</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>In <code>new Child()</code>, Heap memory is zeroed first (<code>x = 0</code>), then <code>Parent()</code> runs and calls <code>Child.show()</code> via <code>vtable</code>, and only <em>after</em> <code>Parent()</code> returns does <code>Child</code> set <code>x = 20</code>.</p></div>
+          <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
+            <div class="code-wrap">
+              <div class="code-bar"><span>Q30_CtorOverrideTrap.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+              <pre><code>class Parent {
+    Parent() { show(); }               // Calls overridden Child.show()!
+    void show() { System.out.println("Parent"); }
+}
+class Child extends Parent {
+    int x = 20;                        // Runs AFTER Parent() finishes!
+    @Override void show() { System.out.println("Child x=" + x); }
+}
+// new Child(); -> Prints: Child x=0</code></pre>
+            </div>
+            <p><strong>Line-by-Line:</strong> Line 2 triggers dynamic dispatch to line 7 while line 6 (<code>x = 20</code>) has not executed yet, so <code>x</code> still holds its Heap zero-default <code>0</code>.</p>
+          </div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p><strong>Golden Rule:</strong> NEVER call an overridable method from a constructor! Make it <code>private</code> or <code>final</code>.</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    function markCopied() {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    }
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      markCopied();
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initPortalMode() {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => bar.classList.remove('open'));
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+</script>
+</body>
+</html>
