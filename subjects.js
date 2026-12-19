@@ -810,6 +810,22 @@ window.LEARNING_HUB_SUBJECTS = [
           },
         ],
       },
+      {
+        title: "Module 4: Core Java Classes, Memory & Strings",
+        chapters: [
+          {
+            id: "java_24",
+            badge: "Ch 24 · L18",
+            badgeColor: "#0d9488",
+            title: "Chapter 24: Wrapper Classes & Autoboxing",
+            shortTitle: "Ch 24: Wrappers & Autoboxing",
+            subtitle:
+              "8 Wrappers, javac valueOf/intValue Lowering, Integer Cache (-128..127), Null Unboxing & Overload Order",
+            lessons: "Lecture 18",
+            file: "java/chapter_24_wrapper_classes_and_autoboxing.html",
+          },
+        ],
+      },
     ],
   },
 ];

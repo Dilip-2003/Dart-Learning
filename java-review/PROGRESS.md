@@ -34,7 +34,7 @@
 | Module 1 Bank | DONE | 10 | 0 (text/claim audit; excerpts match Ch 01–05) | 0 | Softened Q3 `Always`→`Prefer`, checked Q5 `javac` attribution, 0 banned/LaTeX. Report: `java-review/reports/m1_bank_report.md` |
 | Module 2 Bank | DONE | 10 | 0 (text/claim audit) | 0 | Fixed Q1 Heap/escape-analysis caveat (Ch 06 consistency), removed `!` in Q7/Q8, 0 banned/LaTeX. Report: `java-review/reports/m2_bank_report.md` |
 | Module 3 Bank | DONE | 30 | 1 (suite covering key tricky snippets) | 0 | Fixed `<title>`, `College` `List.copyOf`, JEP 394/513/519, `BigDecimal` note, `Advanced / optional` tags, verified `Child x=0` trap. Report: `java-review/reports/m3_bank_report.md` |
-| Ch 24 | TODO | — | — | — | New (`chapter_24_wrapper_classes_and_autoboxing.html`) |
+| Ch 24 | DONE | 6 | 1 (+1 neg. test + javap + cache flag) | 0 | New chapter built, compiled/run with default & `IntegerCache.high=200`, registered in `subjects.js`, 1 SVG, 4 output checks, 6 Q&As, Quick Revision. Report: `java-review/reports/ch24_report.md` |
 | Ch 25 | TODO | — | — | — | New (`chapter_25_nested_and_inner_classes.html`) |
 | Ch 26 | TODO | — | — | — | New (`chapter_26_io_object_class_equals_hashcode_clone.html`) |
 | Ch 27 | TODO | — | — | — | New (`chapter_27_immutable_classes_and_enums.html`) |
