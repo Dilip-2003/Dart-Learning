@@ -1,0 +1,57 @@
+# Java Notes Review & Extension Progress
+
+- **Branch:** `java-notes-review`
+- **Source of Truth:** `JAVA_CURRICULUM_PLAN.md` (41 chapters, 6 modules)
+- **Installed JDK:** `javac 21.0.13.1` / `OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)`
+- **`verify_chapter.py`:** Not present in repository (`Test-Path verify_chapter.py` = `False`). Structural HTML/link checks run via script/manual audit instead.
+- **Unrelated pre-existing file note:** `java/chapter_05_oop_classes_constructors_this_pass_by_value.html` exists on disk but is unreferenced in `subjects.js` and `JAVA_CURRICULUM_PLAN.md` (not deleted per rules).
+
+| Chapter | Status | Q&A count | Snippets compiled | Snippets not compiled | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Ch 01 | DONE | 6 | 2 | 0 (1 CLI fragment executed; JDK 25 JEP 512 not runtime-verified) | Fixed Applet removal claim, `Demo.java` title, 4-part Q&As, JEP links, Quick Revision box, tone & absolutes. Report: `java-review/reports/ch01_report.md` |
+| Ch 02 | TODO | — | — | — | Existing (`chapter_02_primitives_number_systems_2s_complement_ieee754.html`) |
+| Ch 03 | TODO | — | — | — | Existing (`chapter_03_casting_type_promotion_operators_bitwise.html`) |
+| Ch 04 | TODO | — | — | — | Existing (`chapter_04_control_flow_selection_switch_pattern_matching.html`) |
+| Ch 05 | TODO | — | — | — | Existing (`chapter_05_loops_patterns_and_tcs_number_logic.html`) |
+| Ch 06 | TODO | — | — | — | Existing (`chapter_06_1d_arrays_ram_internals_and_interview_problems.html`) |
+| Ch 07 | TODO | — | — | — | Existing (`chapter_07_2d_jagged_3d_arrays_and_matrix_problems.html`) |
+| Ch 08 | TODO | — | — | — | Existing (`chapter_08_methods_overloading_scope_varargs_pass_by_value.html`) |
+| Ch 09 | TODO | — | — | — | Existing (`chapter_09_call_stack_and_recursion_mastery.html`) |
+| Ch 10 | TODO | — | — | — | Existing (`chapter_10_oop_foundations_classes_objects_and_references.html`) |
+| Ch 11 | TODO | — | — | — | Existing (`chapter_11_constructors_this_keyword_and_chaining.html`) |
+| Ch 12 | TODO | — | — | — | Existing (`chapter_12_object_memory_layout_and_pass_by_value_copy.html`) |
+| Ch 13 | TODO | — | — | — | Existing (`chapter_13_static_and_final_keywords.html`) |
+| Ch 14 | TODO | — | — | — | Existing (`chapter_14_encapsulation_data_hiding_and_invariants.html`) |
+| Ch 15 | TODO | — | — | — | Existing (`chapter_15_packages_imports_and_access_modifiers.html`) |
+| Ch 16 | TODO | — | — | — | Existing (`chapter_16_inheritance_and_super_keyword.html`) |
+| Ch 17 | TODO | — | — | — | Existing (`chapter_17_compile_time_polymorphism_and_method_hiding.html`) |
+| Ch 18 | TODO | — | — | — | Existing (`chapter_18_runtime_polymorphism_dynamic_dispatch_and_casting.html`) |
+| Ch 19 | TODO | — | — | — | Existing (`chapter_19_abstraction_and_abstract_classes.html`) |
+| Ch 20 | TODO | — | — | — | Existing (`chapter_20_interfaces_and_modern_java_contracts.html`) |
+| Ch 21 | TODO | — | — | — | Existing (`chapter_21_object_relationships_association_aggregation_composition.html`) |
+| Ch 22 | TODO | — | — | — | Existing (`chapter_22_solid_principles_in_java.html`) |
+| Ch 23 | TODO | — | — | — | Existing (`chapter_23_design_patterns_singleton_factory_builder_strategy.html`) — not yet reviewed |
+| Module 1 Bank | TODO | — | — | — | Existing (`module_01_interview_bank.html`) |
+| Module 2 Bank | TODO | — | — | — | Existing (`module_02_interview_bank.html`) |
+| Module 3 Bank | TODO | — | — | — | Existing (`module_03_interview_bank.html`) — not yet reviewed |
+| Ch 24 | TODO | — | — | — | New (`chapter_24_wrapper_classes_and_autoboxing.html`) |
+| Ch 25 | TODO | — | — | — | New (`chapter_25_nested_and_inner_classes.html`) |
+| Ch 26 | TODO | — | — | — | New (`chapter_26_io_object_class_equals_hashcode_clone.html`) |
+| Ch 27 | TODO | — | — | — | New (`chapter_27_immutable_classes_and_enums.html`) |
+| Ch 28 | TODO | — | — | — | New (`chapter_28_strings_pool_immutability_and_builders.html`) |
+| Module 4 Bank | TODO | — | — | — | New (`module_04_interview_bank.html`) |
+| Ch 29 | TODO | — | — | — | New (`chapter_29_generics_type_erasure_and_wildcards.html`) |
+| Ch 30 | TODO | — | — | — | New (`chapter_30_collections_hierarchy_iterators_and_lists.html`) |
+| Ch 31 | TODO | — | — | — | New (`chapter_31_sets_maps_and_hashmap_internals.html`) |
+| Ch 32 | TODO | — | — | — | New (`chapter_32_queues_arraydeque_and_priorityqueue.html`) |
+| Ch 33 | TODO | — | — | — | New (`chapter_33_comparable_vs_comparator_sorting.html`) |
+| Module 5 Bank | TODO | — | — | — | New (`module_05_interview_bank.html`) |
+| Ch 34 | TODO | — | — | — | New (`chapter_34_functional_interfaces_lambdas_method_references.html`) |
+| Ch 35 | TODO | — | — | — | New (`chapter_35_stream_api_optional_and_parallel_streams.html`) |
+| Ch 36 | TODO | — | — | — | New (`chapter_36_exception_handling_and_try_with_resources.html`) |
+| Ch 37 | TODO | — | — | — | New (`chapter_37_jvm_memory_architecture_and_garbage_collection.html`) |
+| Ch 38 | TODO | — | — | — | New (`chapter_38_multithreading_foundations_and_lifecycle.html`) |
+| Ch 39 | TODO | — | — | — | New (`chapter_39_synchronization_volatile_jmm_and_wait_notify.html`) |
+| Ch 40 | TODO | — | — | — | New (`chapter_40_locks_and_atomic_cas_concurrency.html`) |
+| Ch 41 | TODO | — | — | — | New (`chapter_41_executors_completablefuture_and_virtual_threads.html`) |
+| Module 6 Bank | TODO | — | — | — | New (`module_06_interview_bank.html`) |

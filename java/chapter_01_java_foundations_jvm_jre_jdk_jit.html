@@ -630,8 +630,9 @@
   <a href="#sec-1-8">1.7 First Java Program &amp; CLI Flow</a>
 
   <div class="nav-group-label">Extra Depth &amp; Practice</div>
-  <a href="#sec-1-9">1.8 Modern Java 17/21 Clarifications</a>
+  <a href="#sec-1-9">1.8 Modern Java 17/21/25 Clarifications</a>
   <a href="#sec-1-10">1.9 Interview Q&amp;A (6 Solved)</a>
+  <a href="#sec-1-11">1.10 Quick Revision</a>
 
   <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
@@ -680,11 +681,11 @@
     <h3 id="sec-1-2">Why a C/C++ Compiled Binary Fails on Another Computer</h3>
     <p>Suppose you write a simple <code>Hello.cpp</code> program that prints <code>"Hello World"</code> and adds two numbers. When the C++ compiler converts it into machine code (<code>0</code>s and <code>1</code>s), two things tie that binary permanently to your specific machine:</p>
     <ol>
-      <li><strong>Different CPU Instruction Set Architecture (ISA):</strong> Inside every CPU sit billions of tiny switches (transistors) that only understand <code>1</code> (ON) and <code>0</code> (OFF). Each processor family speaks its own binary vocabulary called an <strong>ISA</strong> (instructions like <code>ADD</code>, <code>LOAD</code>, <code>STORE</code>, <code>JUMP</code>). The binary pattern for <code>ADD</code> on an <strong>Intel x86</strong> chip means total gibberish on an <strong>ARM</strong> chip!</li>
-      <li><strong>Different OS System Libraries (Syscalls):</strong> Printing to the screen, reading a file, or allocating memory is handled by the Operating System. Windows exposes its own system APIs (conceptually like <code>WriteToConsole()</code>), while macOS/Linux expose completely different POSIX APIs (like <code>write()</code>).</li>
+      <li><strong>Different CPU Instruction Set Architecture (ISA):</strong> Inside every CPU sit billions of tiny switches (transistors) that operate on binary signals: <code>1</code> (ON) and <code>0</code> (OFF). Each processor family speaks its own binary vocabulary called an <strong>ISA</strong> (instructions like <code>ADD</code>, <code>LOAD</code>, <code>STORE</code>, <code>JUMP</code>). The binary pattern for <code>ADD</code> on an <strong>Intel x86</strong> chip is invalid or means something different on an <strong>ARM</strong> chip.</li>
+      <li><strong>Different OS System Libraries (Syscalls):</strong> Printing to the screen, reading a file, or allocating memory is handled by the Operating System. Windows exposes its own system APIs (conceptually like <code>WriteToConsole()</code>), while macOS/Linux expose different POSIX APIs (like <code>write()</code>).</li>
     </ol>
 
-    <p><strong>Result:</strong> If you compile <code>Hello.cpp</code> on Windows (x86), you get an <code>.exe</code> built specifically for Windows+x86. Send that <code>.exe</code> to a friend on an ARM Mac, and it simply refuses to run — you must recompile the source code separately for every single platform!</p>
+    <p><strong>Result:</strong> If you compile <code>Hello.cpp</code> on Windows (x86), you get an <code>.exe</code> built specifically for Windows+x86. Send that <code>.exe</code> to a friend on an ARM Mac, and it will not run natively — you must recompile the source code separately for each platform.</p>
 
     <div class="diagram-box">
       <svg viewBox="0 0 860 270" width="860" height="270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C++ Platform Dependent vs Java Platform Independent Bytecode">
@@ -718,7 +719,7 @@
         <text x="343" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">11010... (Mach-O)</text>
         <text x="343" y="190" text-anchor="middle" font-size="9.5" fill="#be123c">Only Mac ARM</text>
 
-        <text x="210" y="236" text-anchor="middle" font-size="10.5" font-weight="600" fill="#9f1239">Must compile separately for every OS + CPU!</text>
+        <text x="210" y="236" text-anchor="middle" font-size="10.5" font-weight="600" fill="#9f1239">Must compile separately for each OS + CPU</text>
 
         <!-- Right Half: Java -->
         <rect x="430" y="10" width="422" height="250" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.6"/>
@@ -749,7 +750,7 @@
         <text x="795" y="173" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">Mac JVM</text>
         <text x="795" y="189" text-anchor="middle" font-size="9.5" fill="#475569">11010... (ARM)</text>
 
-        <text x="641" y="236" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">Same Hello.class runs anywhere a JVM is installed!</text>
+        <text x="641" y="236" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">Same Hello.class runs anywhere a JVM is installed</text>
       </svg>
       <div class="diagram-caption">Figure 1.1: Why C/C++ requires per-platform binaries while Java's Bytecode runs on any OS + CPU via a platform-specific JVM.</div>
     </div>
@@ -765,36 +766,36 @@
     </div>
 
     <div class="box teacher">
-      <span class="box-title">🌍 The Classroom Translator Analogy (Best Way to Remember JVM!)</span>
+      <span class="box-title">The Translator Analogy</span>
       Suppose an <strong>Indian traveler</strong> wants to visit <strong>China</strong> and <strong>Spain</strong>.<br>
-      &bull; <strong>The C/C++ approach:</strong> The traveler has to spend years learning Mandarin for China, then Spanish for Spain, then German for Germany (recompiling for every single platform).<br>
-      &bull; <strong>The Java approach:</strong> The traveler speaks one common language (<strong>Bytecode</strong>) and hires a local <strong>Translator (JVM)</strong> in each country! The China JVM translates Bytecode into Mandarin; the Spain JVM translates the <em>exact same</em> Bytecode into Spanish.
+      &bull; <strong>The C/C++ approach:</strong> The traveler has to spend years learning Mandarin for China, then Spanish for Spain, then German for Germany (recompiling for each platform).<br>
+      &bull; <strong>The Java approach:</strong> The traveler speaks one common language (<strong>Bytecode</strong>) and hires a local <strong>Translator (JVM)</strong> in each country. The China JVM translates Bytecode into Mandarin; the Spain JVM translates the <em>same</em> Bytecode into Spanish.
     </div>
 
-    <p>That's why Java became famous for <strong>WORA — Write Once, Run Anywhere</strong>. Originally built for smart consumer electronics (set-top boxes, TVs with dozens of different microchips), Java exploded when the <strong>Internet</strong> took off — because backend servers and client machines ran on completely different OS + CPU combinations!</p>
+    <p>That is why Java became known for <strong>WORA — Write Once, Run Anywhere</strong>. Originally built for consumer electronics (set-top boxes, TVs with different microchips), Java gained wide adoption with the <strong>Internet</strong> because backend servers and client machines ran on different OS + CPU combinations.</p>
 
     <h3 id="sec-1-4">How Java Solved C/C++'s Other Two Problems: Simplicity &amp; Security</h3>
     <div class="grid-2">
       <div class="mini-card">
         <h4>1. Simplicity (What Java Removed from C++)</h4>
         <ul>
-          <li><strong>No Raw Pointers:</strong> Eliminates dangling pointers, memory corruption, and pointer arithmetic crashes.</li>
-          <li><strong>No Manual Memory Management:</strong> No <code>malloc()</code>/<code>free()</code> or <code>delete</code> — the JVM's <strong>Garbage Collector</strong> cleans unused heap objects automatically.</li>
-          <li><strong>No Multiple Class Inheritance:</strong> Avoids C++'s notorious Diamond Problem (Java uses <code>interface</code>s instead — we'll master this in OOP!).</li>
+          <li><strong>No Raw Pointers:</strong> No raw pointer arithmetic is exposed in Java source code, reducing dangling-pointer and memory-corruption bugs.</li>
+          <li><strong>No Manual Memory Management:</strong> No <code>malloc()</code>/<code>free()</code> or <code>delete</code> — the JVM's <strong>Garbage Collector</strong> (see Ch 37) reclaims unreachable heap objects automatically.</li>
+          <li><strong>No Multiple Class Inheritance:</strong> Avoids C++'s Diamond Problem (Java uses <code>interface</code>s instead — see Ch 20).</li>
         </ul>
       </div>
       <div class="mini-card">
-        <h4>2. Security (The JVM Sandbox Model)</h4>
+        <h4>2. Security (The JVM Verification Model)</h4>
         <ul>
-          <li><strong>Bytecode Verification:</strong> Before running <code>.class</code> code, the JVM checks that it doesn't forge pointers or overflow the stack.</li>
-          <li><strong>Isolated Execution (Sandbox):</strong> Historically, Java ran inside browsers as <strong>Applets</strong> (e.g., an online loan calculator) and on servers as <strong>Servlets</strong>. The JVM wrapped untrusted bytecode in a restricted sandbox so it couldn't secretly read your hard drive.</li>
+          <li><strong>Bytecode Verification:</strong> Before linking and running <code>.class</code> code, the JVM checks type safety, operand-stack bounds, and bytecode structure.</li>
+          <li><strong>Isolated Execution (Sandbox):</strong> Historically, Java ran inside browsers as <strong>Applets</strong> (e.g., an online loan calculator) and on servers as <strong>Servlets</strong>. The JVM wrapped untrusted bytecode in a restricted sandbox so it could not freely read your hard drive.</li>
         </ul>
       </div>
     </div>
 
     <div class="box how">
-      <span class="box-title">💡 Smart Classroom Question: "Why didn't C/C++ just add a Virtual Machine (CVM)?"</span>
-      Because C and C++ exist specifically for <strong>bare-metal speed</strong> (OS kernels, game engines, embedded firmware, high-frequency trading). Adding a VM layer + garbage collector would destroy C/C++'s core superpower! Instead, Java's design inspired later VM/managed languages like <strong>C# (.NET CLR)</strong> and modern runtimes.
+      <span class="box-title">Common Question: "Why didn't C/C++ just add a Virtual Machine (CVM)?"</span>
+      Because C and C++ are designed for direct hardware control and predictable native performance (OS kernels, game engines, embedded firmware, high-frequency trading). Adding a VM layer and tracing garbage collector would trade away that primary design goal. Instead, Java's design influenced later managed runtimes such as <strong>C# (.NET CLR)</strong>.
     </div>
   </section>
 
@@ -804,7 +805,7 @@
   <section class="chapter" id="sec-1-5">
     <div class="chapter-header">
       <span class="chapter-num blue">Part 2 &middot; Execution Engine</span>
-      <h2>Compiler vs. Interpreter — And Why Java Uses BOTH + a JIT Compiler!</h2>
+      <h2>Compiler vs. Interpreter — How Java Uses Both With a JIT Compiler</h2>
     </div>
 
     <p>Every high-level programming language eventually has to be turned into binary Machine Code so the CPU can execute it. There are two classic translators:</p>
@@ -830,7 +831,7 @@
             <td><strong>Execution Speed</strong></td>
             <td class="ok-cell">Very fast (already native binary)</td>
             <td class="warn-cell">Slower (translates repeatedly every run)</td>
-            <td class="ok-cell">Fast startup (Interpreter) + near-C++ peak speed (JIT)</td>
+            <td class="ok-cell">Fast startup (Interpreter) + competitive peak speed (JIT)</td>
           </tr>
           <tr>
             <td><strong>Portability</strong></td>
@@ -842,13 +843,13 @@
       </table>
     </div>
 
-    <h3>The Early Java Problem &amp; The Genius of the JIT (Just-In-Time) Compiler</h3>
-    <p>In the early days of Java, the JVM only used a plain <strong>Interpreter</strong> to decode and execute bytecode <strong>instruction by instruction</strong>. Because 1990s hardware had slow CPUs, tiny RAM, and slow disks, re-interpreting the same loop 10,000 times made Java feel sluggish compared to C++.</p>
-    <p><strong>The Fix: HotSpot (Interpreter + JIT Compiler)</strong></p>
+    <h3>The Early Java Problem &amp; How the JIT (Just-In-Time) Compiler Solves It</h3>
+    <p>In early Java releases, the JVM relied primarily on an <strong>Interpreter</strong> to decode and execute bytecode <strong>instruction by instruction</strong>. On 1990s hardware, re-interpreting the same loop 10,000 times made Java noticeably slower than compiled C++.</p>
+    <p><strong>The Fix: HotSpot (Interpreter + JIT Compiler)</strong> <span style="font-size:12px;font-weight:600;color:#6d28d9;background:#f5f3ff;padding:2px 8px;border-radius:999px;">Advanced / optional</span></p>
     <ul>
-      <li>When your program starts, the <strong>Interpreter</strong> executes bytecode instruction by instruction (so startup is fast).</li>
-      <li>Meanwhile, the JVM watches which methods and loops run repeatedly (called <strong>"hot spots"</strong>).</li>
-      <li>The <strong>JIT (Just-In-Time) Compiler</strong> compiles those hot bytecode methods <em>once</em> into optimized <strong>native Machine Code</strong> and caches it in memory, so future calls execute directly on the CPU at near-C++ speed.</li>
+      <li>When your program starts, the <strong>Interpreter</strong> executes bytecode instruction by instruction (keeping startup overhead low).</li>
+      <li>Meanwhile, the JVM profiles which methods and loops run repeatedly (called <strong>"hot spots"</strong>).</li>
+      <li>HotSpot's <strong>JIT (Just-In-Time) Compiler</strong> compiles those hot bytecode methods into optimized <strong>native Machine Code</strong> and caches it in memory, avoiding repeated interpretation on subsequent calls. (In HotSpot, tiered compilation can recompile a method through multiple optimization tiers, and deoptimize back to the interpreter if runtime assumptions change.)</li>
     </ul>
 
     <div class="diagram-box">
@@ -934,11 +935,11 @@
       </div>
       <div class="mini-card">
         <h4>2. JRE (Engine + Libraries)</h4>
-        <p><strong>Java Runtime Environment</strong> = <code>JVM + Standard Class Libraries</code>. Without libraries, you couldn't even print to the console (<code>System.out</code>) or read files!</p>
+        <p><strong>Java Runtime Environment</strong> = <code>JVM + Standard Class Libraries</code>. Without libraries, you could not even print to the console (<code>System.out</code>) or read files.</p>
       </div>
       <div class="mini-card">
         <h4>3. JDK (Everything to Build)</h4>
-        <p><strong>Java Development Kit</strong> = <code>JRE + Dev Tools</code> (<code>javac</code> compiler, debugger, <code>javadoc</code>, <code>jar</code>). As a programmer, you always install the <strong>JDK</strong>.</p>
+        <p><strong>Java Development Kit</strong> = <code>JRE + Dev Tools</code> (<code>javac</code> compiler, debugger, <code>javadoc</code>, <code>jar</code>). To compile Java source code locally, you typically install the <strong>JDK</strong>.</p>
       </div>
     </div>
 
@@ -982,10 +983,10 @@
       <h2>Your First Java Program &amp; Seeing Bytecode With Your Own Eyes</h2>
     </div>
 
-    <p>Install a modern LTS JDK (<strong>Java 21 LTS</strong>) and create a file named <code>FirstProgram.java</code> (note: when a class is declared <code>public</code>, the filename must match the <code>public class</code> name):</p>
+    <p>Install an LTS JDK (such as <strong>Java 21 LTS</strong>; <strong>Java 25 LTS</strong> reached GA on September 16, 2025 per <a href="https://openjdk.org/projects/jdk/25/" target="_blank" rel="noopener">OpenJDK JDK 25</a>) and create a file named <code>FirstProgram.java</code>. When a top-level class is declared <code>public</code>, the filename must match the <code>public class</code> name:</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>Demo.java — Your First Runnable Java Program</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-bar"><span>FirstProgram.java — Your First Runnable Java Program</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
       <pre><code><span class="kw">public class</span> <span class="cls">FirstProgram</span> {
     <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
         <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Hello, Java World!"</span>);
@@ -998,14 +999,14 @@
 
     <p><strong>Line-by-Line Breakdown of <code>main</code>:</strong></p>
     <ul>
-      <li><code>public</code>: The JVM launches your program from outside your class, so <code>main</code> must be publicly visible.</li>
-      <li><code>static</code>: Allows the JVM to call <code>FirstProgram.main(...)</code> <em>before</em> any object of <code>FirstProgram</code> is created in Heap memory.</li>
+      <li><code>public</code>: The JVM launches your program from outside your class, so traditional <code>main</code> is declared publicly visible.</li>
+      <li><code>static</code>: Allows the JVM to call <code>FirstProgram.main(...)</code> <em>before</em> any object of <code>FirstProgram</code> is created on the Heap (see Q1.6 for Java 25's instance <code>main</code> update).</li>
       <li><code>void</code>: <code>main</code> returns no value to the JVM (exit status codes are sent via <code>System.exit(code)</code> if needed).</li>
       <li><code>String[] args</code>: Captures command-line arguments passed after the class name (for example, running <code>java FirstProgram TCS</code> sets <code>args[0] = "TCS"</code>).</li>
     </ul>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>Terminal Commands — Compile, Run &amp; Peek Inside Bytecode!</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-bar"><span>Terminal Commands — Compile, Run &amp; Inspect Bytecode (Advanced / optional)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
       <pre><code><span class="cmt"># Step 1: Compile source code (.java) into Bytecode (.class)</span>
 javac FirstProgram.java
 
@@ -1015,42 +1016,42 @@ java FirstProgram TCS
 <span class="cmt"># Hello, Java World!</span>
 <span class="cmt"># First CLI arg: TCS</span>
 
-<span class="cmt"># Step 3: Inspect the actual bytecode instructions in FirstProgram.class</span>
+<span class="cmt"># Step 3 (Advanced / optional): Inspect opening bytecode instructions of main</span>
 javap -c FirstProgram
-<span class="cmt">#   0: getstatic     #7   // System.out</span>
-<span class="cmt">#   3: ldc           #13  // String "Hello, Java World!"</span>
-<span class="cmt">#   5: invokevirtual #15  // PrintStream.println(...)</span></code></pre>
+<span class="cmt">#   0: getstatic     #7   // Field java/lang/System.out:Ljava/io/PrintStream;</span>
+<span class="cmt">#   3: ldc           #13  // String Hello, Java World!</span>
+<span class="cmt">#   5: invokevirtual #15  // Method java/io/PrintStream.println:(Ljava/lang/String;)V</span></code></pre>
     </div>
 
-    <p>Those numbered lines (<code>0: getstatic</code>, <code>3: ldc</code>, <code>5: invokevirtual</code>) are the exact <strong>bytecode instructions</strong> that the JVM Interpreter executes instruction by instruction until hot methods are compiled by the JIT.</p>
+    <p><em>Advanced / optional:</em> Those numbered lines (<code>0: getstatic</code>, <code>3: ldc</code>, <code>5: invokevirtual</code>) are the opening bytecode instructions of <code>main</code> produced by <code>javac</code> (verified with OpenJDK 21.0.13.1). The JVM Interpreter executes bytecode instruction by instruction until hot methods are compiled by the JIT.</p>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SECTION 1.8: BEYOND THE LECTURE (MISSING / MODERN JAVA CLARIFICATIONS)-->
+  <!-- SECTION 1.8: MODERN JAVA CLARIFICATIONS                               -->
   <!-- ===================================================================== -->
   <section class="chapter" id="sec-1-9">
     <div class="chapter-header">
       <span class="chapter-num purple">Modern Java</span>
-      <h2>Modern Java 17/21 Clarifications (Interview Edge)</h2>
+      <h2>Modern Java 17/21/25 Clarifications (Interview Edge)</h2>
     </div>
 
-    <p>This chapter follows <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener">Aditya Tandon's Java Full Course</a> for the core mental models. Here are <strong>5 important modern updates and interview traps</strong> to keep your knowledge up-to-date:</p>
+    <p>This chapter follows <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener">Aditya Tandon's Java Full Course</a> for the core mental models. Here are <strong>5 important modern updates and interview points</strong> to keep your knowledge accurate:</p>
 
     <div class="box beyond">
-      <span class="box-title">1. The #1 Trick Question: "Is the JVM itself Platform-Independent?"</span>
-      <strong>NO!</strong> Remember this golden sentence for every Java interview:<br>
-      &rarr; <em>"<strong>Java (Bytecode)</strong> is platform-independent, but the <strong>JVM</strong> is platform-dependent!"</em><br>
+      <span class="box-title">1. Common Trick Question: "Is the JVM itself Platform-Independent?"</span>
+      <strong>No.</strong> Remember this key sentence for Java interviews:<br>
+      &rarr; <em>"<strong>Java (Bytecode)</strong> is platform-independent, but the <strong>JVM</strong> is platform-dependent."</em><br>
       You download a Windows x64 JDK for Windows and a macOS ARM64 JDK for Mac. Each platform-specific JVM translates the same universal <code>.class</code> bytecode into that machine's native instructions.
     </div>
 
     <div class="box beyond">
-      <span class="box-title">2. Standalone JRE Disappeared After Java 11</span>
-      The conceptual diagram <code>JDK &sup; JRE &sup; JVM</code> is still tested in interviews, <strong>however</strong> since <strong>JDK 11</strong> Oracle stopped shipping a separate standalone JRE installer. Today, developers install the JDK directly, and production deployments either bundle a JDK or build a stripped-down custom runtime image using the <code>jlink</code> tool.
+      <span class="box-title">2. Oracle Stopped Shipping a Standalone JRE Installer in JDK 11</span>
+      The conceptual diagram <code>JDK &sup; JRE &sup; JVM</code> is still tested in interviews. Starting with <strong>JDK 11</strong>, Oracle stopped shipping a separate standalone JRE installer (some third-party OpenJDK distributions still offer JRE builds). Today, developers typically install the JDK directly, and deployments either bundle a JDK or build a trimmed custom runtime image using the <code>jlink</code> tool.
     </div>
 
     <div class="box beyond">
-      <span class="box-title">3. Applets &amp; The Old "Security Manager Sandbox" Are Retired</span>
-      Historically, Java popularized browser Applets and the Sandbox model. Good to know for interviews: <strong>Java Applets</strong> were deprecated in Java 9 and removed in Java 17 (browsers dropped NPAPI plugins), and the legacy <code>SecurityManager</code> was deprecated for removal in Java 17. Modern Java security relies on OS/container isolation (Docker), bytecode verification, strong module encapsulation (JPMS), and TLS/crypto APIs.
+      <span class="box-title">3. Applets &amp; The Legacy Security Manager Are Deprecated / Disabled</span>
+      Historically, Java popularized browser Applets and the Security Manager sandbox. Accurate version timeline: the <strong>Applet API</strong> was deprecated in Java 9 (<a href="https://openjdk.org/jeps/289" target="_blank" rel="noopener">JEP 289</a>) and deprecated <em>for removal</em> in Java 17 (<a href="https://openjdk.org/jeps/398" target="_blank" rel="noopener">JEP 398</a>; the <code>appletviewer</code> tool was removed in Java 11). The legacy <code>SecurityManager</code> was deprecated for removal in Java 17 (<a href="https://openjdk.org/jeps/411" target="_blank" rel="noopener">JEP 411</a>) and permanently disabled in Java 24 (<a href="https://openjdk.org/jeps/486" target="_blank" rel="noopener">JEP 486</a>). Modern Java security relies on OS/container isolation, bytecode verification, module encapsulation (JPMS), and TLS/crypto APIs.
     </div>
 
     <div class="box beyond">
@@ -1059,9 +1060,9 @@ javap -c FirstProgram
     </div>
 
     <div class="box beyond">
-      <span class="box-title">5. Modern Java 11+ Quick Run &amp; Why Java Is "Not 100% Pure OOP"</span>
-      &bull; <strong>Single-File Launch (Java 11+):</strong> For single-file practice scripts, you can now simply run <code>java Demo.java</code> — Java compiles it in memory and executes it directly.<br>
-      &bull; <strong>OOP Teaser:</strong> Interviewers love asking <em>"Is Java 100% object-oriented?"</em> Answer: <strong>Almost, but not 100%</strong>, because Java has <strong>8 primitive data types</strong> (<code>int</code>, <code>double</code>, <code>boolean</code>, etc.) that are not objects, plus <code>static</code> methods that belong to classes rather than object instances.
+      <span class="box-title">5. Single-File Launch (Java 11+) &amp; Why Java Is "Not 100% Pure OOP"</span>
+      &bull; <strong>Single-File Launch (Java 11, <a href="https://openjdk.org/jeps/330" target="_blank" rel="noopener">JEP 330</a>):</strong> For single-file practice scripts, you can run <code>java FirstProgram.java</code> — the launcher compiles it in memory and executes it directly without writing a <code>.class</code> file to disk.<br>
+      &bull; <strong>OOP Teaser:</strong> Interviewers commonly ask <em>"Is Java 100% object-oriented?"</em> Answer: <strong>Almost, but not 100%</strong>, because Java has <strong>8 primitive data types</strong> (<code>int</code>, <code>double</code>, <code>boolean</code>, etc. — see Ch 02) that are not objects, plus <code>static</code> members (see Ch 13) that belong to classes rather than object instances.
     </div>
   </section>
 
@@ -1071,7 +1072,7 @@ javap -c FirstProgram
   <section class="chapter" id="sec-1-10">
     <div class="chapter-header">
       <span class="chapter-num">Practice &amp; Interview Check</span>
-      <h2>Chapter 01 Solved Interview Q&amp;A (Test Yourself First!)</h2>
+      <h2>Chapter 01 Solved Interview Q&amp;A (Test Yourself First)</h2>
     </div>
 
     <div class="q-card" id="q1-1">
@@ -1079,10 +1080,10 @@ javap -c FirstProgram
       <details>
         <summary>Open 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java compiles source code (<code>.java</code>) into an intermediate binary format called <strong>Bytecode</strong> (<code>.class</code>), which is NOT tied to any CPU ISA or OS syscall. That bytecode is platform-independent. To run it, each OS/CPU installs its own platform-specific <strong>JVM</strong> that translates bytecode into local native machine code.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Analogy</span><p>Bytecode is like a universal English document; the Windows JVM and Mac JVM are local translators who read that same document aloud in the local machine's native language.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "JVM is platform-independent" — a common red flag in Java interviews.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview One-Liner</span><p><strong>Bytecode = platform-independent; JVM = platform-dependent.</strong></p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java compiles source code (<code>.java</code>) into an intermediate binary format called <strong>Bytecode</strong> (<code>.class</code>), which is not tied to any CPU ISA or OS syscall. That bytecode is platform-independent. To run it, each OS/CPU uses its own platform-specific <strong>JVM</strong> that translates bytecode into local native machine code.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>FirstProgram.java</code> &rarr; <code>javac</code> &rarr; <code>FirstProgram.class</code> (same bytes on Windows x64 and macOS ARM64) &rarr; local JVM translates to x86-64 or ARM64 machine code. Bytecode acts like a common document; each JVM acts like a local translator.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "the JVM is platform-independent" — installers and native execution engines are built per OS and CPU.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Bytecode = platform-independent; JVM = platform-dependent.</strong></p></div>
         </div>
       </details>
     </div>
@@ -1092,9 +1093,10 @@ javap -c FirstProgram
       <details>
         <summary>Open 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Both (Hybrid).</strong> First, <code>javac</code> <em>compiles</em> <code>.java</code> source code into <code>.class</code> bytecode. Second, at runtime, the JVM starts by <em>interpreting</em> bytecode instruction by instruction for fast startup, and uses its <strong>JIT (Just-In-Time) Compiler</strong> to compile frequently executed ("hot") methods directly into native machine code.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">2. Common Mistake</span><p>Forgetting to mention the <strong>JIT Compiler</strong> and claiming Java is slow because it's purely interpreted.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">3. Interview One-Liner</span><p>Compiled ahead-of-time to Bytecode by <code>javac</code>, then executed by JVM using Interpreter + JIT compilation.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Both (Hybrid).</strong> First, <code>javac</code> compiles <code>.java</code> source code into <code>.class</code> bytecode. Second, at runtime, the JVM starts by interpreting bytecode instruction by instruction and uses its <strong>JIT (Just-In-Time) Compiler</strong> to compile frequently executed ("hot") methods into native machine code.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Phase 1 (compile time, <code>javac</code>): syntax/type checks and bytecode generation. Phase 2 (runtime, JVM): bytecode interpreter runs code immediately, profiler detects hot loops/methods, JIT compiles them to native machine code and caches the result.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting to mention the <strong>JIT Compiler</strong> and claiming Java is purely interpreted and slow for long-running services.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compiled ahead-of-time to Bytecode by <code>javac</code>, then executed by the JVM using Interpreter + JIT compilation.</p></div>
         </div>
       </details>
     </div>
@@ -1104,8 +1106,10 @@ javap -c FirstProgram
       <details>
         <summary>Open 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Breakdown</span><ul><li><strong>JVM:</strong> Abstract runtime engine that executes bytecode, verifies safety, and runs Garbage Collection.</li><li><strong>JRE:</strong> <code>JVM + Standard Class Libraries</code> (everything needed to <em>run</em> a Java app).</li><li><strong>JDK:</strong> <code>JRE + Development Tools</code> like <code>javac</code>, <code>jdb</code>, <code>javadoc</code>, <code>jar</code> (everything needed to <em>develop and compile</em> Java apps).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">2. Modern Bonus Point</span><p>Mention that since <strong>Java 11</strong>, standalone JRE distributions were retired in favor of JDK + <code>jlink</code> custom runtimes — interviewers love hearing that!</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><ul><li><strong>JVM:</strong> Runtime engine that executes bytecode, verifies class files, and runs Garbage Collection.</li><li><strong>JRE:</strong> <code>JVM + Standard Class Libraries</code> (everything needed to <em>run</em> compiled Java programs).</li><li><strong>JDK:</strong> <code>JRE + Development Tools</code> such as <code>javac</code>, <code>jdb</code>, <code>javadoc</code>, <code>jar</code>, and <code>javap</code> (everything needed to <em>develop and compile</em> Java apps).</li></ul></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>You write <code>.java</code> &rarr; <code>javac</code> (JDK tool) compiles it to <code>.class</code> &rarr; <code>java</code> loads standard libraries such as <code>System.out</code> (JRE layer) &rarr; JVM executes the bytecode on the host OS/CPU.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming you can run <code>javac</code> with only a JRE, or saying Oracle still ships a separate standalone JRE installer for modern JDKs.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>JDK &sup; JRE &sup; JVM</code> conceptually; since <strong>JDK 11</strong>, Oracle stopped shipping a standalone JRE installer in favor of JDK + <code>jlink</code> custom runtime images.</p></div>
         </div>
       </details>
     </div>
@@ -1115,8 +1119,10 @@ javap -c FirstProgram
       <details>
         <summary>Open 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Two Technical Reasons</span><ol><li><strong>Hardware ISA mismatch:</strong> Windows PC uses x86-64 instructions while Apple Silicon uses ARM64 instructions — different binary opcodes.</li><li><strong>OS API / Binary Format mismatch:</strong> Windows uses PE (<code>.exe</code>) format and Win32 syscalls; macOS uses Mach-O format and POSIX/Darwin syscalls.</li></ol></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">2. Takeaway</span><p>Platform = <code>CPU ISA + OS</code>. Change either one, and native C++ binaries must be recompiled.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A compiled C++ binary contains CPU-specific machine instructions and OS-specific executable headers and system-call conventions, so a Windows x86-64 <code>.exe</code> cannot run natively on macOS ARM64.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><ol><li><strong>Hardware ISA mismatch:</strong> Windows PC uses x86-64 instructions while Apple Silicon uses ARM64 instructions — different binary opcodes.</li><li><strong>OS API / Binary Format mismatch:</strong> Windows uses PE (<code>.exe</code>) format and Win32 syscalls; macOS uses Mach-O format and POSIX/Darwin syscalls.</li></ol></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Blaming only the OS (forgetting the CPU ISA) or saying C++ source code itself is not portable (C++ source can be recompiled on both platforms; the compiled binary is what is platform-dependent).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Platform = <code>CPU ISA + OS</code>. Change either one, and native C++ binaries must be recompiled.</p></div>
         </div>
       </details>
     </div>
@@ -1126,22 +1132,46 @@ javap -c FirstProgram
       <details>
         <summary>Open 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> expects a <strong>source file path</strong> (<code>FirstProgram.java</code>), whereas <code>java</code> expects a <strong>fully qualified class name</strong> (<code>FirstProgram</code>) to load from the classpath. Writing <code>java FirstProgram.class</code> tells the JVM to look for a class named <code>class</code> inside a package named <code>FirstProgram</code>, throwing <code>ClassNotFoundException</code>.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">2. Takeaway</span><p><code>javac FirstProgram.java</code> (file) &rarr; <code>java FirstProgram</code> (class name) — or on Java 11+, <code>java FirstProgram.java</code> for direct single-file launch.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> expects a <strong>source file path</strong> (<code>FirstProgram.java</code>), whereas <code>java</code> expects a <strong>fully qualified class name</strong> (<code>FirstProgram</code>) to load from the classpath.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Running <code>java FirstProgram.class</code> causes the launcher to search for a class literally named <code>FirstProgram.class</code> (treating <code>FirstProgram</code> as a package and <code>class</code> as the class name), failing with:<br><code>Error: Could not find or load main class FirstProgram.class</code><br><code>Caused by: java.lang.ClassNotFoundException: FirstProgram.class</code></p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Passing the <code>.class</code> extension to <code>java</code>, or running <code>java FirstProgram.java</code> and assuming a <code>.class</code> file is written to disk (JEP 330 compiles in memory).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>javac FirstProgram.java</code> (file path) &rarr; <code>java FirstProgram</code> (class name) — or on Java 11+ (JEP 330), <code>java FirstProgram.java</code> for direct single-file launch.</p></div>
         </div>
       </details>
     </div>
 
     <div class="q-card" id="q1-6">
-      <div class="q-header"><span class="q-num">Q1.6</span><span class="q-title">TCS Interview Classic: Why must <code>main</code> be declared <code>public static void main(String[] args)</code>? What happens if <code>static</code> is removed?</span></div>
+      <div class="q-header"><span class="q-num">Q1.6</span><span class="q-title">TCS Interview Classic: Why is <code>main</code> declared <code>public static void main(String[] args)</code>? What happens if <code>static</code> is removed?</span></div>
       <details>
         <summary>Open 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>public</code> lets the JVM invoke it from outside the class; <code>static</code> lets the JVM call it without constructing an instance first; <code>void</code> means it returns nothing; <code>String[] args</code> receives CLI arguments.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. If <code>static</code> Is Removed</span><p>The code still <strong>compiles</strong> with <code>javac</code> (because an instance method named <code>main</code> is legal), but running <code>java FirstProgram</code> fails at runtime with an error stating the <code>main</code> method is not <code>static</code>.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">3. Java 21 Note</span><p>Java 21 introduced preview instance/unnamed <code>main</code> methods (JEP 445), finalized in later releases, but standard Java applications still use <code>public static void main(String[] args)</code>.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In classic Java (through Java 21 without preview flags), <code>public</code> lets the JVM invoke <code>main</code> from outside the class; <code>static</code> lets the JVM call it without constructing an instance first; <code>void</code> means it returns nothing; <code>String[] args</code> receives CLI arguments.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>On JDK 21 (without <code>--enable-preview</code>), removing <code>static</code> still <strong>compiles</strong> with <code>javac</code> (an instance method named <code>main</code> is valid Java), but running <code>java NonStaticMain</code> fails at runtime with:<br><code>Error: Main method is not static in class NonStaticMain, please define the main method as:</code><br><code>   public static void main(String[] args)</code><br><strong>Version note:</strong> Instance and parameterless <code>main</code> methods were introduced as a preview in Java 21 (<a href="https://openjdk.org/jeps/445" target="_blank" rel="noopener">JEP 445</a>) and finalized in <strong>Java 25</strong> (<a href="https://openjdk.org/jeps/512" target="_blank" rel="noopener">JEP 512</a>, Compact Source Files and Instance Main Methods).</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming removing <code>static</code> causes a <em>compile</em> error, or claiming removing <code>static</code> fails on every Java version without qualifying for Java 25 (JEP 512).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compiles in all versions; fails at launch up through Java 21 (without preview); legal as an entry point starting in Java 25 (final, JEP 512). Standard production code still commonly uses <code>public static void main(String[] args)</code>.</p></div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1.10: QUICK REVISION                                          -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="sec-1-11">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>Chapter 01 Key Takeaways at a Glance</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Platform</strong> = CPU ISA + Operating System. Native C/C++ binaries depend on both.</li>
+        <li><strong>WORA:</strong> <code>javac</code> compiles <code>.java</code> &rarr; <code>.class</code> (platform-independent bytecode); the platform-specific <strong>JVM</strong> executes it.</li>
+        <li><strong>Execution:</strong> Hybrid — <code>javac</code> compiles ahead of time to bytecode; HotSpot JVM runs it with an Interpreter + JIT compiler.</li>
+        <li><strong>Layers:</strong> <code>JDK &sup; JRE &sup; JVM</code> conceptually; Oracle stopped shipping a standalone JRE installer in JDK 11 (<code>jlink</code> builds custom runtime images).</li>
+        <li><strong>CLI:</strong> <code>javac FirstProgram.java</code> &rarr; <code>java FirstProgram</code> (or <code>java FirstProgram.java</code> via JEP 330 in Java 11+).</li>
+        <li><strong>Version updates:</strong> Applet API deprecated in 9 (JEP 289) and deprecated for removal in 17 (JEP 398); <code>SecurityManager</code> deprecated for removal in 17 (JEP 411) and disabled in 24 (JEP 486); instance <code>main</code> preview in 21 (JEP 445) and final in 25 (JEP 512).</li>
+      </ul>
     </div>
   </section>
 
