@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 09: Call Stack &amp; Recursion Mastery — Java &amp; OOP Mastery</title>
+<title>Chapter 09: Call Stack &amp; Recursion Fundamentals — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -625,9 +625,11 @@
   <div class="nav-group-label">Part B &middot; Solved Recursion Problems</div>
   <a href="#r1">P1: Recursive Factorial &amp; Sum of Digits</a>
   <a href="#r2">P2: Recursive Palindrome Check</a>
+  <a href="#r3">P3: Recursive Power a<sup>b</sup></a>
 
   <div class="nav-group-label">Interview &amp; Practice</div>
   <a href="#sec-9-qa">9.4 TCS &amp; Interview Q&amp;As (6)</a>
+  <a href="#sec-9-rev">9.5 Quick Revision</a>
 
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
@@ -636,8 +638,8 @@
 
   <header class="hero">
     <span class="kicker">Based on <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#ffedd5;text-decoration:underline;">Aditya Tandon's Java Full Course</a> &bull; Chapter 09</span>
-    <h1>Call Stack &amp; Recursion Mastery: LIFO Frames, Trees &amp; Optimization</h1>
-    <p class="subtitle">Understand how the JVM Call Stack executes nested method calls in Last-In, First-Out order, why missing a base case triggers <code>StackOverflowError</code>, why naive recursive Fibonacci takes <code>O(2<sup>n</sup>)</code> time, and how to convert it to <code>O(n)</code> iteration.</p>
+    <h1>Call Stack &amp; Recursion Fundamentals: LIFO Frames, Trees &amp; Optimization</h1>
+    <p class="subtitle">Understand how the JVM Call Stack executes nested method calls in Last-In, First-Out order, why missing a base case triggers <code>StackOverflowError</code>, why naive recursive Fibonacci takes <code>O(2<sup>n</sup>)</code> time, and how to optimize it with memoization or <code>O(n)</code> iteration. <em>(Multi-branch backtracking like Tower of Hanoi, subsets, and permutations belong to dedicated DSA practice.)</em></p>
     <div class="hero-pills">
       <span class="hero-pill">LIFO Call Stack Frames</span>
       <span class="hero-pill">Forward vs Unwind Printing</span>
@@ -680,7 +682,7 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>CallStackAndUnwindDemo.java &mdash; Pre-Order vs. Post-Order Recursion</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>CallStackAndUnwindDemo.java &mdash; Method Fragment (Pre-Order vs. Post-Order)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">static void</span> <span class="fn">printDesc</span>(<span class="kw">int</span> n) {
     <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span>;
     <span class="cls">System</span>.out.<span class="fn">print</span>(n + <span class="str">" "</span>); <span class="cmt">// Runs BEFORE recursive call (pushing down) -&gt; 5 4 3 2 1</span>
@@ -723,10 +725,17 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>FibonacciComparison.java &mdash; O(2^n) Recursive vs. O(n) Iterative</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">static int</span> <span class="fn">fibRec</span>(<span class="kw">int</span> n) {
-    <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;                 <span class="cmt">// O(2^n) time, O(n) stack</span>
+      <div class="code-bar"><span>FibonacciComparison.java &mdash; Method Fragment (Naive, Memoized &amp; Iterative)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static long</span> <span class="fn">fibRec</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;                 <span class="cmt">// O(2^n) time, O(n) stack; int overflows at n=47</span>
     <span class="kw">return</span> <span class="fn">fibRec</span>(n - <span class="num">1</span>) + <span class="fn">fibRec</span>(n - <span class="num">2</span>);
+}
+
+<span class="kw">static long</span> <span class="fn">fibMemo</span>(<span class="kw">int</span> n, <span class="kw">long</span>[] memo) {   <span class="cmt">// Initialize memo[] with -1</span>
+    <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> n;                 <span class="cmt">// O(n) time, O(n) array + O(n) stack</span>
+    <span class="kw">if</span> (memo[n] != -<span class="num">1</span>) <span class="kw">return</span> memo[n];
+    memo[n] = <span class="fn">fibMemo</span>(n - <span class="num">1</span>, memo) + <span class="fn">fibMemo</span>(n - <span class="num">2</span>, memo);
+    <span class="kw">return</span> memo[n];
 }
 
 <span class="kw">static long</span> <span class="fn">fibIter</span>(<span class="kw">int</span> n) {
@@ -739,6 +748,8 @@
 }</code></pre>
     </div>
 
+    <p style="font-size:13.5px;color:#475569;"><em>Overflow note:</em> All three methods return <code>long</code> for consistency. An <code>int</code> return type overflows at <code>n = 47</code> (<code>fib(46) = 1,836,311,903</code>; <code>fib(47) = 2,971,215,073</code>), while <code>long</code> stays exact up to <code>n = 92</code> (<code>7,540,113,804,746,346,429</code>).</p>
+
     <div class="table-scroll">
       <table>
         <thead>
@@ -746,8 +757,8 @@
         </thead>
         <tbody>
           <tr><td>Naive Recursion (<code>fibRec</code>)</td><td><code>O(2<sup>n</sup>)</code></td><td><code>O(n)</code> Call Stack</td><td>~2<sup>50</sup> calls (hangs / TLE)</td></tr>
-          <tr><td>Memoized Recursion (Top-Down DP)</td><td><code>O(n)</code></td><td><code>O(n)</code> array + <code>O(n)</code> stack</td><td>Instant (50 calls), stack risk for huge <code>n</code></td></tr>
-          <tr><td>Iterative Loop (<code>fibIter</code>)</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Instant, zero stack frames (<code>long</code> safe up to <code>n = 92</code>)</td></tr>
+          <tr><td>Memoized Recursion (<code>fibMemo</code>)</td><td><code>O(n)</code></td><td><code>O(n)</code> array + <code>O(n)</code> stack</td><td><strong>99 calls</strong> (<code>2n - 1</code>); stack risk for huge <code>n</code></td></tr>
+          <tr><td>Iterative Loop (<code>fibIter</code>)</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>50 loop iterations, 0 recursive frames (<code>long</code> safe up to <code>n = 92</code>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -769,7 +780,7 @@
       &bull; Base: <code>sumDigits(0)</code> returns <code>0</code>.<br>
       &bull; Unwind: <code>4 + 0 = 4</code> &rarr; <code>5 + 4 = 9</code> &rarr; <code>2 + 9 = 11</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>FactorialAndSumDigits.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>FactorialAndSumDigits.java &mdash; Method Fragment (Safe on Integer.MIN_VALUE)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static long</span> <span class="fn">factRec</span>(<span class="kw">int</span> n) {
     <span class="kw">if</span> (n &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Negative"</span>);
     <span class="kw">if</span> (n &lt;= <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
@@ -777,9 +788,12 @@
 }
 
 <span class="kw">static int</span> <span class="fn">sumDigits</span>(<span class="kw">int</span> n) {
-    n = <span class="cls">Math</span>.<span class="fn">abs</span>(n);
-    <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
-    <span class="kw">return</span> (n % <span class="num">10</span>) + <span class="fn">sumDigits</span>(n / <span class="num">10</span>);
+    <span class="kw">return</span> <span class="fn">sumDigitsPos</span>(<span class="cls">Math</span>.<span class="fn">abs</span>((<span class="kw">long</span>) n)); <span class="cmt">// avoids Math.abs(Integer.MIN_VALUE) overflow</span>
+}
+
+<span class="kw">static int</span> <span class="fn">sumDigitsPos</span>(<span class="kw">long</span> val) {
+    <span class="kw">if</span> (val == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;
+    <span class="kw">return</span> (<span class="kw">int</span>) (val % <span class="num">10</span>) + <span class="fn">sumDigitsPos</span>(val / <span class="num">10</span>);
 }</code></pre>
       </div>
     </div>
@@ -797,7 +811,7 @@
       &bull; <code>(1, 3)</code>: <code>'a' == 'a'</code> &rarr; call <code>isPal(s, 2, 2)</code>.<br>
       &bull; <code>(2, 2)</code>: <code>l &gt;= r</code> is true &rarr; returns <code>true</code> all the way up.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>RecursivePalindrome.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>RecursivePalindrome.java &mdash; Method Fragment</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static boolean</span> <span class="fn">isPal</span>(<span class="cls">String</span> s, <span class="kw">int</span> l, <span class="kw">int</span> r) {
     <span class="kw">if</span> (s == <span class="kw">null</span>) <span class="kw">return false</span>;
     <span class="kw">if</span> (l &gt;= r) <span class="kw">return true</span>;
@@ -806,6 +820,25 @@
 }</code></pre>
       </div>
     </div>
+
+    <div class="q-card" id="r3">
+      <div class="q-header"><span class="q-num">P3 &middot; Divide &amp; Conquer</span><span class="q-title">Recursive Power (<code>a<sup>b</sup></code>) in <code>O(log b)</code> Time</span></div>
+      <p><strong>1. Problem Statement:</strong> Given a <code>long base</code> and a non-negative exponent <code>b</code>, compute <code>a<sup>b</sup></code> recursively.<br>
+      <strong>Sample Input / Output:</strong> <code>powerRec(2, 10) &rarr; 1024</code> | <code>powerRec(3, 5) &rarr; 243</code> | <code>powerRec(5, 0) &rarr; 1</code>. &nbsp;<strong>Constraints:</strong> <code>0 &le; b &le; 62</code> (result must fit in 64-bit <code>long</code>).</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> <em>Brute Force:</em> <code>a * powerRec(a, b - 1)</code> makes <code>b</code> recursive calls (<code>O(b)</code> time &amp; stack). <em>Optimal (Halving):</em> compute <code>half = powerRec(a, b / 2)</code> once; return <code>half * half</code> if <code>b</code> is even, or <code>half * half * a</code> if <code>b</code> is odd. Halving <code>b</code> each step yields <strong><code>O(log b)</code> time &amp; stack space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>b &lt; 0</code> (throws <code>IllegalArgumentException</code>); <code>b == 0</code> (returns <code>1</code>); <code>a == 0, b &gt; 0</code> (returns <code>0</code>); large results can overflow <code>long</code> (use modular arithmetic as in Ch 08 <code>modPow</code> when a modulus is specified).</p>
+      <p><strong>4. Dry Run (<code>a = 3, b = 5</code>):</strong> <code>powerRec(3, 5)</code> &rarr; <code>powerRec(3, 2)</code> &rarr; <code>powerRec(3, 1)</code> &rarr; <code>powerRec(3, 0) = 1</code> &rarr; unwinds: <code>1*1*3 = 3</code> &rarr; <code>3*3 = 9</code> &rarr; <code>9*9*3 = 243</code>.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span>RecursivePower.java &mdash; Method Fragment (O(log b) Time &amp; Stack)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">static long</span> <span class="fn">powerRec</span>(<span class="kw">long</span> a, <span class="kw">int</span> b) {
+    <span class="kw">if</span> (b &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Negative exponent"</span>);
+    <span class="kw">if</span> (b == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;
+    <span class="kw">long</span> half = <span class="fn">powerRec</span>(a, b / <span class="num">2</span>);
+    <span class="kw">return</span> (b % <span class="num">2</span> == <span class="num">0</span>) ? half * half : half * half * a;
+}</code></pre>
+      </div>
+      <p><strong>6. Line-by-Line Explanation:</strong> Saving <code>half</code> avoids calling <code>powerRec(a, b / 2)</code> twice (calling it twice would turn <code>O(log b)</code> back into <code>O(b)</code>). Multiplying by <code>a</code> once more handles odd exponents.</p>
+    </div>
   </section>
 
   <section class="chapter" id="sec-9-qa">
@@ -813,8 +846,8 @@
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What causes <code>StackOverflowError</code>, and is it an <code>Exception</code> or an <code>Error</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It is a <code>java.lang.Error</code> (not an <code>Exception</code>) thrown when a thread's Call Stack runs out of memory.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Every method call pushes a Stack Frame holding parameters, local variables, and the return address. Missing or unreachable base cases (e.g., <code>factRec(n + 1)</code>) push frames endlessly until the thread's fixed stack quota (typically ~1 MB, ~5,000–10,000 frames) is exhausted.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Prevention</span><p>Always verify: (1) a valid base case exists, and (2) every recursive call moves strictly closer to it.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>catch (Exception e)</code> expecting to catch <code>StackOverflowError</code> — because it extends <code>Error</code>, <code>catch (Exception e)</code> will NOT catch it!</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Prevention</span><p>Verify: (1) a valid base case exists, and (2) every recursive call moves closer to it.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>catch (Exception e)</code> expecting to catch <code>StackOverflowError</code> — because it extends <code>Error</code> (see Ch 36), <code>catch (Exception e)</code> does not catch it.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">If <code>System.out.print(n);</code> is placed BEFORE <code>printNum(n - 1);</code>, what prints for <code>n = 5</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
@@ -848,9 +881,25 @@
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is <code>O(log<sub>10</sub> n)</code> the complexity of recursive <code>sumDigits(n)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Each recursive call divides <code>n</code> by <code>10</code> (<code>n / 10</code>), so the total number of calls equals the number of decimal digits in <code>n</code>, which is <code>&lfloor;log<sub>10</sub> n&rfloor; + 1</code>.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Mathematical Proof</span><p>After <code>k</code> divisions by <code>10</code>, <code>n</code> becomes <code>&lfloor;n / 10<sup>k</sup>&rfloor;</code>. Recursion stops when <code>n / 10<sup>k</sup> &lt; 1 &rArr; 10<sup>k</sup> &gt; n &rArr; k &asymp; log<sub>10</sub> n</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>For <code>n = 1,000,000,000</code> (10 digits), <code>sumDigits(n)</code> makes only 10 recursive calls, NOT 1 billion!</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>O(n)</code> for digit-based loops/recursion just because there is a single loop or recursive call — always check how fast <code>n</code> shrinks!</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>For <code>n = 1,000,000,000</code> (10 digits), <code>sumDigits(n)</code> makes 10 recursive calls (not 1 billion).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>O(n)</code> for digit-based loops/recursion just because there is a single loop or recursive call — check how fast <code>n</code> shrinks.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-9-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>9.5 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Call Stack (LIFO):</strong> Code before the recursive call runs while pushing down; code after runs while unwinding upward.</li>
+        <li><strong><code>StackOverflowError</code>:</strong> Extends <code>Error</code> (not <code>Exception</code>, see Ch 36); HotSpot does not do general Tail-Call Optimization.</li>
+        <li><strong>Fibonacci:</strong> Naive <code>O(2<sup>n</sup>)</code> time / <code>O(n)</code> stack; memoized <code>O(n)</code> time (<code>99</code> calls for <code>n = 50</code>); iterative <code>O(n)</code> time / <code>O(1)</code> space (<code>int</code> overflows at <code>n = 47</code>; <code>long</code> safe up to <code>n = 92</code>).</li>
+        <li><strong>Edge Cases:</strong> Widen to <code>long</code> before <code>Math.abs</code> in <code>sumDigits</code> (<code>sumDigits(Integer.MIN_VALUE) == 47</code>); cache <code>half</code> in <code>powerRec</code> for <code>O(log b)</code>.</li>
+      </ul>
+    </div>
   </section>
 
 </main>
