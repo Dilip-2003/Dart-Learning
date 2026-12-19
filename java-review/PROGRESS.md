@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Ch 01 | DONE | 6 | 2 | 0 (1 CLI fragment executed; JDK 25 JEP 512 not runtime-verified) | Fixed Applet removal claim, `Demo.java` title, 4-part Q&As, JEP links, Quick Revision box, tone & absolutes. Report: `java-review/reports/ch01_report.md` |
 | Ch 02 | DONE | 6 | 2 | 0 | Fixed `<title>`, `2-Step`→`3-Step`, real `printf("%.20f")` output, JEP 443/456, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch02_report.md` |
-| Ch 03 | TODO | — | — | — | Existing (`chapter_03_casting_type_promotion_operators_bitwise.html`) |
+| Ch 03 | DONE | 6 | 6 | 0 | Fixed `<title>`, renumbered `2.8`/`2.10`→`3.3`/`3.5`, added Fig 3.2, `char` math, constant narrowing, wrapped fragments, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch03_report.md` |
 | Ch 04 | TODO | — | — | — | Existing (`chapter_04_control_flow_selection_switch_pattern_matching.html`) |
 | Ch 05 | TODO | — | — | — | Existing (`chapter_05_loops_patterns_and_tcs_number_logic.html`) |
 | Ch 06 | TODO | — | — | — | Existing (`chapter_06_1d_arrays_ram_internals_and_interview_problems.html`) |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 02: Data Types, Number Systems, 2's Complement, Type Casting &amp; Operators — Java &amp; OOP Mastery</title>
+<title>Chapter 03: Type Casting, Promotion Rules, Operators, Short-Circuiting &amp; Bitwise Shifts — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -626,6 +626,7 @@
 
   <div class="nav-group-label">Interview &amp; Practice</div>
   <a href="#sec-3-qa">3.8 TCS &amp; Interview Q&amp;As (6)</a>
+  <a href="#sec-3-rev">3.9 Quick Revision</a>
 
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
@@ -705,24 +706,27 @@
         <polygon points="320,86 315,94 325,94" fill="#1d4ed8"/>
 
         <text x="420" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">&rarr; WIDENING / IMPLICIT (Automatic, Safe) &rarr; &nbsp;&nbsp;&nbsp;&bull;&nbsp;&nbsp;&nbsp; &larr; NARROWING / EXPLICIT (Manual Cast Needed) &larr;</text>
-        <text x="580" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">boolean CANNOT cast to or from ANY other primitive! &bull; Notice byte &harr; char and short &harr; char need explicit cast!</text>
+        <text x="580" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">boolean cannot cast to or from other primitives &bull; byte &harr; char and short &harr; char need explicit cast</text>
       </svg>
-      <div class="diagram-caption">Figure 3.1: Java's Widening Ladder. Notice that 64-bit long converts implicitly to 32-bit float because float's exponent range (10<sup>38</sup>) holds long's range (10<sup>18</sup>), though precision of low digits can round!</div>
+      <div class="diagram-caption">Figure 3.1: Java's Widening Ladder. 64-bit <code>long</code> converts implicitly to 32-bit <code>float</code> because <code>float</code>'s exponent range (10<sup>38</sup>) covers <code>long</code>'s range (10<sup>18</sup>), though low digits can round.</div>
     </div>
 
     <ul>
-      <li><strong>Implicit (Widening) Conversion:</strong> Moving from a smaller container to a wider container happens automatically: <code>byte b = 24; int i = b; // 24</code>, and <code>char c = 'a'; int i = c; // 97</code>. Why can't <code>short</code> convert implicitly to <code>char</code> even though both are 16 bits? Because <code>short</code> allows negative values (<code>-32768</code>), while <code>char</code> is strictly unsigned (<code>0..65535</code>)!</li>
+      <li><strong>Implicit (Widening) Conversion:</strong> Moving from a smaller container to a wider container happens automatically: <code>byte b = 24; int i = b; // 24</code>, and <code>char c = 'a'; int i = c; // 97</code>. <code>short</code> cannot convert implicitly to <code>char</code> even though both are 16 bits, because <code>short</code> allows negative values (<code>-32768</code>) while <code>char</code> is unsigned (<code>0..65535</code>).</li>
+      <li><strong>Constant Narrowing (Compile-Time Exception):</strong> Writing <code>byte b = 10;</code> compiles even though <code>10</code> is an <code>int</code> literal, because <code>javac</code> allows implicit narrowing of a <em>compile-time constant expression</em> of type <code>byte</code>, <code>short</code>, <code>char</code>, or <code>int</code> when its value fits in the target range (<code>-128..127</code> for <code>byte</code>). Writing <code>byte b = 128;</code> fails to compile.</li>
+      <li><strong><code>char</code> Arithmetic:</strong> Because <code>char</code> participates in binary numeric promotion, <code>'a' + 1</code> evaluates to <code>int 98</code> (not <code>char 'b'</code>). Cast explicitly if you want a <code>char</code>: <code>(char) ('a' + 1)</code> &rarr; <code>'b'</code>.</li>
       <li><strong>Explicit (Narrowing) Casting — How <code>(byte) 300</code> Becomes <code>44</code>:</strong>
         <ul>
           <li><code>int i = 300;</code> in 32-bit binary is: <code>00000000_00000000_<strong>00000001</strong>_<strong>00101100</strong></code>.</li>
-          <li>When you force <code>byte b = (byte) i;</code>, Java chops off the top 24 bits and keeps <strong>only the lowest 8 bits</strong>: <code>00101100 = 32 + 8 + 4 = <strong>44</strong></code>!</li>
-          <li><em>Shortcut &amp; Caveat:</em> For positive numbers, <code>300 % 256 = 44</code> works when the remainder is <code>0..127</code>. If the remainder is <code>128..255</code> (meaning the 8th bit/MSB is <code>1</code>!), Java interprets it as negative via 2's complement! Example: <code>(byte) 130</code> = <code>10000010</code> = <strong><code>-126</code></strong> (or <code>130 - 256</code>).</li>
+          <li>When you force <code>byte b = (byte) i;</code>, the top 24 bits are discarded and only the <strong>lowest 8 bits</strong> are kept: <code>00101100 = 32 + 8 + 4 = <strong>44</strong></code>.</li>
+          <li><em>Shortcut &amp; Caveat:</em> For positive numbers, <code>300 % 256 = 44</code> works when the remainder is <code>0..127</code>. If the remainder is <code>128..255</code> (8th bit/MSB is <code>1</code>), 2's complement treats it as negative. Example: <code>(byte) 130</code> = <code>10000010</code> = <strong><code>-126</code></strong> (or <code>130 - 256</code>).</li>
         </ul>
       </li>
-      <li><strong>Truncating Conversion (Float/Double &rarr; Int):</strong> Casting drops everything after the decimal point (truncates toward zero, does NOT round!): <code>(int) 15.99f</code> becomes <code>15</code>, and <code>(int) -15.99f</code> becomes <code>-15</code>.</li>
+      <li><strong>Truncating Conversion (Float/Double &rarr; Int):</strong> Casting drops everything after the decimal point (truncates toward zero, does not round): <code>(int) 15.99f</code> becomes <code>15</code>, and <code>(int) -15.99f</code> becomes <code>-15</code>.</li>
     </ul>
 
-    <div class="code-wrap" id="sec-3-2">
+    <h3 id="sec-3-2">3.2 Automatic Type Promotion &amp; Compound Assignment</h3>
+    <div class="code-wrap">
       <div class="code-bar"><span>TypePromotionDemo.java &mdash; Casting &amp; Automatic Type Promotion</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">public class</span> <span class="cls">TypePromotionDemo</span> {
     <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
@@ -752,7 +756,10 @@
         <span class="kw">double</span> result = (fv * bv) + (iv / cv) - (dv * sv);
         <span class="cmt">// (float * byte->int) = float | (int / char->int) = int | (double * short->int) = double</span>
         <span class="cmt">// float + int - double = final result is DOUBLE!</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"small="</span> + small + <span class="str">", negWrap="</span> + negWrap + <span class="str">", result="</span> + result);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"small="</span> + small + <span class="str">", negWrap="</span> + negWrap + <span class="str">", result="</span> + result); <span class="cmt">// small=44, negWrap=-126, result=626.7784146484375</span>
+        <span class="kw">byte</span> constByte = <span class="num">10</span>; <span class="cmt">// compile-time constant narrowing</span>
+        <span class="kw">char</span> ch = <span class="str">'a'</span>;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(constByte + <span class="str">", "</span> + (ch + <span class="num">1</span>) + <span class="str">", "</span> + (<span class="kw">char</span>)(ch + <span class="num">1</span>)); <span class="cmt">// 10, 98, b</span>
     }
 }</code></pre>
     </div>
@@ -778,12 +785,12 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SECTION 2.10 - 2.13: OPERATORS, SHORT-CIRCUIT & BITWISE SHIFTS        -->
+  <!-- SECTION 3.3 & 3.4: OPERATORS & SHORT-CIRCUITING                       -->
   <!-- ===================================================================== -->
   <section class="chapter" id="sec-3-4">
     <div class="chapter-header">
       <span class="chapter-num teal">Part B &middot; Operators</span>
-      <h2>2.8 Arithmetic, Increment/Decrement, Assignment &amp; Relational Operators</h2>
+      <h2>3.3 Arithmetic, Increment/Decrement, Assignment &amp; Relational Operators</h2>
     </div>
 
     <div class="grid-2">
@@ -806,51 +813,60 @@
 
     <h3>Pre-Increment (<code>++a</code>) vs. Post-Increment (<code>a++</code>) &mdash; Step-by-Step Trace</h3>
     <div class="code-wrap">
-      <div class="code-bar"><span>PreVsPostIncrement.java &mdash; Classic Exam Tracer</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">int</span> a = <span class="num">5</span>;
-<span class="kw">int</span> pre  = ++a; <span class="cmt">// Step 1: Increment a first (a=6) | Step 2: Use new value (pre=6)</span>
-<span class="kw">int</span> post = a++; <span class="cmt">// Step 1: Use current a (post=6)   | Step 2: Increment a after (a=7)</span>
-<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"pre="</span> + pre + <span class="str">", post="</span> + post + <span class="str">", final a="</span> + a); <span class="cmt">// pre=6, post=6, final a=7</span>
+      <div class="code-bar"><span>PreVsPostIncrement.java &mdash; Pre vs. Post Increment Trace</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">PreVsPostIncrement</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> a = <span class="num">5</span>;
+        <span class="kw">int</span> pre  = ++a; <span class="cmt">// Step 1: Increment a first (a=6) | Step 2: Use new value (pre=6)</span>
+        <span class="kw">int</span> post = a++; <span class="cmt">// Step 1: Use current a (post=6)   | Step 2: Increment a after (a=7)</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"pre="</span> + pre + <span class="str">", post="</span> + post + <span class="str">", final a="</span> + a); <span class="cmt">// pre=6, post=6, final a=7</span>
 
-<span class="cmt">// Bonus trace: int x = 10; int y = x++ + ++x;</span>
-<span class="cmt">// Left operand x++ evaluates to 10 (then x becomes 11).</span>
-<span class="cmt">// Right operand ++x increments x to 12 first, then evaluates to 12.</span>
-<span class="cmt">// y = 10 + 12 = 22, x = 12!</span></code></pre>
+        <span class="kw">int</span> x = <span class="num">10</span>;
+        <span class="kw">int</span> y = x++ + ++x; <span class="cmt">// 10 (x-&gt;11) + 12 (x-&gt;12) = 22</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"y="</span> + y + <span class="str">", x="</span> + x); <span class="cmt">// y=22, x=12</span>
+    }
+}</code></pre>
     </div>
 
     <h3 id="sec-3-5">3.4 Logical Operators (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) &amp; Short-Circuiting</h3>
     <p>Logical operators combine <code>boolean</code> conditions. Why are <code>&amp;&amp;</code> and <code>||</code> called <strong>short-circuit operators</strong>?</p>
     <ul>
-      <li><strong><code>A &amp;&amp; B</code> (Logical AND):</strong> If <code>A</code> is already <code>false</code>, the whole result MUST be <code>false</code> — Java <strong>does NOT even evaluate <code>B</code></strong>!</li>
-      <li><strong><code>A || B</code> (Logical OR):</strong> If <code>A</code> is already <code>true</code>, the whole result MUST be <code>true</code> — Java <strong>skips <code>B</code> completely</strong>!</li>
-      <li><strong><code>&amp;</code> and <code>|</code> on booleans:</strong> Single <code>&amp;</code> and <code>|</code> also work on booleans, but they do <strong>not short-circuit</strong> — both sides always execute (important if <code>B</code> has side effects like <code>b++</code> or could throw a <code>NullPointerException</code>).</li>
+      <li><strong><code>A &amp;&amp; B</code> (Logical AND):</strong> If <code>A</code> is <code>false</code>, the result must be <code>false</code> — <code>B</code> is not evaluated.</li>
+      <li><strong><code>A || B</code> (Logical OR):</strong> If <code>A</code> is <code>true</code>, the result must be <code>true</code> — <code>B</code> is not evaluated.</li>
+      <li><strong><code>&amp;</code> and <code>|</code> on booleans:</strong> Single <code>&amp;</code> and <code>|</code> also work on booleans, but they do <strong>not short-circuit</strong> — both sides are evaluated (which matters if <code>B</code> has side effects like <code>b++</code> or could throw a <code>NullPointerException</code>, see Ch 36).</li>
     </ul>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>ShortCircuitDemo.java &mdash; Notice How ++ Runs or Skips!</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">int</span> a = <span class="num">10</span>, b = <span class="num">20</span>, c = <span class="num">30</span>;
+      <div class="code-bar"><span>ShortCircuitDemo.java &mdash; Side Effects With &amp;&amp; vs. &amp;</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">ShortCircuitDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">int</span> a = <span class="num">10</span>, b = <span class="num">20</span>, c = <span class="num">30</span>;
 
-<span class="cmt">// 1. Short-circuit &amp;&amp;: left side (10 &gt; 20) is FALSE -&gt; right side (++b &lt; c) is SKIPPED!</span>
-<span class="kw">boolean</span> r1 = (a &gt; b) &amp;&amp; (++b &lt; c);
-<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"r1="</span> + r1 + <span class="str">", b is still "</span> + b); <span class="cmt">// r1=false, b is still 20</span>
+        <span class="cmt">// 1. Short-circuit &amp;&amp;: left side (10 &gt; 20) is false -&gt; right side (++b &lt; c) is skipped</span>
+        <span class="kw">boolean</span> r1 = (a &gt; b) &amp;&amp; (++b &lt; c);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"r1="</span> + r1 + <span class="str">", b is still "</span> + b); <span class="cmt">// r1=false, b is still 20</span>
 
-<span class="cmt">// 2. Bitwise single &amp;: left side is FALSE, yet right side STILL executes!</span>
-<span class="kw">boolean</span> r2 = (a &gt; b) &amp; (++b &lt; c);
-<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"r2="</span> + r2 + <span class="str">", b changed to "</span> + b); <span class="cmt">// r2=false, b changed to 21</span>
+        <span class="cmt">// 2. Boolean &amp;: left side is false, yet right side still executes</span>
+        <span class="kw">boolean</span> r2 = (a &gt; b) &amp; (++b &lt; c);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"r2="</span> + r2 + <span class="str">", b changed to "</span> + b); <span class="cmt">// r2=false, b changed to 21</span>
 
-<span class="cmt">// 3. Real-world Null-Safety Guard (only possible because of short-circuiting!):</span>
-<span class="cls">String</span> s = <span class="kw">null</span>;
-<span class="kw">if</span> (s != <span class="kw">null</span> &amp;&amp; s.<span class="fn">length</span>() &gt; <span class="num">0</span>) { <span class="cmt">/* Safe! s.length() never runs when s is null */</span> }</code></pre>
+        <span class="cmt">// 3. Null-safety guard (relies on short-circuiting; String covered in Ch 28)</span>
+        <span class="cls">String</span> s = <span class="kw">null</span>;
+        <span class="kw">if</span> (s != <span class="kw">null</span> &amp;&amp; s.<span class="fn">length</span>() &gt; <span class="num">0</span>) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"non-empty"</span>);
+        }
+    }
+}</code></pre>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SECTION 2.12: BITWISE & SHIFT OPERATORS + PRECEDENCE                  -->
+  <!-- SECTION 3.5 & 3.6: BITWISE & SHIFT OPERATORS + PRECEDENCE             -->
   <!-- ===================================================================== -->
   <section class="chapter" id="sec-3-6">
     <div class="chapter-header">
       <span class="chapter-num purple">Part C &middot; Bitwise &amp; Shifts</span>
-      <h2>2.10 Bitwise &amp; Shift Operators (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>&gt;&gt;&gt;</code>)</h2>
+      <h2>3.5 Bitwise &amp; Shift Operators (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>&gt;&gt;&gt;</code>)</h2>
     </div>
 
     <p>Bitwise operators manipulate the individual <code>0</code> and <code>1</code> bits of integer types (<code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>char</code>). Remember: just like arithmetic, any <code>byte</code>/<code>short</code>/<code>char</code> operand is promoted to <code>int</code> first!</p>
@@ -899,6 +915,34 @@
       <li><strong>Why is there NO <code>&lt;&lt;&lt;</code> operator?</strong> Because left-shifting already fills <code>0</code>s on the right in both signed and unsigned math — there is no sign bit on the right end to preserve!</li>
     </ul>
 
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 205" width="840" height="205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Left Shift, Signed Right Shift, and Unsigned Right Shift">
+        <text x="420" y="24" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Bit Fill Rules for Shift Operators (8-bit Illustration of MSB &amp; LSB)</text>
+
+        <rect x="24" y="42" width="248" height="140" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+        <text x="148" y="66" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">Left Shift (x &lt;&lt; 1)</text>
+        <text x="148" y="88" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#334155">0000_0101  (5)</text>
+        <text x="148" y="112" text-anchor="middle" font-size="13" fill="#1d4ed8">&darr; shift left, fill 0 right</text>
+        <text x="148" y="136" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="#1e3a8a">0000_1010  (10)</text>
+        <text x="148" y="162" text-anchor="middle" font-size="10.5" fill="#475569">MSB discarded; 0 fills LSB</text>
+
+        <rect x="296" y="42" width="248" height="140" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+        <text x="420" y="66" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400e">Signed Right (&gt;&gt; 1)</text>
+        <text x="420" y="88" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#334155">1000_0000  (-128)</text>
+        <text x="420" y="112" text-anchor="middle" font-size="13" fill="#d97706">&darr; copy sign bit (1) into MSB</text>
+        <text x="420" y="136" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="#92400e">1100_0000  (-64)</text>
+        <text x="420" y="162" text-anchor="middle" font-size="10.5" fill="#475569">Preserves sign on negatives</text>
+
+        <rect x="568" y="42" width="248" height="140" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+        <text x="692" y="66" text-anchor="middle" font-size="12.5" font-weight="800" fill="#166534">Unsigned Right (&gt;&gt;&gt; 1)</text>
+        <text x="692" y="88" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#334155">1111...1111  (-1, 32-bit)</text>
+        <text x="692" y="112" text-anchor="middle" font-size="13" fill="#15803d">&darr; always fill 0 into MSB</text>
+        <text x="692" y="136" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="#166534">0111...1111  (MAX_VALUE)</text>
+        <text x="692" y="162" text-anchor="middle" font-size="10.5" fill="#475569">Negative becomes positive</text>
+      </svg>
+      <div class="diagram-caption">Figure 3.2: How <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, and <code>&gt;&gt;&gt;</code> fill vacated bits. Note that Java shifts <code>int</code> by <code>k % 32</code> and <code>long</code> by <code>k % 64</code>.</div>
+    </div>
+
     <div class="code-wrap">
       <div class="code-bar"><span>BitwiseAndShiftsDemo.java &mdash; Runnable Bitwise &amp; Shift Examples</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">public class</span> <span class="cls">BitwiseAndShiftsDemo</span> {
@@ -923,7 +967,7 @@
     </div>
 
     <h3 id="sec-3-7">3.6 Operator Precedence, Associativity &amp; Ternary (<code>?:</code>)</h3>
-    <p>When an expression mixes multiple operators (like <code>int a = b + c * d;</code>), Java follows a strict <strong>Operator Precedence</strong> table (like BODMAS on steroids). Remember: parentheses <code>( )</code> ALWAYS win and make complex code readable.</p>
+    <p>When an expression mixes multiple operators (like <code>int a = b + c * d;</code>), Java follows a fixed <strong>Operator Precedence</strong> table (similar to BODMAS). Parentheses <code>( )</code> override precedence and make complex expressions clearer.</p>
 
     <div class="table-scroll">
       <table>
@@ -969,11 +1013,11 @@
     </div>
 
     <h3>Problem 1: Check Even/Odd Without Using <code>%</code> (Modulo)</h3>
-    <p><strong>Problem Statement:</strong> Given an integer <code>n</code> (positive, zero, or negative), determine whether it is even or odd using bitwise operators only.<br>
-    <strong>Sample Input:</strong> <code>n = 7</code> &rarr; <code>Odd</code>; <code>n = -4</code> &rarr; <code>Even</code>.</p>
-    <p><strong>How to Think From Scratch:</strong> In binary, every bit position except the rightmost bit (LSB, weight <code>2<sup>0</sup> = 1</code>) is a multiple of <code>2</code> (2, 4, 8, 16...). Therefore, an integer is odd if and only if its LSB is <code>1</code>, and even if its LSB is <code>0</code>.</p>
-    <p><strong>Edge Cases:</strong> Works for negative numbers in 2's complement too! For example, <code>-4</code> ends in <code>...1100</code> (LSB <code>0</code> &rarr; Even), and <code>-3</code> ends in <code>...1101</code> (LSB <code>1</code> &rarr; Odd). Watch out for precedence: <code>==</code> binds tighter than <code>&amp;</code>, so parentheses in <code>(n &amp; 1) == 0</code> are mandatory.</p>
-    <p><strong>Dry Run (<code>n = 7</code>):</strong> <code>7</code> is <code>0111</code>. <code>0111 &amp; 0001 = 0001 = 1</code>. Since <code>1 == 0</code> is false &rarr; Odd.</p>
+    <p><strong>1. Problem Statement:</strong> Given an integer <code>n</code>, determine whether it is even or odd using bitwise operators.<br>
+    <strong>Sample Input:</strong> <code>n = 7</code> &rarr; <code>Odd</code>; <code>n = -4</code> &rarr; <code>Even</code>. &nbsp;<strong>Constraints:</strong> <code>Integer.MIN_VALUE &le; n &le; Integer.MAX_VALUE</code>.</p>
+    <p><strong>2. Brute Force &rarr; Optimal:</strong> <em>Brute Force:</em> check <code>n % 2 == 0</code> (uses remainder division; note <code>n % 2 == 1</code> fails on negative odd numbers because <code>-3 % 2 == -1</code>). <em>Key Observation:</em> In binary, every bit position except the rightmost bit (LSB, weight <code>2<sup>0</sup> = 1</code>) is a multiple of <code>2</code>. An integer is odd if and only if its LSB is <code>1</code>. <em>Complexity:</em> <code>O(1)</code> time, <code>O(1)</code> space (1 bitwise AND + 1 comparison).</p>
+    <p><strong>3. Edge Cases:</strong> <code>0</code> (LSB <code>0</code> &rarr; Even), negative numbers in 2's complement (<code>-4</code> ends in <code>...1100</code> &rarr; Even; <code>-3</code> ends in <code>...1101</code> &rarr; Odd), <code>Integer.MIN_VALUE</code> (Even), <code>Integer.MAX_VALUE</code> (Odd). Precedence trap: <code>==</code> binds tighter than <code>&amp;</code>, so parentheses in <code>(n &amp; 1) == 0</code> are required.</p>
+    <p><strong>4. Dry Run (<code>n = 7</code>):</strong> <code>7</code> is <code>0111</code>. <code>0111 &amp; 0001 = 0001 = 1</code>. Since <code>1 == 0</code> is false &rarr; Odd.</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>BitwiseEvenOdd.java &mdash; O(1) Parity Check</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -992,13 +1036,14 @@
     <p><strong>Line-by-Line Explanation:</strong> <code>n &amp; 1</code> isolates the least significant bit (LSB) of <code>n</code>, and parentheses are required because <code>==</code> has higher precedence than <code>&amp;</code>.</p>
 
     <h3>Problem 2: Swap Two Integers Without a Third Temporary Variable (XOR Swap)</h3>
-    <p><strong>Problem Statement:</strong> Given two distinct variables <code>a = 5</code> and <code>b = 9</code>, swap their values without declaring a temporary variable.<br>
-    <strong>How to Think From Scratch:</strong> XOR has two key properties: <code>x ^ x = 0</code> and <code>x ^ 0 = x</code>. If we store <code>a ^ b</code> in <code>a</code>, we can recover the original <code>a</code> by XORing with <code>b</code>, and then recover <code>b</code> by XORing with the new <code>b</code>.</p>
-    <p><strong>Dry Run (<code>a = 5, b = 9</code>):</strong><br>
+    <p><strong>1. Problem Statement:</strong> Given two distinct <code>int</code> variables <code>a = 5</code> and <code>b = 9</code>, swap their values without declaring a temporary variable.<br>
+    <strong>Sample Input:</strong> <code>a = 5, b = 9</code> &rarr; <code>Swapped: a=9, b=5</code>. &nbsp;<strong>Constraints:</strong> <code>Integer.MIN_VALUE &le; a, b &le; Integer.MAX_VALUE</code>; variables must not alias the same memory slot.</p>
+    <p><strong>2. Brute Force &rarr; Optimal:</strong> <em>Standard approach:</em> use a temp variable (<code>int t = a; a = b; b = t;</code> — clearest and preferred in production). <em>Arithmetic trick:</em> <code>a = a + b; b = a - b; a = a - b;</code> (risks <code>int</code> overflow). <em>XOR Observation:</em> <code>x ^ x = 0</code> and <code>x ^ 0 = x</code> allow encoding both values in <code>a</code> without overflow. <em>Complexity:</em> <code>O(1)</code> time (3 XOR ops), <code>O(1)</code> space.</p>
+    <p><strong>3. Edge Cases:</strong> Large values like <code>Integer.MAX_VALUE</code> do not overflow with XOR. Zero and negative values work correctly. Aliasing trap: if both operands refer to the same array element (<code>arr[i]</code> and <code>arr[j]</code> with <code>i == j</code>), XOR zeroes it out — guard with <code>if (i != j)</code>.</p>
+    <p><strong>4. Dry Run (<code>a = 5, b = 9</code>):</strong><br>
     1) <code>a = a ^ b</code> &rarr; <code>a = 5 ^ 9</code><br>
     2) <code>b = a ^ b</code> &rarr; <code>b = (5 ^ 9) ^ 9 = 5 ^ 0 = 5</code><br>
     3) <code>a = a ^ b</code> &rarr; <code>a = (5 ^ 9) ^ 5 = 9 ^ 0 = 9</code></p>
-    <p><strong>Edge Case Warning:</strong> Unlike arithmetic <code>a = a + b; b = a - b; a = a - b;</code>, XOR swap <strong>never overflows</strong>. However, if <code>a</code> and <code>b</code> point to the <em>same</em> array slot (<code>arr[i]</code> and <code>arr[j]</code> where <code>i == j</code>), XORing a variable with itself zeroes it out (<code>0</code>). Always guard <code>if (i != j)</code> when swapping array elements.</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>XorSwap.java &mdash; Overflow-Safe Swap Without Temp Variable</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -1028,7 +1073,9 @@
         <summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>By Java's Type Promotion Rule, <code>b * 2</code> promotes <code>byte b</code> to <code>int</code>, so the RHS result is <code>int</code> — assigning an <code>int</code> back into <code>byte</code> without a cast fails to compile. Compound assignment (<code>*=</code>, <code>+=</code>, <code>++</code>) implicitly inserts a narrowing cast: <code>b = (byte)(b * 2);</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">2. Silent Overflow Trap</span><p><code>byte x = 100; x *= 2;</code> compiles without warnings and truncates <code>200</code> to its lowest 8 bits (<code>11001000</code> &rarr; <code>-56</code>).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>javac</code> widens <code>b</code> (<code>byte</code>) to <code>int</code> before multiplying by <code>2</code>. For <code>b = b * 2</code>, the JLS requires an explicit cast. For <code>b *= 2</code>, JLS §15.26.2 defines it as <code>b = (byte)((b) * (2))</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>byte x = 100; x *= 2;</code> prevents overflow — it compiles without warnings and wraps <code>200</code> to its lowest 8 bits (<code>11001000</code> &rarr; <code>-56</code>).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compound assignment operators include an implicit narrowing cast to the LHS variable's type.</p></div>
         </div>
       </details>
     </div>
@@ -1038,8 +1085,10 @@
       <details>
         <summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-trace"><span class="sol-label">1. Step-by-Step Binary Trace</span><p><code>300</code> in binary is <code>00000001_00101100</code> &rarr; lowest 8 bits = <code>00101100</code> = <code>44</code>.<br><code>150</code> in binary is <code>10010110</code> &rarr; MSB is <code>1</code>, so under 2's complement it equals <code>150 - 256 = -106</code>.</p></div>
-          <div class="sol-part sol-why"><span class="sol-label">2. Direct Output</span><p>Prints: <code>44 | -106</code>.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints: <code>44 | -106</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>300</code> in binary is <code>00000001_00101100</code> &rarr; lowest 8 bits = <code>00101100</code> = <code>44</code>.<br><code>150</code> in binary is <code>10010110</code> &rarr; MSB is <code>1</code>, so under 2's complement it equals <code>150 - 256 = -106</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Clamping to <code>127</code> or writing <code>150</code> without checking the 8th (sign) bit.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Narrowing integer casts keep only the lowest <code>n</code> bits and reinterpret them in 2's complement.</p></div>
         </div>
       </details>
     </div>
@@ -1049,7 +1098,10 @@
       <details>
         <summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-trace"><span class="sol-label">1. Step-by-Step Trace</span><p>1) For <code>int</code> (32-bit), Java masks the shift distance mod 32: <code>33 % 32 = 1</code>, so <code>1 &lt;&lt; 33</code> evaluates as <code>1 &lt;&lt; 1 = 2</code>.<br>2) <code>-1</code> is 32 ones. Signed <code>&gt;&gt; 1</code> preserves the sign bit, so <code>y = -1</code>.<br>3) Unsigned <code>&gt;&gt;&gt; 1</code> shifts in <code>0</code> at the MSB, producing <code>2147483647</code> (<code>Integer.MAX_VALUE</code>).</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>x = 2</code>, <code>y = -1</code>, and <code>z = 2147483647</code> (<code>Integer.MAX_VALUE</code>).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>1) For <code>int</code> (32-bit), Java masks the shift distance mod 32: <code>33 % 32 = 1</code>, so <code>1 &lt;&lt; 33</code> evaluates as <code>1 &lt;&lt; 1 = 2</code>.<br>2) <code>-1</code> is 32 ones. Signed <code>&gt;&gt; 1</code> preserves the sign bit, so <code>y = -1</code>.<br>3) Unsigned <code>&gt;&gt;&gt; 1</code> shifts in <code>0</code> at the MSB, producing <code>2147483647</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting <code>1 &lt;&lt; 33</code> to produce <code>0</code> by shifting the bit off the left end.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Shift distance is masked with <code>&amp; 31</code> (mod 32) for <code>int</code> and <code>&amp; 63</code> (mod 64) for <code>long</code>.</p></div>
         </div>
       </details>
     </div>
@@ -1060,7 +1112,9 @@
         <summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints: <code>false 5</code> (not <code>false 6</code>).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p><code>a &gt; 10</code> is <code>false</code>. Because <code>&amp;&amp;</code> short-circuits, <code>++a &gt; 0</code> is skipped and <code>a</code> remains <code>5</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>a &gt; 10</code> is <code>false</code>. Because <code>&amp;&amp;</code> short-circuits, <code>++a &gt; 0</code> is skipped and <code>a</code> remains <code>5</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing <code>&amp;&amp;</code> with single <code>&amp;</code> (which evaluates both sides and would print <code>false 6</code>).</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>&amp;&amp;</code> and <code>||</code> for null guards like <code>s != null &amp;&amp; s.length() &gt; 0</code>.</p></div>
         </div>
       </details>
     </div>
@@ -1071,7 +1125,9 @@
         <summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints: <code>30Java1020</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p><code>+</code> associates left-to-right: <code>10 + 20 = 30</code> (numeric addition), <code>30 + "Java" = "30Java"</code> (String), then <code>"30Java" + 10 = "30Java10"</code>, and finally <code>"30Java1020"</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>+</code> associates left-to-right: <code>10 + 20 = 30</code> (numeric addition), <code>30 + "Java" = "30Java"</code> (String), then <code>"30Java" + 10 = "30Java10"</code>, and finally <code>"30Java1020"</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Printing <code>30Java30</code> by assuming the last <code>10 + 20</code> adds numerically without parentheses.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Once either operand of <code>+</code> is a <code>String</code>, concatenation applies left-to-right unless parentheses group numeric addition.</p></div>
         </div>
       </details>
     </div>
@@ -1081,10 +1137,29 @@
       <details>
         <summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-trace"><span class="sol-label">1. Left-to-Right Trace</span><p>1) <code>i++</code> uses current value <code>5</code>, then increments <code>i</code> to <code>6</code>.<br>2) <code>++i</code> increments <code>i</code> from <code>6</code> to <code>7</code>, then uses <code>7</code>.<br>3) <code>r = 5 + 7 = 12</code> (and final <code>i</code> is <code>7</code>).</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">2. Note</span><p>Unlike C/C++ where modifying the same variable twice in one expression is undefined behavior, Java strictly guarantees left-to-right operand evaluation.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>r = 12</code> and final <code>i = 7</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>1) <code>i++</code> uses current value <code>5</code>, then increments <code>i</code> to <code>6</code>.<br>2) <code>++i</code> increments <code>i</code> from <code>6</code> to <code>7</code>, then uses <code>7</code>.<br>3) <code>r = 5 + 7 = 12</code> (and final <code>i</code> is <code>7</code>).</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling this undefined behavior (that applies to C/C++, not Java) or forgetting <code>i++</code> updates <code>i</code> before <code>++i</code> runs.</p></div>
+          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Unlike C/C++, the JLS specifies strict left-to-right operand evaluation in Java.</p></div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-3-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>3.9 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Widening vs. Narrowing:</strong> <code>byte &rarr; short &rarr; int &rarr; long &rarr; float &rarr; double</code> and <code>char &rarr; int</code> are automatic; <code>boolean</code> never casts; <code>byte b = 10;</code> works via compile-time constant narrowing.</li>
+        <li><strong>Type Promotion:</strong> <code>byte</code>, <code>short</code>, and <code>char</code> promote to <code>int</code> in arithmetic (so <code>'a' + 1</code> is <code>98</code>); compound assignments (<code>+=</code>, <code>*=</code>, <code>++</code>) insert an implicit narrowing cast.</li>
+        <li><strong>Short-Circuiting:</strong> <code>&amp;&amp;</code> / <code>||</code> skip the right operand when the left decides the outcome; <code>&amp;</code> / <code>|</code> evaluate both sides.</li>
+        <li><strong>Shifts:</strong> <code>int</code> shifts mod 32, <code>long</code> shifts mod 64; <code>&gt;&gt;</code> preserves sign bit, <code>&gt;&gt;&gt;</code> fills with <code>0</code>.</li>
+        <li><strong>Left-to-Right Evaluation:</strong> Java evaluates operands strictly left-to-right (no C/C++ undefined behavior on <code>i++ + ++i</code>).</li>
+      </ul>
     </div>
   </section>
 
