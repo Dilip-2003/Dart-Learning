@@ -1010,6 +1010,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 47–49",
             file: "java/chapter_38_multithreading_foundations_and_lifecycle.html",
           },
+          {
+            id: "java_39",
+            badge: "Ch 39 · L50–52",
+            badgeColor: "#0d9488",
+            title: "Chapter 39: Synchronization, volatile, JMM & wait/notify",
+            shortTitle: "Ch 39: Sync, volatile & JMM",
+            subtitle:
+              "count++ Race, volatile Happens-Before, Instance vs Class Lock, Deadlock & while+wait/notifyAll",
+            lessons: "Lectures 50–52",
+            file: "java/chapter_39_synchronization_volatile_jmm_and_wait_notify.html",
+          },
         ],
       },
     ],

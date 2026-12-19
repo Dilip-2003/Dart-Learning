@@ -51,7 +51,7 @@
 | Ch 36 | DONE | 6 | 1 (suite covering finally, TWR, suppressed) | 0 | New chapter built, 2 SVGs, verified `finally` return & `getSuppressed()`, linked Ch 18, registered in `subjects.js`. Report: `java-review/reports/ch36_report.md` |
 | Ch 37 | DONE | 6 | 1 (`WeakReference` demo) | 0 | New chapter built, 2 SVGs, JEP 248 + server-class G1 ergonomics, non-guaranteed `System.gc()`, registered in `subjects.js`. Report: `java-review/reports/ch37_report.md` |
 | Ch 38 | DONE | 6 | 1 (suite covering start/run, states, daemon) | 0 | New chapter built, 2 SVGs, `Runnable` real reasons (no "faster"), all 6 `Thread.State` values, registered in `subjects.js`. Report: `java-review/reports/ch38_report.md` |
-| Ch 39 | TODO | — | — | — | New (`chapter_39_synchronization_volatile_jmm_and_wait_notify.html`) |
+| Ch 39 | DONE | 6 | 1 (suite covering race, sync, wait/notifyAll) | 0 | New chapter built, 2 SVGs, `volatile` happens-before, 4 Coffman conditions, `while+wait`, registered in `subjects.js`. Report: `java-review/reports/ch39_report.md` |
 | Ch 40 | TODO | — | — | — | New (`chapter_40_locks_and_atomic_cas_concurrency.html`) |
 | Ch 41 | TODO | — | — | — | New (`chapter_41_executors_completablefuture_and_virtual_threads.html`) |
 | Module 6 Bank | TODO | — | — | — | New (`module_06_interview_bank.html`) |
