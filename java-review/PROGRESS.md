@@ -49,7 +49,7 @@
 | Ch 34 | DONE | 5 | 1 (suite covering 4 method refs & 6 interfaces) | 0 | New chapter built, 1 SVG, verified all 4 `::` kinds, registered in `subjects.js`. Report: `java-review/reports/ch34_report.md` |
 | Ch 35 | DONE | 6 | 1 (suite covering laziness, collectors, Optional) | 0 | New chapter built, 2 SVGs, verified lazy trace & `orElse` vs `orElseGet`, parallel stream pitfalls, registered in `subjects.js`. Report: `java-review/reports/ch35_report.md` |
 | Ch 36 | DONE | 6 | 1 (suite covering finally, TWR, suppressed) | 0 | New chapter built, 2 SVGs, verified `finally` return & `getSuppressed()`, linked Ch 18, registered in `subjects.js`. Report: `java-review/reports/ch36_report.md` |
-| Ch 37 | TODO | — | — | — | New (`chapter_37_jvm_memory_architecture_and_garbage_collection.html`) |
+| Ch 37 | DONE | 6 | 1 (`WeakReference` demo) | 0 | New chapter built, 2 SVGs, JEP 248 + server-class G1 ergonomics, non-guaranteed `System.gc()`, registered in `subjects.js`. Report: `java-review/reports/ch37_report.md` |
 | Ch 38 | TODO | — | — | — | New (`chapter_38_multithreading_foundations_and_lifecycle.html`) |
 | Ch 39 | TODO | — | — | — | New (`chapter_39_synchronization_volatile_jmm_and_wait_notify.html`) |
 | Ch 40 | TODO | — | — | — | New (`chapter_40_locks_and_atomic_cas_concurrency.html`) |

@@ -988,6 +988,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 43–44",
             file: "java/chapter_36_exception_handling_and_try_with_resources.html",
           },
+          {
+            id: "java_37",
+            badge: "Ch 37 · L45–46",
+            badgeColor: "#b45309",
+            title: "Chapter 37: JVM Memory Architecture & Garbage Collection",
+            shortTitle: "Ch 37: JVM Memory & GC",
+            subtitle:
+              "Spec Areas vs HotSpot Generations, G1 Default (JEP 248), System.gc() Hint & WeakReference Demo",
+            lessons: "Lectures 45–46",
+            file: "java/chapter_37_jvm_memory_architecture_and_garbage_collection.html",
+          },
         ],
       },
     ],
