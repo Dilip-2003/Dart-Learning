@@ -1,0 +1,203 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 35 &middot; Streams &amp; Optional</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 35 sections...">
+  <div class="nav-group-label">Module 6 &middot; Streams &amp; Optional</div>
+  <a href="#sec-35-1">35.1 Lazy Pipelines &amp; Reuse Rule</a>
+  <a href="#sec-35-2">35.2 map vs. flatMap &amp; Collectors</a>
+  <a href="#sec-35-3">35.3 Optional: orElse vs. orElseGet</a>
+  <a href="#sec-35-4">35.4 Parallel Stream Pitfalls</a>
+  <a href="#sec-35-qa">35.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-35-rev">35.6 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 6 &middot; Chapter 35 &middot; Streams &amp; Optional</div>
+    <h1>Stream API, <code>Optional&lt;T&gt;</code> &amp; Parallel Streams</h1>
+    <p class="subtitle">Trace lazy vertical stream execution with real print output, verify why streams cannot be reused, distinguish <code>map</code> vs. <code>flatMap</code>, use <code>Collectors.groupingBy</code>/<code>partitioningBy</code>/<code>toMap</code> (including the duplicate-key <code>IllegalStateException</code>), prove why <code>orElse</code> always evaluates its argument while <code>orElseGet</code> is lazy, and recognize real pitfalls of parallel streams.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">Lazy Evaluation Trace</span>
+      <span class="hero-pill">map vs. flatMap</span>
+      <span class="hero-pill">Collectors &amp; Dup Key Trap</span>
+      <span class="hero-pill">orElse vs. orElseGet</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-35-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Pipeline Architecture</span>
+      <h2>35.1 Lazy Intermediate Operations &amp; Single-Use Rule</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stream pipeline from Source through lazy intermediate operations to terminal operation">
+        <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <rect x="38" y="42" width="160" height="50" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="118" y="65" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">Source</text><text x="118" y="81" text-anchor="middle" font-size="10" fill="#475569">List, array, generator</text>
+        <line x1="198" y1="67" x2="240" y2="67" stroke="#475569" stroke-width="2"/><polygon points="240,67 233,62 233,72" fill="#475569"/>
+        <rect x="242" y="42" width="340" height="50" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="412" y="65" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">Intermediate (Lazy)</text><text x="412" y="81" text-anchor="middle" font-size="10" fill="#475569">filter, map, flatMap, sorted, distinct</text>
+        <line x1="582" y1="67" x2="624" y2="67" stroke="#475569" stroke-width="2"/><polygon points="624,67 617,62 617,72" fill="#475569"/>
+        <rect x="626" y="42" width="176" height="50" rx="8" fill="#0f172a"/><text x="714" y="65" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">Terminal (Triggers)</text><text x="714" y="81" text-anchor="middle" font-size="10" fill="#86efac">toList, collect, reduce</text>
+      </svg>
+      <div class="diagram-caption">Figure 35.1: Nothing executes until a terminal operation runs; once consumed, a Stream cannot be reused.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>LazyStreamDemo.java &mdash; Real Trace &amp; Single-Use Exception</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt; nums = <span class="cls">List</span>.<span class="fn">of</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>);
+<span class="cls">Stream</span>&lt;<span class="cls">Integer</span>&gt; lazy = nums.<span class="fn">stream</span>()
+        .<span class="fn">filter</span>(n -&gt; { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"filter "</span> + n); <span class="kw">return</span> n % <span class="num">2</span> == <span class="num">0</span>; })
+        .<span class="fn">map</span>(n -&gt; { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"map "</span> + n); <span class="kw">return</span> n * <span class="num">10</span>; });
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Before terminal op"</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Result: "</span> + lazy.<span class="fn">toList</span>()); <span class="cmt">// toList(): Java 16+</span>
+<span class="cmt">// Actual stdout:
+//   Before terminal op
+//   filter 1
+//   filter 2
+//   map 2
+//   filter 3
+//   filter 4
+//   map 4
+//   Result: [20, 40]</span>
+
+<span class="cmt">// lazy.count(); // Throws IllegalStateException (stream has already been operated upon or closed)</span></code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-35-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Transformations &amp; Collectors</span>
+      <h2>35.2 <code>map</code> vs. <code>flatMap</code> &amp; Common <code>Collectors</code></h2>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>CollectorsDemo.java &mdash; flatMap, groupingBy, partitioningBy &amp; toMap</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">List</span>&lt;<span class="cls">List</span>&lt;<span class="cls">String</span>&gt;&gt; nested = <span class="cls">List</span>.<span class="fn">of</span>(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"a"</span>, <span class="str">"b"</span>), <span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"c"</span>));
+nested.<span class="fn">stream</span>().<span class="fn">map</span>(<span class="cls">List</span>::size).<span class="fn">toList</span>();          <span class="cmt">// [2, 1]  (1-to-1)</span>
+nested.<span class="fn">stream</span>().<span class="fn">flatMap</span>(<span class="cls">List</span>::stream).<span class="fn">toList</span>();    <span class="cmt">// [a, b, c] (1-to-many flattened)</span>
+
+<span class="cls">List</span>&lt;<span class="cls">String</span>&gt; words = <span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"ant"</span>, <span class="str">"ape"</span>, <span class="str">"bat"</span>);
+words.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="cls">Collectors</span>.<span class="fn">groupingBy</span>(w -&gt; w.<span class="fn">charAt</span>(<span class="num">0</span>)));
+<span class="cmt">// {a=[ant, ape], b=[bat]}</span>
+<span class="cls">List</span>.<span class="fn">of</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>).<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="cls">Collectors</span>.<span class="fn">partitioningBy</span>(n -&gt; n % <span class="num">2</span> == <span class="num">0</span>));
+<span class="cmt">// {false=[1, 3], true=[2, 4]}</span>
+
+<span class="cmt">// words.stream().collect(Collectors.toMap(w -&gt; w.charAt(0), w -&gt; w));</span>
+<span class="cmt">// Throws IllegalStateException on duplicate key 'a' unless you pass a merge function</span></code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-35-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Null-Safe Return Values</span>
+      <h2>35.3 <code>Optional&lt;T&gt;</code>: <code>orElse</code> vs. <code>orElseGet</code> Trap</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 130" width="840" height="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="orElse eagerly evaluates fallback while orElseGet skips evaluation when value is present">
+        <rect x="16" y="14" width="390" height="102" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="211" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">opt.orElse(computeFallback())</text>
+        <text x="211" y="68" text-anchor="middle" font-size="11" fill="#0f172a">Argument ALWAYS evaluated before call</text>
+        <text x="211" y="94" text-anchor="middle" font-size="10.5" fill="#be123c">Prints "fallback evaluated (orElse)" even when present</text>
+
+        <rect x="434" y="14" width="390" height="102" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">opt.orElseGet(() -&gt; computeFallback())</text>
+        <text x="629" y="68" text-anchor="middle" font-size="11" fill="#0f172a">Supplier invoked ONLY when Optional is empty</text>
+        <text x="629" y="94" text-anchor="middle" font-size="10.5" fill="#15803d">Skips fallback call when value is present</text>
+      </svg>
+      <div class="diagram-caption">Figure 35.2: Use orElse for cheap precomputed constants; use orElseGet when computing the fallback is expensive or has side effects.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>OptionalTrapDemo.java &mdash; Side-Effect Proof</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static</span> <span class="cls">String</span> <span class="fn">computeFallback</span>(<span class="cls">String</span> tag) {
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"fallback evaluated ("</span> + tag + <span class="str">")"</span>);
+    <span class="kw">return</span> <span class="str">"DEFAULT"</span>;
+}
+<span class="cmt">// Optional&lt;String&gt; present = Optional.of("PRESENT");</span>
+<span class="cmt">// present.orElse(computeFallback("orElse"));          // Prints: fallback evaluated (orElse) | PRESENT</span>
+<span class="cmt">// present.orElseGet(() -&gt; computeFallback("orElseGet")); // Prints only: PRESENT</span></code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-35-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; Concurrency Caution</span>
+      <h2>35.4 Parallel Streams: Real Pitfalls (Not Automatically Faster)</h2>
+    </div>
+
+    <p>Calling <code>parallelStream()</code> splits work onto the shared <code>ForkJoinPool.commonPool()</code>. Parallel streams are <strong>not automatically faster</strong> than sequential streams and carry serious pitfalls:</p>
+    <ul>
+      <li><strong>Shared Mutable State:</strong> Mutating a non-thread-safe <code>ArrayList</code> or counter inside <code>forEach</code> causes race conditions or corrupted results.</li>
+      <li><strong>Small Data &amp; Splitting Overhead:</strong> For small collections or simple operations, thread scheduling, splitting, and merging cost more than running sequentially.</li>
+      <li><strong>Blocking I/O on Common Pool:</strong> Blocking calls (HTTP, DB, sleep) can starve unrelated parallel streams and <code>CompletableFuture</code> tasks (see Ch 41) sharing <code>commonPool()</code>.</li>
+      <li><strong>Encounter Order &amp; Non-Associativity:</strong> Stateful operations (<code>sorted</code>, <code>limit</code>, <code>findFirst</code>) and non-associative reductions can degrade parallelism or produce wrong results.</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="sec-35-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>35.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does nothing print when you call <code>filter()</code> and <code>map()</code> without a terminal operation?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Intermediate operations are <strong>lazy</strong> &mdash; they only record pipeline stages and do not execute until a terminal operation (such as <code>toList()</code>, <code>collect()</code>, or <code>count()</code>) runs.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>"Before terminal op"</code> prints before any <code>filter</code>/<code>map</code> log; elements then flow vertically through the fused stages (<code>filter 2</code> &rarr; <code>map 2</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming each stage processes the entire list into an intermediate list before the next stage begins.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Streams fuse lazy stages and evaluate on demand during the terminal operation.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between <code>map</code> and <code>flatMap</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>map</code> transforms each element into one output value (1-to-1); <code>flatMap</code> transforms each element into a <code>Stream</code> and flattens all resulting streams into a single sequence (1-to-many).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>On <code>[[a, b], [c]]</code>, <code>map(List::size)</code> returns <code>[2, 1]</code>, whereas <code>flatMap(List::stream)</code> returns <code>[a, b, c]</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>map(List::stream)</code> and ending up with a nested <code>Stream&lt;Stream&lt;String&gt;&gt;</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>map</code> keeps nesting; <code>flatMap</code> flattens one level of nesting.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>Collectors.toMap</code> sometimes throw <code>IllegalStateException</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The 2-argument <code>Collectors.toMap(keyMapper, valueMapper)</code> throws <code>IllegalStateException</code> when two stream elements map to the same key.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified on <code>["ant", "ape", "bat"]</code> keyed by first character: duplicate key <code>'a'</code> throws <code>IllegalStateException</code>. Fix by supplying the 3rd argument merge function, e.g., <code>(a, b) -&gt; a</code> or using <code>groupingBy</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>toMap</code> silently overwrites duplicate keys like <code>HashMap.put</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always supply a merge function to <code>toMap</code> whenever keys might collide.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Explain the difference between <code>Optional.orElse(v)</code> and <code>Optional.orElseGet(supplier)</code>.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>orElse</code> always evaluates its argument expression before the method is even entered; <code>orElseGet</code> invokes its <code>Supplier</code> only if the <code>Optional</code> is empty.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: on <code>Optional.of("PRESENT")</code>, <code>orElse(computeFallback("orElse"))</code> still prints <code>fallback evaluated (orElse)</code>, whereas <code>orElseGet</code> skips the call completely.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Passing an expensive DB/API call or side-effecting method directly to <code>orElse(...)</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>orElse</code> for constants; use <code>orElseGet</code> for computed or side-effecting defaults.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Can a Java <code>Stream</code> be reused after a terminal operation completes?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Calling a second terminal operation on the same <code>Stream</code> throws <code>IllegalStateException</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: calling <code>lazy.count()</code> after <code>lazy.toList()</code> throws <code>IllegalStateException</code>. Obtain a fresh stream from the source collection (or use a <code>Supplier&lt;Stream&lt;T&gt;&gt;</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Storing a <code>Stream</code> in a variable and calling both <code>count()</code> and <code>toList()</code> on it.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>A <code>Stream</code> is a single-use pipeline, not a reusable data structure.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should you avoid <code>parallelStream()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Avoid <code>parallelStream()</code> on small datasets, blocking I/O tasks, pipelines mutating shared state, or collections that split poorly (such as <code>LinkedList</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because parallel streams share <code>ForkJoinPool.commonPool()</code>, blocking calls stall other parallel work in the same JVM. Always benchmark realistic data before switching to parallel.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming replacing <code>stream()</code> with <code>parallelStream()</code> automatically makes code faster.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Parallel streams help only CPU-bound, stateless, splittable, large workloads &mdash; benchmark first.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-35-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>35.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 35 Key Takeaways</span>
+      <ul>
+        <li><strong>Lazy &amp; Single-Use:</strong> Intermediate ops run only on a terminal op; reusing a consumed stream throws <code>IllegalStateException</code>.</li>
+        <li><strong><code>map</code> vs. <code>flatMap</code> &amp; <code>Collectors</code>:</strong> 1-to-1 vs. flatten 1-to-many; pass a merge function to <code>toMap</code> to handle duplicate keys.</li>
+        <li><strong><code>Optional</code>:</strong> <code>orElse</code> always evaluates its argument; <code>orElseGet</code> evaluates lazily.</li>
+        <li><strong>Parallel Streams:</strong> Not automatically faster; avoid shared mutable state, small data, and blocking I/O on <code>ForkJoinPool.commonPool()</code>.</li>
+      </ul>
+    </div>
+  </section>
+</main>

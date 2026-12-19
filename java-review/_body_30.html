@@ -1,0 +1,206 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 30 &middot; Lists &amp; Iterators</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 30 sections...">
+  <div class="nav-group-label">Module 5 &middot; Collections &amp; Lists</div>
+  <a href="#sec-30-1">30.1 Collection Framework Hierarchy</a>
+  <a href="#sec-30-2">30.2 Fail-Fast vs. Fail-Safe Iterators</a>
+  <a href="#sec-30-3">30.3 ArrayList vs. LinkedList vs. Vector</a>
+  <a href="#sec-30-qa">30.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-30-rev">30.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 5 &middot; Chapter 30 &middot; Lists &amp; Iterators</div>
+    <h1>Collections Hierarchy, Iterators &amp; Lists</h1>
+    <p class="subtitle">Map out the Java Collections Framework (<code>Iterable</code> &rarr; <code>Collection</code> &rarr; <code>List</code>/<code>Set</code>/<code>Queue</code> plus separate <code>Map</code>), see why fail-fast <code>ConcurrentModificationException</code> is best-effort (with the classic second-to-last removal case that does not throw), and compare <code>ArrayList</code> (OpenJDK ~1.5&times; growth), <code>LinkedList</code>, and legacy <code>Vector</code>/<code>Stack</code>.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">Framework Hierarchy</span>
+      <span class="hero-pill">Fail-Fast Best-Effort CME</span>
+      <span class="hero-pill">CopyOnWriteArrayList Snapshot</span>
+      <span class="hero-pill">ArrayList vs. LinkedList</span>
+      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-30-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Architecture</span>
+      <h2>30.1 Java Collections Framework Hierarchy</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Collections hierarchy showing Iterable to Collection to List Set Queue and separate Map">
+        <rect x="16" y="14" width="540" height="136" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <rect x="210" y="24" width="150" height="28" rx="6" fill="#0f172a"/><text x="285" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">Iterable&lt;E&gt;</text>
+        <line x1="285" y1="52" x2="285" y2="66" stroke="#475569" stroke-width="1.8"/>
+        <rect x="200" y="66" width="170" height="28" rx="6" fill="#eff6ff" stroke="#1d4ed8"/><text x="285" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Collection&lt;E&gt;</text>
+        <line x1="240" y1="94" x2="115" y2="112" stroke="#1d4ed8" stroke-width="1.6"/><line x1="285" y1="94" x2="285" y2="112" stroke="#1d4ed8" stroke-width="1.6"/><line x1="330" y1="94" x2="455" y2="112" stroke="#1d4ed8" stroke-width="1.6"/>
+        <rect x="40" y="112" width="150" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="115" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">List (ArrayList, ...)</text>
+        <rect x="210" y="112" width="150" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="285" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Set (HashSet, ...)</text>
+        <rect x="380" y="112" width="150" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="455" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Queue / Deque</text>
+
+        <rect x="580" y="14" width="244" height="136" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+        <text x="702" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">Separate Hierarchy</text>
+        <rect x="612" y="58" width="180" height="32" rx="6" fill="#0f172a"/><text x="702" y="78" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">Map&lt;K, V&gt;</text>
+        <text x="702" y="114" text-anchor="middle" font-size="10.5" fill="#475569">HashMap, LinkedHashMap,</text>
+        <text x="702" y="130" text-anchor="middle" font-size="10.5" fill="#475569">TreeMap (Ch 31)</text>
+      </svg>
+      <div class="diagram-caption">Figure 30.1: Map does not extend Collection because it stores key-value pairs rather than single elements.</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-30-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Iteration &amp; CME</span>
+      <h2>30.2 Fail-Fast (Best-Effort) vs. Fail-Safe Iterators</h2>
+    </div>
+
+    <p>An <code>ArrayList</code> iterator tracks an internal <code>expectedModCount</code> snapshot against the list's <code>modCount</code>. If the list is structurally modified directly (not through the iterator's own <code>remove()</code>), <code>next()</code> calls <code>checkForComodification()</code> and throws <code>ConcurrentModificationException</code> (CME). Crucially, the Javadoc states that fail-fast behavior is <strong>best-effort, not guaranteed</strong> &mdash; it must be used only to detect bugs.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>FailFastTrapDemo.java &mdash; Second-to-Last Removal Does Not Throw CME</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.util.*;
+<span class="kw">import</span> java.util.concurrent.CopyOnWriteArrayList;
+
+<span class="kw">public class</span> <span class="cls">FailFastTrapDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cmt">// 1. Removing "A" throws ConcurrentModificationException</span>
+        <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; list1 = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"C"</span>));
+        <span class="kw">try</span> {
+            <span class="kw">for</span> (<span class="cls">String</span> s : list1) { <span class="kw">if</span> (<span class="str">"A"</span>.<span class="fn">equals</span>(s)) list1.<span class="fn">remove</span>(s); }
+        } <span class="kw">catch</span> (<span class="cls">ConcurrentModificationException</span> ex) {
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Caught on removing A: "</span> + ex.<span class="fn">getClass</span>().<span class="fn">getSimpleName</span>());
+        }
+
+        <span class="cmt">// 2. Removing second-to-last ("B"): cursor==2 == new size==2 -&gt; hasNext() returns false</span>
+        <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; list2 = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"C"</span>));
+        <span class="kw">for</span> (<span class="cls">String</span> s : list2) { <span class="kw">if</span> (<span class="str">"B"</span>.<span class="fn">equals</span>(s)) list2.<span class="fn">remove</span>(s); }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"No CME thrown! list2 = "</span> + list2); <span class="cmt">// [A, C]</span>
+
+        <span class="cmt">// 3. Safe removal via Iterator.remove() (or list.removeIf(...))</span>
+        <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; list3 = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"C"</span>));
+        <span class="cls">Iterator</span>&lt;<span class="cls">String</span>&gt; it = list3.<span class="fn">iterator</span>();
+        <span class="kw">while</span> (it.<span class="fn">hasNext</span>()) { <span class="kw">if</span> (<span class="str">"B"</span>.<span class="fn">equals</span>(it.<span class="fn">next</span>())) it.<span class="fn">remove</span>(); }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"list3 = "</span> + list3); <span class="cmt">// [A, C]</span>
+
+        <span class="cmt">// 4. Snapshot iterator: CopyOnWriteArrayList iterates old array snapshot</span>
+        <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; cow = <span class="kw">new</span> <span class="cls">CopyOnWriteArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"C"</span>));
+        <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; seen = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;();
+        <span class="kw">for</span> (<span class="cls">String</span> s : cow) { seen.<span class="fn">add</span>(s); <span class="kw">if</span> (<span class="str">"A"</span>.<span class="fn">equals</span>(s)) cow.<span class="fn">add</span>(<span class="str">"D"</span>); }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"seen="</span> + seen + <span class="str">", cow="</span> + cow); <span class="cmt">// seen=[A, B, C], cow=[A, B, C, D]</span>
+    }
+}</code></pre>
+    </div>
+    <p>Why did removing <code>"B"</code> skip CME? After <code>it.next()</code> returns <code>"B"</code>, <code>cursor</code> is <code>2</code>. Calling <code>list2.remove("B")</code> shrinks <code>size</code> from <code>3</code> to <code>2</code>. On the next loop check, <code>hasNext()</code> tests <code>cursor != size</code> (<code>2 != 2</code> &rarr; <code>false</code>), so the loop exits without ever calling <code>next()</code> or <code>checkForComodification()</code>.</p>
+  </section>
+
+  <section class="chapter" id="sec-30-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Data Structure Trade-Offs</span>
+      <h2>30.3 <code>ArrayList</code> vs. <code>LinkedList</code> vs. Legacy <code>Vector</code> / <code>Stack</code></h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 140" width="840" height="140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArrayList contiguous array vs LinkedList scattered nodes">
+        <rect x="16" y="14" width="390" height="112" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="211" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">ArrayList (Contiguous Backing Array)</text>
+        <rect x="61" y="54" width="60" height="32" fill="#ffffff" stroke="#0d9488"/><text x="91" y="75" text-anchor="middle" font-size="11">A</text>
+        <rect x="121" y="54" width="60" height="32" fill="#ffffff" stroke="#0d9488"/><text x="151" y="75" text-anchor="middle" font-size="11">B</text>
+        <rect x="181" y="54" width="60" height="32" fill="#ffffff" stroke="#0d9488"/><text x="211" y="75" text-anchor="middle" font-size="11">C</text>
+        <rect x="241" y="54" width="60" height="32" fill="#e2e8f0" stroke="#94a3b8"/><text x="271" y="75" text-anchor="middle" font-size="10">empty</text>
+        <rect x="301" y="54" width="60" height="32" fill="#e2e8f0" stroke="#94a3b8"/><text x="331" y="75" text-anchor="middle" font-size="10">empty</text>
+        <text x="211" y="109" text-anchor="middle" font-size="10.5" fill="#475569">O(1) get(i) &bull; cache-friendly &bull; ~1.5&times; growth (OpenJDK)</text>
+
+        <rect x="434" y="14" width="390" height="112" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="629" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">LinkedList (Doubly-Linked Nodes)</text>
+        <rect x="458" y="54" width="76" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/><text x="496" y="75" text-anchor="middle" font-size="10.5">prev|A|next</text>
+        <line x1="534" y1="70" x2="578" y2="70" stroke="#1d4ed8" stroke-width="1.6"/>
+        <rect x="578" y="54" width="76" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/><text x="616" y="75" text-anchor="middle" font-size="10.5">prev|B|next</text>
+        <line x1="654" y1="70" x2="698" y2="70" stroke="#1d4ed8" stroke-width="1.6"/>
+        <rect x="698" y="54" width="76" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/><text x="736" y="75" text-anchor="middle" font-size="10.5">prev|C|next</text>
+        <text x="629" y="109" text-anchor="middle" font-size="10.5" fill="#475569">O(n) get(i) &bull; extra node/pointer memory</text>
+      </svg>
+      <div class="diagram-caption">Figure 30.2: ArrayList stores references contiguously; LinkedList allocates a separate Node object with prev/next references per element.</div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Collection</th><th><code>get(i)</code></th><th>Append (end)</th><th>Insert/Remove Middle</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ArrayList</code></td><td><code>O(1)</code></td><td>Amortized <code>O(1)</code></td><td><code>O(n)</code> (shift)</td><td>Grows ~1.5&times; in OpenJDK (not specified by API)</td></tr>
+          <tr><td><code>LinkedList</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td><td><code>O(n)</code> seek + <code>O(1)</code> relink</td><td>Extra node overhead; <code>ArrayList</code> often wins in practice</td></tr>
+          <tr><td><code>Vector</code> / <code>Stack</code></td><td><code>O(1)</code></td><td>Amortized <code>O(1)</code></td><td><code>O(n)</code></td><td>Legacy synchronized classes; prefer <code>ArrayList</code> / <code>ArrayDeque</code> (Ch 32)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-30-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>30.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>Map</code> not extend <code>Collection</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Collection</code> represents a group of single elements (<code>add(E)</code>), whereas <code>Map</code> stores key-value pairs (<code>put(K, V)</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>You can still obtain collection views via <code>map.keySet()</code>, <code>map.values()</code>, and <code>map.entrySet()</code> (see Ch 31).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Trying to write <code>Collection&lt;?&gt; c = new HashMap&lt;&gt;();</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>Map</code> is part of the Collections Framework, but a separate interface hierarchy from <code>Collection</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Is <code>ArrayList</code>'s 1.5&times; growth factor guaranteed by the Java specification?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Growing by roughly 1.5&times; (<code>oldCapacity + (oldCapacity &gt;&gt; 1)</code>) is an OpenJDK implementation detail, not specified by the <code>List</code>/<code>ArrayList</code> API contract.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The API promises only that capacity grows automatically as elements are added, achieving amortized <code>O(1)</code> append. When you know the approximate final size, pass initial capacity (<code>new ArrayList&lt;&gt;(1000)</code>) to avoid resizing copies.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Quoting 1.5&times; (or default capacity 10) as a universal guarantee across every Java implementation.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>State ~1.5&times; explicitly as OpenJDK's implementation detail.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why is fail-fast <code>ConcurrentModificationException</code> not guaranteed?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Fail-fast iterators detect modifications on a best-effort basis using <code>modCount</code> checks inside <code>next()</code>. In <code>ArrayList</code>, removing the second-to-last element leaves <code>cursor == size</code>, so <code>hasNext()</code> returns <code>false</code> without throwing CME.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: removing <code>"B"</code> from <code>["A", "B", "C"]</code> inside a <code>for-each</code> loop exits silently with <code>[A, C]</code>. Removing <code>"A"</code> throws <code>ConcurrentModificationException</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Relying on CME for program correctness or thread-safety.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Remove safely during iteration with <code>Iterator.remove()</code> or <code>list.removeIf(...)</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How does <code>CopyOnWriteArrayList</code> avoid <code>ConcurrentModificationException</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Every write copies the entire backing array into a new array; iterators traverse an immutable snapshot of the array present when the iterator was created.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: adding <code>"D"</code> during iteration produced snapshot <code>[A, B, C]</code> while the list itself became <code>[A, B, C, D]</code>. Because writes copy the whole array, it suits read-heavy, write-rare lists.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>CopyOnWriteArrayList</code> for write-heavy workloads or calling <code>iterator.remove()</code> (throws <code>UnsupportedOperationException</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Snapshot iteration avoids CME at the cost of copying the array on every write.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why does <code>ArrayList</code> often outperform <code>LinkedList</code> in practice?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>ArrayList</code> offers <code>O(1)</code> random access and contiguous memory layout (cache-friendly), whereas <code>LinkedList.get(i)</code> is <code>O(n)</code> and allocates a wrapper node object with two pointers for every element.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Even for middle insertions, finding the insertion index in a <code>LinkedList</code> still traverses <code>O(n)</code> nodes with poor cache locality.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Choosing <code>LinkedList</code> automatically whenever frequent insertion/deletion is mentioned.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default to <code>ArrayList</code> for lists and <code>ArrayDeque</code> for queues/stacks (see Ch 32).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why are <code>Vector</code> and <code>Stack</code> considered legacy classes?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Both synchronize every individual method unnecessarily in single-threaded code (and still fail compound check-then-act races). Moreover, <code>Stack extends Vector</code> leaks list methods that violate LIFO (see Ch 21).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Use <code>ArrayList</code> (or <code>CopyOnWriteArrayList</code> / synchronized wrapper when needed) instead of <code>Vector</code>, and <code>ArrayDeque</code> instead of <code>Stack</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>java.util.Stack</code> in new interview/production code.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer <code>ArrayDeque</code> over <code>Stack</code> and <code>ArrayList</code> over <code>Vector</code>.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-30-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>30.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 30 Key Takeaways</span>
+      <ul>
+        <li><strong>Hierarchy:</strong> <code>Iterable &rarr; Collection &rarr; List/Set/Queue</code>; <code>Map</code> is separate.</li>
+        <li><strong>Fail-Fast CME:</strong> Best-effort only (removing second-to-last element does not throw). Remove via <code>Iterator.remove()</code> or <code>removeIf()</code>.</li>
+        <li><strong><code>ArrayList</code> Growth:</strong> ~1.5&times; in OpenJDK (implementation detail, not API spec).</li>
+        <li><strong>Choices:</strong> Default to <code>ArrayList</code> over <code>LinkedList</code>/<code>Vector</code>, and <code>ArrayDeque</code> over <code>Stack</code> (Ch 32).</li>
+      </ul>
+    </div>
+  </section>
+</main>

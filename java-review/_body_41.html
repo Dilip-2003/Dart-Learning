@@ -1,0 +1,197 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 41 &middot; Executors &amp; Loom</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 41 sections...">
+  <div class="nav-group-label">Module 6 &middot; Modern Concurrency</div>
+  <a href="#sec-41-1">41.1 ThreadPoolExecutor Rule</a>
+  <a href="#sec-41-2">41.2 Callable, Future &amp; CompletableFuture</a>
+  <a href="#sec-41-3">41.3 Virtual Threads (JEP 444 &amp; JEP 491)</a>
+  <a href="#sec-41-qa">41.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-41-rev">41.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 6 &middot; Chapter 41 &middot; Executors &amp; Project Loom</div>
+    <h1>Executors, <code>CompletableFuture</code> &amp; Virtual Threads</h1>
+    <p class="subtitle">Understand why unbounded <code>new Thread()</code> fails at scale, trace <code>ThreadPoolExecutor</code>'s queue-before-max rule (verified live), compose asynchronous pipelines with <code>CompletableFuture</code> (<code>supplyAsync</code>, <code>thenApply</code>, <code>thenCompose</code>, <code>allOf</code>, <code>exceptionally</code>, <code>handle</code>), and use Java 21 Virtual Threads (<a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>) with version-qualified pinning semantics (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a> in Java 24).</p>
+    <div class="hero-pills">
+      <span class="hero-pill">ThreadPoolExecutor Rule</span>
+      <span class="hero-pill">CompletableFuture Pipelines</span>
+      <span class="hero-pill">Virtual Threads (JEP 444)</span>
+      <span class="hero-pill">Pinning (Java 21 vs. JEP 491)</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-41-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Thread Pools</span>
+      <h2>41.1 <code>ThreadPoolExecutor</code> Queue-Before-Max Rule</h2>
+    </div>
+
+    <p>Spawning raw <code>new Thread()</code> per request wastes OS memory and scheduling overhead. <code>ThreadPoolExecutor</code> reuses worker threads using <code>corePoolSize</code>, <code>maximumPoolSize</code>, a bounded or unbounded <code>workQueue</code>, and a <code>RejectedExecutionHandler</code> (default: <code>AbortPolicy</code>, which throws <code>RejectedExecutionException</code>). Note that <code>ForkJoinPool</code> (used by default by <code>CompletableFuture</code> and parallel streams, see Ch 35) uses a <em>work-stealing</em> deque per worker thread so idle workers steal tasks from busy ones.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ThreadPoolDemo.java (excerpt from Chapter41Verify.java) &mdash; Queue-Before-Max Rule</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">ThreadPoolExecutor</span> pool = <span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>(
+        <span class="num">1</span>, <span class="num">2</span>, <span class="num">10</span>, <span class="cls">TimeUnit</span>.SECONDS, <span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(<span class="num">1</span>));
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">3</span>; i++) {
+    <span class="kw">final int</span> id = i;
+    pool.<span class="fn">execute</span>(() -&gt; {
+        <span class="kw">try</span> { <span class="cls">Thread</span>.<span class="fn">sleep</span>(<span class="num">100</span>); } <span class="kw">catch</span> (<span class="cls">InterruptedException</span> ignored) {}
+    });
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"After submit #"</span> + id + <span class="str">": poolSize="</span> + pool.<span class="fn">getPoolSize</span>()
+            + <span class="str">", queue="</span> + pool.<span class="fn">getQueue</span>().<span class="fn">size</span>());
+}
+pool.<span class="fn">shutdown</span>();
+pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span class="cls">TimeUnit</span>.SECONDS);
+<span class="cmt">// After submit #1: poolSize=1, queue=0</span>
+<span class="cmt">// After submit #2: poolSize=1, queue=1</span>
+<span class="cmt">// After submit #3: poolSize=2, queue=1</span></code></pre>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ThreadPoolExecutor decision flow: corePoolSize, then workQueue, then maximumPoolSize, then reject">
+        <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">ThreadPoolExecutor Submission Flow (core=1, max=2, queue=1)</text>
+        <rect x="34" y="52" width="175" height="50" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="121" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">1. &lt; corePoolSize</text><text x="121" y="90" text-anchor="middle" font-size="9.5" fill="#475569">Task #1: pool=1, q=0</text>
+        <line x1="209" y1="77" x2="241" y2="77" stroke="#475569" stroke-width="2"/><polygon points="241,77 234,72 234,82" fill="#475569"/>
+        <rect x="243" y="52" width="175" height="50" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="330" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">2. Queue not full</text><text x="330" y="90" text-anchor="middle" font-size="9.5" fill="#475569">Task #2: pool=1, q=1</text>
+        <line x1="418" y1="77" x2="450" y2="77" stroke="#475569" stroke-width="2"/><polygon points="450,77 443,72 443,82" fill="#475569"/>
+        <rect x="452" y="52" width="180" height="50" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="542" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9a3412">3. Queue full (&lt; max)</text><text x="542" y="90" text-anchor="middle" font-size="9.5" fill="#475569">Task #3: pool=2, q=1</text>
+        <line x1="632" y1="77" x2="664" y2="77" stroke="#475569" stroke-width="2"/><polygon points="664,77 657,72 657,82" fill="#475569"/>
+        <rect x="666" y="52" width="140" height="50" rx="8" fill="#fff1f2" stroke="#be123c"/><text x="736" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">4. Full &amp; max</text><text x="736" y="90" text-anchor="middle" font-size="9.5" fill="#475569">Rejection policy</text>
+      </svg>
+      <div class="diagram-caption">Figure 41.1: Extra threads beyond corePoolSize are created only AFTER the work queue is full (verified live on JDK 21).</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-41-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Async Composition</span>
+      <h2>41.2 <code>Callable</code>, <code>Future</code> &amp; <code>CompletableFuture</code></h2>
+    </div>
+
+    <p><code>Callable&lt;V&gt;</code> returns a value and may throw checked exceptions, returning a <code>Future&lt;V&gt;</code> whose <code>get()</code> blocks. <code>CompletableFuture</code> enables non-blocking async chaining and composition (by default using <code>ForkJoinPool.commonPool()</code> unless a custom <code>Executor</code> is passed):</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>CompletableFutureDemo.java (excerpt from Chapter41Verify.java) &mdash; Chaining, allOf &amp; Error Handling</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">String</span> cfResult = <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; <span class="str">"Java"</span>)
+        .<span class="fn">thenApply</span>(s -&gt; s + <span class="str">" 21"</span>)                              <span class="cmt">// map-like transform</span>
+        .<span class="fn">thenCompose</span>(s -&gt; <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; s + <span class="str">" LTS"</span>)) <span class="cmt">// flatMap-like</span>
+        .<span class="fn">join</span>();                                                <span class="cmt">// "Java 21 LTS"</span>
+
+<span class="cls">String</span> recovered = <span class="cls">CompletableFuture</span>.&lt;<span class="cls">String</span>&gt;<span class="fn">supplyAsync</span>(() -&gt; { <span class="kw">throw new</span> <span class="cls">RuntimeException</span>(<span class="str">"boom"</span>); })
+        .<span class="fn">exceptionally</span>(ex -&gt; <span class="str">"recovered:"</span> + ex.<span class="fn">getCause</span>().<span class="fn">getMessage</span>()) <span class="cmt">// "recovered:boom"</span>
+        .<span class="fn">join</span>();
+
+<span class="cls">CompletableFuture</span>&lt;<span class="cls">String</span>&gt; f1 = <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; <span class="str">"A"</span>);
+<span class="cls">CompletableFuture</span>&lt;<span class="cls">String</span>&gt; f2 = <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; <span class="str">"B"</span>);
+<span class="cls">CompletableFuture</span>.<span class="fn">allOf</span>(f1, f2).<span class="fn">join</span>();                        <span class="cmt">// Waits for both -&gt; "A+B"</span>
+
+<span class="cls">String</span> handled = <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; <span class="str">"ok"</span>)
+        .<span class="fn">handle</span>((val, ex) -&gt; ex == <span class="kw">null</span> ? <span class="str">"handled:"</span> + val : <span class="str">"err"</span>) <span class="cmt">// "handled:ok"</span>
+        .<span class="fn">join</span>();</code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-41-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Project Loom</span>
+      <h2>41.3 Virtual Threads (Java 21 Final, JEP 444 &amp; Pinning in Java 24, JEP 491)</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Many lightweight virtual threads mounting and unmounting on a small pool of carrier platform threads">
+        <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Virtual Threads Mount Onto Carrier Platform Threads</text>
+        <rect x="44" y="50" width="140" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="114" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">VT-1 (active)</text>
+        <rect x="200" y="50" width="140" height="28" rx="6" fill="#eff6ff" stroke="#1d4ed8"/><text x="270" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">VT-2 (parked I/O)</text>
+        <rect x="356" y="50" width="140" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="426" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">VT-3 (active)</text>
+        <rect x="512" y="50" width="290" height="28" rx="6" fill="#e2e8f0" stroke="#94a3b8"/><text x="657" y="68" text-anchor="middle" font-size="10.5" fill="#475569">... many more lightweight VTs on Heap</text>
+        <rect x="120" y="88" width="250" height="24" rx="5" fill="#0f172a"/><text x="245" y="104" text-anchor="middle" font-size="10" fill="#fbbf24">Carrier Platform Thread #1</text>
+        <rect x="450" y="88" width="250" height="24" rx="5" fill="#0f172a"/><text x="575" y="104" text-anchor="middle" font-size="10" fill="#fbbf24">Carrier Platform Thread #2</text>
+      </svg>
+      <div class="diagram-caption">Figure 41.2: Virtual threads are lightweight, Heap-managed daemon threads by specification &mdash; do not pool them; create one per task.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>VirtualThreadDemo.java (excerpt from Chapter41Verify.java) &mdash; One Virtual Thread Per Task (Java 21)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">try</span> (<span class="cls">ExecutorService</span> vt = <span class="cls">Executors</span>.<span class="fn">newVirtualThreadPerTaskExecutor</span>()) {
+    <span class="cls">Future</span>&lt;<span class="cls">Boolean</span>&gt; isVirt = vt.<span class="fn">submit</span>(() -&gt; <span class="cls">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">isVirtual</span>());
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"isVirtual = "</span> + isVirt.<span class="fn">get</span>()); <span class="cmt">// true</span>
+}</code></pre>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Version-Qualified Pinning Rule (Java 21&ndash;23 vs. Java 24 JEP 491)</span>
+      <p style="margin-bottom:0;">Virtual threads were finalized in <strong>Java 21</strong> (<a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>). <strong>Do not pool virtual threads</strong> &mdash; use <code>newVirtualThreadPerTaskExecutor()</code> and limit concurrency to external resources (like DBs) with a <code>Semaphore</code>. In <strong>Java 21&ndash;23</strong>, blocking inside a <code>synchronized</code> block or method could <em>pin</em> a virtual thread to its carrier platform thread (limiting scalability); using <code>ReentrantLock</code> avoided that pinning. As of <strong>Java 24</strong> (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>, <em>not runtime-verified on our JDK 21 environment</em>), virtual threads can unmount while blocked on <code>synchronized</code> monitors (pinning can still occur in native/foreign calls or class initialization).</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-41-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>41.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">When does <code>ThreadPoolExecutor</code> create a thread beyond <code>corePoolSize</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Only after the work queue is full</strong> (and current pool size is still below <code>maximumPoolSize</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified with <code>core=1, max=2, queue=1</code>: submit #1 &rarr; <code>pool=1, q=0</code>; submit #2 &rarr; <code>pool=1, q=1</code>; submit #3 &rarr; <code>pool=2, q=1</code>. Using an unbounded queue (like <code>Executors.newFixedThreadPool</code>) means extra threads above core are not created because the queue does not fill.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming the pool expands to <code>maximumPoolSize</code> before filling the queue.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Order: core threads &rarr; work queue &rarr; max threads &rarr; rejection policy.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between <code>thenApply</code> and <code>thenCompose</code> on <code>CompletableFuture</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>thenApply</code> transforms a value synchronously into another value (like Stream <code>map</code>); <code>thenCompose</code> chains another async stage returning a <code>CompletableFuture</code> and flattens it (like Stream <code>flatMap</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Using <code>thenApply</code> with a function returning <code>CompletableFuture&lt;T&gt;</code> yields nested <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>; <code>thenCompose</code> yields flat <code>CompletableFuture&lt;T&gt;</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Nesting futures with <code>thenApply</code> instead of flattening with <code>thenCompose</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>thenApply</code> = <code>map</code>; <code>thenCompose</code> = <code>flatMap</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How do <code>exceptionally</code> and <code>handle</code> differ in <code>CompletableFuture</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>exceptionally(ex -&gt; ...)</code> runs only when the previous stage completed exceptionally; <code>handle((val, ex) -&gt; ...)</code> always runs on both success and failure.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>exceptionally</code> returned <code>"recovered:boom"</code>; <code>handle</code> received <code>("ok", null)</code> and returned <code>"handled:ok"</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting to attach error handling on async stages (exceptions stay hidden until <code>join()</code>/<code>get()</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>exceptionally</code> = catch-only; <code>handle</code> = transform success or failure.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why should you never pool Virtual Threads?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Virtual threads (Java 21, <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>) are cheap Heap-managed objects designed to be created one per task and discarded afterward; pooling them defeats their purpose and encourages leaking <code>ThreadLocal</code> state.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>To cap concurrent calls to a rate-limited database or API, guard that resource with a <code>Semaphore</code> rather than pooling virtual threads.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Passing a virtual-thread factory into a fixed-size pool of 10 threads.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Create one virtual thread per task; use <code>Semaphore</code> to throttle scarce resources.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is virtual thread pinning, and how did Java 24 (JEP 491) change it?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In Java 21&ndash;23, blocking inside a <code>synchronized</code> block or method could pin a virtual thread to its carrier platform thread so other virtual threads could not mount on that carrier. In Java 24 (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>), virtual threads can unmount when blocked inside <code>synchronized</code> code.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>On Java 21, prefer <code>ReentrantLock</code> (Ch 40) around blocking I/O operations if pinning hurts throughput. Even on Java 24+, native/foreign frames and class initializers can still pin.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Giving an unqualified pinning answer without stating the Java version (21&ndash;23 vs. 24+).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Qualify virtual-thread <code>synchronized</code> pinning by Java version (changed in Java 24, JEP 491).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Are Virtual Threads faster than Platform Threads for CPU-bound math loops?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Virtual threads improve throughput and scalability for <strong>blocking I/O-bound</strong> tasks, not CPU-bound computation (which is still bounded by available CPU cores).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>CPU-heavy work runs efficiently on a small pool sized near the number of CPU cores (such as <code>ForkJoinPool</code> or a fixed pool).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting millions of virtual threads to speed up pure mathematical loops.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Virtual threads scale <em>waiting</em> (I/O concurrency), not raw CPU speed.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-41-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>41.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 41 Key Takeaways</span>
+      <ul>
+        <li><strong><code>ThreadPoolExecutor</code>:</strong> Core threads &rarr; fill work queue &rarr; expand to max threads &rarr; reject.</li>
+        <li><strong><code>CompletableFuture</code>:</strong> <code>thenApply</code> (map), <code>thenCompose</code> (flatMap), <code>allOf</code>, <code>exceptionally</code> (catch-only), <code>handle</code> (both).</li>
+        <li><strong>Virtual Threads:</strong> Final in Java 21 (JEP 444); do not pool them; best for I/O-bound concurrency.</li>
+        <li><strong>Pinning:</strong> Java 21&ndash;23 pins on blocking inside <code>synchronized</code>; Java 24 (JEP 491) allows unmounting on <code>synchronized</code>.</li>
+      </ul>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,165 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 40 &middot; Locks &amp; CAS</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 40 sections...">
+  <div class="nav-group-label">Module 6 &middot; Explicit Locks &amp; CAS</div>
+  <a href="#sec-40-1">40.1 ReentrantLock, ReadWrite &amp; StampedLock</a>
+  <a href="#sec-40-2">40.2 CAS, ABA Problem &amp; LongAdder</a>
+  <a href="#sec-40-qa">40.3 Mastery Check (5 Q&amp;As)</a>
+  <a href="#sec-40-rev">40.4 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 6 &middot; Chapter 40 &middot; Locks &amp; Atomics</div>
+    <h1>Explicit Locks, CAS &amp; Atomic Concurrency</h1>
+    <p class="subtitle">Move beyond intrinsic <code>synchronized</code> monitors with <code>ReentrantLock</code> (<code>unlock()</code> in <code>finally</code>, <code>tryLock</code>, fairness trade-offs), <code>ReadWriteLock</code>, and <code>StampedLock</code> optimistic reads (explicitly <strong>not reentrant</strong>). Then understand hardware Compare-And-Swap (CAS), solve the ABA problem with <code>AtomicStampedReference</code>, and choose <code>LongAdder</code> vs. <code>AtomicLong</code> under contention.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">ReentrantLock &amp; Fairness</span>
+      <span class="hero-pill">StampedLock (Not Reentrant)</span>
+      <span class="hero-pill">CAS &amp; ABA Problem</span>
+      <span class="hero-pill">LongAdder vs. AtomicLong</span>
+      <span class="hero-pill">5 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-40-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Explicit Locks</span>
+      <h2>40.1 <code>ReentrantLock</code>, <code>ReadWriteLock</code> &amp; <code>StampedLock</code></h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of ReentrantLock, ReadWriteLock, and StampedLock optimistic read pattern">
+        <rect x="16" y="14" width="260" height="106" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="146" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">ReentrantLock</text>
+        <text x="146" y="66" text-anchor="middle" font-size="10.5" fill="#0f172a">tryLock, lockInterruptibly,</text>
+        <text x="146" y="84" text-anchor="middle" font-size="10.5" fill="#475569">optional fairness, multiple</text>
+        <text x="146" y="102" text-anchor="middle" font-size="10.5" fill="#475569">Condition queues</text>
+
+        <rect x="290" y="14" width="260" height="106" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="420" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">ReadWriteLock</text>
+        <text x="420" y="66" text-anchor="middle" font-size="10.5" fill="#0f172a">Many concurrent readers</text>
+        <text x="420" y="84" text-anchor="middle" font-size="10.5" fill="#475569">OR 1 exclusive writer</text>
+        <text x="420" y="102" text-anchor="middle" font-size="10.5" fill="#475569">(ReentrantReadWriteLock)</text>
+
+        <rect x="564" y="14" width="260" height="106" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="694" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9f1239">StampedLock (Java 8+)</text>
+        <text x="694" y="66" text-anchor="middle" font-size="10.5" fill="#0f172a">Optimistic reads + validate(s)</text>
+        <text x="694" y="84" text-anchor="middle" font-size="10.5" fill="#be123c">NOT reentrant (self-deadlocks)</text>
+        <text x="694" y="102" text-anchor="middle" font-size="10.5" fill="#475569">No Condition support</text>
+      </svg>
+      <div class="diagram-caption">Figure 40.1: Always release explicit locks inside a finally block so exceptions cannot leave a lock permanently held.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>StampedOptimisticDemo.java &mdash; Optimistic Read With Fallback</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">StampedLock</span> sl = <span class="kw">new</span> <span class="cls">StampedLock</span>(); <span class="cmt">// NOT reentrant!</span>
+<span class="kw">long</span> stamp = sl.<span class="fn">tryOptimisticRead</span>();
+<span class="kw">int</span> x = sharedX;                    <span class="cmt">// Read shared field without locking</span>
+<span class="kw">if</span> (!sl.<span class="fn">validate</span>(stamp)) {          <span class="cmt">// Check if a writer interfered</span>
+    stamp = sl.<span class="fn">readLock</span>();          <span class="cmt">// Fallback to pessimistic read lock</span>
+    <span class="kw">try</span> {
+        x = sharedX;
+    } <span class="kw">finally</span> {
+        sl.<span class="fn">unlockRead</span>(stamp);
+    }
+}</code></pre>
+    </div>
+    <p><strong>Fairness trade-off in <code>ReentrantLock(boolean fair)</code>:</strong> Non-fair locks (default <code>false</code>) permit barging and typically achieve higher throughput; fair locks (<code>true</code>) grant access in roughly FIFO order to reduce starvation at the cost of extra thread-switching overhead.</p>
+  </section>
+
+  <section class="chapter" id="sec-40-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part B &middot; Hardware Atomics</span>
+      <h2>40.2 CAS, the ABA Problem &amp; <code>LongAdder</code> vs. <code>AtomicLong</code></h2>
+    </div>
+
+    <p><strong>Compare-And-Swap (CAS)</strong> is an atomic CPU instruction (e.g., <code>LOCK CMPXCHG</code> on x86) that updates a memory location from <code>expected</code> to <code>newValue</code> only if its current value still equals <code>expected</code>. Java's <code>Atomic*</code> classes retry CAS in a loop on contention instead of blocking threads.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABA problem where value goes A to B to A vs AtomicStampedReference tracking version stamp">
+        <rect x="16" y="14" width="390" height="106" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="211" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">ABA Problem (Value Only)</text>
+        <text x="211" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">T1 reads A &rarr; T2: A &rarr; B &rarr; A</text>
+        <text x="211" y="94" text-anchor="middle" font-size="10.5" fill="#be123c">T1's CAS(A &rarr; C) succeeds unaware of change</text>
+
+        <rect x="434" y="14" width="390" height="106" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">AtomicStampedReference (Value + Stamp)</text>
+        <text x="629" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">(A,1) &rarr; (B,2) &rarr; (A,3)</text>
+        <text x="629" y="94" text-anchor="middle" font-size="10.5" fill="#15803d">CAS((A,1) &rarr; (C,2)) returns false (stamp=3)</text>
+      </svg>
+      <div class="diagram-caption">Figure 40.2: Pairing a version stamp with the reference prevents stale CAS updates across A &rarr; B &rarr; A transitions.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>AtomicStampedDemo.java &mdash; Blocking ABA Updates</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">AtomicStampedReference</span>&lt;<span class="cls">String</span>&gt; ref = <span class="kw">new</span> <span class="cls">AtomicStampedReference</span>&lt;&gt;(<span class="str">"A"</span>, <span class="num">1</span>);
+<span class="kw">int</span> initialStamp = ref.<span class="fn">getStamp</span>();          <span class="cmt">// 1</span>
+ref.<span class="fn">compareAndSet</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="num">1</span>, <span class="num">2</span>);
+ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span class="str">"A"</span>, <span class="num">2</span>, <span class="num">3</span>);
+<span class="kw">boolean</span> ok = ref.<span class="fn">compareAndSet</span>(<span class="str">"A"</span>, <span class="str">"C"</span>, initialStamp, initialStamp + <span class="num">1</span>);
+<span class="cmt">// Verified: ok = false (current val=A, stamp=3)</span></code></pre>
+    </div>
+
+    <p><strong><code>LongAdder</code> vs. <code>AtomicLong</code>:</strong> Under high write contention, all threads hammering a single <code>AtomicLong</code> variable trigger repeated CAS retries and cache-line bouncing. <code>LongAdder</code> stripes updates across a dynamic cell array (reducing contention) and sums cells on <code>sum()</code> &mdash; suited for write-heavy metrics/counters when an exact atomic snapshot during concurrent writes is not required.</p>
+  </section>
+
+  <section class="chapter" id="sec-40-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>40.3 TCS &amp; Interview Questions (5 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why must <code>lock.unlock()</code> always sit inside a <code>finally</code> block?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Unlike <code>synchronized</code> (which the JVM releases automatically when exiting the block), explicit <code>Lock</code> objects stay locked if an exception is thrown unless <code>unlock()</code> runs in <code>finally</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Always call <code>lock.lock()</code> right before <code>try { ... } finally { lock.unlock(); }</code> (outside the <code>try</code>) so a failure before acquiring the lock does not trigger <code>IllegalMonitorStateException</code> in <code>finally</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting <code>finally</code> or placing <code>lock.lock()</code> inside the <code>try</code> block.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Pattern: <code>lock.lock(); try { ... } finally { lock.unlock(); }</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a major pitfall of <code>StampedLock</code> compared to <code>ReentrantReadWriteLock</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>StampedLock</code> is not reentrant.</strong> If a thread holding its write lock attempts to acquire the write lock again, it deadlocks itself. It also does not support <code>Condition</code> objects.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Use <code>StampedLock</code> when read-heavy workloads benefit from optimistic reads (<code>tryOptimisticRead</code> + <code>validate</code>) and critical sections do not recurse onto the same lock.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Dropping <code>StampedLock</code> into recursive code assuming it behaves like <code>ReentrantLock</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Remember: <code>StampedLock</code> is NOT reentrant.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the ABA problem in lock-free CAS programming, and how does Java solve it?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Thread 1 reads <code>A</code>, gets paused, Thread 2 changes <code>A &rarr; B &rarr; A</code>, and Thread 1's CAS sees <code>A</code> and succeeds unaware the state changed. <code>AtomicStampedReference</code> solves it by comparing both reference and an integer version stamp.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: after transitions <code>(A,1) &rarr; (B,2) &rarr; (A,3)</code>, CAS with stale stamp <code>1</code> returns <code>false</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking plain <code>AtomicReference</code> detects intermediate <code>A &rarr; B &rarr; A</code> changes.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Attach a monotonic version stamp (<code>AtomicStampedReference</code>) when ABA matters.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">When should you choose <code>LongAdder</code> over <code>AtomicLong</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Choose <code>LongAdder</code> for high-contention counters where updates are frequent and reads (<code>sum()</code>) are less frequent; choose <code>AtomicLong</code> when you need exact atomic read-modify-write results (such as sequence IDs).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>LongAdder</code> spreads increments across multiple cells to cut CAS retries, but <code>sum()</code> is not an atomic snapshot under concurrent updates.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>LongAdder</code> to generate unique monotonic sequence IDs.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>AtomicLong</code> = exact ID/single atomic read; <code>LongAdder</code> = high-contention metrics/counters.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the trade-off between fair and non-fair <code>ReentrantLock</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A fair lock (<code>new ReentrantLock(true)</code>) favors the longest-waiting thread to prevent starvation, while a non-fair lock (default <code>false</code>) allows newly arriving threads to acquire the lock immediately, usually yielding higher overall throughput.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Non-fair barging avoids waking and context-switching a parked thread when the lock becomes free briefly.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Turning on <code>fair = true</code> everywhere without measuring throughput impact.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default non-fair for throughput; enable fair only when strict starvation prevention is needed.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-40-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>40.4 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 40 Key Takeaways</span>
+      <ul>
+        <li><strong><code>ReentrantLock</code>:</strong> Call <code>unlock()</code> in <code>finally</code>; supports <code>tryLock</code>, fairness trade-offs, and multiple <code>Condition</code>s.</li>
+        <li><strong><code>StampedLock</code>:</strong> Optimistic reads via <code>tryOptimisticRead()</code> + <code>validate(stamp)</code>; <strong>NOT reentrant</strong>.</li>
+        <li><strong>CAS &amp; ABA:</strong> Hardware atomic compare-and-swap; prevent ABA with <code>AtomicStampedReference</code>.</li>
+        <li><strong>Counters:</strong> <code>AtomicLong</code> for unique IDs; <code>LongAdder</code> for contended stats counters.</li>
+      </ul>
+    </div>
+  </section>
+</main>

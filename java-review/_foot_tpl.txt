@@ -1,0 +1,91 @@
+<script>
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    function markCopied() {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1400);
+    }
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      markCopied();
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  document.getElementById('navSearch').addEventListener('input', function (e) {
+    const q = e.target.value.trim().toLowerCase();
+    navLinks.forEach(link => {
+      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initPortalMode() {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => bar.classList.remove('open'));
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+</script>
+</body>
+</html>

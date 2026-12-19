@@ -1,0 +1,164 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Module 4 &middot; 10 Q&amp;As</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Module 4 Q&amp;As...">
+  <div class="nav-group-label">Module 4 Interview Bank</div>
+  <a href="#m4-theory">Part A: Theory Deep-Dives (Q1&ndash;Q5)</a>
+  <a href="#m4-coding">Part B: 6-Step Coding (Q6&ndash;Q10)</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 4 &middot; Interview Bank &middot; Chapters 24&ndash;28</div>
+    <h1>Module 4 Interview Bank: 10 Core Java &amp; String Questions</h1>
+    <p class="subtitle">5 theory deep-dives covering Wrappers, Nested Classes, <code>equals</code>/<code>hashCode</code>, Immutability/Records/Enums, and Strings, followed by 5 verified 6-step coding problems (String Rotation, Longest Unique Substring, Run-Length Compression, Group Anagrams, Reverse Words).</p>
+    <div class="hero-pills">
+      <span class="hero-pill">5 Theory Q&amp;As</span>
+      <span class="hero-pill">5 6-Step Coding Solutions</span>
+      <span class="hero-pill">Verified on JDK 21</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="m4-theory">
+    <div class="chapter-header"><span class="chapter-num">Part A &middot; Q1&ndash;Q5</span><h2>Core Java, Memory &amp; String Theory</h2></div>
+
+    <div class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1 &middot; Wrappers</span><span class="q-title">Why does <code>Integer a = 127, b = 127; a == b</code> return <code>true</code>, while <code>128 == 128</code> returns <code>false</code>, and why is <code>takeLong(5)</code> illegal?</span></div><details open><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> inserts <code>Integer.valueOf(...)</code>, which caches <code>-128..127</code> by default in OpenJDK (configurable upper bound via <code>java.lang.Integer.IntegerCache.high</code>). <code>takeLong(5)</code> fails because widen-then-box (<code>int &rarr; long &rarr; Long</code>) is illegal (see Ch 24).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>127</code> returns the same cached instance (<code>==</code> is <code>true</code>); <code>128</code> creates two distinct instances under default flags (<code>==</code> is <code>false</code>, <code>.equals()</code> is <code>true</code>). For overloads: exact &rarr; widening &rarr; boxing &rarr; varargs.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Comparing wrappers with <code>==</code> or unboxing a <code>null</code> wrapper inside a mixed ternary expression (throws <code>NullPointerException</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compare wrappers with <code>.equals()</code> / <code>Objects.equals()</code>; boxing is inserted by <code>javac</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2 &middot; Nested Classes</span><span class="q-title">Compare a <code>static</code> nested class, member inner class, anonymous class, and lambda in terms of references, <code>this</code>, and <code>.class</code> files.</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>static</code> nested holds no outer reference; member inner captures <code>this$0</code> when referencing outer state; anonymous classes emit <code>Outer$1.class</code> and bind <code>this</code> to themselves; lambdas use <code>invokedynamic</code> and bind <code>this</code> to the enclosing object (see Ch 25).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Holding a long-lived member inner class retains the enclosing outer object in memory. Local classes and lambdas copy local variables from the Stack frame, requiring them to be effectively final.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Leaving nested helper classes non-<code>static</code> when they do not need enclosing state.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default to <code>static</code> nested classes; remember lambdas do not introduce a new <code>this</code> scope.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3 &middot; Object &amp; HashMap</span><span class="q-title">What breaks in <code>HashMap</code> if you override <code>equals</code> without <code>hashCode</code>, and why is <code>equals(Student)</code> wrong?</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Equal keys can hash to different buckets so <code>map.get(new Key(1))</code> returns <code>null</code>. Writing <code>equals(Student)</code> overloads rather than overrides <code>Object.equals(Object)</code> (see Ch 26).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>HashMap</code> checks <code>hashCode()</code> first to select a bucket and then <code>equals(Object)</code> inside that bucket. <code>@Override</code> catches wrong parameter types at compile time.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Stating that equal hash codes must imply <code>equals() == true</code> (collisions are legal).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Override <code>equals(Object)</code> and <code>hashCode()</code> together, always with <code>@Override</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4 &middot; Immutability &amp; Enums</span><span class="q-title">Are Java <code>record</code>s deeply immutable? How do you make a class genuinely immutable, and why use <code>EnumSet</code>/<code>EnumMap</code>?</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Records are only <strong>shallowly immutable</strong>. True immutability requires a <code>final</code> class, <code>private final</code> fields, no setters, and defensive copies on both construction and retrieval (see Ch 27).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In a record containing a mutable <code>List</code>, add a compact constructor using <code>List.copyOf(...)</code>. <code>EnumSet</code> (bit vector) and <code>EnumMap</code> (ordinal-indexed array) avoid hashing overhead for enum keys.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Returning a mutable field reference directly or persisting <code>enum.ordinal()</code> in a database.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Defensive copying applies to both classes and records with mutable components.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5 &middot; Strings</span><span class="q-title">Where is the String Pool, how do Compact Strings work, and how do <code>StringBuilder</code> and <code>StringBuffer</code> differ?</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The String Constant Pool lives on the <strong>Heap</strong> since Java 7. Compact Strings (Java 9, <a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener">JEP 254</a>) store Latin-1 as 1B/char in <code>byte[]</code> and fall back to UTF-16. <code>StringBuilder</code> is unsynchronized; <code>StringBuffer</code> synchronizes individual methods (see Ch 28).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>"Ja" + "va"</code> is constant-folded by <code>javac</code> into the pooled literal; non-<code>final</code> runtime concatenation allocates a new Heap <code>String</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying the String Pool lives in Metaspace or claiming <code>StringBuffer</code> makes multi-step sequences automatically atomic.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>.equals()</code> for string comparison and <code>StringBuilder</code> for single-threaded loops.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="m4-coding">
+    <div class="chapter-header"><span class="chapter-num blue">Part B &middot; Q6&ndash;Q10</span><h2>6-Step String Coding Problems (Verified on JDK 21)</h2></div>
+
+    <div class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6 &middot; String Rotation</span><span class="q-title">Check If One String Is a Rotation of Another</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Return <code>true</code> if <code>b</code> is a cyclic rotation of <code>a</code>. <strong>Sample:</strong> <code>"waterbottle", "erbottlewat" &rarr; true</code>; <code>"abc", "acb" &rarr; false</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, unequal lengths.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Rotating <code>a</code> step by step takes <code>O(n<sup>2</sup>)</code>. Observation: every rotation of <code>a</code> appears as a contiguous substring of <code>a + a</code> when lengths match. Using <code>(a + a).contains(b)</code> takes <code>O(n)</code> space and <code>O(n)</code> typical time (worst-case <code>O(n<sup>2</sup>)</code> for naive substring search in <code>String.contains</code>).</p>
+      <p><strong>3. Edge Cases:</strong> Either <code>null</code> &rarr; <code>false</code>; unequal lengths (e.g., <code>"ab", "aba"</code>) &rarr; <code>false</code>; both <code>""</code> &rarr; <code>true</code>.</p>
+      <p><strong>4. Dry Run:</strong> <code>a = "waterbottle"</code>, <code>a + a = "waterbottlewaterbottle"</code>, contains <code>"erbottlewat"</code> &rarr; <code>true</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M4BankVerify.java &mdash; isRotation</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static boolean isRotation(String a, String b) {
+    if (a == null || b == null || a.length() != b.length()) return false;
+    return (a + a).contains(b);
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Line 2 rejects <code>null</code> and length mismatches (crucial so <code>"ab"</code> is not falsely matched inside <code>"abcabc"</code>). Line 3 checks substring containment in the doubled string.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q7"><div class="q-header"><span class="q-num">Q7 &middot; Sliding Window</span><span class="q-title">Longest Substring Without Repeating Characters</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Find the length of the longest substring with all unique code points. <strong>Sample:</strong> <code>"abcabcbb" &rarr; 3</code>; <code>"bbbbb" &rarr; 1</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, duplicates, Unicode.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Checking all substrings takes <code>O(n<sup>3</sup>)</code> (or <code>O(n<sup>2</sup>)</code> with a set). Optimal sliding window tracks each code point's last seen index in a <code>HashMap</code> and jumps left pointer <code>l</code> forward to <code>prev + 1</code> only when <code>prev &gt;= l</code>: <strong><code>O(n)</code> expected time</strong>, <strong><code>O(min(n, k))</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code> or <code>""</code> &rarr; <code>0</code>; all same chars &rarr; <code>1</code>; never move <code>l</code> backward when seeing an old duplicate outside the window.</p>
+      <p><strong>4. Dry Run (<code>"abcabcbb"</code>):</strong> <code>r=0..2</code> window <code>"abc"</code> (<code>best=3</code>); <code>r=3 ('a')</code> <code>prev=0 &ge; 0</code> &rarr; <code>l=1</code>; continues with max length <code>3</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M4BankVerify.java &mdash; lengthOfLongestSubstring</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static int lengthOfLongestSubstring(String s) {
+    if (s == null || s.isEmpty()) return 0;
+    int[] cps = s.codePoints().toArray();
+    Map&lt;Integer, Integer&gt; lastSeen = new HashMap&lt;&gt;();
+    int best = 0;
+    for (int l = 0, r = 0; r &lt; cps.length; r++) {
+        Integer prev = lastSeen.put(cps[r], r);
+        if (prev != null &amp;&amp; prev &gt;= l) l = prev + 1;
+        best = Math.max(best, r - l + 1);
+    }
+    return best;
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Line 2 handles <code>null</code>/empty. Line 3 keeps surrogate pairs intact. Lines 7&ndash;8 advance <code>l</code> past duplicates inside the active window only. Line 9 updates the best window width.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q8"><div class="q-header"><span class="q-num">Q8 &middot; StringBuilder</span><span class="q-title">Run-Length String Compression</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Replace consecutive repeated characters with char + count; return the original string if compression is not shorter. <strong>Sample:</strong> <code>"aabcccccaaa" &rarr; "a2b1c5a3"</code>; <code>"abc" &rarr; "abc"</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, single char.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Repeated <code>+</code> takes <code>O(n<sup>2</sup>)</code>. Single pass with <code>StringBuilder</code> takes <strong><code>O(n)</code> time</strong> and <strong><code>O(n)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code>/<code>""</code> returned unchanged; tie in length returns original (<code>sb.length() &lt; s.length()</code>).</p>
+      <p><strong>4. Dry Run (<code>"aab"</code>):</strong> <code>i=1</code> same (<code>count=2</code>); <code>i=2</code> diff &rarr; append <code>a2</code>, <code>count=1</code>; <code>i=3</code> end &rarr; append <code>b1</code>. <code>"a2b1"</code> len 4 &ge; 3 &rarr; returns <code>"aab"</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M4BankVerify.java &mdash; compress</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static String compress(String s) {
+    if (s == null || s.isEmpty()) return s;
+    StringBuilder sb = new StringBuilder();
+    int count = 1;
+    for (int i = 1; i &lt;= s.length(); i++) {
+        if (i &lt; s.length() &amp;&amp; s.charAt(i) == s.charAt(i - 1)) {
+            count++;
+        } else {
+            sb.append(s.charAt(i - 1)).append(count);
+            count = 1;
+        }
+    }
+    return sb.length() &lt; s.length() ? sb.toString() : s;
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Looping to <code>i &lt;= s.length()</code> flushes the final run without duplicating the append logic after the loop. Line 13 keeps the original unless compression strictly shrinks length.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q9"><div class="q-header"><span class="q-num">Q9 &middot; HashMap + Grouping</span><span class="q-title">Group Anagrams Together</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Group strings that are anagrams of each other. <strong>Sample:</strong> <code>["eat","tea","tan","ate","nat","bat"] &rarr; [[eat, tea, ate], [tan, nat], [bat]]</code>. <strong>Constraints:</strong> Handle <code>null</code>/empty array and <code>null</code> elements.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Comparing every pair takes <code>O(n<sup>2</sup> &middot; k)</code>. Keying each word by its sorted characters inside a <code>LinkedHashMap</code> takes <strong><code>O(n &middot; k log k)</code> time</strong> and <strong><code>O(n &middot; k)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code>/empty input &rarr; <code>List.of()</code>; <code>null</code> element skipped safely; case sensitivity preserved as given.</p>
+      <p><strong>4. Dry Run:</strong> <code>"eat"</code>/<code>"tea"</code>/<code>"ate"</code> all sort to <code>"aet"</code> and append to the same bucket list.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M4BankVerify.java &mdash; groupAnagrams</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] words) {
+    if (words == null || words.length == 0) return List.of();
+    Map&lt;String, List&lt;String&gt;&gt; groups = new LinkedHashMap&lt;&gt;();
+    for (String w : words) {
+        if (w == null) continue;
+        char[] chars = w.toCharArray();
+        Arrays.sort(chars);
+        String key = new String(chars);
+        groups.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(w);
+    }
+    return new ArrayList&lt;&gt;(groups.values());
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> <code>LinkedHashMap</code> preserves group discovery order. Lines 6&ndash;8 produce the canonical sorted key. Line 9 inserts into an existing list or creates one on demand.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q10"><div class="q-header"><span class="q-num">Q10 &middot; Whitespace &amp; Order</span><span class="q-title">Reverse Words in a Sentence</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Reverse the order of words, trimming leading/trailing spaces and collapsing multiple internal spaces into one. <strong>Sample:</strong> <code>"  the   sky is blue  " &rarr; "blue is sky the"</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, whitespace-only.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Concatenating with <code>+</code> takes <code>O(n<sup>2</sup>)</code>. Splitting on <code>"\\s+"</code> and joining backward with <code>StringBuilder</code> takes <strong><code>O(n)</code> time</strong> and <strong><code>O(n)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code> &rarr; <code>null</code>; <code>"   "</code> &rarr; <code>""</code>; single word &rarr; trimmed word.</p>
+      <p><strong>4. Dry Run:</strong> <code>trimmed = "the   sky is blue"</code> &rarr; <code>parts = ["the","sky","is","blue"]</code> &rarr; backward join &rarr; <code>"blue is sky the"</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M4BankVerify.java &mdash; reverseWords</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static String reverseWords(String s) {
+    if (s == null) return null;
+    String trimmed = s.trim();
+    if (trimmed.isEmpty()) return "";
+    String[] parts = trimmed.split("\\s+");
+    StringBuilder sb = new StringBuilder();
+    for (int i = parts.length - 1; i &gt;= 0; i--) {
+        if (sb.length() &gt; 0) sb.append(' ');
+        sb.append(parts[i]);
+    }
+    return sb.toString();
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Lines 2&ndash;4 prevent empty tokens on blank input. Line 5 collapses runs of spaces/tabs. Lines 7&ndash;10 append words backward separated by exactly one space.</p>
+    </div></details></div>
+  </section>
+</main>

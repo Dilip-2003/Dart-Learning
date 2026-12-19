@@ -1,0 +1,253 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 24 &middot; Wrappers &amp; Boxing</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 24 sections...">
+  <div class="nav-group-label">Module 4 &middot; Wrappers</div>
+  <a href="#sec-24-1">24.1 The 8 Wrapper Classes &amp; Parsing</a>
+  <a href="#sec-24-2">24.2 Autoboxing &amp; Unboxing (javac)</a>
+  <a href="#sec-24-3">24.3 Integer Cache (-128..127) Trap</a>
+  <a href="#sec-24-4">24.4 Null Unboxing &amp; Overload Rules</a>
+  <a href="#sec-24-5">24.5 Output Prediction (4 Questions)</a>
+  <a href="#sec-24-qa">24.6 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-24-rev">24.7 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 4 &middot; Chapter 24 &middot; Core Java Classes</div>
+    <h1>Wrapper Classes &amp; Autoboxing</h1>
+    <p class="subtitle">Learn how Java bridges primitives and objects using the 8 immutable wrapper classes in <code>java.lang</code>, how <code>javac</code> inserts <code>valueOf</code>/<code>intValue</code> calls for autoboxing and unboxing, why <code>Integer</code> comparison with <code>==</code> behaves differently at <code>127</code> vs. <code>128</code>, how unboxing <code>null</code> triggers <code>NullPointerException</code>, and why widen-then-box is rejected at compile time.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">8 Wrapper Classes</span>
+      <span class="hero-pill">javac Boxing Lowering</span>
+      <span class="hero-pill">Integer Cache (-128..127)</span>
+      <span class="hero-pill">Null Unboxing &amp; Ternary Trap</span>
+      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-24-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Primitives as Objects</span>
+      <h2>24.1 The 8 Wrapper Classes, <code>parseInt</code> &amp; <code>valueOf</code></h2>
+    </div>
+
+    <p>Java collections (see Ch 30&ndash;32) and generics (see Ch 29) operate on reference types, not primitives such as <code>int</code> or <code>double</code>. For each of Java's 8 primitive types, <code>java.lang</code> provides a corresponding <code>final</code>, immutable wrapper class.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Primitive</th><th>Wrapper Class</th><th>Cache Range (OpenJDK / JLS &sect;5.1.7)</th><th>Parse Method</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>boolean</code></td><td><code>Boolean</code></td><td><code>TRUE</code> and <code>FALSE</code> (JLS-required)</td><td><code>Boolean.parseBoolean(String)</code></td></tr>
+          <tr><td><code>byte</code></td><td><code>Byte</code></td><td><code>-128..127</code> (all 256 values, JLS-required)</td><td><code>Byte.parseByte(String)</code></td></tr>
+          <tr><td><code>short</code></td><td><code>Short</code></td><td><code>-128..127</code> (JLS-required for boxing)</td><td><code>Short.parseShort(String)</code></td></tr>
+          <tr><td><code>char</code></td><td><code>Character</code></td><td><code>0..127</code> (<code>\u0000..\u007f</code>, JLS-required)</td><td><code>str.charAt(0)</code></td></tr>
+          <tr><td><code>int</code></td><td><code>Integer</code></td><td><code>-128..127</code> default (upper bound configurable)</td><td><code>Integer.parseInt(String)</code></td></tr>
+          <tr><td><code>long</code></td><td><code>Long</code></td><td><code>-128..127</code> (JLS-required for boxing)</td><td><code>Long.parseLong(String)</code></td></tr>
+          <tr><td><code>float</code></td><td><code>Float</code></td><td>Not cached</td><td><code>Float.parseFloat(String)</code></td></tr>
+          <tr><td><code>double</code></td><td><code>Double</code></td><td>Not cached</td><td><code>Double.parseDouble(String)</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box how">
+      <span class="box-title"><code>parseInt(String)</code> vs. <code>valueOf(String)</code></span>
+      <ul>
+        <li><strong><code>Integer.parseInt("127")</code></strong> returns a primitive <code>int</code> (<code>127</code>). No wrapper object is requested.</li>
+        <li><strong><code>Integer.valueOf("127")</code></strong> returns an <code>Integer</code> reference (calling <code>parseInt</code> internally and delegating to <code>Integer.valueOf(int)</code>, so cached values are reused).</li>
+        <li>Invalid text such as <code>"12a"</code> throws unchecked <code>NumberFormatException</code> (see Ch 36).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-24-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Compile-Time Lowering</span>
+      <h2>24.2 Autoboxing &amp; Unboxing (Done by <code>javac</code>, Not the JVM)</h2>
+    </div>
+
+    <p>Introduced in Java 5, <strong>autoboxing</strong> converts a primitive to its wrapper type automatically, and <strong>unboxing</strong> converts a wrapper back to its primitive. The JVM bytecode engine does not perform this conversion on its own: <strong><code>javac</code> rewrites the source code at compile time</strong> by inserting static factory calls (<code>Integer.valueOf(int)</code>) and instance accessor calls (<code>Integer.intValue()</code>).</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>BoxingLowering.java &mdash; Source vs. javac Output</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// Source code written by you</span>
+<span class="cls">Integer</span> a = <span class="num">127</span>;            <span class="cmt">// javac emits: Integer.valueOf(127)</span>
+<span class="kw">int</span> x = a;                  <span class="cmt">// javac emits: a.intValue()</span>
+
+<span class="cmt">// Confirmed with javap -c on JDK 21:</span>
+<span class="cmt">// invokestatic  java/lang/Integer.valueOf:(I)Ljava/lang/Integer;</span>
+<span class="cmt">// invokevirtual java/lang/Integer.intValue:()I</span></code></pre>
+    </div>
+    <p>Note: Prefer <code>Integer.valueOf(n)</code> over the deprecated constructor <code>new Integer(n)</code> (deprecated since Java 9, deprecated for removal since Java 16) because <code>valueOf</code> reuses cached instances.</p>
+  </section>
+
+  <section class="chapter" id="sec-24-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Classic Interview Trap</span>
+      <h2>24.3 The <code>Integer</code> Cache (<code>-128..127</code>): <code>==</code> vs. <code>.equals()</code></h2>
+    </div>
+
+    <p>Under JLS &sect;5.1.7, boxing an <code>int</code> in the range <code>-128..127</code> must return the same cached <code>Integer</code> instance. In OpenJDK, <code>Integer.valueOf(int)</code> caches <code>-128..127</code> by default, and the upper bound can be raised at JVM startup with <code>-Djava.lang.Integer.IntegerCache.high=N</code> (or <code>-XX:AutoBoxCacheMax=N</code>). Outside the cache range, <code>Integer.valueOf</code> allocates a distinct object, so reference equality (<code>==</code>) becomes <code>false</code> while value equality (<code>.equals()</code>, see Ch 26) remains <code>true</code>.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Integer Cache heap references for 127 vs 128">
+        <rect x="16" y="16" width="390" height="132" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="211" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">In Cache (-128..127): 127</text>
+        <rect x="38" y="60" width="90" height="30" rx="6" fill="#ffffff" stroke="#0d9488"/><text x="83" y="80" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">a (@100)</text>
+        <rect x="38" y="100" width="90" height="30" rx="6" fill="#ffffff" stroke="#0d9488"/><text x="83" y="120" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">b (@100)</text>
+        <line x1="128" y1="75" x2="210" y2="92" stroke="#0d9488" stroke-width="1.8"/><line x1="128" y1="115" x2="210" y2="98" stroke="#0d9488" stroke-width="1.8"/>
+        <rect x="210" y="70" width="168" height="50" rx="8" fill="#0f172a"/><text x="294" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">Integer(127) @100</text><text x="294" y="110" text-anchor="middle" font-size="10.5" fill="#86efac">a == b &rarr; true</text>
+
+        <rect x="434" y="16" width="390" height="132" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="629" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9f1239">Outside Default Cache: 128</text>
+        <rect x="456" y="60" width="90" height="30" rx="6" fill="#ffffff" stroke="#be123c"/><text x="501" y="80" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">c (@200)</text>
+        <rect x="456" y="100" width="90" height="30" rx="6" fill="#ffffff" stroke="#be123c"/><text x="501" y="120" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">d (@300)</text>
+        <line x1="546" y1="75" x2="628" y2="75" stroke="#be123c" stroke-width="1.8"/><line x1="546" y1="115" x2="628" y2="115" stroke="#be123c" stroke-width="1.8"/>
+        <rect x="628" y="60" width="170" height="30" rx="6" fill="#0f172a"/><text x="713" y="80" text-anchor="middle" font-size="11" fill="#fbbf24">Integer(128) @200</text>
+        <rect x="628" y="100" width="170" height="30" rx="6" fill="#0f172a"/><text x="713" y="120" text-anchor="middle" font-size="11" fill="#fda4af">Integer(128) @300</text>
+      </svg>
+      <div class="diagram-caption">Figure 24.1: Under default OpenJDK cache settings (-128..127), a == b is true for 127 while c == d is false for 128. Compare wrappers with .equals().</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>WrapperCacheDemo.java &mdash; == vs. .equals() at 127 and 128</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">WrapperCacheDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Integer</span> a = <span class="num">127</span>, b = <span class="num">127</span>;
+        <span class="cls">Integer</span> c = <span class="num">128</span>, d = <span class="num">128</span>;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"127 == 127: "</span> + (a == b));           <span class="cmt">// true (default cache)</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"127 equals 127: "</span> + a.<span class="fn">equals</span>(b));   <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"128 == 128: "</span> + (c == d));           <span class="cmt">// false (true if high&gt;=128)</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"128 equals 128: "</span> + c.<span class="fn">equals</span>(d));   <span class="cmt">// true</span>
+    }
+}</code></pre>
+    </div>
+    <p>Verified on OpenJDK 21: default flags print <code>128 == 128: false</code>; passing <code>java -Djava.lang.Integer.IntegerCache.high=200 ...</code> prints <code>128 == 128: true</code>. Use <code>.equals()</code> (or <code>Objects.equals(x, y)</code> when values may be <code>null</code>) for wrapper value comparison.</p>
+  </section>
+
+  <section class="chapter" id="sec-24-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; Runtime &amp; Overload Traps</span>
+      <h2>24.4 Unboxing <code>null</code> &amp; Overload Resolution Order</h2>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>NullUnboxAndOverload.java &mdash; NPE, Ternary Trap &amp; 4-Tier Order</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">NullUnboxAndOverload</span> {
+    <span class="kw">static void</span> <span class="fn">overload</span>(<span class="kw">int</span> x)     { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"exact: int "</span> + x); }
+    <span class="kw">static void</span> <span class="fn">overload</span>(<span class="kw">long</span> x)    { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"widening: long "</span> + x); }
+    <span class="kw">static void</span> <span class="fn">overload</span>(<span class="cls">Integer</span> x) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"boxing: Integer "</span> + x); }
+    <span class="kw">static void</span> <span class="fn">overload</span>(<span class="kw">int</span>... x)  { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"varargs: int..."</span>); }
+
+    <span class="kw">static void</span> <span class="fn">takeLong</span>(<span class="cls">Long</span> x)    { <span class="cls">System</span>.out.<span class="fn">println</span>(x); }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Integer</span> empty = <span class="kw">null</span>;
+        <span class="cmt">// int x = empty; // Throws NullPointerException (calls empty.intValue())</span>
+
+        <span class="cmt">// Ternary unboxing trap: mixing Integer and int unboxes the Integer branch</span>
+        <span class="cmt">// Integer boom = true ? (Integer) null : 0; // Throws NullPointerException</span>
+
+        <span class="fn">overload</span>(<span class="num">5</span>);                    <span class="cmt">// exact: int 5</span>
+        <span class="cmt">// takeLong(5);                 // Compile error: incompatible types: int cannot be converted to Long</span>
+        <span class="fn">takeLong</span>(<span class="num">5L</span>);                   <span class="cmt">// Boxes long -&gt; Long (legal)</span>
+    }
+}</code></pre>
+    </div>
+
+    <div class="box trap">
+      <span class="box-title">Overload Resolution Priority (Resolved by <code>javac</code>)</span>
+      <p style="margin-bottom:6px;">For a primitive call such as <code>overload(5)</code>, <code>javac</code> resolves in order:</p>
+      <ol style="margin-bottom:0;">
+        <li><strong>Exact match:</strong> <code>int</code></li>
+        <li><strong>Primitive widening:</strong> <code>long</code>, <code>float</code>, <code>double</code></li>
+        <li><strong>Autoboxing:</strong> <code>Integer</code> (and then reference widening such as <code>Number</code> or <code>Object</code>)</li>
+        <li><strong>Varargs:</strong> <code>int...</code></li>
+      </ol>
+      <p style="margin:6px 0 0;"><strong>Illegal combination:</strong> Widening a primitive and then boxing to a different wrapper (<code>int &rarr; long &rarr; Long</code>) is rejected by <code>javac</code> with: <code>incompatible types: int cannot be converted to Long</code>.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-24-5">
+    <div class="chapter-header">
+      <span class="chapter-num">Practice</span>
+      <h2>24.5 Output Prediction Checks (4 Questions)</h2>
+    </div>
+    <div class="box how">
+      <span class="box-title">Predict Before Checking the Verified Result</span>
+      <ol>
+        <li><code>Double d1 = 1.0, d2 = 1.0; System.out.println(d1 == d2);</code> &rarr; <strong><code>false</code></strong> (floating-point wrappers are not cached).</li>
+        <li><code>Character c1 = 127, c2 = 127, c3 = 128, c4 = 128; System.out.println((c1 == c2) + " " + (c3 == c4));</code> &rarr; <strong><code>true false</code></strong> (<code>Character</code> caches <code>0..127</code>).</li>
+        <li><code>Boolean b1 = true, b2 = Boolean.valueOf("true"); System.out.println(b1 == b2);</code> &rarr; <strong><code>true</code></strong> (<code>Boolean.TRUE</code> singleton).</li>
+        <li><code>static void boxThenWiden(Number n) { System.out.println(n.getClass().getSimpleName()); }</code> called with <code>boxThenWiden(5);</code> &rarr; <strong><code>Integer</code></strong> (boxes <code>int &rarr; Integer</code>, then widens reference to <code>Number</code>).</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-24-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>24.6 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>Integer a = 127, b = 127; a == b</code> print <code>true</code> while <code>128 == 128</code> prints <code>false</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>javac</code> converts both assignments to <code>Integer.valueOf(...)</code>, which caches <code>-128..127</code> by default in OpenJDK. Values outside that range return separate objects, so <code>==</code> compares distinct references.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>For <code>127</code>, both <code>a</code> and <code>b</code> receive the same cached reference. For <code>128</code> (with default cache bounds), two distinct <code>Integer</code> instances are created; <code>a == b</code> is <code>false</code> while <code>a.equals(b)</code> is <code>true</code>. Raising <code>-Djava.lang.Integer.IntegerCache.high=200</code> changes <code>128 == 128</code> to <code>true</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Comparing wrapper objects with <code>==</code> in application code and passing tests only because sample IDs stay under <code>128</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>.equals()</code> or <code>Objects.equals()</code> for wrapper equality; never rely on <code>==</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Who performs autoboxing and unboxing &mdash; <code>javac</code> or the JVM?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>javac</code></strong> performs autoboxing and unboxing at compile time by emitting calls to methods such as <code>Integer.valueOf(int)</code> and <code>Integer.intValue()</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Inspecting compiled bytecode with <code>javap -c</code> reveals explicit <code>invokestatic Integer.valueOf</code> and <code>invokevirtual Integer.intValue</code> instructions. At runtime, the JVM executes those normal method calls (and its JIT may optimize them).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming the JVM implicitly converts primitives to wrappers in bytecode without method calls.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Autoboxing/unboxing is compile-time syntactic sugar inserted by <code>javac</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How can unboxing trigger a <code>NullPointerException</code> when there is no explicit dot operator?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Assigning a <code>null</code> wrapper to a primitive (<code>int x = empty;</code>) or using it in arithmetic/ternary expressions causes <code>javac</code> to emit <code>empty.intValue()</code>, which throws <code>NullPointerException</code> at runtime.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In <code>Integer boom = true ? (Integer) null : 0;</code>, the ternary mixes <code>Integer</code> and primitive <code>int</code>, so JLS typing unboxes the <code>Integer</code> branch to <code>int</code> before boxing the result, throwing NPE even though the target variable is <code>Integer</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Ignoring nullable wrapper returns from databases or maps when assigning to primitive locals or ternary branches.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Check for <code>null</code> before unboxing any wrapper reference, especially inside ternary expressions.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the difference between <code>Integer.parseInt(s)</code> and <code>Integer.valueOf(s)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>parseInt(String)</code> returns a primitive <code>int</code>; <code>valueOf(String)</code> returns an <code>Integer</code> object (and reuses the cache for values in range).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Internally, <code>valueOf(String)</code> parses via <code>parseInt</code> and wraps via <code>valueOf(int)</code>. Both throw <code>NumberFormatException</code> on malformed input such as <code>"12a"</code> or <code>null</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>Integer.valueOf(s)</code> when assigning straight to an <code>int</code> (unnecessary unboxing step) or calling deprecated <code>new Integer(s)</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>parseInt</code> for primitives and <code>valueOf</code> for <code>Integer</code> objects.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">In overload resolution, why does <code>f(5)</code> pick <code>f(long)</code> over <code>f(Integer)</code>, and why does <code>takeLong(5)</code> fail?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java resolves overloads in order: exact &rarr; primitive widening &rarr; boxing &rarr; varargs. Widening beats boxing for backward compatibility with pre-Java 5 code. <code>takeLong(5)</code> fails because widen-then-box (<code>int &rarr; long &rarr; Long</code>) is disallowed.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>boxThenWiden(5)</code> with <code>Number</code> compiles because it boxes first (<code>int &rarr; Integer</code>) and then widens the reference (<code>Integer &rarr; Number</code>). By contrast, <code>takeLong(5)</code> would need primitive widening before boxing, which <code>javac</code> rejects.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming autoboxing is preferred over widening, or assuming <code>int</code> converts automatically to <code>Long</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Box-then-widen is legal; widen-then-box is illegal.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why can autoboxing inside a tight loop hurt performance?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Writing <code>Long sum = 0L; for (int i = 0; i &lt; 1_000_000; i++) sum += i;</code> repeatedly unboxes and reboxes <code>sum</code> on each iteration, allocating many short-lived <code>Long</code> objects outside the cache range.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>sum += i</code> compiles to <code>sum = Long.valueOf(sum.longValue() + i)</code>. Declaring <code>long sum = 0L;</code> keeps the accumulator as a primitive and avoids unnecessary wrapper allocations and GC work.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using wrapper types (<code>Integer</code>, <code>Long</code>, <code>Double</code>) for local loop accumulators when <code>null</code> is not needed.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer primitives for local math and accumulators; use wrappers when generics or nullability require objects.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-24-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>24.7 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 24 Key Takeaways</span>
+      <ul>
+        <li><strong>Lowering:</strong> <code>javac</code> inserts <code>valueOf</code> (boxing) and <code>intValue</code> (unboxing) at compile time; confirmed via <code>javap -c</code>.</li>
+        <li><strong>Caching:</strong> <code>Integer</code> caches <code>-128..127</code> by default (configurable upper bound via <code>java.lang.Integer.IntegerCache.high</code>). <code>Float</code> and <code>Double</code> are not cached. Compare wrappers with <code>.equals()</code>.</li>
+        <li><strong>Null Trap:</strong> Unboxing <code>null</code> (including mixed wrapper/primitive ternaries) throws <code>NullPointerException</code>.</li>
+        <li><strong>Overloading:</strong> Exact &rarr; widening &rarr; boxing &rarr; varargs. Widen-then-box (<code>int &rarr; long &rarr; Long</code>) is illegal; box-then-widen (<code>int &rarr; Integer &rarr; Number</code>) compiles.</li>
+      </ul>
+    </div>
+  </section>
+</main>

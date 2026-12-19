@@ -1,0 +1,205 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 27 &middot; Immutable &amp; Enums</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 27 sections...">
+  <div class="nav-group-label">Module 4 &middot; Immutability &amp; Enums</div>
+  <a href="#sec-27-1">27.1 5 Rules for Immutable Classes</a>
+  <a href="#sec-27-2">27.2 Records Are Shallowly Immutable</a>
+  <a href="#sec-27-3">27.3 Enums, Abstract Methods &amp; Singleton</a>
+  <a href="#sec-27-4">27.4 values(), ordinal(), EnumSet &amp; EnumMap</a>
+  <a href="#sec-27-qa">27.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-27-rev">27.6 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 4 &middot; Chapter 27 &middot; Safe State Modeling</div>
+    <h1>Immutable Classes &amp; Enums</h1>
+    <p class="subtitle">Build genuinely immutable classes using the 5 rules and bidirectional defensive copying, understand why Java <code>record</code>s (final in Java 16) are only shallowly immutable, and master type-safe <code>enum</code> declarations, implicitly <code>private</code> constructors, constant-specific abstract methods, <code>valueOf</code> exceptions, <code>EnumSet</code>, and <code>EnumMap</code>.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">5 Immutability Rules</span>
+      <span class="hero-pill">Defensive Copying In &amp; Out</span>
+      <span class="hero-pill">Shallow record Trap</span>
+      <span class="hero-pill">EnumSet &amp; EnumMap</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-27-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Defensive Immutability</span>
+      <h2>27.1 The 5 Rules to Build an Immutable Class</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Defensive copying boundary around an immutable class">
+        <rect x="16" y="16" width="808" height="122" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">Immutable Class Boundary: Copy Mutable Inputs In &amp; Outputs Out</text>
+        <rect x="34" y="56" width="210" height="62" rx="8" fill="#fff1f2" stroke="#be123c"/><text x="139" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#9f1239">Caller Date / List</text><text x="139" y="102" text-anchor="middle" font-size="10" fill="#475569">Mutable outside object</text>
+        <line x1="244" y1="87" x2="306" y2="87" stroke="#0d9488" stroke-width="2"/><polygon points="306,87 299,82 299,92" fill="#0d9488"/>
+        <rect x="308" y="56" width="224" height="62" rx="8" fill="#0f172a"/><text x="420" y="83" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">ImmutableEmployee</text><text x="420" y="102" text-anchor="middle" font-size="10" fill="#86efac">new Date(...) &amp; List.copyOf(...)</text>
+        <line x1="532" y1="87" x2="594" y2="87" stroke="#0d9488" stroke-width="2"/><polygon points="594,87 587,82 587,92" fill="#0d9488"/>
+        <rect x="596" y="56" width="210" height="62" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="701" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">Returned Copy</text><text x="701" y="102" text-anchor="middle" font-size="10" fill="#475569">Safe to mutate by caller</text>
+      </svg>
+      <div class="diagram-caption">Figure 27.1: Marking a mutable field final is not enough; copy mutable objects on both construction and retrieval.</div>
+    </div>
+
+    <ol>
+      <li>Declare the class <strong><code>final</code></strong> (or make constructors <code>private</code> with static factories) so subclasses cannot override methods to break immutability.</li>
+      <li>Declare all fields <strong><code>private</code> and <code>final</code></strong>.</li>
+      <li>Provide <strong>no mutator (setter) methods</strong>.</li>
+      <li><strong>Defensively copy</strong> mutable arguments in the constructor (so later caller mutations cannot enter).</li>
+      <li><strong>Return defensive copies</strong> (or unmodifiable views/copies) from getters for mutable fields (so callers cannot mutate internal state).</li>
+    </ol>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ImmutableEmployee.java &mdash; Compiling Example With Defensive Copies</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.util.*;
+
+<span class="kw">final class</span> <span class="cls">ImmutableEmployee</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> name;
+    <span class="kw">private final</span> <span class="cls">Date</span> joinDate;
+    <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; skills;
+
+    <span class="kw">public</span> <span class="fn">ImmutableEmployee</span>(<span class="cls">String</span> name, <span class="cls">Date</span> joinDate, <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; skills) {
+        <span class="kw">if</span> (name == <span class="kw">null</span> || joinDate == <span class="kw">null</span> || skills == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Arguments cannot be null"</span>);
+        }
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.joinDate = <span class="kw">new</span> <span class="cls">Date</span>(joinDate.<span class="fn">getTime</span>()); <span class="cmt">// Copy in</span>
+        <span class="kw">this</span>.skills = <span class="cls">List</span>.<span class="fn">copyOf</span>(skills);            <span class="cmt">// Unmodifiable copy in (Java 10+)</span>
+    }
+
+    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">getName</span>()    { <span class="kw">return</span> name; }
+    <span class="kw">public</span> <span class="cls">Date</span> <span class="fn">getJoinDate</span>()  { <span class="kw">return new</span> <span class="cls">Date</span>(joinDate.<span class="fn">getTime</span>()); } <span class="cmt">// Copy out</span>
+    <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; <span class="fn">getSkills</span>() { <span class="kw">return</span> skills; }                  <span class="cmt">// Already unmodifiable</span>
+}
+<span class="cmt">// Mutating caller Date, caller List, or emp.getJoinDate() leaves joinDate ms = 1000, skills = [Java]</span></code></pre>
+    </div>
+    <p>Note: A class that exposes a mutable field (or returns a mutable array/<code>Date</code>/<code>List</code> directly without copying) is <strong>not</strong> truly immutable.</p>
+  </section>
+
+  <section class="chapter" id="sec-27-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Java 16+ Records</span>
+      <h2>27.2 Why <code>record</code>s Are Shallowly Immutable</h2>
+    </div>
+
+    <p>Java <code>record</code> classes (finalized in Java 16, see Ch 14) make their component fields <code>private final</code> and omit setters. However, they are only <strong>shallowly immutable</strong>: if a component holds a mutable <code>List</code> or array, mutating that external reference changes what the record returns unless you defensively copy inside a compact constructor.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ShallowRecordDemo.java &mdash; Record With Mutable List Component</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">record</span> <span class="cls">ShallowRecord</span>(<span class="cls">String</span> name, <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; tags) {}
+
+<span class="cmt">// In main:</span>
+<span class="cls">List</span>&lt;<span class="cls">String</span>&gt; tags = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"v1"</span>));
+<span class="cls">ShallowRecord</span> rec = <span class="kw">new</span> <span class="cls">ShallowRecord</span>(<span class="str">"doc"</span>, tags);
+tags.<span class="fn">add</span>(<span class="str">"v2"</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"rec.tags() = "</span> + rec.<span class="fn">tags</span>()); <span class="cmt">// [v1, v2]</span></code></pre>
+    </div>
+    <p>To protect <code>tags</code> in a record, add a compact constructor calling <code>tags = List.copyOf(tags);</code> (see Ch 14).</p>
+  </section>
+
+  <section class="chapter" id="sec-27-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Type-Safe Constants</span>
+      <h2>27.3 Enums, Implicitly <code>private</code> Constructors &amp; Abstract Methods</h2>
+    </div>
+
+    <p>Replacing magic <code>public static final int</code> constants with an <code>enum</code> gives compile-time type safety, readable <code>toString()</code> names, fields, and behavior. Every <code>enum</code> implicitly extends <code>java.lang.Enum</code> (so it cannot extend another class, though it can implement interfaces). <strong>Enum constructors are implicitly <code>private</code></strong>; declaring one <code>public</code> or <code>protected</code> is a compile error.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Operation.java &mdash; Fields, Constructor &amp; Constant-Specific Abstract Method</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">enum</span> <span class="cls">Operation</span> {
+    ADD(<span class="str">"+"</span>) { <span class="ja">@Override int</span> <span class="fn">apply</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; } },
+    MUL(<span class="str">"*"</span>) { <span class="ja">@Override int</span> <span class="fn">apply</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a * b; } };
+
+    <span class="kw">private final</span> <span class="cls">String</span> symbol;
+    <span class="fn">Operation</span>(<span class="cls">String</span> symbol) { <span class="kw">this</span>.symbol = symbol; } <span class="cmt">// Implicitly private</span>
+    <span class="cls">String</span> <span class="fn">symbol</span>() { <span class="kw">return</span> symbol; }
+    <span class="kw">abstract int</span> <span class="fn">apply</span>(<span class="kw">int</span> a, <span class="kw">int</span> b);
+}
+<span class="cmt">// ADD (ordinal=0, sym=+): 3 op 4 = 7  |  MUL (ordinal=1, sym=*): 3 op 4 = 12</span></code></pre>
+    </div>
+    <p>As shown in Chapter 23, a single-constant enum (<code>enum Registry { INSTANCE; }</code>) is a concise Singleton that resists both Reflection (<code>Cannot reflectively create enum objects</code>) and Serialization duplicates.</p>
+  </section>
+
+  <section class="chapter" id="sec-27-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; Enum Utilities</span>
+      <h2>27.4 <code>values()</code>, <code>ordinal()</code>, <code>valueOf()</code>, <code>EnumSet</code> &amp; <code>EnumMap</code></h2>
+    </div>
+
+    <ul>
+      <li><strong><code>Operation.values()</code>:</strong> Synthesized by <code>javac</code>; returns an array of constants in declaration order.</li>
+      <li><strong><code>ordinal()</code>:</strong> Zero-based declaration position (<code>ADD = 0</code>, <code>MUL = 1</code>). Avoid persisting <code>ordinal()</code> in databases because reordering constants changes the numbers.</li>
+      <li><strong><code>Operation.valueOf("ADD")</code>:</strong> Case-sensitive lookup returning <code>Operation.ADD</code>. Throws <code>IllegalArgumentException</code> for unknown names (verified: <code>valueOf("DIV")</code>) and <code>NullPointerException</code> for <code>null</code>.</li>
+      <li><strong><code>EnumSet</code> &amp; <code>EnumMap</code>:</strong> Specialized <code>Set</code>/<code>Map</code> implementations backed internally by bit vectors (for <code>EnumSet</code>) and compact arrays indexed by <code>ordinal()</code> (for <code>EnumMap</code>). Verified output: <code>EnumSet=[ADD, MUL], EnumMap={ADD=Addition}</code>.</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="sec-27-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>27.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why is marking a class <code>final</code> and fields <code>private final</code> not enough for immutability?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>If a field references a mutable object (such as <code>java.util.Date</code>, an array, or a mutable <code>List</code>), callers can mutate its internal contents unless you defensively copy it in both the constructor and the getter.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>final</code> freezes only the reference stored in the field, not the target object's state. Copying in (<code>new Date(d.getTime())</code> / <code>List.copyOf(skills)</code>) blocks caller mutations before/after construction; copying out blocks mutations through the getter.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Returning <code>return this.joinDate;</code> or <code>return this.skills;</code> directly when the list is mutable.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>True immutability requires <code>final</code> class + <code>private final</code> fields + no setters + defensive copy in and out.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Are Java <code>record</code> classes deeply immutable?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Records are shallowly immutable &mdash; their component references are <code>final</code>, but mutable objects referenced by those components can still be mutated.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In our verified example, adding <code>"v2"</code> to the caller's <code>ArrayList</code> changed <code>rec.tags()</code> from <code>[v1]</code> to <code>[v1, v2]</code>. Fix by adding a compact constructor with <code>tags = List.copyOf(tags);</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming any <code>record</code> with a <code>List</code> or array component is automatically deeply immutable.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Records give shallow immutability; add defensive copies in compact constructors when components are mutable.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Can an <code>enum</code> constructor be <code>public</code> or <code>protected</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; compile error. Enum constructors are implicitly <code>private</code> (or explicitly <code>private</code>) so external code cannot create new enum constants with <code>new</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>All enum constants are fixed at compile time inside the enum body. Allowing <code>public</code> construction would violate the closed set of enum instances.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing <code>public Operation(String symbol)</code> inside an enum declaration.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Enum constructors are implicitly <code>private</code> and cannot be invoked externally with <code>new</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What exception does <code>Operation.valueOf("DIV")</code> throw, and why avoid storing <code>ordinal()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>valueOf("DIV")</code> throws <code>IllegalArgumentException</code> (and <code>valueOf(null)</code> throws <code>NullPointerException</code>). Avoid storing <code>ordinal()</code> because reordering or inserting enum constants silently shifts every subsequent ordinal.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Store an explicit stable field (such as a string code or integer ID) instead of relying on <code>ordinal()</code> in databases or wire protocols.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Persisting <code>status.ordinal()</code> in SQL tables and later inserting a new enum value at the top.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>name()</code> or an explicit domain code field for persistence, not <code>ordinal()</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why are <code>EnumSet</code> and <code>EnumMap</code> preferred over <code>HashSet</code>/<code>HashMap</code> for enum keys?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>EnumSet</code> stores membership as a compact bit vector and <code>EnumMap</code> stores values in an array indexed by <code>ordinal()</code>, avoiding hashing overhead and keeping natural enum-declaration iteration order.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because the set of possible enum keys is fixed and known at runtime via <code>Operation.class</code>, both structures are compact and predictable. Note that <code>EnumSet</code> and <code>EnumMap</code> do not allow <code>null</code> keys/elements.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>new HashMap&lt;Status, String&gt;()</code> when <code>new EnumMap&lt;&gt;(Status.class)</code> fits cleanly.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>EnumSet</code> and <code>EnumMap</code> for compact, non-null enum-keyed collections.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Can an <code>enum</code> extend another class or implement an interface?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>An <code>enum</code> <strong>cannot extend another class</strong> (it already extends <code>java.lang.Enum</code>), but it <strong>can implement any number of interfaces</strong>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because Java allows single class inheritance only, <code>enum Foo extends Bar</code> fails to compile. Use <code>enum Foo implements Strategy</code> to give enum constants polymorphic behavior cleanly.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting that enums implicitly inherit from <code>java.lang.Enum</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Enums cannot extend classes, can implement interfaces, and can declare constant-specific abstract methods.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-27-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>27.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 27 Key Takeaways</span>
+      <ul>
+        <li><strong>5 Rules:</strong> <code>final</code> class, <code>private final</code> fields, no setters, defensive copy in constructor, defensive copy out in getters.</li>
+        <li><strong>Records:</strong> Shallowly immutable only; use compact constructors with <code>List.copyOf(...)</code> for mutable components.</li>
+        <li><strong>Enums:</strong> Implicitly extend <code>java.lang.Enum</code>, implicitly <code>private</code> constructors, support abstract methods per constant and interfaces, and make safe Singletons (Ch 23).</li>
+        <li><strong>APIs:</strong> <code>valueOf</code> throws <code>IllegalArgumentException</code> on unknown names; avoid storing <code>ordinal()</code>; prefer <code>EnumSet</code> and <code>EnumMap</code> for enum keys.</li>
+      </ul>
+    </div>
+  </section>
+</main>

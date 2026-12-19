@@ -1,0 +1,177 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Module 5 &middot; 10 Q&amp;As</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Module 5 Q&amp;As...">
+  <div class="nav-group-label">Module 5 Interview Bank</div>
+  <a href="#m5-theory">Part A: Theory Deep-Dives (Q1&ndash;Q5)</a>
+  <a href="#m5-coding">Part B: 6-Step Coding (Q6&ndash;Q10)</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 5 &middot; Interview Bank &middot; Chapters 29&ndash;33</div>
+    <h1>Module 5 Interview Bank: 10 Generics, Collections &amp; Sorting Questions</h1>
+    <p class="subtitle">5 theory deep-dives covering Type Erasure/PECS, Fail-Fast CME, OpenJDK <code>HashMap</code>/<code>ConcurrentHashMap</code>, <code>ArrayDeque</code>/<code>PriorityQueue</code>, and <code>Comparable</code>/<code>Comparator</code>, plus 5 verified 6-step coding solutions (Two Sum, Top K Frequent, Valid Parentheses, Kth Largest, Merge Intervals).</p>
+    <div class="hero-pills">
+      <span class="hero-pill">5 Theory Q&amp;As</span>
+      <span class="hero-pill">5 6-Step Coding Solutions</span>
+      <span class="hero-pill">Verified on JDK 21</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="m5-theory">
+    <div class="chapter-header"><span class="chapter-num">Part A &middot; Q1&ndash;Q5</span><h2>Generics, Collections &amp; Sorting Theory</h2></div>
+
+    <div class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1 &middot; Generics</span><span class="q-title">Explain type erasure, bridge methods, and PECS (<code>? extends</code> vs. <code>? super</code>).</span></div><details open><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> erases generic type arguments at compile time and generates bridge methods to keep polymorphism intact. PECS: use <code>? extends T</code> for producers (read) and <code>? super T</code> for consumers (write) (see Ch 29).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Arrays are covariant (runtime <code>ArrayStoreException</code>), whereas generics are invariant (compile-time error). Erasure prevents <code>new T()</code>, <code>List&lt;int&gt;</code>, and <code>new T[n]</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Attributing type erasure to the JVM or adding arbitrary elements to <code>List&lt;? extends Number&gt;</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Erasure is done by <code>javac</code>; Producer Extends, Consumer Super.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2 &middot; Lists &amp; Iterators</span><span class="q-title">Why is fail-fast <code>ConcurrentModificationException</code> not guaranteed, and why prefer <code>ArrayList</code> over <code>LinkedList</code>?</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Fail-fast iterators are best-effort; removing the second-to-last element of an <code>ArrayList</code> leaves <code>cursor == size</code> so <code>hasNext()</code> returns <code>false</code> without throwing CME. <code>ArrayList</code> offers <code>O(1)</code> access and contiguous cache-friendly storage, whereas <code>LinkedList.get(i)</code> is <code>O(n)</code> (see Ch 30).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>OpenJDK grows <code>ArrayList</code> by ~1.5&times; (implementation detail, not API spec). Remove safely during iteration via <code>Iterator.remove()</code> or <code>removeIf()</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Relying on CME for thread safety or using legacy <code>Vector</code>/<code>Stack</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default to <code>ArrayList</code> for lists and <code>ArrayDeque</code> for queues/stacks.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3 &middot; HashMap</span><span class="q-title">Summarize OpenJDK <code>HashMap</code> internals and explain how JDK 8+ <code>ConcurrentHashMap</code> synchronizes writes.</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>OpenJDK <code>HashMap</code> uses <code>h ^ (h &gt;&gt;&gt; 16)</code>, index <code>(n - 1) &amp; hash</code>, load factor <code>0.75</code>, <code>2&times;</code> resize, and treeifies at <code>8</code> only when capacity &ge; <code>64</code> (untreeify at <code>6</code>). <code>ConcurrentHashMap</code> is not lock-free: it uses CAS for empty bins plus per-bin <code>synchronized</code> locking on writes (see Ch 31).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Mutating a key field after <code>put</code> leaves the entry unreachable (returns <code>null</code>). <code>LinkedHashMap</code> with <code>accessOrder = true</code> and <code>removeEldestEntry</code> implements an LRU cache.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>ConcurrentHashMap</code> lock-free or forgetting the capacity &ge; <code>64</code> condition for treeification.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Label <code>HashMap</code> thresholds as OpenJDK implementation details, not API guarantees.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4 &middot; Queues &amp; Heaps</span><span class="q-title">Why is <code>PriorityQueue</code> iteration unsorted, and why does <code>ArrayDeque</code> forbid <code>null</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>PriorityQueue</code> iterates its binary heap array level-by-level (only the head satisfies min/max priority); drain with <code>poll()</code> for sorted order. <code>ArrayDeque</code> forbids <code>null</code> because <code>poll()</code>/<code>peek()</code> return <code>null</code> for empty queues (see Ch 32).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>PriorityQueue</code>: <code>peek O(1)</code>, <code>offer/poll O(log n)</code>, <code>remove(Object) O(n)</code>. Use <code>Collections.reverseOrder()</code> for a max-heap.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>PriorityQueue.remove(x)</code> is <code>O(log n)</code> or printing the heap expecting sorted order.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always poll repeatedly to consume a <code>PriorityQueue</code> in sorted order.</p></div>
+    </div></details></div>
+
+    <div class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5 &middot; Sorting</span><span class="q-title">Why avoid <code>a - b</code> in comparators, and how does <code>TreeSet</code> treat <code>compareTo == 0</code>?</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>a - b</code> overflows 32-bit <code>int</code> (e.g., <code>Integer.MIN_VALUE - 1 = 2147483647</code>); use <code>Integer.compare(a, b)</code>. <code>TreeSet</code>/<code>TreeMap</code> use <code>compareTo == 0</code> (not <code>equals</code>) to treat elements as duplicates (see Ch 33).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Use <code>Comparator.comparing(...).thenComparing(...)</code> with <code>comparingInt</code> for primitive keys and <code>nullsFirst</code>/<code>nullsLast</code> for nullability.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing <code>(a, b) -&gt; a - b</code> or assuming <code>TreeSet</code> checks <code>equals()</code> when <code>compareTo</code> returns <code>0</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>Integer.compare</code> and keep <code>compareTo</code> consistent with <code>equals</code> for sorted sets/maps.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="m5-coding">
+    <div class="chapter-header"><span class="chapter-num blue">Part B &middot; Q6&ndash;Q10</span><h2>6-Step Collections &amp; Heap Coding Problems (Verified on JDK 21)</h2></div>
+
+    <div class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6 &middot; HashMap</span><span class="q-title">Two Sum (Unsorted Array, Overflow-Safe)</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Return indices <code>[j, i]</code> with <code>nums[j] + nums[i] == target</code> (or <code>[-1, -1]</code>). <strong>Sample:</strong> <code>[2, 7, 11, 15], target=9 &rarr; [0, 1]</code>. <strong>Constraints:</strong> Handle <code>null</code>, length &lt; 2, negatives, <code>int</code> overflow.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Double loop takes <code>O(n<sup>2</sup>)</code>. Single-pass <code>HashMap&lt;Integer, Integer&gt;</code> mapping value &rarr; index takes <strong><code>O(n)</code> expected time</strong> and <strong><code>O(n)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code>/short array &rarr; <code>[-1, -1]</code>; compute complement in <code>long</code> so <code>target - nums[i]</code> never overflows <code>int</code>; insert after lookup so an element does not pair with itself.</p>
+      <p><strong>4. Dry Run:</strong> <code>i=0 (2)</code> need <code>7</code> (miss), put <code>2&rarr;0</code>. <code>i=1 (7)</code> need <code>2</code> (hit <code>0</code>) &rarr; returns <code>[0, 1]</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M5BankVerify.java &mdash; twoSum</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static int[] twoSum(int[] nums, int target) {
+    if (nums == null || nums.length &lt; 2) return new int[]{-1, -1};
+    Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; nums.length; i++) {
+        long needLong = (long) target - nums[i];
+        if (needLong &gt;= Integer.MIN_VALUE &amp;&amp; needLong &lt;= Integer.MAX_VALUE) {
+            Integer j = seen.get((int) needLong);
+            if (j != null) return new int[]{j, i};
+        }
+        seen.put(nums[i], i);
+    }
+    return new int[]{-1, -1};
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Line 5 avoids subtraction overflow via <code>long</code>. Lines 6&ndash;8 look up prior indices before line 10 inserts the current value.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q7"><div class="q-header"><span class="q-num">Q7 &middot; HashMap + Min-Heap</span><span class="q-title">Top K Frequent Elements</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Return the <code>k</code> most frequent integers. <strong>Sample:</strong> <code>[1, 1, 1, 2, 2, 3], k=2 &rarr; [1, 2]</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, <code>k &le; 0</code>.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Sorting all <code>m</code> distinct entries takes <code>O(m log m)</code>. Maintaining a min-heap of size <code>k</code> takes <strong><code>O(n + m log k)</code> expected time</strong> and <strong><code>O(m)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code>/empty/<code>k &le; 0</code> &rarr; <code>List.of()</code>; <code>k &gt; m</code> returns all distinct items.</p>
+      <p><strong>4. Dry Run:</strong> <code>freq={1:3, 2:2, 3:1}</code>. Min-heap evicts <code>3:1</code>, leaving <code>[2:2, 1:3]</code>; reversed &rarr; <code>[1, 2]</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M5BankVerify.java &mdash; topKFrequent</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static List&lt;Integer&gt; topKFrequent(int[] nums, int k) {
+    if (nums == null || nums.length == 0 || k &lt;= 0) return List.of();
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    for (int x : nums) freq.merge(x, 1, Integer::sum);
+    PriorityQueue&lt;Map.Entry&lt;Integer, Integer&gt;&gt; minHeap =
+            new PriorityQueue&lt;&gt;(Comparator.comparingInt(Map.Entry::getValue));
+    for (Map.Entry&lt;Integer, Integer&gt; e : freq.entrySet()) {
+        minHeap.offer(e);
+        if (minHeap.size() &gt; k) minHeap.poll();
+    }
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    while (!minHeap.isEmpty()) res.add(minHeap.poll().getKey());
+    Collections.reverse(res);
+    return res;
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Line 4 builds frequency counts. Lines 5&ndash;10 keep only the <code>k</code> highest-frequency entries using a bounded min-heap. Lines 11&ndash;13 extract in descending frequency order.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q8"><div class="q-header"><span class="q-num">Q8 &middot; ArrayDeque Stack</span><span class="q-title">Valid Parentheses</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Determine whether brackets <code>()[]{}</code> are properly nested and closed. <strong>Sample:</strong> <code>"()[]{}" &rarr; true</code>; <code>"(]" &rarr; false</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, odd length, unexpected chars.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Repeatedly replacing <code>"()"</code>/<code>"[]"</code>/<code>"{}"</code> takes <code>O(n<sup>2</sup>)</code>. Single pass with <code>ArrayDeque</code> stack takes <strong><code>O(n)</code> time</strong> and <strong><code>O(n)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code> &rarr; <code>false</code>; <code>""</code> &rarr; <code>true</code>; closing bracket on empty stack &rarr; <code>false</code>; leftover unclosed openers &rarr; <code>stack.isEmpty()</code> returns <code>false</code>.</p>
+      <p><strong>4. Dry Run:</strong> <code>"(]"</code>: push <code>'('</code>, see <code>']'</code>, pop <code>'('</code>, mismatch &rarr; <code>false</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M5BankVerify.java &mdash; isValidParens</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static boolean isValidParens(String s) {
+    if (s == null) return false;
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt; s.length(); i++) {
+        char ch = s.charAt(i);
+        if (ch == '(' || ch == '[' || ch == '{') stack.push(ch);
+        else if (ch == ')' || ch == ']' || ch == '}') {
+            if (stack.isEmpty()) return false;
+            char open = stack.pop();
+            if ((ch == ')' &amp;&amp; open != '(') || (ch == ']' &amp;&amp; open != '[') || (ch == '}' &amp;&amp; open != '{')) {
+                return false;
+            }
+        } else return false;
+    }
+    return stack.isEmpty();
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Uses <code>ArrayDeque</code> (not legacy <code>Stack</code>). Checks emptiness before <code>pop()</code> and confirms no unmatched openers remain at the end.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q9"><div class="q-header"><span class="q-num">Q9 &middot; Min-Heap</span><span class="q-title">Kth Largest Element in an Array</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Return the <code>k</code>th largest element (1-based). <strong>Sample:</strong> <code>[3, 2, 1, 5, 6, 4], k=2 &rarr; 5</code>. <strong>Constraints:</strong> Validate <code>null</code> and <code>1 &le; k &le; n</code>.</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Full sort takes <code>O(n log n)</code>. Bounded min-heap of size <code>k</code> takes <strong><code>O(n log k)</code> time</strong> and <strong><code>O(k)</code> space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> Invalid <code>k</code> or <code>null</code> throws <code>IllegalArgumentException</code>; duplicates are counted individually.</p>
+      <p><strong>4. Dry Run (<code>k=2</code>):</strong> Heap holds top 2 seen: <code>[3] &rarr; [2,3] &rarr; [2,3] &rarr; [3,5] &rarr; [5,6] &rarr; [5,6]</code>. <code>peek()</code> = <code>5</code>.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M5BankVerify.java &mdash; kthLargest</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static int kthLargest(int[] nums, int k) {
+    if (nums == null || k &lt;= 0 || k &gt; nums.length) throw new IllegalArgumentException("Invalid k");
+    PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+    for (int x : nums) {
+        minHeap.offer(x);
+        if (minHeap.size() &gt; k) minHeap.poll();
+    }
+    return minHeap.peek();
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Keeping the heap size at <code>k</code> evicts the smallest candidates, so the root of the min-heap is always the <code>k</code>th largest element seen so far.</p>
+    </div></details></div>
+
+    <div class="q-card" id="q10"><div class="q-header"><span class="q-num">Q10 &middot; Comparator + Sort</span><span class="q-title">Merge Overlapping Intervals</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
+      <p><strong>1. Problem:</strong> Merge all overlapping <code>[start, end]</code> intervals. <strong>Sample:</strong> <code>[[1,3],[2,6],[8,10],[15,18]] &rarr; [[1,6],[8,10],[15,18]]</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty, touching intervals (<code>[1,4],[4,5]</code>).</p>
+      <p><strong>2. Brute Force &rarr; Optimal:</strong> Repeatedly scanning pairs takes <code>O(n<sup>2</sup>)</code>. Sort by start using overflow-safe <code>Comparator.comparingInt</code> and merge linearly: <strong><code>O(n log n)</code> time</strong>, <strong><code>O(n)</code> output space</strong>.</p>
+      <p><strong>3. Edge Cases:</strong> <code>null</code>/empty &rarr; <code>new int[0][0]</code>; nested interval (<code>[1,10],[2,3]</code>) handled by <code>Math.max</code>; copy pair so caller input arrays are not aliased.</p>
+      <p><strong>4. Dry Run:</strong> <code>[1,3]</code> + <code>[2,6]</code> overlap (<code>3 &ge; 2</code>) &rarr; <code>[1,6]</code>; <code>[8,10]</code> disjoint; <code>[15,18]</code> disjoint.</p>
+      <div class="code-wrap"><div class="code-bar"><span>M5BankVerify.java &mdash; mergeIntervals</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static int[][] mergeIntervals(int[][] intervals) {
+    if (intervals == null || intervals.length == 0) return new int[0][0];
+    Arrays.sort(intervals, Comparator.comparingInt(a -&gt; a[0]));
+    List&lt;int[]&gt; merged = new ArrayList&lt;&gt;();
+    for (int[] cur : intervals) {
+        if (merged.isEmpty() || merged.get(merged.size() - 1)[1] &lt; cur[0]) {
+            merged.add(new int[]{cur[0], cur[1]});
+        } else {
+            int[] last = merged.get(merged.size() - 1);
+            last[1] = Math.max(last[1], cur[1]);
+        }
+    }
+    return merged.toArray(new int[0][]);
+}</code></pre></div>
+      <p><strong>6. Line-by-Line:</strong> Line 3 sorts safely with <code>comparingInt</code> (no <code>a[0] - b[0]</code> overflow). Line 6 starts a new interval when disjoint; line 10 extends the end using <code>Math.max</code> to cover nested intervals.</p>
+    </div></details></div>
+  </section>
+</main>

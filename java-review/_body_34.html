@@ -1,0 +1,169 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 34 &middot; Lambdas &amp; ::</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 34 sections...">
+  <div class="nav-group-label">Module 6 &middot; Functional Java</div>
+  <a href="#sec-34-1">34.1 Functional Interfaces &amp; SAM Rule</a>
+  <a href="#sec-34-2">34.2 Built-In java.util.function Types</a>
+  <a href="#sec-34-3">34.3 The 4 Method Reference Kinds (::)</a>
+  <a href="#sec-34-qa">34.4 Mastery Check (5 Q&amp;As)</a>
+  <a href="#sec-34-rev">34.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 6 &middot; Chapter 34 &middot; Functional Java</div>
+    <h1>Functional Interfaces, Lambdas &amp; Method References</h1>
+    <p class="subtitle">Master Java 8's functional building blocks: the Single Abstract Method (SAM) rule with <code>@FunctionalInterface</code>, effectively final capture, how <code>this</code> behaves in a lambda vs. an anonymous class (see Ch 25), the core <code>java.util.function</code> interfaces, and all four method-reference forms (<code>::</code>) with compiling examples.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">SAM &amp; @FunctionalInterface</span>
+      <span class="hero-pill">java.util.function</span>
+      <span class="hero-pill">4 Method Reference Kinds</span>
+      <span class="hero-pill">Lambda this vs. Anonymous</span>
+      <span class="hero-pill">5 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-34-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; SAM Rule</span>
+      <h2>34.1 <code>@FunctionalInterface</code>, Effective Finality &amp; <code>this</code></h2>
+    </div>
+
+    <p>A <strong>functional interface</strong> has exactly one abstract method (SAM &mdash; Single Abstract Method). It may still declare any number of <code>default</code>, <code>static</code>, or <code>private</code> methods, as well as abstract declarations matching <code>public</code> methods of <code>Object</code> (such as <code>Comparator.equals(Object)</code>). Annotate with <code>@FunctionalInterface</code> so <code>javac</code> catches accidentally adding a second abstract method.</p>
+    <p>As detailed in Chapter 25, lambdas capture only <code>final</code> or <strong>effectively final</strong> local variables (copied from the Stack frame), bind <code>this</code> to the <strong>enclosing class instance</strong> (unlike anonymous classes, where <code>this</code> is the anonymous object), and compile in OpenJDK via <code>invokedynamic</code> (<code>LambdaMetafactory</code>) rather than emitting one <code>Outer$N.class</code> file per lambda.</p>
+  </section>
+
+  <section class="chapter" id="sec-34-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Standard Library</span>
+      <h2>34.2 Core <code>java.util.function</code> Interfaces</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Input and output shapes of Predicate, Function, Consumer, Supplier, BiFunction, and UnaryOperator">
+        <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Shapes of Core java.util.function Interfaces</text>
+        <text x="150" y="70" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#1d4ed8">Predicate&lt;T&gt;: T &rarr; boolean</text>
+        <text x="420" y="70" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f766e">Function&lt;T,R&gt;: T &rarr; R</text>
+        <text x="690" y="70" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#9a3412">Consumer&lt;T&gt;: T &rarr; void</text>
+        <text x="150" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#6d28d9">Supplier&lt;T&gt;: () &rarr; T</text>
+        <text x="420" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#be123c">BiFunction&lt;T,U,R&gt;: (T,U) &rarr; R</text>
+        <text x="690" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">UnaryOperator&lt;T&gt;: T &rarr; T</text>
+      </svg>
+      <div class="diagram-caption">Figure 34.1: Standard functional interfaces eliminate repetitive one-method interface definitions across Streams and APIs.</div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Interface</th><th>Abstract Method</th><th>Signature</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>test(T)</code></td><td><code>T &rarr; boolean</code></td><td><code>n -&gt; n % 2 == 0</code></td></tr>
+          <tr><td><code>Function&lt;T, R&gt;</code></td><td><code>apply(T)</code></td><td><code>T &rarr; R</code></td><td><code>String::length</code></td></tr>
+          <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept(T)</code></td><td><code>T &rarr; void</code></td><td><code>s -&gt; System.out.println(s)</code></td></tr>
+          <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get()</code></td><td><code>() &rarr; T</code></td><td><code>() -&gt; "Supplied"</code></td></tr>
+          <tr><td><code>BiFunction&lt;T, U, R&gt;</code></td><td><code>apply(T, U)</code></td><td><code>(T, U) &rarr; R</code></td><td><code>Integer::sum</code></td></tr>
+          <tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>apply(T)</code></td><td><code>T &rarr; T</code></td><td><code>x -&gt; x * x</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-34-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Method References</span>
+      <h2>34.3 All 4 Kinds of Method References (<code>::</code>)</h2>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MethodRefDemo.java &mdash; All 4 Forms Compiled &amp; Verified</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.util.*;
+<span class="kw">import</span> java.util.function.*;
+
+<span class="kw">class</span> <span class="cls">Greeter</span> {
+    <span class="kw">final</span> <span class="cls">String</span> prefix;
+    <span class="fn">Greeter</span>(<span class="cls">String</span> prefix) { <span class="kw">this</span>.prefix = prefix; }
+    <span class="cls">String</span> <span class="fn">greet</span>(<span class="cls">String</span> name) { <span class="kw">return</span> prefix + <span class="str">", "</span> + name; }
+}
+
+<span class="cmt">// 1. Static method reference: ClassName::staticMethod</span>
+<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; parse = <span class="cls">Integer</span>::parseInt;
+<span class="cls">System</span>.out.<span class="fn">println</span>(parse.<span class="fn">apply</span>(<span class="str">"42"</span>));          <span class="cmt">// 42</span>
+
+<span class="cmt">// 2. Bound instance method reference: instance::method</span>
+<span class="cls">Greeter</span> g = <span class="kw">new</span> <span class="cls">Greeter</span>(<span class="str">"Hello"</span>);
+<span class="cls">UnaryOperator</span>&lt;<span class="cls">String</span>&gt; hello = g::greet;
+<span class="cls">System</span>.out.<span class="fn">println</span>(hello.<span class="fn">apply</span>(<span class="str">"Asha"</span>));        <span class="cmt">// Hello, Asha</span>
+
+<span class="cmt">// 3. Unbound instance method reference: ClassName::instanceMethod</span>
+<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; upper = <span class="cls">String</span>::toUpperCase;
+<span class="cls">System</span>.out.<span class="fn">println</span>(upper.<span class="fn">apply</span>(<span class="str">"java"</span>));        <span class="cmt">// JAVA</span>
+
+<span class="cmt">// 4. Constructor reference: ClassName::new</span>
+<span class="cls">Supplier</span>&lt;<span class="cls">List</span>&lt;<span class="cls">String</span>&gt;&gt; listMaker = <span class="cls">ArrayList</span>::<span class="kw">new</span>;
+<span class="cls">List</span>&lt;<span class="cls">String</span>&gt; created = listMaker.<span class="fn">get</span>();
+created.<span class="fn">add</span>(<span class="str">"ok"</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(created);                    <span class="cmt">// [ok]</span></code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-34-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>34.4 TCS &amp; Interview Questions (5 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Can a <code>@FunctionalInterface</code> contain <code>default</code> or <code>static</code> methods?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> Only abstract methods (excluding those matching <code>public</code> methods of <code>Object</code>) count toward the Single Abstract Method (SAM) rule.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>For instance, <code>Predicate&lt;T&gt;</code> provides <code>default</code> methods <code>and</code>, <code>or</code>, <code>negate</code> and <code>static</code> method <code>isEqual</code> alongside its single abstract method <code>test</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking a functional interface can have only one method in total.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>SAM counts only abstract non-<code>Object</code> methods.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does <code>this</code> differ between a lambda and an anonymous inner class?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Inside a lambda, <code>this</code> refers to the enclosing class instance; inside an anonymous class, <code>this</code> refers to the anonymous class instance itself (see Ch 25).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because a lambda does not create a shadowing scope for <code>this</code>, it can directly reference enclosing instance members via <code>this</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>this</code> inside a lambda refers to the functional interface object.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Lambda <code>this</code> = enclosing object; anonymous class <code>this</code> = anonymous object.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why must local variables used inside a lambda be effectively final?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because local variables live on the Stack frame (which disappears when the method returns), so <code>javac</code> captures a copy of the value rather than sharing the Stack slot (see Ch 25).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>If mutation were allowed, the enclosing method and the lambda could observe different values. Instance fields and <code>static</code> fields live on the Heap and may be mutated.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Trying to write <code>int sum = 0; list.forEach(x -&gt; sum += x);</code> (fails to compile; use <code>mapToInt(...).sum()</code> in Streams, Ch 35).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer pure reductions over mutating captured state inside lambdas.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Distinguish bound (<code>g::greet</code>) vs. unbound (<code>String::toUpperCase</code>) instance method references.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>bound</strong> reference locks the receiver object upfront (<code>g</code>); an <strong>unbound</strong> reference takes the receiver object as the first argument when invoked (<code>s -&gt; s.toUpperCase()</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>hello.apply("Asha")</code> invokes <code>g.greet("Asha")</code>; <code>upper.apply("java")</code> invokes <code>"java".toUpperCase()</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing unbound instance reference <code>String::toUpperCase</code> with a static method reference.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Check whether the receiver is fixed before <code>::</code> (bound) or passed as parameter 1 (unbound).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the difference between <code>Function&lt;T, T&gt;</code> and <code>UnaryOperator&lt;T&gt;</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>UnaryOperator&lt;T&gt;</code> extends <code>Function&lt;T, T&gt;</code> as a clearer specialization when the input and output types are identical (such as <code>x -&gt; x * x</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Similarly, <code>BinaryOperator&lt;T&gt;</code> specializes <code>BiFunction&lt;T, T, T&gt;</code>. Primitive specializations (<code>IntPredicate</code>, <code>IntUnaryOperator</code>) avoid boxing (Ch 24).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using boxed <code>Function&lt;Integer, Integer&gt;</code> in performance-sensitive primitive pipelines.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>UnaryOperator&lt;T&gt;</code> for same-type transforms and primitive variants to skip boxing.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-34-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>34.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 34 Key Takeaways</span>
+      <ul>
+        <li><strong>SAM Rule:</strong> One abstract non-<code>Object</code> method (any number of <code>default</code>/<code>static</code>/<code>private</code>).</li>
+        <li><strong>Capture &amp; <code>this</code>:</strong> Effectively final local captures; <code>this</code> is enclosing object; OpenJDK compiles via <code>invokedynamic</code>.</li>
+        <li><strong>4 Method Refs:</strong> <code>Integer::parseInt</code> (static), <code>g::greet</code> (bound instance), <code>String::toUpperCase</code> (unbound instance), <code>ArrayList::new</code> (constructor).</li>
+        <li><strong><code>java.util.function</code>:</strong> <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>, <code>BiFunction</code>, <code>UnaryOperator</code>.</li>
+      </ul>
+    </div>
+  </section>
+</main>

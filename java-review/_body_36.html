@@ -1,0 +1,175 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 36 &middot; Exceptions &amp; TWR</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 36 sections...">
+  <div class="nav-group-label">Module 6 &middot; Exceptions</div>
+  <a href="#sec-36-1">36.1 Throwable Hierarchy</a>
+  <a href="#sec-36-2">36.2 finally Return &amp; System.exit</a>
+  <a href="#sec-36-3">36.3 try-with-resources &amp; Suppressed</a>
+  <a href="#sec-36-qa">36.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-36-rev">36.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 6 &middot; Chapter 36 &middot; Reliability</div>
+    <h1>Exception Handling &amp; <code>try-with-resources</code></h1>
+    <p class="subtitle">Distinguish <code>Error</code> vs. <code>Exception</code> and checked vs. unchecked exceptions, verify how <code>finally</code> runs after a return value is computed (and can override it), note when <code>finally</code> does not run (<code>System.exit</code>), use multi-catch and custom exceptions, and trace <code>try-with-resources</code> reverse closing and suppressed exceptions (<code>getSuppressed()</code>).</p>
+    <div class="hero-pills">
+      <span class="hero-pill">Throwable Hierarchy</span>
+      <span class="hero-pill">Checked vs. Unchecked</span>
+      <span class="hero-pill">finally Return Traps</span>
+      <span class="hero-pill">try-with-resources &amp; Suppressed</span>
+      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-36-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Hierarchy</span>
+      <h2>36.1 <code>Throwable</code>: <code>Error</code> vs. <code>Exception</code> (Checked vs. Unchecked)</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Throwable hierarchy splitting into Error and Exception with RuntimeException">
+        <rect x="16" y="14" width="808" height="126" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <rect x="340" y="24" width="160" height="28" rx="6" fill="#0f172a"/><text x="420" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">Throwable</text>
+        <line x1="380" y1="52" x2="210" y2="70" stroke="#be123c" stroke-width="1.8"/><line x1="460" y1="52" x2="590" y2="70" stroke="#1d4ed8" stroke-width="1.8"/>
+        <rect x="70" y="70" width="280" height="52" rx="7" fill="#fff1f2" stroke="#be123c"/><text x="210" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#9f1239">Error (Unchecked)</text><text x="210" y="110" text-anchor="middle" font-size="10" fill="#475569">OutOfMemoryError, StackOverflowError</text>
+        <rect x="450" y="70" width="280" height="26" rx="6" fill="#eff6ff" stroke="#1d4ed8"/><text x="590" y="87" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Exception</text>
+        <rect x="430" y="102" width="165" height="28" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="512" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#9a3412">Checked: IOException</text>
+        <rect x="605" y="102" width="195" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="702" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">RuntimeException (Unchecked)</text>
+      </svg>
+      <div class="diagram-caption">Figure 36.1: javac requires handling or declaring checked exceptions (Exception subclasses outside RuntimeException).</div>
+    </div>
+
+    <p><strong><code>throw</code> vs. <code>throws</code>:</strong> <code>throw new IOException(...)</code> raises an exception object inside a method body; <code>throws IOException</code> declares in the method signature that callers must handle or propagate it. Remember the overriding rule from <strong>Chapter 18</strong>: an overriding method cannot declare broader checked exceptions than the overridden superclass method.</p>
+    <p><strong>Multi-catch (Java 7+):</strong> <code>catch (CustomOrderException | IllegalArgumentException ex)</code> handles unrelated exception types in one block (note: <code>ex</code> is implicitly <code>final</code>, and alternatives cannot be in a subtype/supertype relationship).</p>
+  </section>
+
+  <section class="chapter" id="sec-36-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; finally Semantics</span>
+      <h2>36.2 <code>finally</code> Runs After Return Computation (and Can Override It)</h2>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>FinallyReturnDemo.java &mdash; Real Output Trace</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static int</span> <span class="fn">finallyRunsAfterReturn</span>() {
+    <span class="kw">int</span> x = <span class="num">10</span>;
+    <span class="kw">try</span> {
+        <span class="kw">return</span> x; <span class="cmt">// Computes return value 10 first</span>
+    } <span class="kw">finally</span> {
+        x = <span class="num">99</span>;   <span class="cmt">// Mutating local does not change saved return value</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"finally ran, x is now "</span> + x);
+    }
+}
+
+<span class="kw">static int</span> <span class="fn">finallyOverridesReturn</span>() {
+    <span class="kw">try</span> { <span class="kw">return</span> <span class="num">1</span>; }
+    <span class="kw">finally</span> { <span class="kw">return</span> <span class="num">2</span>; } <span class="cmt">// Overrides return value (and swallows exceptions)</span>
+}
+<span class="cmt">// Output:
+//   finally ran, x is now 99
+//   finallyRunsAfterReturn() = 10
+//   finallyOverridesReturn() = 2</span></code></pre>
+    </div>
+    <p>When does <code>finally</code> <strong>not</strong> run? If the JVM terminates abruptly (for example via <code>System.exit(0)</code>, <code>Runtime.getRuntime().halt(...)</code>, power loss, or a fatal native crash), or if an infinite loop/deadlock keeps execution from leaving the <code>try</code> block.</p>
+  </section>
+
+  <section class="chapter" id="sec-36-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Safe Resource Management</span>
+      <h2>36.3 <code>try-with-resources</code>, Reverse Closing &amp; Suppressed Exceptions</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 130" width="840" height="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="try-with-resources opens R1 then R2 and closes R2 then R1 attaching close errors as suppressed">
+        <rect x="16" y="14" width="808" height="102" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">try (R1; R2): LIFO Reverse Closing &amp; Suppressed Exceptions</text>
+        <text x="420" y="68" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f766e">Opened R1 &rarr; Opened R2 &rarr; Body throws primary &rarr; Closing R2 &rarr; Closing R1</text>
+        <text x="420" y="96" text-anchor="middle" font-size="10.5" fill="#9f1239">Primary: primary-body-error  |  getSuppressed(): [close-error-R2, close-error-R1]</text>
+      </svg>
+      <div class="diagram-caption">Figure 36.2: Unlike manual finally blocks (which lose the primary exception), try-with-resources preserves it and attaches close errors via addSuppressed().</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>TryWithResourcesDemo.java &mdash; AutoCloseable &amp; getSuppressed()</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">try</span> (<span class="cls">DemoResource</span> r1 = <span class="kw">new</span> <span class="cls">DemoResource</span>(<span class="str">"R1"</span>, <span class="kw">true</span>);
+     <span class="cls">DemoResource</span> r2 = <span class="kw">new</span> <span class="cls">DemoResource</span>(<span class="str">"R2"</span>, <span class="kw">true</span>)) {
+    <span class="kw">throw new</span> <span class="cls">IOException</span>(<span class="str">"primary-body-error"</span>);
+} <span class="kw">catch</span> (<span class="cls">IOException</span> ex) {
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Primary: "</span> + ex.<span class="fn">getMessage</span>()); <span class="cmt">// primary-body-error</span>
+    <span class="kw">for</span> (<span class="cls">Throwable</span> sup : ex.<span class="fn">getSuppressed</span>()) {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Suppressed: "</span> + sup.<span class="fn">getMessage</span>());
+        <span class="cmt">// close-error-R2, then close-error-R1</span>
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-36-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>36.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the difference between <code>Error</code>, checked <code>Exception</code>, and unchecked <code>RuntimeException</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Error</code> signals serious JVM-level problems applications typically cannot recover from (e.g., <code>OutOfMemoryError</code>). Checked exceptions are enforced at compile time by <code>javac</code> (e.g., <code>IOException</code>). <code>RuntimeException</code> subclasses are unchecked (e.g., <code>NullPointerException</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Both <code>Error</code> and <code>RuntimeException</code> are unchecked by <code>javac</code>; all other subclasses of <code>Exception</code> are checked.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Catching broad <code>Throwable</code> or swallowing <code>OutOfMemoryError</code> silently.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Handle recoverable domain/I/O failures cleanly; avoid catching <code>Error</code> in normal business logic.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">In <code>finallyRunsAfterReturn()</code>, why does it return <code>10</code> even though <code>finally</code> sets <code>x = 99</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The return value (<code>10</code>) is evaluated and saved before <code>finally</code> executes; reassigning local variable <code>x = 99</code> does not change the saved return value.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>By contrast, placing a <code>return 2;</code> statement inside <code>finally</code> replaces the pending return value (and can even mask an exception thrown in <code>try</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Putting <code>return</code> statements inside <code>finally</code> blocks.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Never return from <code>finally</code>; use it only for cleanup (or better, <code>try-with-resources</code>).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">When does a <code>finally</code> block NOT execute?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When the JVM exits abruptly (e.g., <code>System.exit(0)</code> or <code>Runtime.halt</code>), crashes fatally, loses power, or when the thread never leaves the <code>try</code> block (infinite loop / deadlock).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Also, if a daemon thread is killed when all non-daemon threads finish (see Ch 38), its pending <code>finally</code> blocks do not run.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "<code>finally</code> always runs under every possible circumstance."</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>finally</code> runs on normal exit or exception propagation, not on <code>System.exit</code> or JVM termination.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">In what order does <code>try-with-resources</code> close multiple resources, and what happens if both <code>try</code> and <code>close()</code> throw?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Resources close in <strong>reverse declaration order</strong> (<code>R2</code> then <code>R1</code>). The exception from the <code>try</code> body remains the primary exception, and exceptions thrown by <code>close()</code> are attached via <code>addSuppressed()</code> (readable with <code>getSuppressed()</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>Primary: primary-body-error</code>, followed by <code>Suppressed: close-error-R2</code> and <code>Suppressed: close-error-R1</code>. Any class implementing <code>AutoCloseable</code> works in <code>try-with-resources</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming closing happens in declaration order or that the <code>close()</code> exception replaces the body exception.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Reverse close order (LIFO); primary exception wins, close errors appear in <code>getSuppressed()</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Can an overriding method throw a broader checked exception than the parent method?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; compile error (see Ch 18). An overriding method may throw the same, a narrower subtype, fewer, or no checked exceptions.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Unchecked exceptions (<code>RuntimeException</code>) are not restricted by this rule because callers are not required to catch them.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Adding <code>throws IOException</code> to a subclass override when the parent method does not declare it.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Overrides can narrow checked exceptions, never broaden them.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should you create a custom checked vs. unchecked exception?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Extend <code>Exception</code> (checked) when the caller is realistically expected to recover (e.g., retry or prompt); extend <code>RuntimeException</code> (unchecked) for programming errors or unrecoverable contract violations.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Include a constructor forwarding the message and optional root <code>Throwable cause</code> (<code>super(message, cause)</code>) so stack traces preserve root cause context.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Swallowing the original exception cause instead of chaining it via <code>super(msg, ex)</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Checked for recoverable conditions; unchecked for bugs/invariants; always preserve the cause.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-36-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>36.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 36 Key Takeaways</span>
+      <ul>
+        <li><strong>Hierarchy:</strong> <code>Throwable &rarr; Error | Exception</code> (<code>RuntimeException</code> &amp; <code>Error</code> unchecked; others checked).</li>
+        <li><strong><code>finally</code>:</strong> Runs after return expression is computed; <code>return</code> in <code>finally</code> overrides return value; skipped on <code>System.exit</code>.</li>
+        <li><strong><code>try-with-resources</code>:</strong> Closes <code>AutoCloseable</code> resources in reverse order; keeps primary exception and records close errors via <code>getSuppressed()</code>.</li>
+        <li><strong>Overriding Rule (Ch 18):</strong> Cannot declare broader checked exceptions than the overridden method.</li>
+      </ul>
+    </div>
+  </section>
+</main>

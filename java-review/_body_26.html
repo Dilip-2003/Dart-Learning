@@ -1,0 +1,239 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 26 &middot; I/O, Object &amp; equals</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 26 sections...">
+  <div class="nav-group-label">Module 4 &middot; Core Object</div>
+  <a href="#sec-26-1">26.1 Standard I/O &amp; Scanner Pitfall</a>
+  <a href="#sec-26-2">26.2 java.lang.Object &amp; Interfaces</a>
+  <a href="#sec-26-3">26.3 equals &amp; hashCode Contract</a>
+  <a href="#sec-26-4">26.4 clone() vs. Copy Constructor</a>
+  <a href="#sec-26-qa">26.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-26-rev">26.6 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 4 &middot; Chapter 26 &middot; Core Contracts</div>
+    <h1>I/O, <code>java.lang.Object</code>, <code>equals</code>/<code>hashCode</code> &amp; <code>clone</code></h1>
+    <p class="subtitle">Master standard streams (<code>System.out</code>, <code>System.err</code>, <code>System.in</code>), trace the <code>Scanner.nextInt()</code> + <code>nextLine()</code> newline pitfall, learn what <code>java.lang.Object</code> provides (and how interfaces relate to it), apply the <code>equals</code>/<code>hashCode</code> contract for <code>HashMap</code> (see Ch 31), catch the <code>equals(Student)</code> overload trap, and compare shallow <code>clone()</code> with copy constructors.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">Scanner Buffer Pitfall</span>
+      <span class="hero-pill">Object Root Methods</span>
+      <span class="hero-pill">equals &amp; hashCode Contract</span>
+      <span class="hero-pill">Shallow clone() vs. Copy Ctor</span>
+      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-26-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Console I/O</span>
+      <h2>26.1 Standard Streams &amp; the <code>Scanner</code> <code>nextInt()</code> + <code>nextLine()</code> Pitfall</h2>
+    </div>
+
+    <ul>
+      <li><strong><code>System.out</code>:</strong> Standard output stream (<code>PrintStream</code>), typically directed to the console or redirected with <code>&gt;</code>.</li>
+      <li><strong><code>System.err</code>:</strong> Standard error stream (<code>PrintStream</code>), kept separate from <code>out</code> so errors can be logged or redirected independently (<code>2&gt;</code>).</li>
+      <li><strong><code>System.in</code>:</strong> Standard input byte stream (<code>InputStream</code>), commonly wrapped in <code>Scanner</code> or <code>BufferedReader</code>.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ScannerPitfallDemo.java &mdash; Leftover Newline After nextInt()</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.util.Scanner;
+
+<span class="kw">public class</span> <span class="cls">ScannerPitfallDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Scanner</span> scBad = <span class="kw">new</span> <span class="cls">Scanner</span>(<span class="str">"21\nAsha Rao\n"</span>);
+        <span class="kw">int</span> ageBad = scBad.<span class="fn">nextInt</span>();      <span class="cmt">// Reads "21", leaves '\n' in buffer</span>
+        <span class="cls">String</span> nameBad = scBad.<span class="fn">nextLine</span>(); <span class="cmt">// Immediately consumes remaining "" before '\n'</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Bad: age="</span> + ageBad + <span class="str">", name='"</span> + nameBad + <span class="str">"'"</span>);
+        <span class="cmt">// Output: Bad: age=21, name=''</span>
+
+        <span class="cls">Scanner</span> scGood = <span class="kw">new</span> <span class="cls">Scanner</span>(<span class="str">"21\nAsha Rao\n"</span>);
+        <span class="kw">int</span> ageGood = <span class="cls">Integer</span>.<span class="fn">parseInt</span>(scGood.<span class="fn">nextLine</span>().<span class="fn">trim</span>()); <span class="cmt">// Consumes entire line</span>
+        <span class="cls">String</span> nameGood = scGood.<span class="fn">nextLine</span>();
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Good: age="</span> + ageGood + <span class="str">", name='"</span> + nameGood + <span class="str">"'"</span>);
+        <span class="cmt">// Output: Good: age=21, name='Asha Rao'</span>
+    }
+}</code></pre>
+    </div>
+    <p>Why? Token methods (<code>nextInt()</code>, <code>nextDouble()</code>, <code>next()</code>) stop right before the delimiter (<code>\n</code>). Calling <code>nextLine()</code> next consumes only the leftover empty text up to that <code>\n</code>. Fix: either call an extra <code>sc.nextLine();</code> to discard the newline, or read lines with <code>nextLine()</code> and parse numbers with <code>Integer.parseInt(...)</code> (see Ch 24).</p>
+  </section>
+
+  <section class="chapter" id="sec-26-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Object Methods</span>
+      <h2>26.2 <code>java.lang.Object</code> &amp; How Interfaces Relate to It</h2>
+    </div>
+
+    <p>Every Java class other than <code>Object</code> itself directly or indirectly extends <code>java.lang.Object</code>. <strong>Important precision note:</strong> Interfaces do <strong>not</strong> extend <code>Object</code> (they have no <code>Object</code> superclass), yet per JLS &sect;9.2 every interface implicitly declares abstract methods corresponding to <code>Object</code>'s <code>public</code> methods (such as <code>toString()</code>, <code>equals(Object)</code>, and <code>hashCode()</code>) so you can call them on an interface reference.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Default Behavior in <code>Object</code></th><th>Common Usage</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>toString()</code></td><td>Returns <code>ClassName@hexHashCode</code></td><td>Override for readable logs/debugging</td></tr>
+          <tr><td><code>getClass()</code></td><td><code>final</code>; returns runtime <code>Class&lt;?&gt;</code></td><td>Exact type checks &amp; reflection</td></tr>
+          <tr><td><code>equals(Object)</code></td><td>Reference comparison (<code>this == obj</code>)</td><td>Override for logical value equality</td></tr>
+          <tr><td><code>hashCode()</code></td><td>Returns an <code>int</code> hash (OpenJDK derives an identity hash)</td><td>Must agree with <code>equals</code> for hash tables</td></tr>
+          <tr><td><code>clone()</code></td><td><code>protected</code> shallow field copy (requires <code>Cloneable</code>)</td><td>Copy constructors are usually preferred</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-26-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; HashMap Contract</span>
+      <h2>26.3 The <code>equals</code> &amp; <code>hashCode</code> Contract + Overload Trap</h2>
+    </div>
+
+    <p><code>Object.equals(Object)</code> specifies five rules for non-null references: <strong>reflexive</strong> (<code>x.equals(x)</code> is <code>true</code>), <strong>symmetric</strong> (<code>x.equals(y) == y.equals(x)</code>), <strong>transitive</strong> (<code>x==y</code> and <code>y==z</code> &rArr; <code>x==z</code>), <strong>consistent</strong> (same result while fields are unchanged), and <strong>non-nullity</strong> (<code>x.equals(null)</code> is <code>false</code>). Whenever you override <code>equals</code>, also override <code>hashCode</code> so that <strong>equal objects return the same <code>hashCode()</code></strong>. (Unequal objects may still share a hash code &mdash; a hash collision.)</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashMap lookup failure when equals is overridden without hashCode">
+        <rect x="16" y="16" width="390" height="132" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="211" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9f1239">equals() WITHOUT hashCode()</text>
+        <text x="211" y="70" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">put(new KeyNoHash(1)) &rarr; Bucket 3</text>
+        <text x="211" y="96" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#9f1239">get(new KeyNoHash(1)) &rarr; Bucket 9</text>
+        <text x="211" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">Different buckets &rArr; returns null</text>
+
+        <rect x="434" y="16" width="390" height="132" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">equals() WITH matching hashCode()</text>
+        <text x="629" y="70" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">put(new KeyGood(1)) &rarr; Bucket 1</text>
+        <text x="629" y="96" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f766e">get(new KeyGood(1)) &rarr; Bucket 1</text>
+        <text x="629" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Same bucket + equals() &rArr; "One"</text>
+      </svg>
+      <div class="diagram-caption">Figure 26.1: HashMap checks hashCode() first to pick a bucket, then equals() within that bucket (see Ch 31).</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>EqualsHashCodeDemo.java &mdash; Broken HashMap Lookup &amp; Overload Trap</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.util.*;
+
+<span class="kw">class</span> <span class="cls">KeyNoHash</span> {
+    <span class="kw">final int</span> id;
+    <span class="fn">KeyNoHash</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; }
+    <span class="ja">@Override public boolean</span> <span class="fn">equals</span>(<span class="cls">Object</span> o) {
+        <span class="kw">return</span> <span class="kw">this</span> == o || (o <span class="kw">instanceof</span> <span class="cls">KeyNoHash</span> k &amp;&amp; <span class="kw">this</span>.id == k.id);
+    }
+    <span class="cmt">// hashCode() omitted -&gt; inherits Object.hashCode() (identity-based)</span>
+}
+
+<span class="kw">class</span> <span class="cls">KeyGood</span> {
+    <span class="kw">final int</span> id;
+    <span class="fn">KeyGood</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; }
+    <span class="ja">@Override public boolean</span> <span class="fn">equals</span>(<span class="cls">Object</span> o) {
+        <span class="kw">return</span> <span class="kw">this</span> == o || (o <span class="kw">instanceof</span> <span class="cls">KeyGood</span> k &amp;&amp; <span class="kw">this</span>.id == k.id);
+    }
+    <span class="ja">@Override public int</span> <span class="fn">hashCode</span>() { <span class="kw">return</span> <span class="cls">Objects</span>.<span class="fn">hashCode</span>(id); }
+}
+
+<span class="cmt">// Verified in HashMap (see Ch 31):</span>
+<span class="cmt">// badMap.put(new KeyNoHash(1), "One"); badMap.get(new KeyNoHash(1))  -&gt; null</span>
+<span class="cmt">// goodMap.put(new KeyGood(1), "One");  goodMap.get(new KeyGood(1))   -&gt; One</span></code></pre>
+    </div>
+
+    <div class="box trap">
+      <span class="box-title">Overload-Not-Override Trap: <code>equals(Student)</code> vs. <code>equals(Object)</code></span>
+      <p style="margin-bottom:0;">Writing <code>public boolean equals(StudentOverload other)</code> without <code>@Override</code> creates an <strong>overload</strong>, not an override of <code>Object.equals(Object)</code> (see Ch 18). Calling <code>s1.equals(s2)</code> via an <code>Object</code> reference prints <code>false</code>, while calling it via a <code>StudentOverload</code> reference prints <code>true</code>. Always annotate overrides with <code>@Override</code>.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-26-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; Copying Objects</span>
+      <h2>26.4 <code>clone()</code> (Shallow vs. Deep) vs. Copy Constructor</h2>
+    </div>
+
+    <p><code>Object.clone()</code> is <code>protected</code> and throws checked <code>CloneNotSupportedException</code> (see Ch 36) unless the class implements the marker interface <code>Cloneable</code>. Crucially, <code>super.clone()</code> performs only a <strong>shallow copy</strong>: nested mutable fields (such as arrays or lists) share the same reference.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>CloneVsCopyCtor.java &mdash; Shared Mutable Array vs. Independent Copy</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">class</span> <span class="cls">ShallowCloneBox</span> <span class="kw">implements</span> <span class="cls">Cloneable</span> {
+    <span class="kw">int</span>[] nums;
+    <span class="fn">ShallowCloneBox</span>(<span class="kw">int</span>[] nums) { <span class="kw">this</span>.nums = nums; }
+    <span class="ja">@Override protected</span> <span class="cls">ShallowCloneBox</span> <span class="fn">clone</span>() {
+        <span class="kw">try</span> { <span class="kw">return</span> (<span class="cls">ShallowCloneBox</span>) <span class="kw">super</span>.<span class="fn">clone</span>(); }
+        <span class="kw">catch</span> (<span class="cls">CloneNotSupportedException</span> e) { <span class="kw">throw new</span> <span class="cls">AssertionError</span>(e); }
+    }
+}
+
+<span class="kw">class</span> <span class="cls">CopyCtorBox</span> {
+    <span class="kw">final int</span>[] nums;
+    <span class="fn">CopyCtorBox</span>(<span class="kw">int</span>[] nums) { <span class="kw">this</span>.nums = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(nums, nums.length); }
+    <span class="fn">CopyCtorBox</span>(<span class="cls">CopyCtorBox</span> other) { <span class="kw">this</span>.nums = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(other.nums, other.nums.length); }
+}
+<span class="cmt">// Shallow: b2 = b1.clone(); b2.nums[0] = 99; -&gt; b1.nums[0] is 99 (shared array)</span>
+<span class="cmt">// CopyCtor: c2 = new CopyCtorBox(c1); c2.nums[0] = 99; -&gt; c1.nums[0] is 10 (isolated)</span></code></pre>
+    </div>
+    <p>Copy constructors (and static factory methods such as <code>copyOf</code>) are generally preferred over <code>clone()</code> because they work naturally with <code>final</code> fields, require no casts or checked exceptions, and make deep-copy semantics explicit.</p>
+  </section>
+
+  <section class="chapter" id="sec-26-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>26.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>Scanner.nextLine()</code> appear to "skip" input right after <code>nextInt()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>nextInt()</code> reads only the digits and leaves the trailing newline (<code>\n</code>) in the buffer, so the immediately following <code>nextLine()</code> consumes that leftover empty line.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>On input <code>"21\nAsha Rao\n"</code>, <code>nextInt()</code> returns <code>21</code> and leaves <code>"\nAsha Rao\n"</code>. <code>nextLine()</code> reads up to <code>\n</code> and returns <code>""</code>. Reading lines via <code>nextLine()</code> and calling <code>Integer.parseInt(...)</code> returns <code>21</code> and <code>"Asha Rao"</code> cleanly.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Mixing token methods (<code>nextInt</code>, <code>next</code>) with line-based <code>nextLine()</code> without draining the newline.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer reading full lines and parsing numbers with <code>Integer.parseInt</code> (or consume the leftover newline explicitly).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Do interfaces extend <code>java.lang.Object</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Interfaces have no <code>Object</code> superclass, though per JLS &sect;9.2 they implicitly expose abstract declarations matching <code>Object</code>'s <code>public</code> methods.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>That is why you can call <code>toString()</code>, <code>equals(Object)</code>, and <code>hashCode()</code> on an interface reference, while <code>protected</code> methods like <code>clone()</code> are not automatically exposed on interfaces. Every concrete class implementing the interface inherits those methods from <code>Object</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "every type in Java extends <code>Object</code>" without noting that interfaces and primitives do not.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Classes extend <code>Object</code>; interfaces do not, yet still expose <code>Object</code>'s public method signatures.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What happens in a <code>HashMap</code> if you override <code>equals()</code> without overriding <code>hashCode()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Two logically equal keys can produce different hash codes, land in different buckets, and cause <code>map.get(new Key(1))</code> to return <code>null</code> (verified in <code>KeyNoHash</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>HashMap</code> locates the bucket using <code>hashCode()</code> first, and only runs <code>equals()</code> against entries in that bucket. Inheriting <code>Object.hashCode()</code> usually gives distinct objects different hashes, so the lookup misses the stored entry.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Overriding <code>equals()</code> alone and testing <code>map.get(sameRef)</code> (which passes only because the reference is identical).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Equal objects must have equal hash codes; override <code>equals</code> and <code>hashCode</code> together.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">If two objects have the same <code>hashCode()</code>, must <code>equals()</code> return <code>true</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Two unequal objects can share the same <code>hashCode()</code> &mdash; that is called a <strong>hash collision</strong>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>hashCode()</code> returns a 32-bit <code>int</code> (about 4.29 billion values), so distinct objects can collide. A poor hash function (e.g., always returning <code>42</code>) is technically valid but hurts <code>HashMap</code> performance by putting all keys into one bucket.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Stating the contract backward ("equal hashCode implies equals is true").</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>equals</code> &rArr; same <code>hashCode</code> is required; same <code>hashCode</code> &rArr; <code>equals</code> is not required.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why is <code>public boolean equals(Student other)</code> a bug?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It <strong>overloads</strong> <code>Object.equals(Object)</code> instead of overriding it, so collections and callers using an <code>Object</code> reference still execute identity comparison (<code>==</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Adding <code>@Override</code> causes <code>javac</code> to catch the wrong parameter type immediately. Fix the signature to <code>public boolean equals(Object other)</code> and check type with <code>instanceof</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Omitting <code>@Override</code> when implementing <code>equals</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always write <code>@Override public boolean equals(Object o)</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is a copy constructor usually preferred over <code>Object.clone()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>super.clone()</code> only copies fields shallowly, relies on the <code>Cloneable</code> marker interface, requires casts, throws checked <code>CloneNotSupportedException</code>, and makes reassigning deep copies into <code>final</code> fields awkward.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>A copy constructor such as <code>CopyCtorBox(CopyCtorBox other)</code> assigns defensive copies cleanly to <code>final</code> fields, needs no marker interface or cast, and makes deep-copy behavior obvious to readers.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Implementing <code>Cloneable</code> and returning <code>super.clone()</code> on a class with mutable arrays or lists.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer copy constructors or static copy factories over <code>Cloneable</code>/<code>clone()</code> in new Java code.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-26-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>26.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 26 Key Takeaways</span>
+      <ul>
+        <li><strong>Scanner Pitfall:</strong> <code>nextInt()</code> leaves <code>\n</code> in the buffer; prefer <code>Integer.parseInt(sc.nextLine().trim())</code>.</li>
+        <li><strong><code>Object</code> &amp; Interfaces:</strong> Classes extend <code>Object</code>; interfaces do not, yet expose <code>Object</code>'s <code>public</code> method signatures (JLS &sect;9.2).</li>
+        <li><strong><code>equals</code>/<code>hashCode</code>:</strong> Equal objects must share the same <code>hashCode</code>; missing <code>hashCode</code> breaks <code>HashMap</code> lookups (<code>null</code>). Always use <code>@Override</code> on <code>equals(Object)</code>.</li>
+        <li><strong><code>clone()</code> vs. Copy Ctor:</strong> <code>super.clone()</code> is shallow; prefer copy constructors for explicit, <code>final</code>-friendly copying.</li>
+      </ul>
+    </div>
+  </section>
+</main>

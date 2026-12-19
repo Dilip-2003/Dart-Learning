@@ -1,0 +1,181 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 37 &middot; JVM Memory &amp; GC</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 37 sections...">
+  <div class="nav-group-label">Module 6 &middot; JVM &amp; GC</div>
+  <a href="#sec-37-1">37.1 JVM Spec Areas vs. HotSpot</a>
+  <a href="#sec-37-2">37.2 Heap Generations &amp; G1 Default</a>
+  <a href="#sec-37-3">37.3 Strong, Soft, Weak &amp; Phantom</a>
+  <a href="#sec-37-qa">37.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-37-rev">37.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 6 &middot; Chapter 37 &middot; Memory &amp; GC</div>
+    <h1>JVM Memory Architecture &amp; Garbage Collection</h1>
+    <p class="subtitle">Separate what the <strong>JVM Specification</strong> defines (thread-private vs. shared runtime data areas) from what <strong>HotSpot</strong> implements (Eden/Survivor/Old generations, G1 default since Java 9 via <a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), understand GC roots and reachability, why <code>System.gc()</code> is only a hint, and the four reference strengths with a runnable <code>WeakReference</code> example.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">Spec Areas vs. HotSpot</span>
+      <span class="hero-pill">Generations &amp; G1 (JEP 248)</span>
+      <span class="hero-pill">GC Roots &amp; System.gc()</span>
+      <span class="hero-pill">4 Reference Strengths</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-37-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Spec Runtime Data Areas</span>
+      <h2>37.1 Thread-Private vs. Shared Areas (JVM Spec)</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 160" width="840" height="160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JVM runtime data areas separated into thread-private and shared regions">
+        <rect x="16" y="14" width="390" height="132" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="211" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Per-Thread (Private)</text>
+        <rect x="34" y="48" width="112" height="80" rx="7" fill="#ffffff" stroke="#1d4ed8"/><text x="90" y="84" text-anchor="middle" font-size="10.5" font-weight="700">JVM Stack</text><text x="90" y="102" text-anchor="middle" font-size="9.5" fill="#475569">Frames / locals</text>
+        <rect x="155" y="48" width="112" height="80" rx="7" fill="#ffffff" stroke="#1d4ed8"/><text x="211" y="84" text-anchor="middle" font-size="10.5" font-weight="700">PC Register</text><text x="211" y="102" text-anchor="middle" font-size="9.5" fill="#475569">Next bytecode</text>
+        <rect x="276" y="48" width="112" height="80" rx="7" fill="#ffffff" stroke="#1d4ed8"/><text x="332" y="84" text-anchor="middle" font-size="10.5" font-weight="700">Native Stack</text><text x="332" y="102" text-anchor="middle" font-size="9.5" fill="#475569">JNI calls</text>
+
+        <rect x="434" y="14" width="390" height="132" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">Shared Across All Threads</text>
+        <rect x="454" y="48" width="175" height="80" rx="7" fill="#0f172a"/><text x="541" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">Heap</text><text x="541" y="102" text-anchor="middle" font-size="9.5" fill="#86efac">Objects, arrays, static fields, SCP</text>
+        <rect x="642" y="48" width="164" height="80" rx="7" fill="#ffffff" stroke="#0d9488"/><text x="724" y="78" text-anchor="middle" font-size="10.5" font-weight="700">Method Area</text><text x="724" y="96" text-anchor="middle" font-size="9.5" fill="#475569">(HotSpot: Metaspace</text><text x="724" y="110" text-anchor="middle" font-size="9.5" fill="#475569">in native memory)</text>
+      </svg>
+      <div class="diagram-caption">Figure 37.1: The JVM spec defines logical runtime data areas; Metaspace and generational layouts are HotSpot implementation choices.</div>
+    </div>
+
+    <p>Consistent with Chapters 10 and 13, HotSpot stores <strong>class metadata</strong> in <strong>Metaspace</strong> (native memory, JDK 8+), while <code>Class</code> objects, <code>static</code> fields, regular objects, arrays, and the String Constant Pool (Java 7+, Ch 28) live on the <strong>Heap</strong>.</p>
+  </section>
+
+  <section class="chapter" id="sec-37-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; HotSpot GC (Advanced / optional)</span>
+      <h2>37.2 Generations, GC Roots &amp; G1 Default Collector</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generational heap model with Eden, Survivor S0 and S1, and Old Tenured space">
+        <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">HotSpot Generational Model (Conceptual; G1 divides Heap into regions)</text>
+        <rect x="38" y="48" width="220" height="54" rx="7" fill="#eff6ff" stroke="#1d4ed8"/><text x="148" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Eden</text><text x="148" y="90" text-anchor="middle" font-size="9.5" fill="#475569">New allocations</text>
+        <rect x="272" y="48" width="110" height="54" rx="7" fill="#f0fdf4" stroke="#0d9488"/><text x="327" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">S0</text>
+        <rect x="394" y="48" width="110" height="54" rx="7" fill="#f0fdf4" stroke="#0d9488"/><text x="449" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">S1</text>
+        <line x1="504" y1="75" x2="544" y2="75" stroke="#475569" stroke-width="2"/><polygon points="544,75 537,70 537,80" fill="#475569"/>
+        <rect x="546" y="48" width="256" height="54" rx="7" fill="#0f172a"/><text x="674" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">Old / Tenured</text><text x="674" y="90" text-anchor="middle" font-size="9.5" fill="#86efac">Long-lived survivors</text>
+      </svg>
+      <div class="diagram-caption">Figure 37.2: Minor GC collects Young regions (Eden + Survivor); Major/Full GC reclaims Old/whole Heap when needed.</div>
+    </div>
+
+    <ul>
+      <li><strong>Reachability &amp; GC Roots:</strong> An object is live if reachable from GC Roots (active Stack frame locals/params, live thread objects, <code>static</code> fields, JNI global references). Unreachable cycles (Islands of Isolation, Ch 10) are eligible for collection.</li>
+      <li><strong>Default Collector (HotSpot):</strong> Since <strong>Java 9</strong> (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), <strong>G1GC</strong> (<code>-XX:+UseG1GC</code>) is the default collector on server-class machines (defined by HotSpot ergonomics as &ge; 2 CPUs and &ge; 1792 MB memory). In smaller/constrained containers below that threshold, HotSpot selects <strong>SerialGC</strong> (<code>-XX:+UseSerialGC</code>).</li>
+      <li><strong><code>System.gc()</code> Does Not Force Collection:</strong> Calling <code>System.gc()</code> is only a request/hint to the JVM (and can even be ignored with <code>-XX:+DisableExplicitGC</code>).</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="sec-37-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Reference Strengths</span>
+      <h2>37.3 Strong, Soft, Weak &amp; Phantom References</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Reference Type</th><th>Collected When?</th><th>Typical Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Strong</strong> (<code>Object o = new Object()</code>)</td><td>Only when unreachable from GC Roots</td><td>Normal application references</td></tr>
+          <tr><td><strong><code>SoftReference</code></strong></td><td>Typically kept until memory pressure (before <code>OutOfMemoryError</code>)</td><td>Memory-sensitive caches</td></tr>
+          <tr><td><strong><code>WeakReference</code></strong></td><td>Eligible on next GC cycle once no strong/soft refs remain</td><td>Canonicalizing maps (<code>WeakHashMap</code>)</td></tr>
+          <tr><td><strong><code>PhantomReference</code></strong></td><td><code>get()</code> always returns <code>null</code>; enqueued in <code>ReferenceQueue</code></td><td>Post-mortem cleanup hooks (prefer <code>Cleaner</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>WeakRefDemo.java &mdash; Output After System.gc() Is Not Guaranteed</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.lang.ref.WeakReference;
+
+<span class="kw">public class</span> <span class="cls">WeakRefDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Object</span> strong = <span class="kw">new</span> <span class="cls">Object</span>();
+        <span class="cls">WeakReference</span>&lt;<span class="cls">Object</span>&gt; weak = <span class="kw">new</span> <span class="cls">WeakReference</span>&lt;&gt;(<span class="kw">new</span> <span class="cls">Object</span>());
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Strong before: "</span> + (strong != <span class="kw">null</span>));      <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Weak before:   "</span> + (weak.<span class="fn">get</span>() != <span class="kw">null</span>));  <span class="cmt">// true (typically)</span>
+        <span class="cls">System</span>.<span class="fn">gc</span>();                                                 <span class="cmt">// Hint only</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Strong after:  "</span> + (strong != <span class="kw">null</span>));      <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Weak after:    "</span> + (weak.<span class="fn">get</span>() != <span class="kw">null</span>));  <span class="cmt">// false in our run, not guaranteed</span>
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-37-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>37.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Which JVM runtime data areas are thread-private vs. shared?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Thread-private: JVM Stack, PC Register, Native Method Stack. Shared across threads: Heap and Method Area (HotSpot implements it with Metaspace in native memory).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Separating per-thread Stacks keeps local variables isolated, while objects on the shared Heap require synchronization when mutated concurrently (Ch 39).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Stating that <code>static</code> fields live in Metaspace (they live on the Heap in the <code>Class</code> object; Metaspace holds class metadata).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Stack/PC/Native Stack = private; Heap/Method Area = shared.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between Minor GC and Major/Full GC?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In generational collectors, Minor GC collects the Young generation (Eden/Survivor); Major GC focuses on the Old/Tenured generation, and Full GC collects the entire Heap (and often triggers class unloading).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Most objects die young (weak generational hypothesis), so frequent Minor GCs copy only a small number of live survivors. Note that G1GC organizes the Heap into regions rather than two strictly fixed contiguous areas.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Presenting HotSpot's generational layout as required by the JVM specification (it is an implementation detail).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Minor = Young; Major/Full = Old or entire Heap (collector-dependent).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the default garbage collector in Java 9 through Java 21?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>G1GC</strong> (since Java 9, <a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>) on server-class machines (&ge; 2 CPUs and &ge; 1792 MB memory in HotSpot ergonomics). Smaller or constrained containers fall back to SerialGC.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>G1 targets predictable pause times across multi-gigabyte heaps. Other collectors (ParallelGC, ZGC, Shenandoah) can be selected via JVM flags.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying G1 is unconditionally the default on every machine regardless of CPU/RAM limits.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>G1 is default on server-class machines since JDK 9; SerialGC below that threshold.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Does calling <code>System.gc()</code> guarantee immediate garbage collection?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> It is only a suggestion to the JVM, which may delay or ignore it (for example when <code>-XX:+DisableExplicitGC</code> is enabled).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Even in our <code>WeakRefDemo</code>, <code>weak.get()</code> happened to return <code>null</code> after <code>System.gc()</code> in one run, but the Javadoc does not guarantee that outcome.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>System.gc()</code> periodically in production services (often causes unnecessary stop-the-world pauses).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Treat <code>System.gc()</code> as a hint only and let the collector schedule collections.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How do <code>SoftReference</code>, <code>WeakReference</code>, and <code>PhantomReference</code> differ?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>SoftReference</code> is typically retained until memory pressure; <code>WeakReference</code> becomes eligible on the next GC cycle once no stronger refs remain; <code>PhantomReference.get()</code> always returns <code>null</code> and is used with a <code>ReferenceQueue</code> for post-mortem cleanup.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>All three live in <code>java.lang.ref</code> and help build caches or cleanup mechanisms without blocking GC.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting <code>PhantomReference.get()</code> to return the referent object.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Soft = memory-sensitive cache; Weak = next GC cycle; Phantom = post-mortem notification.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Can Java programs still leak memory even with Garbage Collection?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> Memory leaks happen when objects are no longer needed logically but remain <strong>reachable</strong> from a GC Root.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Common causes: unbounded <code>static</code> caches/collections, forgotten event listeners, unclosed <code>ThreadLocal</code> entries, or non-<code>static</code> inner classes holding <code>this$0</code> (see Ch 25).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking Garbage Collection prevents all memory leaks automatically.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>GC frees <em>unreachable</em> memory, not <em>unwanted-but-reachable</em> memory.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-37-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>37.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 37 Key Takeaways</span>
+      <ul>
+        <li><strong>Spec vs. HotSpot:</strong> Stack/PC/Native Stack (private) and Heap/Method Area (shared) are spec-defined; Metaspace, Eden/Survivor/Old, and G1 are HotSpot choices.</li>
+        <li><strong>Default GC:</strong> G1GC since JDK 9 (JEP 248) on server-class machines (&ge; 2 CPUs, &ge; 1792 MB RAM); SerialGC below.</li>
+        <li><strong><code>System.gc()</code>:</strong> Hint only; never guaranteed to run collection.</li>
+        <li><strong>References:</strong> Strong, Soft (memory pressure), Weak (next GC), Phantom (<code>get()</code> is <code>null</code>).</li>
+      </ul>
+    </div>
+  </section>
+</main>

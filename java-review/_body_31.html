@@ -1,0 +1,203 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 31 &middot; Sets &amp; HashMap</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 31 sections...">
+  <div class="nav-group-label">Module 5 &middot; Sets &amp; Maps</div>
+  <a href="#sec-31-1">31.1 OpenJDK HashMap Internals</a>
+  <a href="#sec-31-2">31.2 Mutable Key Bug (Runnable)</a>
+  <a href="#sec-31-3">31.3 LinkedHashMap LRU &amp; Map Variants</a>
+  <a href="#sec-31-qa">31.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-31-rev">31.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 5 &middot; Chapter 31 &middot; Hashing &amp; Maps</div>
+    <h1>Sets, Maps &amp; <code>HashMap</code> Internals</h1>
+    <p class="subtitle">Trace how OpenJDK's <code>HashMap</code> hashes keys (<code>h ^ (h &gt;&gt;&gt; 16)</code>), computes bucket index <code>(n - 1) &amp; hash</code>, resizes at load factor <code>0.75</code>, and treeifies buckets at threshold <code>8</code> when capacity &ge; <code>64</code>; see the runnable mutable-key bug; build an access-order LRU cache with <code>LinkedHashMap</code>; and describe <code>ConcurrentHashMap</code> accurately (CAS + per-bin synchronization).</p>
+    <div class="hero-pills">
+      <span class="hero-pill">OpenJDK HashMap Details</span>
+      <span class="hero-pill">Treeify 8 / Untreeify 6</span>
+      <span class="hero-pill">Mutable Key Bug</span>
+      <span class="hero-pill">LinkedHashMap LRU</span>
+      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-31-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; OpenJDK Implementation (Advanced / optional)</span>
+      <h2>31.1 How OpenJDK <code>HashMap</code> Stores &amp; Looks Up Entries</h2>
+    </div>
+
+    <p><em>Implementation note:</em> The thresholds and layout below describe <strong>OpenJDK's</strong> <code>HashMap</code> (JDK 8&ndash;21), not guarantees of the <code>Map</code> API contract.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashMap bucket index computation and collision list to red-black tree">
+        <rect x="16" y="14" width="380" height="136" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="206" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Step 1: Hash Spreading &amp; Index</text>
+        <text x="206" y="66" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">h = key.hashCode() = 2301506</text>
+        <text x="206" y="90" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">spread = h ^ (h &gt;&gt;&gt; 16) = 2301537</text>
+        <text x="206" y="114" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">idx = (16 - 1) &amp; spread = 1</text>
+
+        <line x1="396" y1="82" x2="434" y2="82" stroke="#1d4ed8" stroke-width="2"/><polygon points="434,82 427,77 427,87" fill="#1d4ed8"/>
+
+        <rect x="434" y="14" width="390" height="136" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">Step 2: Bucket Collision Handling</text>
+        <text x="629" y="68" text-anchor="middle" font-size="11" fill="#0f172a">Bucket length &lt; 8 &rarr; singly linked list</text>
+        <text x="629" y="94" text-anchor="middle" font-size="11" fill="#0f766e">Length &ge; 8 AND table cap &ge; 64 &rarr; Red-Black Tree</text>
+        <text x="629" y="120" text-anchor="middle" font-size="10.5" fill="#475569">(if cap &lt; 64, resizes 2&times; instead; untreeifies at 6)</text>
+      </svg>
+      <div class="diagram-caption">Figure 31.1: OpenJDK spreads upper hash bits into lower bits so power-of-two masking (n - 1) &amp; hash reduces collisions.</div>
+    </div>
+
+    <ul>
+      <li><strong>Power-of-Two Capacity &amp; Index:</strong> Table size <code>n</code> is a power of 2 (default <code>16</code> once populated), allowing bitwise masking <code>(n - 1) &amp; hash</code> instead of modulo.</li>
+      <li><strong>Hash Spreading:</strong> <code>h ^ (h &gt;&gt;&gt; 16)</code> mixes high 16 bits into low 16 bits so differences in upper bits affect small table indices.</li>
+      <li><strong>Load Factor &amp; Resize:</strong> Default load factor is <code>0.75</code>; when <code>size &gt; capacity &times; 0.75</code>, OpenJDK doubles capacity (<code>2&times;</code>) and rehashes entries.</li>
+      <li><strong>Treeification (JDK 8+):</strong> When a bucket reaches threshold <code>8</code> <strong>and</strong> table capacity is at least <code>64</code>, OpenJDK converts that bin's linked list into a Red-Black Tree (worst-case <code>O(log k)</code> lookup instead of <code>O(k)</code>); if capacity is below <code>64</code>, it resizes instead. After removals shrink the bin to <code>6</code>, it untreeifies back to a linked list.</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="sec-31-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Classic Bug</span>
+      <h2>31.2 Why Mutable Keys Break <code>HashMap</code></h2>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>MutableKeyDemo.java &mdash; Lost Entry After Key Mutation</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">class</span> <span class="cls">MutableKey</span> {
+    <span class="kw">int</span> id;
+    <span class="fn">MutableKey</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; }
+    <span class="ja">@Override public boolean</span> <span class="fn">equals</span>(<span class="cls">Object</span> o) {
+        <span class="kw">return</span> <span class="kw">this</span> == o || (o <span class="kw">instanceof</span> <span class="cls">MutableKey</span> k &amp;&amp; <span class="kw">this</span>.id == k.id);
+    }
+    <span class="ja">@Override public int</span> <span class="fn">hashCode</span>() { <span class="kw">return</span> <span class="cls">Objects</span>.<span class="fn">hashCode</span>(id); }
+}
+
+<span class="cmt">// In main (verified on JDK 21):</span>
+<span class="cls">Map</span>&lt;<span class="cls">MutableKey</span>, <span class="cls">String</span>&gt; map = <span class="kw">new</span> <span class="cls">HashMap</span>&lt;&gt;();
+<span class="cls">MutableKey</span> key = <span class="kw">new</span> <span class="cls">MutableKey</span>(<span class="num">1</span>);
+map.<span class="fn">put</span>(key, <span class="str">"Record-1"</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Before mutation: "</span> + map.<span class="fn">get</span>(key));             <span class="cmt">// Record-1</span>
+key.id = <span class="num">2</span>; <span class="cmt">// hashCode() changes, entry stays in bucket for id=1</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"After mutation:  "</span> + map.<span class="fn">get</span>(key));             <span class="cmt">// null</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Lookup new(1):   "</span> + map.<span class="fn">get</span>(<span class="kw">new</span> <span class="cls">MutableKey</span>(<span class="num">1</span>))); <span class="cmt">// null</span></code></pre>
+    </div>
+    <p>That is why immutable types such as <code>String</code> (see Ch 28), <code>Integer</code>, or immutable records (see Ch 27) make reliable <code>HashMap</code> keys.</p>
+  </section>
+
+  <section class="chapter" id="sec-31-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Map &amp; Set Variants</span>
+      <h2>31.3 <code>LinkedHashMap</code> LRU Cache &amp; <code>ConcurrentHashMap</code></h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 130" width="840" height="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LinkedHashMap access-order LRU eviction order">
+        <rect x="16" y="14" width="808" height="102" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Access-Order LinkedHashMap (maxSize = 2)</text>
+        <text x="420" y="68" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f766e">put(A,1), put(B,2) &rarr; [A, B]  |  get(A) &rarr; [B, A]  |  put(C,3) evicts B &rarr; [A, C]</text>
+        <text x="420" y="96" text-anchor="middle" font-size="10.5" fill="#475569">eldest entry sits at the head; removeEldestEntry(eldest) triggers when size() &gt; maxSize</text>
+      </svg>
+      <div class="diagram-caption">Figure 31.2: Setting accessOrder=true moves accessed entries to the tail, turning LinkedHashMap into a concise LRU cache.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>LruCache.java &mdash; Access-Order LinkedHashMap (Compiled &amp; Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">class</span> <span class="cls">LruCache</span>&lt;K, V&gt; <span class="kw">extends</span> <span class="cls">LinkedHashMap</span>&lt;K, V&gt; {
+    <span class="kw">private final int</span> maxSize;
+
+    <span class="fn">LruCache</span>(<span class="kw">int</span> maxSize) {
+        <span class="kw">super</span>(<span class="num">16</span>, <span class="num">0.75f</span>, <span class="kw">true</span>); <span class="cmt">// accessOrder = true</span>
+        <span class="kw">this</span>.maxSize = maxSize;
+    }
+
+    <span class="ja">@Override protected boolean</span> <span class="fn">removeEldestEntry</span>(<span class="cls">Map.Entry</span>&lt;K, V&gt; eldest) {
+        <span class="kw">return</span> <span class="fn">size</span>() &gt; maxSize;
+    }
+}
+<span class="cmt">// put(A,1); put(B,2); get(A); put(C,3); -&gt; keySet() = [A, C]</span></code></pre>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Class (Set / Map)</th><th>Order</th><th><code>null</code> Keys?</th><th>Concurrency / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>HashMap</code> / <code>HashSet</code></td><td>Unordered</td><td>1 <code>null</code> key</td><td>Not thread-safe; <code>HashSet</code> wraps a <code>HashMap</code></td></tr>
+          <tr><td><code>LinkedHashMap</code> / <code>LinkedHashSet</code></td><td>Insertion (or access order)</td><td>1 <code>null</code> key</td><td>Doubly-linked entries; ideal for LRU caches</td></tr>
+          <tr><td><code>TreeMap</code> / <code>TreeSet</code></td><td>Sorted (<code>Comparable</code>/<code>Comparator</code>, Ch 33)</td><td>No (natural order)</td><td>Red-Black Tree, <code>O(log n)</code> operations</td></tr>
+          <tr><td><code>ConcurrentHashMap</code></td><td>Unordered</td><td>No <code>null</code> key or value</td><td>JDK 8&ndash;21 OpenJDK: <strong>CAS + per-bin <code>synchronized</code></strong> (not lock-free); lock-free reads</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-31-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>31.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">How does OpenJDK's <code>HashMap</code> turn <code>hashCode()</code> into a bucket index?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>OpenJDK spreads upper bits into lower bits with <code>h ^ (h &gt;&gt;&gt; 16)</code> and masks with <code>(n - 1) &amp; hash</code>, where <code>n</code> is the power-of-two table capacity.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified for <code>"Java"</code>: <code>hashCode() = 2301506</code>, <code>spread = 2301537</code>, <code>(16 - 1) &amp; spread = 1</code>. This is an OpenJDK implementation detail rather than a <code>Map</code> API guarantee.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing <code>hashCode() % n</code> without noting negative hash codes or OpenJDK's spreading step.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Power-of-two capacity enables fast masking; bit spreading avoids wasting high hash bits.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">When does OpenJDK convert a <code>HashMap</code> bucket from a linked list into a Red-Black Tree?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When a bucket's count reaches threshold <code>8</code> <strong>and</strong> the table capacity is at least <code>64</code>. If capacity is smaller than <code>64</code>, OpenJDK resizes the table instead. It untreeifies back to a list at <code>6</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>This improves worst-case lookup inside a heavily colliding bin from <code>O(k)</code> to <code>O(log k)</code> (JDK 8+ OpenJDK implementation detail). Hysteresis between <code>8</code> and <code>6</code> avoids thrashing on repeated inserts/deletes.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying treeification happens at <code>8</code> regardless of table capacity.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Remember both conditions: bin count &ge; <code>8</code> and table capacity &ge; <code>64</code> (untreeify at <code>6</code>).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What happens if you mutate a field used in <code>hashCode()</code>/<code>equals()</code> after putting a key into a <code>HashMap</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The entry stays in the old bucket while lookups hash to the new bucket, causing <code>map.get(key)</code> to return <code>null</code> (verified in <code>MutableKeyDemo</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Even <code>map.get(new MutableKey(1))</code> returns <code>null</code> because the stored key now has <code>id == 2</code>, so <code>equals()</code> fails inside the old bucket too.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using mutable POJOs as <code>HashMap</code> keys or <code>HashSet</code> elements.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always use immutable keys (<code>String</code>, <code>Integer</code>, immutable records) in hash-based maps/sets.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How does <code>ConcurrentHashMap</code> achieve thread safety in JDK 8&ndash;21? Is it "lock-free"?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It is <strong>not</strong> completely lock-free. OpenJDK <code>ConcurrentHashMap</code> uses <strong>CAS</strong> (compare-and-swap, see Ch 40) to insert into empty bins, <strong>per-bin <code>synchronized</code> locking</strong> on the first node of a non-empty bin on writes, and volatile/lock-free reads.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Compared to JDK 7's fixed segment locks, per-bin locking reduces contention across distinct buckets while keeping reads fast. Note that <code>ConcurrentHashMap</code> forbids <code>null</code> keys and <code>null</code> values to avoid ambiguity in concurrent lookups (<code>get</code> returning <code>null</code> means absent).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>ConcurrentHashMap</code> "lock-free" or claiming compound sequences like <code>if (!m.containsKey(k)) m.put(k, v)</code> are atomic without <code>putIfAbsent</code>/<code>computeIfAbsent</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Describe JDK 8+ <code>ConcurrentHashMap</code> accurately as CAS + per-bin synchronization with non-blocking reads.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How do you build an LRU cache in Java using <code>LinkedHashMap</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Pass <code>accessOrder = true</code> to <code>super(16, 0.75f, true)</code> and override <code>removeEldestEntry</code> to return <code>size() &gt; maxSize</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Every <code>get</code> or <code>put</code> moves the entry to the tail, keeping the least-recently-used entry at the head for <code>O(1)</code> eviction (verified: after <code>get("A")</code> and <code>put("C", 3)</code>, <code>B</code> is evicted leaving <code>[A, C]</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using the default constructor (<code>accessOrder = false</code>), which builds FIFO eviction instead of LRU.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>LinkedHashMap</code> with <code>accessOrder = true</code> is a clean single-threaded LRU cache (wrap/synchronize for multi-threaded use).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">How does <code>HashSet</code> ensure uniqueness internally?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In OpenJDK, <code>HashSet&lt;E&gt;</code> is backed by a <code>HashMap&lt;E, Object&gt;</code> storing elements as keys mapped to a single shared dummy <code>PRESENT</code> object.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Uniqueness therefore relies on the exact same <code>hashCode()</code> and <code>equals()</code> contract as <code>HashMap</code> keys.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting to override both <code>equals</code> and <code>hashCode</code> for elements stored in a <code>HashSet</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>HashSet</code> delegates directly to <code>HashMap</code> keys.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-31-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>31.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 31 Key Takeaways</span>
+      <ul>
+        <li><strong>OpenJDK <code>HashMap</code>:</strong> <code>h ^ (h &gt;&gt;&gt; 16)</code>, index <code>(n - 1) &amp; hash</code>, load factor <code>0.75</code>, <code>2&times;</code> resize, treeify at <code>8</code> only when capacity &ge; <code>64</code>, untreeify at <code>6</code> (implementation details, not API guarantees).</li>
+        <li><strong>Mutable Keys:</strong> Mutating key fields after <code>put</code> loses the entry (returns <code>null</code>). Use immutable keys.</li>
+        <li><strong>LRU Cache:</strong> <code>LinkedHashMap</code> with <code>accessOrder = true</code> + <code>removeEldestEntry</code>.</li>
+        <li><strong><code>ConcurrentHashMap</code>:</strong> Not lock-free; uses CAS (empty bins) + per-bin <code>synchronized</code> locking + non-blocking reads; disallows <code>null</code> keys/values.</li>
+      </ul>
+    </div>
+  </section>
+</main>

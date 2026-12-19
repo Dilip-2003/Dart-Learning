@@ -1,0 +1,216 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 25 &middot; Nested Classes</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 25 sections...">
+  <div class="nav-group-label">Module 4 &middot; Nested Classes</div>
+  <a href="#sec-25-1">25.1 The 4 Kinds of Nested Classes</a>
+  <a href="#sec-25-2">25.2 Hidden Outer Reference &amp; Leak Risk</a>
+  <a href="#sec-25-3">25.3 Effectively Final Capture Rule</a>
+  <a href="#sec-25-4">25.4 Anonymous Class vs. Lambda</a>
+  <a href="#sec-25-qa">25.5 Mastery Check (5 Q&amp;As)</a>
+  <a href="#sec-25-rev">25.6 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 4 &middot; Chapter 25 &middot; Inner &amp; Local Types</div>
+    <h1>Nested &amp; Inner Classes</h1>
+    <p class="subtitle">Compare Java's four nested class categories &mdash; <code>static</code> nested, member inner, local, and anonymous &mdash; see how <code>outer.new Inner()</code> carries a hidden enclosing-instance reference (and how that can retain an outer object in memory), understand why local classes and lambdas require effectively final captures, and contrast anonymous classes with lambdas accurately.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">static Nested vs. Inner</span>
+      <span class="hero-pill">outer.new Inner() &amp; Leaks</span>
+      <span class="hero-pill">Effectively Final Rule</span>
+      <span class="hero-pill">Anonymous vs. Lambda</span>
+      <span class="hero-pill">5 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-25-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Taxonomy</span>
+      <h2>25.1 The 4 Kinds of Nested Classes</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Kind</th><th>Where Declared</th><th>Needs Outer Instance?</th><th>How Instantiated</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Static Nested Class</strong></td><td>Class body with <code>static</code></td><td>No</td><td><code>new Outer.StaticNested()</code></td></tr>
+          <tr><td><strong>Member Inner Class</strong></td><td>Class body without <code>static</code></td><td>Yes</td><td><code>outer.new MemberInner()</code></td></tr>
+          <tr><td><strong>Local Class</strong></td><td>Inside a method/block</td><td>If enclosing method is non-<code>static</code></td><td><code>new LocalAdder()</code> inside method</td></tr>
+          <tr><td><strong>Anonymous Class</strong></td><td>Expression with <code>new Type() { ... }</code></td><td>If declared in non-<code>static</code> context</td><td>Created inline (one-off subtype)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>NestedClassesDemo.java &mdash; All 4 Nested Class Forms</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">NestedClassesDemo</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> outerName = <span class="str">"OuterHost"</span>;
+
+    <span class="kw">static class</span> <span class="cls">StaticNested</span> {
+        <span class="cls">String</span> <span class="fn">label</span>() { <span class="kw">return</span> <span class="str">"StaticNested (no outer ref)"</span>; }
+    }
+
+    <span class="kw">class</span> <span class="cls">MemberInner</span> {
+        <span class="cls">String</span> <span class="fn">readOuter</span>() {
+            <span class="kw">return</span> <span class="str">"MemberInner -&gt; "</span> + <span class="cls">NestedClassesDemo</span>.<span class="kw">this</span>.outerName;
+        }
+    }
+
+    <span class="kw">void</span> <span class="fn">runLocalAndAnonymous</span>() {
+        <span class="kw">int</span> factor = <span class="num">10</span>; <span class="cmt">// Effectively final (not reassigned)</span>
+
+        <span class="kw">class</span> <span class="cls">LocalAdder</span> {
+            <span class="kw">int</span> <span class="fn">add</span>(<span class="kw">int</span> x) { <span class="kw">return</span> x + factor; }
+        }
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"LocalAdder(5) = "</span> + <span class="kw">new</span> <span class="cls">LocalAdder</span>().<span class="fn">add</span>(<span class="num">5</span>)); <span class="cmt">// 15</span>
+
+        <span class="cls">Runnable</span> anon = <span class="kw">new</span> <span class="cls">Runnable</span>() { <span class="cmt">// Runnable: see Ch 38</span>
+            <span class="ja">@Override public void</span> <span class="fn">run</span>() {
+                <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"anon is anonymous? "</span> + <span class="kw">this</span>.<span class="fn">getClass</span>().<span class="fn">isAnonymousClass</span>()); <span class="cmt">// true</span>
+                <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"anon outerName = "</span> + outerName); <span class="cmt">// OuterHost</span>
+            }
+        };
+        anon.<span class="fn">run</span>();
+
+        <span class="cls">Runnable</span> lambda = () -&gt; { <span class="cmt">// Lambda: see Ch 34</span>
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"lambda this class = "</span> + <span class="kw">this</span>.<span class="fn">getClass</span>().<span class="fn">getSimpleName</span>());
+            <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"lambda factor = "</span> + factor); <span class="cmt">// 10</span>
+        };
+        lambda.<span class="fn">run</span>();
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">StaticNested</span> sn = <span class="kw">new</span> <span class="cls">NestedClassesDemo</span>.<span class="cls">StaticNested</span>();
+        <span class="cls">System</span>.out.<span class="fn">println</span>(sn.<span class="fn">label</span>());           <span class="cmt">// StaticNested (no outer ref)</span>
+
+        <span class="cls">NestedClassesDemo</span> outer = <span class="kw">new</span> <span class="cls">NestedClassesDemo</span>();
+        <span class="cls">MemberInner</span> mi = outer.<span class="kw">new</span> <span class="cls">MemberInner</span>();
+        <span class="cls">System</span>.out.<span class="fn">println</span>(mi.<span class="fn">readOuter</span>());       <span class="cmt">// MemberInner -&gt; OuterHost</span>
+
+        outer.<span class="fn">runLocalAndAnonymous</span>();
+    }
+}</code></pre>
+    </div>
+    <p>Note: Nested classes can use all four access modifiers (<code>private</code>, package-private, <code>protected</code>, <code>public</code>), unlike top-level classes (see Ch 15). Also, starting in Java 16 (JLS &sect;8.1.3), inner classes are allowed to declare <code>static</code> members.</p>
+  </section>
+
+  <section class="chapter" id="sec-25-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Memory Consequence</span>
+      <h2>25.2 Hidden Outer Reference (<code>this$0</code>) &amp; Memory-Leak Risk</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Static nested class with no outer reference vs member inner class holding hidden this$0 reference">
+        <rect x="16" y="16" width="390" height="132" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="211" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">static class StaticNested</text>
+        <rect x="106" y="64" width="210" height="54" rx="8" fill="#0f172a"/><text x="211" y="88" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">StaticNested instance</text><text x="211" y="106" text-anchor="middle" font-size="10.5" fill="#86efac">No outer reference</text>
+
+        <rect x="434" y="16" width="390" height="132" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="629" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9f1239">class MemberInner (non-static)</text>
+        <rect x="454" y="64" width="150" height="54" rx="8" fill="#0f172a"/><text x="529" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">MemberInner</text><text x="529" y="106" text-anchor="middle" font-size="10" fill="#fda4af">hidden final this$0</text>
+        <line x1="604" y1="91" x2="656" y2="91" stroke="#be123c" stroke-width="2"/><polygon points="656,91 649,86 649,96" fill="#be123c"/>
+        <rect x="658" y="64" width="146" height="54" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="731" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Outer instance</text><text x="731" y="106" text-anchor="middle" font-size="10" fill="#475569">Retained by GC root</text>
+      </svg>
+      <div class="diagram-caption">Figure 25.1: A non-static member inner class referencing outer state holds a synthetic this$0 reference, keeping the entire outer instance alive.</div>
+    </div>
+
+    <div class="box trap">
+      <span class="box-title">Why Prefer <code>static</code> Nested Classes by Default?</span>
+      <p style="margin-bottom:0;">When a non-<code>static</code> inner class accesses its enclosing instance, <code>javac</code> synthesizes a hidden <code>final Outer this$0;</code> field (<em>Advanced / optional:</em> JDK 18+ may omit <code>this$0</code> if unused). If a long-lived cache, thread pool, or listener stores that inner-class object after the caller drops the outer object, <code>this$0</code> keeps the <strong>entire outer object reachable</strong> and prevents GC from reclaiming it. Declaring nested helper classes <code>static</code> (such as <code>HttpRequest.Builder</code> in Ch 23) avoids that hidden retention.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-25-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Variable Capture</span>
+      <h2>25.3 Why Local Classes &amp; Lambdas Capture Effectively Final Variables</h2>
+    </div>
+
+    <p>A local variable (such as <code>int factor = 10;</code>) lives in the enclosing method's <strong>Stack Frame</strong>, which is destroyed as soon as the method returns. Yet a <code>LocalAdder</code> or lambda object created inside that method can outlive the method call on the Heap. To keep <code>factor</code> usable later, <code>javac</code> <strong>copies its value</strong> into the local class or lambda rather than sharing the Stack slot.</p>
+    <p>If Java allowed either the enclosing method or the lambda to mutate <code>factor</code> afterward, the Stack variable and the copied value would silently diverge. Requiring captured locals to be <code>final</code> or <strong>effectively final</strong> (assigned once and never reassigned) keeps both views consistent. Instance fields and <code>static</code> fields do not have this restriction because they live on the Heap rather than in a dying Stack frame.</p>
+  </section>
+
+  <section class="chapter" id="sec-25-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; Comparison</span>
+      <h2>25.4 Anonymous Class vs. Lambda Expression (see Ch 34)</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Anonymous Inner Class</th><th>Lambda Expression (Java 8+)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Target Types</strong></td><td>Any class (abstract or concrete) or any interface</td><td>Only Functional Interfaces (1 abstract method / SAM)</td></tr>
+          <tr><td><strong>Meaning of <code>this</code></strong></td><td>Refers to the <strong>anonymous class instance</strong> itself (verified: empty simple name, <code>isAnonymousClass() == true</code>)</td><td>Refers to the <strong>enclosing class instance</strong> (verified: <code>Chapter25Verify</code>)</td></tr>
+          <tr><td><strong>State &amp; Extra Methods</strong></td><td>Can declare its own instance fields and helper methods</td><td>No instance fields or extra methods</td></tr>
+          <tr><td><strong>Class File Generation (OpenJDK)</strong></td><td><code>javac</code> emits a separate <code>Outer$1.class</code> file per anonymous class</td><td><code>javac</code> typically emits <code>invokedynamic</code> (<code>LambdaMetafactory</code>) without a separate <code>.class</code> file per lambda</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-25-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>25.5 TCS &amp; Interview Questions (5 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">When should you make a nested class <code>static</code> instead of non-<code>static</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Make a nested class <code>static</code> whenever it does not need access to an enclosing instance's non-<code>static</code> fields or methods.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>A non-<code>static</code> member inner class referencing outer state carries a hidden <code>this$0</code> reference to the outer instance, requiring <code>outer.new Inner()</code> and risking memory retention if the inner object outlives the outer one.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Leaving helper classes (such as <code>Node</code>, <code>Entry</code>, or <code>Builder</code>) non-<code>static</code> by habit.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default to <code>static</code> nested classes; use non-<code>static</code> inner classes only when an enclosing instance reference is genuinely needed.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How do you instantiate a non-<code>static</code> member inner class from outside the outer class?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Create an outer instance first, then call <code>outer.new MemberInner()</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Writing <code>new Outer.MemberInner()</code> from a <code>static</code> context fails to compile because no enclosing <code>Outer</code> instance is available to bind to <code>this$0</code>. By contrast, a <code>static</code> nested class uses <code>new Outer.StaticNested()</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting <code>outer.</code> before <code>new MemberInner()</code> inside <code>main</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>new Outer.StaticNested()</code> for static nested; <code>outer.new MemberInner()</code> for non-static inner.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why must local variables referenced inside a local class or lambda be effectively final?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because the local variable lives on the Stack frame (which disappears when the method returns), so <code>javac</code> copies its value into the local class or lambda. Requiring it not to change prevents the original and copy from diverging.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Writing <code>factor = 10;</code> without <code>final</code> is allowed as long as <code>factor</code> is not reassigned anywhere (that is "effectively final"). Adding <code>factor++;</code> after or inside the lambda causes a compile error.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming instance fields or <code>static</code> fields also need to be effectively final (they live on the Heap and can be mutated).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Local capture copies values from a short-lived Stack frame, so Java enforces effective finality.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How does <code>this</code> differ inside an anonymous class vs. a lambda expression?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Inside an anonymous class, <code>this</code> refers to the anonymous class object itself. Inside a lambda, <code>this</code> refers to the enclosing class instance.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In our verified run, <code>this.getClass().isAnonymousClass()</code> returned <code>true</code> inside the anonymous <code>Runnable</code>, while <code>this.getClass().getSimpleName()</code> returned <code>Chapter25Verify</code> inside the lambda. Lambdas do not introduce a new shadowing scope for <code>this</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking a lambda is just shorthand for generating an anonymous class file (<code>Outer$1.class</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Anonymous class <code>this</code> = anonymous object; lambda <code>this</code> = enclosing object.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How does class-file generation differ between anonymous classes and lambdas in OpenJDK?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> emits a separate <code>Outer$1.class</code> file for each anonymous class, whereas for lambdas it emits an <code>invokedynamic</code> call site (using <code>LambdaMetafactory</code>) without generating a separate <code>.class</code> file per lambda.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Compiling <code>Chapter25Verify.java</code> produced <code>Chapter25Verify$1.class</code> (anonymous), <code>$1LocalAdder.class</code>, <code>$MemberInner.class</code>, and <code>$StaticNested.class</code>, but no <code>.class</code> file for the lambda. At runtime, the JVM links the lambda call site dynamically.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming lambdas never allocate an object at runtime (capturing lambdas may still allocate, though non-capturing lambdas are typically cached).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Anonymous classes generate compile-time <code>$N.class</code> files; lambdas use <code>invokedynamic</code> linkage.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-25-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>25.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 25 Key Takeaways</span>
+      <ul>
+        <li><strong>4 Kinds:</strong> <code>static</code> nested (no outer ref), member inner (<code>outer.new Inner()</code>, holds <code>this$0</code> when referencing outer state), local (in method), anonymous (one-off inline subtype).</li>
+        <li><strong>Memory Leak Risk:</strong> Storing a long-lived inner class object retains its enclosing outer instance via <code>this$0</code>. Prefer <code>static</code> nested classes when possible.</li>
+        <li><strong>Effectively Final:</strong> Local variables captured by local classes/lambdas are copied from the Stack frame, so they cannot be reassigned.</li>
+        <li><strong>Anonymous vs. Lambda:</strong> Anonymous class generates <code>Outer$1.class</code> and binds <code>this</code> to itself; lambda uses <code>invokedynamic</code> and binds <code>this</code> to the enclosing object.</li>
+      </ul>
+    </div>
+  </section>
+</main>

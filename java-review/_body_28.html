@@ -1,0 +1,282 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 28 &middot; Strings &amp; Pool</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 28 sections...">
+  <div class="nav-group-label">Module 4 &middot; Strings</div>
+  <a href="#sec-28-1">28.1 String Pool, Folding &amp; intern()</a>
+  <a href="#sec-28-2">28.2 Immutability &amp; Compact Strings</a>
+  <a href="#sec-28-3">28.3 String vs. Builder vs. Buffer</a>
+  <a href="#sec-28-4">28.4 4 Solved TCS String Problems (6-Step)</a>
+  <a href="#sec-28-qa">28.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-28-rev">28.6 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 4 &middot; Chapter 28 &middot; Strings &amp; TCS Prep</div>
+    <h1>Strings, String Constant Pool, Immutability &amp; Builders</h1>
+    <p class="subtitle">Trace how the String Constant Pool (on the Heap since Java 7) handles literals, <code>new String()</code>, <code>javac</code> constant folding (<code>"Ja" + "va"</code>), runtime concatenation, and <code>intern()</code>; inspect JDK 9 Compact Strings (<a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener">JEP 254</a>); compare <code>String</code>, <code>StringBuilder</code>, and <code>StringBuffer</code>; and solve 4 core TCS String problems in the 6-step format.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">String Pool (Heap, Java 7+)</span>
+      <span class="hero-pill">Constant Folding &amp; intern()</span>
+      <span class="hero-pill">Compact Strings (JEP 254)</span>
+      <span class="hero-pill">4 6-Step String Problems</span>
+      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-28-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Memory &amp; Pool</span>
+      <h2>28.1 String Constant Pool, Constant Folding &amp; <code>intern()</code></h2>
+    </div>
+
+    <p>In OpenJDK/HotSpot, the <strong>String Constant Pool (SCP)</strong> is a hash table of canonicalized <code>String</code> references. Starting in <strong>Java 7</strong>, HotSpot moved the SCP out of PermGen into the <strong>main Java Heap</strong> (so pooled strings share regular Heap sizing and garbage collection; it remained on the Heap when Metaspace replaced PermGen in Java 8).</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Heap containing String Constant Pool and regular Heap String objects">
+        <rect x="16" y="16" width="808" height="132" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Java Heap (Java 7+)</text>
+        <rect x="34" y="48" width="380" height="86" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="224" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">String Constant Pool (SCP)</text>
+        <rect x="144" y="78" width="160" height="42" rx="7" fill="#0f172a"/><text x="224" y="103" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">"Java" @100</text>
+        <text x="86" y="103" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#0f766e">s1, s2, s3, s6</text>
+        <line x1="130" y1="99" x2="144" y2="99" stroke="#0d9488" stroke-width="1.8"/>
+        <rect x="444" y="48" width="362" height="86" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="625" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9f1239">Regular Heap Objects</text>
+        <rect x="466" y="78" width="150" height="42" rx="7" fill="#ffffff" stroke="#be123c"/><text x="541" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">s4 = prefix+"va"</text><text x="541" y="113" text-anchor="middle" font-size="10" fill="#9f1239">"Java" @200</text>
+        <rect x="634" y="78" width="150" height="42" rx="7" fill="#ffffff" stroke="#be123c"/><text x="709" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">s5 = new String()</text><text x="709" y="113" text-anchor="middle" font-size="10" fill="#9f1239">"Java" @300</text>
+      </svg>
+      <div class="diagram-caption">Figure 28.1: Literals, compile-time folded expressions, and intern() resolve to @100; runtime concatenation and new String() allocate new Heap objects.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>StringPoolDemo.java &mdash; Constant Folding, Runtime Concat &amp; intern()</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">StringPoolDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">String</span> s1 = <span class="str">"Java"</span>;
+        <span class="cls">String</span> s2 = <span class="str">"Java"</span>;
+        <span class="cls">String</span> s3 = <span class="str">"Ja"</span> + <span class="str">"va"</span>;         <span class="cmt">// Folded by javac into literal "Java"</span>
+        <span class="cls">String</span> prefix = <span class="str">"Ja"</span>;
+        <span class="cls">String</span> s4 = prefix + <span class="str">"va"</span>;       <span class="cmt">// Runtime concatenation (new Heap String)</span>
+        <span class="cls">String</span> s5 = <span class="kw">new</span> <span class="cls">String</span>(<span class="str">"Java"</span>);  <span class="cmt">// Explicitly allocates new Heap String</span>
+        <span class="cls">String</span> s6 = s5.<span class="fn">intern</span>();         <span class="cmt">// Returns canonical pooled reference</span>
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(s1 == s2);    <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(s1 == s3);    <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(s1 == s4);    <span class="cmt">// false</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(s1 == s5);    <span class="cmt">// false</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(s1 == s6);    <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(s1.<span class="fn">equals</span>(s5)); <span class="cmt">// true</span>
+    }
+}</code></pre>
+    </div>
+    <p>Note: Because <code>javac</code> performs constant folding on compile-time constant expressions (JLS &sect;15.28), <code>"Ja" + "va"</code> behaves identically to <code>"Java"</code> (and a <code>final String p = "Ja";</code> would also fold). A non-<code>final</code> local <code>prefix + "va"</code> is concatenated at runtime (JDK 9+ uses <code>invokedynamic</code> <code>StringConcatFactory</code>).</p>
+  </section>
+
+  <section class="chapter" id="sec-28-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Design &amp; Memory</span>
+      <h2>28.2 Why <code>String</code> Is Immutable &amp; JDK 9 Compact Strings</h2>
+    </div>
+
+    <ul>
+      <li><strong>Pool Sharing (SCP):</strong> Multiple variables can safely reference the same pooled literal without one mutating another's text.</li>
+      <li><strong>Cached <code>hashCode()</code>:</strong> <code>String</code> computes and caches its hash lazily in a private field; immutability keeps that cached value valid when used as a <code>HashMap</code> key (see Ch 31).</li>
+      <li><strong>Security / API Safety:</strong> File paths, network hosts, class names, and database URLs cannot be altered after validation checks if passed as <code>String</code>.</li>
+      <li><strong>Thread Safety:</strong> An immutable <code>String</code> instance can be shared across threads without synchronization on its character content (see Ch 39).</li>
+    </ul>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 140" width="840" height="140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JDK 9 Compact Strings Latin-1 vs UTF-16 byte array">
+        <rect x="16" y="14" width="390" height="112" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="211" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">Latin-1 ("Java"): coder = 0</text>
+        <text x="211" y="64" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">byte[4]: ['J', 'a', 'v', 'a']</text>
+        <text x="211" y="92" text-anchor="middle" font-size="10.5" fill="#475569">1 byte per char (halves backing array)</text>
+
+        <rect x="434" y="14" width="390" height="112" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="629" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Non-Latin-1 (e.g., Hindi/emoji): coder = 1</text>
+        <text x="629" y="64" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">byte[2*n]: UTF-16 encoding</text>
+        <text x="629" y="92" text-anchor="middle" font-size="10.5" fill="#475569">2 bytes per char unit (automatic fallback)</text>
+      </svg>
+      <div class="diagram-caption">Figure 28.2: JDK 9 Compact Strings (JEP 254) replaced char[] with byte[] + coder flag. Enabled by default; disable with -XX:-CompactStrings.</div>
+    </div>
+    <p><em>Advanced / optional:</em> Per <a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener">JEP 254</a> (Java 9 final), HotSpot stores Latin-1-representable strings as 1 byte per character inside <code>byte[]</code> (with a 1-byte <code>coder</code> flag) and falls back to UTF-16 <code>byte[]</code> otherwise. It is enabled by default and can be disabled with <code>-XX:-CompactStrings</code>.</p>
+  </section>
+
+  <section class="chapter" id="sec-28-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part A &middot; Mutability</span>
+      <h2>28.3 <code>String</code> vs. <code>StringBuilder</code> vs. <code>StringBuffer</code></h2>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Class</th><th>Mutability</th><th>Thread Safety</th><th>Typical Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>String</code></td><td>Immutable</td><td>Thread-safe content (immutable)</td><td>Literals, map keys, API values</td></tr>
+          <tr><td><code>StringBuilder</code></td><td>Mutable</td><td>Not thread-safe</td><td>Building/modifying text inside one thread (e.g., loops)</td></tr>
+          <tr><td><code>StringBuffer</code></td><td>Mutable</td><td>Individual methods are <code>synchronized</code></td><td>Legacy shared buffer (compound ops still need external locking)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-28-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; 6-Step Interview Problems</span>
+      <h2>28.4 Four Solved TCS String Problems</h2>
+    </div>
+
+    <h3>Problem 1: Reverse a String (Unicode Code-Point Safe)</h3>
+    <p><strong>1. Problem Statement:</strong> Return a string with its characters in reverse order. <strong>Sample Input:</strong> <code>"Java"</code> &rarr; <strong>Output:</strong> <code>"avaJ"</code>; <code>"A&#x1F600;B"</code> &rarr; <code>"B&#x1F600;A"</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty string, and supplementary Unicode characters (emoji surrogate pairs).</p>
+    <p><strong>2. Brute Force &rarr; Optimal:</strong> Concatenating characters backward with <code>res += s.charAt(i)</code> takes <code>O(n<sup>2</sup>)</code> time (allocating a new <code>String</code> each iteration) and breaks UTF-16 surrogate pairs. Converting to Unicode code points (<code>s.codePoints().toArray()</code>) and swapping with two pointers <code>l</code>/<code>r</code> takes <strong><code>O(n)</code> time</strong> and <strong><code>O(n)</code> space</strong> (since Java <code>String</code> is immutable).</p>
+    <p><strong>3. Edge Cases:</strong> <code>null</code> &rarr; return <code>null</code>; <code>""</code> &rarr; return <code>""</code>; 1 character &rarr; unchanged; surrogate pair emoji stays intact as one code point.</p>
+    <p><strong>4. Dry Run (<code>"Java"</code>):</strong> <code>cps = ['J','a','v','a']</code>. <code>l=0,r=3</code> swap &rarr; <code>['a','a','v','J']</code>; <code>l=1,r=2</code> swap &rarr; <code>['a','v','a','J']</code>; <code>l=2,r=1</code> stop &rarr; <code>"avaJ"</code>.</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>StringProblems.java &mdash; 1. reverse(String s)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static</span> <span class="cls">String</span> <span class="fn">reverse</span>(<span class="cls">String</span> s) {
+    <span class="kw">if</span> (s == <span class="kw">null</span> || s.<span class="fn">isEmpty</span>()) <span class="kw">return</span> s; <span class="cmt">// Guard null &amp; empty</span>
+    <span class="kw">int</span>[] cps = s.<span class="fn">codePoints</span>().<span class="fn">toArray</span>();   <span class="cmt">// Keeps surrogate pairs intact</span>
+    <span class="kw">for</span> (<span class="kw">int</span> l = <span class="num">0</span>, r = cps.length - <span class="num">1</span>; l &lt; r; l++, r--) {
+        <span class="kw">int</span> tmp = cps[l];
+        cps[l] = cps[r];
+        cps[r] = tmp;
+    }
+    <span class="kw">return new</span> <span class="cls">String</span>(cps, <span class="num">0</span>, cps.length); <span class="cmt">// Rebuild String once in O(n)</span>
+}</code></pre>
+    </div>
+    <p><strong>6. Line-by-Line:</strong> Line 2 prevents NPE on <code>null</code> and skips work on <code>""</code>. Line 3 extracts full Unicode code points instead of raw UTF-16 <code>char</code> units. Lines 4&ndash;8 swap symmetric ends in <code>n/2</code> steps. Line 9 constructs the immutable result once.</p>
+
+    <h3>Problem 2: Palindrome Check (Ignoring Case &amp; Punctuation)</h3>
+    <p><strong>1. Problem Statement:</strong> Check whether a string reads the same forward and backward considering only letters and digits (case-insensitive). <strong>Sample Input:</strong> <code>"A man, a plan, a canal: Panama"</code> &rarr; <strong>Output:</strong> <code>true</code>; <code>"hello"</code> &rarr; <code>false</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty string, punctuation, mixed case, and Unicode.</p>
+    <p><strong>2. Brute Force &rarr; Optimal:</strong> Filtering, reversing, and comparing via <code>equals</code> works in <code>O(n)</code> time and <code>O(n)</code> space (allocating a second reversed copy). Comparing two pointers <code>l</code>/<code>r</code> on the filtered lowercased code points skips the reversed copy (still <strong><code>O(n)</code> time</strong> and <strong><code>O(n)</code> space</strong>; pure ASCII can even do <code>O(1)</code> space directly on <code>s</code>).</p>
+    <p><strong>3. Edge Cases:</strong> <code>null</code> &rarr; <code>false</code>; <code>""</code> or punctuation-only &rarr; <code>true</code>; mixed case normalized via <code>Character.toLowerCase(int)</code>.</p>
+    <p><strong>4. Dry Run (<code>"Ab,a"</code>):</strong> Filtered code points = <code>['a','b','a']</code>. <code>l=0 ('a') == r=2 ('a')</code>; <code>l=1 == r=1</code> stop &rarr; <code>true</code>.</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>StringProblems.java &mdash; 2. isPalindrome(String s)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static boolean</span> <span class="fn">isPalindrome</span>(<span class="cls">String</span> s) {
+    <span class="kw">if</span> (s == <span class="kw">null</span>) <span class="kw">return false</span>;
+    <span class="kw">int</span>[] cps = s.<span class="fn">codePoints</span>()
+            .<span class="fn">filter</span>(<span class="cls">Character</span>::isLetterOrDigit)
+            .<span class="fn">map</span>(<span class="cls">Character</span>::toLowerCase)
+            .<span class="fn">toArray</span>();
+    <span class="kw">for</span> (<span class="kw">int</span> l = <span class="num">0</span>, r = cps.length - <span class="num">1</span>; l &lt; r; l++, r--) {
+        <span class="kw">if</span> (cps[l] != cps[r]) <span class="kw">return false</span>;
+    }
+    <span class="kw">return true</span>;
+}</code></pre>
+    </div>
+    <p><strong>6. Line-by-Line:</strong> Line 2 handles <code>null</code>. Lines 3&ndash;6 filter punctuation/spaces and lowercase code points (streams previewed; covered in Ch 35). Lines 7&ndash;9 return <code>false</code> on the first mismatch; line 10 returns <code>true</code> if all pairs match.</p>
+
+    <h3>Problem 3: Valid Anagram Check (Unicode-Safe Frequency Map)</h3>
+    <p><strong>1. Problem Statement:</strong> Return <code>true</code> if strings <code>a</code> and <code>b</code> contain the exact same characters with the same frequencies. <strong>Sample Input:</strong> <code>"listen", "silent"</code> &rarr; <strong>Output:</strong> <code>true</code>; <code>"abc", "abd"</code> &rarr; <code>false</code>. <strong>Constraints:</strong> Handle <code>null</code>, different lengths, duplicates, and arbitrary Unicode code points.</p>
+    <p><strong>2. Brute Force &rarr; Optimal:</strong> Sorting both character arrays and comparing takes <code>O(n log n)</code>. Counting frequencies with a <code>HashMap&lt;Integer, Integer&gt;</code> (or <code>int[26]</code> only when guaranteed lowercase ASCII <code>'a'..'z'</code>) takes <strong><code>O(n)</code> expected time</strong> and <strong><code>O(k)</code> space</strong> where <code>k</code> is the number of distinct code points.</p>
+    <p><strong>3. Edge Cases:</strong> Either input <code>null</code> &rarr; <code>false</code>; unequal code-point counts &rarr; <code>false</code>; duplicate counts (e.g., <code>"aab"</code> vs <code>"abb"</code>) caught by <code>left &lt; 0</code>; both empty &rarr; <code>true</code>.</p>
+    <p><strong>4. Dry Run (<code>"ab", "ba"</code>):</strong> <code>freq = {a:1, b:1}</code>. Read <code>'b'</code> &rarr; <code>left=0</code>; read <code>'a'</code> &rarr; <code>left=0</code> &rarr; returns <code>true</code>.</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>StringProblems.java &mdash; 3. areAnagrams(String a, String b)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static boolean</span> <span class="fn">areAnagrams</span>(<span class="cls">String</span> a, <span class="cls">String</span> b) {
+    <span class="kw">if</span> (a == <span class="kw">null</span> || b == <span class="kw">null</span>) <span class="kw">return false</span>;
+    <span class="kw">int</span>[] cpsA = a.<span class="fn">codePoints</span>().<span class="fn">toArray</span>();
+    <span class="kw">int</span>[] cpsB = b.<span class="fn">codePoints</span>().<span class="fn">toArray</span>();
+    <span class="kw">if</span> (cpsA.length != cpsB.length) <span class="kw">return false</span>;
+    <span class="cls">Map</span>&lt;<span class="cls">Integer</span>, <span class="cls">Integer</span>&gt; freq = <span class="kw">new</span> <span class="cls">HashMap</span>&lt;&gt;(); <span class="cmt">// HashMap: see Ch 31</span>
+    <span class="kw">for</span> (<span class="kw">int</span> cp : cpsA) freq.<span class="fn">merge</span>(cp, <span class="num">1</span>, <span class="cls">Integer</span>::sum);
+    <span class="kw">for</span> (<span class="kw">int</span> cp : cpsB) {
+        <span class="kw">int</span> left = freq.<span class="fn">getOrDefault</span>(cp, <span class="num">0</span>) - <span class="num">1</span>;
+        <span class="kw">if</span> (left &lt; <span class="num">0</span>) <span class="kw">return false</span>;
+        freq.<span class="fn">put</span>(cp, left);
+    }
+    <span class="kw">return true</span>;
+}</code></pre>
+    </div>
+    <p><strong>6. Line-by-Line:</strong> Line 2 guards <code>null</code>; line 5 rejects unequal lengths immediately. Line 7 increments counts per code point in <code>a</code>. Lines 8&ndash;12 decrement counts for <code>b</code>; any negative count proves a missing or extra character.</p>
+
+    <h3>Problem 4: First Non-Repeating Character</h3>
+    <p><strong>1. Problem Statement:</strong> Return the first Unicode code point that appears exactly once in <code>s</code>, or <code>-1</code> if none exists. <strong>Sample Input:</strong> <code>"swiss"</code> &rarr; <strong>Output:</strong> <code>'w'</code>; <code>"aabb"</code> &rarr; <code>-1</code>. <strong>Constraints:</strong> Handle <code>null</code>, empty string, all duplicates, and Unicode code points.</p>
+    <p><strong>2. Brute Force &rarr; Optimal:</strong> Nested loops checking every pair take <code>O(n<sup>2</sup>)</code> time. Using a <code>LinkedHashMap&lt;Integer, Integer&gt;</code> (preserves insertion order, see Ch 31) counts frequencies in pass 1 and finds the first entry with count <code>1</code> in pass 2: <strong><code>O(n)</code> expected time</strong> and <strong><code>O(k)</code> space</strong>.</p>
+    <p><strong>3. Edge Cases:</strong> <code>null</code> or <code>""</code> &rarr; <code>-1</code>; all repeating (<code>"aabb"</code>) &rarr; <code>-1</code>; single char &rarr; that char.</p>
+    <p><strong>4. Dry Run (<code>"swiss"</code>):</strong> <code>freq = {s:3, w:1, i:1}</code> in insertion order. Entry <code>s</code> has 3 (skip); entry <code>w</code> has 1 &rarr; returns <code>'w'</code>.</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>StringProblems.java &mdash; 4. firstNonRepeating(String s)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static int</span> <span class="fn">firstNonRepeating</span>(<span class="cls">String</span> s) {
+    <span class="kw">if</span> (s == <span class="kw">null</span> || s.<span class="fn">isEmpty</span>()) <span class="kw">return</span> -<span class="num">1</span>;
+    <span class="cls">Map</span>&lt;<span class="cls">Integer</span>, <span class="cls">Integer</span>&gt; freq = <span class="kw">new</span> <span class="cls">LinkedHashMap</span>&lt;&gt;();
+    s.<span class="fn">codePoints</span>().<span class="fn">forEach</span>(cp -&gt; freq.<span class="fn">merge</span>(cp, <span class="num">1</span>, <span class="cls">Integer</span>::sum));
+    <span class="kw">for</span> (<span class="cls">Map.Entry</span>&lt;<span class="cls">Integer</span>, <span class="cls">Integer</span>&gt; e : freq.<span class="fn">entrySet</span>()) {
+        <span class="kw">if</span> (e.<span class="fn">getValue</span>() == <span class="num">1</span>) <span class="kw">return</span> e.<span class="fn">getKey</span>();
+    }
+    <span class="kw">return</span> -<span class="num">1</span>;
+}</code></pre>
+    </div>
+    <p><strong>6. Line-by-Line:</strong> Line 2 guards <code>null</code>/empty. Line 3 uses <code>LinkedHashMap</code> so iteration follows first-appearance order. Line 4 tallies every code point. Lines 5&ndash;7 return the first unique code point; line 8 returns <code>-1</code> when every character repeats.</p>
+  </section>
+
+  <section class="chapter" id="sec-28-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>28.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Where does the String Constant Pool live in modern Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>On the <strong>main Java Heap</strong> (moved there from PermGen in Java 7, and kept on the Heap after Metaspace replaced PermGen in Java 8).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because pooled strings live on the Heap, they share regular Heap sizing (<code>-Xmx</code>) and can be garbage-collected when unreachable, avoiding fixed PermGen limits.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying the String Pool still lives in PermGen or Metaspace.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>SCP moved to the Heap in Java 7 and stays on the Heap in Java 8&ndash;25.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is <code>"Java" == ("Ja" + "va")</code> <code>true</code> while <code>"Java" == (prefix + "va")</code> is <code>false</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>"Ja" + "va"</code> is a compile-time constant expression folded by <code>javac</code> into the literal <code>"Java"</code>. When <code>prefix</code> is a non-<code>final</code> variable, concatenation happens at runtime and allocates a new Heap <code>String</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>s1 == s3</code> compares the same pooled reference (<code>true</code>); <code>s1 == s4</code> compares pooled vs new Heap object (<code>false</code>); <code>s1.equals(s4)</code> is <code>true</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Comparing <code>String</code> contents with <code>==</code> instead of <code>.equals()</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always compare <code>String</code> values with <code>.equals()</code> (or <code>Objects.equals</code>).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What does <code>new String("Java").intern()</code> return?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It returns the canonical <code>String</code> reference from the String Constant Pool (adding it to the pool first if no equal string is already present).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In <code>StringPoolDemo</code>, <code>s5 = new String("Java")</code> creates a separate Heap object (<code>s1 == s5</code> is <code>false</code>), while <code>s6 = s5.intern()</code> returns the existing pooled literal (<code>s1 == s6</code> is <code>true</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>intern()</code> on unbounded user input (can bloat the pool table and hurt GC/lookup overhead).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>intern()</code> sparingly, only for known low-cardinality repeated strings.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Give four real reasons why <code>String</code> is immutable in Java.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>(1) Safe String Constant Pool sharing, (2) cached <code>hashCode()</code> for fast <code>HashMap</code> keys, (3) API/security safety (paths, hosts, class names cannot change after checks), and (4) thread-safe sharing of content across threads.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>If <code>String</code> were mutable, changing a string in one variable would silently corrupt pooled literals, invalidate <code>HashMap</code> buckets, and introduce races.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing "<code>String</code> is immutable" with "a <code>String</code> variable cannot be reassigned" (<code>s = "New";</code> reassigns the reference, not the characters).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Immutability protects SCP sharing, cached hash codes, security checks, and multi-threaded reads.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What changed with JDK 9 Compact Strings (<a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener">JEP 254</a>)?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>String</code> changed its internal storage from UTF-16 <code>char[]</code> to <code>byte[]</code> plus a 1-byte <code>coder</code> flag: Latin-1 strings take 1 byte per character; non-Latin-1 strings fall back to 2 bytes per UTF-16 code unit.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Enabled by default since Java 9 (disable with <code>-XX:-CompactStrings</code>). Public APIs remain unchanged.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming every Java <code>String</code> character still uses 2 bytes internally in JDK 11/17/21.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compact Strings cut backing-array memory roughly in half for Latin-1-heavy workloads.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should you choose <code>StringBuilder</code> over <code>StringBuffer</code> or <code>+</code> in a loop?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Use <code>StringBuilder</code> for single-threaded mutable concatenation inside loops. Avoid <code>+</code> inside loops (creates repeated intermediate copies, <code>O(n<sup>2</sup>)</code>). <code>StringBuffer</code> synchronizes individual methods, though compound operations still need external locking.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Most string assembly happens inside a single method's local variable, so <code>StringBuilder</code> avoids unnecessary synchronization overhead while offering the same mutable buffer API.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming <code>StringBuffer</code> makes every multi-step sequence automatically atomic across threads (only individual method calls are synchronized).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer <code>StringBuilder</code> for loops; use <code>StringBuffer</code> only for legacy APIs requiring synchronized individual calls.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-28-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>28.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 28 Key Takeaways</span>
+      <ul>
+        <li><strong>SCP &amp; Folding:</strong> SCP lives on the Heap (since Java 7). <code>"Ja" + "va"</code> folds at compile time (<code>javac</code>); non-<code>final</code> runtime concatenation allocates a new Heap <code>String</code>.</li>
+        <li><strong>Compact Strings:</strong> Java 9+ (JEP 254) stores Latin-1 as <code>byte[]</code> (1B/char) and non-Latin-1 as UTF-16 (2B/char unit); flag <code>-XX:-CompactStrings</code>.</li>
+        <li><strong>Builders:</strong> <code>String</code> (immutable), <code>StringBuilder</code> (mutable, single-threaded), <code>StringBuffer</code> (individual methods <code>synchronized</code>).</li>
+        <li><strong>String Algorithms:</strong> Handle <code>null</code>, empty strings, and Unicode surrogate pairs via <code>codePoints()</code>.</li>
+      </ul>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,160 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 33 &middot; Comparable &amp; Comparator</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 33 sections...">
+  <div class="nav-group-label">Module 5 &middot; Sorting</div>
+  <a href="#sec-33-1">33.1 Comparable vs. Comparator</a>
+  <a href="#sec-33-2">33.2 The a - b Overflow Trap</a>
+  <a href="#sec-33-3">33.3 Chaining &amp; TreeSet Consistency</a>
+  <a href="#sec-33-qa">33.4 Mastery Check (5 Q&amp;As)</a>
+  <a href="#sec-33-rev">33.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 5 &middot; Chapter 33 &middot; Sorting Contracts</div>
+    <h1><code>Comparable</code> vs. <code>Comparator</code> Sorting</h1>
+    <p class="subtitle">Choose between a single natural ordering (<code>Comparable&lt;T&gt;</code>) and multiple external orderings (<code>Comparator&lt;T&gt;</code>), avoid the integer-subtraction overflow trap (<code>a - b</code> vs. <code>Integer.compare</code>), compose multi-key sorts with <code>Comparator.comparing().thenComparing()</code>, and see why <code>TreeSet</code>/<code>TreeMap</code> treat <code>compareTo == 0</code> as duplicate even when <code>equals()</code> is <code>false</code>.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">compareTo vs. compare</span>
+      <span class="hero-pill">a - b Overflow Trap</span>
+      <span class="hero-pill">comparing().thenComparing()</span>
+      <span class="hero-pill">TreeSet compareTo Consistency</span>
+      <span class="hero-pill">5 TCS &amp; Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-33-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Natural vs. Custom Order</span>
+      <h2>33.1 <code>Comparable&lt;T&gt;</code> vs. <code>Comparator&lt;T&gt;</code></h2>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th><code>Comparable&lt;T&gt;</code> (<code>java.lang</code>)</th><th><code>Comparator&lt;T&gt;</code> (<code>java.util</code>)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Method</strong></td><td><code>int compareTo(T other)</code></td><td><code>int compare(T a, T b)</code></td></tr>
+          <tr><td><strong>Where Defined</strong></td><td>Inside the target class itself</td><td>External class or lambda (Functional Interface, Ch 34)</td></tr>
+          <tr><td><strong>Orderings Supported</strong></td><td>One natural order</td><td>Multiple custom orders</td></tr>
+          <tr><td><strong>Typical Usage</strong></td><td><code>Collections.sort(list)</code>, <code>String</code>, <code>Integer</code></td><td><code>list.sort(Comparator.comparing(...))</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-33-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Classic Bug</span>
+      <h2>33.2 The <code>a - b</code> Integer Overflow Trap</h2>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>OverflowCompareDemo.java &mdash; Why Subtraction Breaks Sorting</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">int</span> a = <span class="cls">Integer</span>.MIN_VALUE; <span class="cmt">// -2147483648</span>
+<span class="kw">int</span> b = <span class="num">1</span>;
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"a - b (WRONG overflow): "</span> + (a - b)); <span class="cmt">// 2147483647 (positive!)</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Integer.compare(a, b):  "</span> + <span class="cls">Integer</span>.<span class="fn">compare</span>(a, b)); <span class="cmt">// -1</span></code></pre>
+    </div>
+    <p><code>a</code> is smaller than <code>b</code>, yet <code>a - b</code> wraps around in 32-bit 2's complement arithmetic to <code>+2147483647</code>, falsely telling sort algorithms that <code>MIN_VALUE &gt; 1</code>. Always use <code>Integer.compare(a, b)</code>, <code>Long.compare(a, b)</code>, or <code>Double.compare(a, b)</code>.</p>
+  </section>
+
+  <section class="chapter" id="sec-33-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Chaining &amp; TreeSet Consistency</span>
+      <h2>33.3 Multi-Key Sorting &amp; <code>TreeSet</code> <code>compareTo</code> vs. <code>equals</code></h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HashSet using equals and hashCode vs TreeSet using compareTo">
+        <rect x="16" y="14" width="390" height="106" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="211" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">HashSet (uses hashCode + equals)</text>
+        <text x="211" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">Coffee=100, Tea=100 (equals: false)</text>
+        <text x="211" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">size = 2 [Coffee=100, Tea=100]</text>
+
+        <rect x="434" y="14" width="390" height="106" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="629" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">TreeSet (uses compareTo == 0)</text>
+        <text x="629" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">compareTo compares amount only (0)</text>
+        <text x="629" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">size = 1 [Coffee=100] (Tea dropped)</text>
+      </svg>
+      <div class="diagram-caption">Figure 33.1: TreeSet and TreeMap determine equality with compareTo() (or compare()), not equals().</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ComparatorAndTreeSetDemo.java &mdash; Multi-Key Sort &amp; TreeSet</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">List</span>&lt;<span class="cls">EmployeeCmp</span>&gt; staff = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(
+        <span class="kw">new</span> <span class="cls">EmployeeCmp</span>(<span class="num">3</span>, <span class="str">"Eng"</span>, <span class="num">90</span>),
+        <span class="kw">new</span> <span class="cls">EmployeeCmp</span>(<span class="num">1</span>, <span class="str">"HR"</span>, <span class="num">70</span>),
+        <span class="kw">new</span> <span class="cls">EmployeeCmp</span>(<span class="num">2</span>, <span class="str">"Eng"</span>, <span class="num">110</span>)
+));
+staff.<span class="fn">sort</span>(<span class="cls">Comparator</span>.<span class="fn">comparing</span>((<span class="cls">EmployeeCmp</span> e) -&gt; e.dept)
+        .<span class="fn">thenComparing</span>(<span class="cls">Comparator</span>.<span class="fn">comparingInt</span>((<span class="cls">EmployeeCmp</span> e) -&gt; e.salary).<span class="fn">reversed</span>()));
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sorted: "</span> + staff);
+<span class="cmt">// Sorted: [2:Eng:110, 3:Eng:90, 1:HR:70]</span>
+
+<span class="cls">PriceTag</span> t1 = <span class="kw">new</span> <span class="cls">PriceTag</span>(<span class="num">100</span>, <span class="str">"Coffee"</span>);
+<span class="cls">PriceTag</span> t2 = <span class="kw">new</span> <span class="cls">PriceTag</span>(<span class="num">100</span>, <span class="str">"Tea"</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="kw">new</span> <span class="cls">HashSet</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(t1, t2)).<span class="fn">size</span>()); <span class="cmt">// 2</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="kw">new</span> <span class="cls">TreeSet</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(t1, t2)).<span class="fn">size</span>()); <span class="cmt">// 1</span></code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-33-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>33.4 TCS &amp; Interview Questions (5 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">When do you implement <code>Comparable</code> vs. pass a <code>Comparator</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Use <code>Comparable</code> for a class's single obvious natural ordering when you own the class; use <code>Comparator</code> for alternate orderings or classes you cannot modify.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>EmployeeCmp</code> defines natural order by <code>id</code> via <code>compareTo</code>, while callers sort by <code>dept</code> then descending <code>salary</code> using <code>Comparator.comparing(...).thenComparing(...)</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Changing a class's <code>compareTo</code> every time a new UI column needs sorting.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>Comparable</code> = one natural order inside the class; <code>Comparator</code> = flexible external orders.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is <code>return a - b;</code> dangerous inside <code>compare</code> / <code>compareTo</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Subtraction overflows 32-bit <code>int</code> when values have opposite signs and large magnitudes (verified: <code>Integer.MIN_VALUE - 1 = 2147483647</code>), breaking sort transitivity and order.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>Integer.compare(a, b)</code> compares with <code>&lt;</code> and <code>==</code> directly without subtracting, returning <code>-1</code> safely.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>(a, b) -&gt; a - b</code> inside <code>Arrays.sort</code> or <code>PriorityQueue</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always use <code>Integer.compare</code> / <code>Long.compare</code> / <code>Double.compare</code> instead of subtraction.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why did <code>TreeSet</code> contain only 1 item when <code>HashSet</code> contained 2 in <code>PriceTag</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>TreeSet</code>/<code>TreeMap</code> define element equality using <code>compareTo(...) == 0</code> (or <code>compare(...) == 0</code>), not <code>equals()</code>. Because <code>PriceTag.compareTo</code> ignored <code>label</code>, <code>Tea=100</code> was treated as a duplicate of <code>Coffee=100</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The Javadoc strongly recommends making <code>compareTo</code> consistent with <code>equals</code> when objects are stored in sorted sets/maps. Fix: break ties on <code>label</code> inside <code>compareTo</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>TreeSet</code> falls back to <code>equals()</code> when <code>compareTo()</code> returns <code>0</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>In <code>TreeSet</code>/<code>TreeMap</code>, <code>compareTo == 0</code> decides duplicates, overriding <code>equals</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How do you avoid boxing overhead when sorting by an <code>int</code> field with <code>Comparator</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Use primitive-specialized factories: <code>Comparator.comparingInt</code>, <code>comparingLong</code>, and <code>comparingDouble</code> (and <code>thenComparingInt</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>Comparator.comparing(e -&gt; e.salary)</code> boxes every <code>int</code> into an <code>Integer</code> (see Ch 24) on every comparison; <code>comparingInt</code> compares raw <code>int</code> primitives directly.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>.reversed()</code> before finishing the chain (<code>comparing(dept).reversed().thenComparing(salary)</code> reverses <code>dept</code> only, or placing <code>reversed()</code> at the end reverses both).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>comparingInt</code>/<code>Long</code>/<code>Double</code> for primitive keys and watch where <code>.reversed()</code> attaches.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How do you handle <code>null</code> elements safely in a <code>Comparator</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Wrap the comparator with <code>Comparator.nullsFirst(cmp)</code> or <code>Comparator.nullsLast(cmp)</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Natural ordering (<code>String.compareTo</code>) throws <code>NullPointerException</code> on <code>null</code>; <code>nullsLast</code> places <code>null</code>s cleanly at the end without crashing.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing manual ad-hoc <code>if (a == null)</code> branches that accidentally violate antisymmetry.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use standard helpers <code>nullsFirst</code> / <code>nullsLast</code> for null-safe comparators.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-33-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>33.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 33 Key Takeaways</span>
+      <ul>
+        <li><strong><code>Comparable</code> vs. <code>Comparator</code>:</strong> Single natural order inside class vs. multiple external orders (supports <code>comparing</code>, <code>comparingInt</code>, <code>thenComparing</code>, <code>reversed</code>, <code>nullsLast</code>).</li>
+        <li><strong>Overflow Trap:</strong> Never use <code>a - b</code>; use <code>Integer.compare(a, b)</code>.</li>
+        <li><strong><code>TreeSet</code> / <code>TreeMap</code>:</strong> Use <code>compareTo</code>/<code>compare</code> (not <code>equals</code>) for uniqueness; inconsistency silently drops elements.</li>
+      </ul>
+    </div>
+  </section>
+</main>

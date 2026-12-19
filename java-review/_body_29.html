@@ -1,0 +1,199 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 29 &middot; Generics</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 29 sections...">
+  <div class="nav-group-label">Module 5 &middot; Generics</div>
+  <a href="#sec-29-1">29.1 Why Generics &amp; Bounds</a>
+  <a href="#sec-29-2">29.2 Type Erasure (javac) &amp; Bridge Methods</a>
+  <a href="#sec-29-3">29.3 Array Covariance vs. Generic Invariance</a>
+  <a href="#sec-29-4">29.4 Wildcards &amp; PECS</a>
+  <a href="#sec-29-qa">29.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-29-rev">29.6 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 5 &middot; Chapter 29 &middot; Type Safety</div>
+    <h1>Generics, Type Erasure &amp; Wildcards (PECS)</h1>
+    <p class="subtitle">Move <code>ClassCastException</code> bugs from runtime to compile time with Java generics, see how <code>javac</code> (not the JVM) performs type erasure and generates bridge methods, understand why <code>new T()</code>, primitive type arguments, and generic arrays fail, compare array covariance with generic invariance, and apply PECS (<code>? extends</code> / <code>? super</code>) with compiling examples.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">javac Type Erasure</span>
+      <span class="hero-pill">Bridge Methods</span>
+      <span class="hero-pill">Covariance vs. Invariance</span>
+      <span class="hero-pill">PECS Wildcards</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-29-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Compile-Time Safety</span>
+      <h2>29.1 Why Generics, Generic Classes &amp; Bounded Types</h2>
+    </div>
+
+    <p>Before Java 5, collections held raw <code>Object</code> references, so storing the wrong type compiled cleanly and crashed later with <code>ClassCastException</code>. Generics parameterize classes and methods with type parameters (<code>&lt;T&gt;</code>) so <code>javac</code> verifies types at compile time. Bounded type parameters such as <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> (see Ch 33) restrict <code>T</code> to types supporting a contract.</p>
+  </section>
+
+  <section class="chapter" id="sec-29-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Erasure &amp; Bridges</span>
+      <h2>29.2 Type Erasure (Done by <code>javac</code>) &amp; Bridge Methods</h2>
+    </div>
+
+    <p>Java implements generics via <strong>type erasure performed by <code>javac</code> at compile time</strong> (not by the JVM at runtime) to preserve backward compatibility with pre-Java 5 bytecode. Unbounded <code>T</code> erases to <code>Object</code>; bounded <code>T extends Number</code> erases to <code>Number</code>; <code>javac</code> inserts casts at call sites where needed.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Type erasure from GenericBox<String> to erased bytecode with bridge method">
+        <rect x="16" y="16" width="390" height="122" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="211" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Source Code (.java)</text>
+        <text x="211" y="72" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">List&lt;String&gt; ls, List&lt;Integer&gt; li</text>
+        <text x="211" y="102" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#1d4ed8">StringBox.set(String)</text>
+
+        <line x1="406" y1="77" x2="434" y2="77" stroke="#475569" stroke-width="2"/><polygon points="434,77 427,72 427,82" fill="#475569"/>
+
+        <rect x="434" y="16" width="390" height="122" rx="10" fill="#0f172a"/>
+        <text x="629" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">After javac Erasure (.class)</text>
+        <text x="629" y="72" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#86efac">ls.getClass() == li.getClass() (true)</text>
+        <text x="629" y="102" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#cbd5e1">+ synthetic bridge: set(Object)</text>
+      </svg>
+      <div class="diagram-caption">Figure 29.1: javac erases generic type arguments and generates synthetic bridge methods to keep polymorphism working.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>BridgeMethodDemo.java &mdash; Confirmed With javap -p</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">class</span> <span class="cls">GenericBox</span>&lt;T&gt; {
+    <span class="kw">private</span> T value;
+    <span class="kw">void</span> <span class="fn">set</span>(T value) { <span class="kw">this</span>.value = value; }
+}
+<span class="kw">class</span> <span class="cls">StringBox</span> <span class="kw">extends</span> <span class="cls">GenericBox</span>&lt;<span class="cls">String</span>&gt; {
+    <span class="ja">@Override void</span> <span class="fn">set</span>(<span class="cls">String</span> value) { <span class="kw">super</span>.<span class="fn">set</span>(value); }
+}
+<span class="cmt">// javap -p StringBox.class shows javac generated:</span>
+<span class="cmt">//   void set(java.lang.String);</span>
+<span class="cmt">//   void set(java.lang.Object);  // Bridge method delegating to set(String)</span></code></pre>
+    </div>
+
+    <div class="box trap">
+      <span class="box-title">Why <code>new T()</code>, Primitives &amp; Generic Arrays Fail + Unchecked Warning</span>
+      <ul>
+        <li><strong><code>new T()</code> fails:</strong> After erasure, <code>javac</code> does not know which concrete class <code>T</code> represents at runtime. Pass a <code>Supplier&lt;T&gt;</code> (see Ch 34) or <code>Class&lt;T&gt;</code> instead.</li>
+        <li><strong>No primitive type arguments (<code>List&lt;int&gt;</code>):</strong> Erased bytecode stores <code>Object</code> references, so use wrapper types such as <code>List&lt;Integer&gt;</code> (see Ch 24).</li>
+        <li><strong>No <code>new T[n]</code>:</strong> Arrays are reified (they check their element type at runtime), whereas <code>T</code> is erased. Casting <code>(T[]) new Object[n]</code> emits an <strong>unchecked cast warning</strong> under <code>javac -Xlint:unchecked</code> and can fail at runtime with <code>ClassCastException</code> when assigned to a concrete array type (such as <code>String[]</code>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-29-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Type Systems</span>
+      <h2>29.3 Array Covariance vs. Generic Invariance</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 145" width="840" height="145" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Array covariance failing at runtime vs generic invariance failing at compile time">
+        <rect x="16" y="14" width="390" height="116" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="211" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">Arrays Are Covariant</text>
+        <text x="211" y="66" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">Object[] a = new String[2];</text>
+        <text x="211" y="92" text-anchor="middle" font-size="11" fill="#be123c">a[1] = 42; &rarr; Runtime ArrayStoreException</text>
+
+        <rect x="434" y="14" width="390" height="116" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">Generics Are Invariant</text>
+        <text x="629" y="66" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">List&lt;Object&gt; l = new ArrayList&lt;String&gt;();</text>
+        <text x="629" y="92" text-anchor="middle" font-size="11" fill="#15803d">Caught immediately by javac at compile time</text>
+      </svg>
+      <div class="diagram-caption">Figure 29.2: Arrays check element compatibility at runtime (ArrayStoreException); generics prevent mismatched writes at compile time.</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-29-4">
+    <div class="chapter-header">
+      <span class="chapter-num purple">Part B &middot; Wildcards</span>
+      <h2>29.4 Wildcards &amp; PECS (<code>? extends</code> Producer, <code>? super</code> Consumer)</h2>
+    </div>
+
+    <p>Because generics are invariant, a method taking <code>List&lt;Number&gt;</code> cannot accept <code>List&lt;Integer&gt;</code>. Use bounded wildcards following <strong>PECS</strong> (<em>Producer Extends, Consumer Super</em>):</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>PecsDemo.java &mdash; Compiling Examples for ? extends and ? super</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// Producer Extends: reads Numbers from any subtype list (cannot add arbitrary Numbers)</span>
+<span class="kw">static double</span> <span class="fn">sumNumbers</span>(<span class="cls">List</span>&lt;? <span class="kw">extends</span> <span class="cls">Number</span>&gt; nums) {
+    <span class="kw">double</span> total = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="cls">Number</span> n : nums) total += n.<span class="fn">doubleValue</span>();
+    <span class="kw">return</span> total;
+}
+
+<span class="cmt">// Consumer Super: writes Integers into any supertype list (reads come back as Object)</span>
+<span class="kw">static void</span> <span class="fn">addIntegers</span>(<span class="cls">List</span>&lt;? <span class="kw">super</span> <span class="cls">Integer</span>&gt; target) {
+    target.<span class="fn">add</span>(<span class="num">10</span>);
+    target.<span class="fn">add</span>(<span class="num">20</span>);
+}
+<span class="cmt">// Verified: sumNumbers(List.of(1,2,3)) = 6.0 | sumNumbers(List.of(1.5,2.5)) = 4.0</span>
+<span class="cmt">// List&lt;Number&gt; sink = new ArrayList&lt;&gt;(); addIntegers(sink); -&gt; [10, 20]</span></code></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-29-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>29.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Who performs type erasure &mdash; <code>javac</code> or the JVM?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>javac</code></strong> performs type erasure at compile time. The JVM sees erased types (e.g., <code>List</code> rather than <code>List&lt;String&gt;</code>) at runtime.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> prints <code>true</code>. <code>javac</code> inserts casts at call sites where required.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming the JVM enforces generic type parameters at runtime like C# reified generics.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Java generics are compile-time checked by <code>javac</code> and erased before execution.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a bridge method?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A synthetic method generated by <code>javac</code> when a subclass overrides a parameterized superclass method with a concrete type, preserving polymorphism after type erasure.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In <code>StringBox extends GenericBox&lt;String&gt;</code>, <code>javap -p StringBox.class</code> shows both <code>set(String)</code> and a generated <code>set(Object)</code> bridge method that casts and delegates to <code>set(String)</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Being surprised by duplicate-looking methods when inspecting subclasses via Reflection or <code>javap</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Bridge methods keep overridden generic signatures compatible with erased bytecode.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why do <code>new T()</code>, <code>List&lt;int&gt;</code>, and <code>new T[10]</code> fail to compile?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Type erasure removes <code>T</code> at runtime (so neither constructor lookup nor array runtime type checks can know <code>T</code>), and erased generic storage holds <code>Object</code> references rather than primitives.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Use wrapper types (<code>List&lt;Integer&gt;</code>), a factory/<code>Supplier&lt;T&gt;</code> instead of <code>new T()</code>, and <code>List&lt;T&gt;</code> instead of generic arrays.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Suppressing unchecked warnings on <code>(T[]) new Object[n]</code> and returning it to callers expecting <code>String[]</code> (fails at runtime with <code>ClassCastException</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer <code>List&lt;T&gt;</code> over arrays in generic code; pass a factory instead of calling <code>new T()</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why is <code>Object[] arr = new String[2];</code> legal while <code>List&lt;Object&gt; l = new ArrayList&lt;String&gt;();</code> is illegal?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Arrays are <strong>covariant</strong> (checked at runtime, throwing <code>ArrayStoreException</code> on bad writes), while generics are <strong>invariant</strong> (checked at compile time by <code>javac</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Generic invariance prevents inserting an <code>Integer</code> into a <code>List&lt;String&gt;</code> before the program ever runs.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>List&lt;Dog&gt;</code> is a subtype of <code>List&lt;Animal&gt;</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Arrays fail at runtime (covariant); generics fail at compile time (invariant).</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Explain PECS (<code>? extends T</code> vs. <code>? super T</code>) in one rule.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Producer Extends, Consumer Super:</strong> use <code>? extends T</code> when a collection produces <code>T</code> values to read; use <code>? super T</code> when a collection consumes <code>T</code> values you write into it.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>You cannot safely <code>add</code> non-<code>null</code> elements to <code>List&lt;? extends Number&gt;</code> (it might be a <code>List&lt;Double&gt;</code>); you can safely read them as <code>Number</code>. Conversely, you can <code>add(Integer)</code> to <code>List&lt;? super Integer&gt;</code>, while reads come back as <code>Object</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>? extends</code> on a parameter you need to write into.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Read from <code>extends</code>; write into <code>super</code>; use exact <code>&lt;T&gt;</code> for both.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When do unchecked warnings happen, and how should you handle them?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When code mixes raw types with generics or casts an erased type (such as <code>(T[]) new Object[n]</code>). Compile with <code>javac -Xlint:unchecked</code> to inspect them.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Only apply <code>@SuppressWarnings("unchecked")</code> on the smallest possible scope after proving the cast cannot violate type safety (for example, when the backing array never escapes the class).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Suppressing unchecked warnings blindly on entire classes or returning cast <code>Object[]</code> directly as <code>T[]</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Fix unchecked casts where possible; otherwise prove safety and isolate <code>@SuppressWarnings("unchecked")</code>.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-29-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>29.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 29 Key Takeaways</span>
+      <ul>
+        <li><strong>Type Erasure:</strong> Performed by <code>javac</code> at compile time; synthetic bridge methods preserve overriding after erasure.</li>
+        <li><strong>Limitations:</strong> No <code>new T()</code>, no primitive type args (<code>List&lt;int&gt;</code>), no <code>new T[n]</code> (casting <code>Object[]</code> triggers unchecked warnings and potential <code>ClassCastException</code>).</li>
+        <li><strong>Variance:</strong> Arrays are covariant (<code>ArrayStoreException</code> at runtime); generics are invariant (compile-time safe).</li>
+        <li><strong>PECS:</strong> <code>? extends T</code> produces (read); <code>? super T</code> consumes (write).</li>
+      </ul>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,167 @@
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2>Java &amp; OOP Mastery</h2>
+    <p>Ch 32 &middot; Queues &amp; Heaps</p>
+    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+  </div>
+  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 32 sections...">
+  <div class="nav-group-label">Module 5 &middot; Queues &amp; Heaps</div>
+  <a href="#sec-32-1">32.1 Queue Methods: Special Value vs. Throw</a>
+  <a href="#sec-32-2">32.2 ArrayDeque (Circular Array)</a>
+  <a href="#sec-32-3">32.3 PriorityQueue (Binary Heap)</a>
+  <a href="#sec-32-qa">32.4 Mastery Check (5 Q&amp;As)</a>
+  <a href="#sec-32-rev">32.5 Quick Revision</a>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <div class="hero-badge">Module 5 &middot; Chapter 32 &middot; Queues, Deques &amp; Heaps</div>
+    <h1>Queues, <code>ArrayDeque</code> &amp; <code>PriorityQueue</code></h1>
+    <p class="subtitle">Compare <code>offer</code>/<code>poll</code>/<code>peek</code> with throwing <code>add</code>/<code>remove</code>/<code>element</code>, learn why <code>ArrayDeque</code> (a resizable circular array that forbids <code>null</code>) is preferred over legacy <code>Stack</code> and <code>LinkedList</code> for queues/stacks, and understand why <code>PriorityQueue</code> iteration and <code>toString()</code> order are not sorted.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">offer/poll/peek vs. add/remove/element</span>
+      <span class="hero-pill">ArrayDeque Circular Buffer</span>
+      <span class="hero-pill">PriorityQueue Binary Heap</span>
+      <span class="hero-pill">Max-Heap via reverseOrder()</span>
+      <span class="hero-pill">5 Interview Q&amp;As</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-32-1">
+    <div class="chapter-header">
+      <span class="chapter-num">Part A &middot; Queue Contract</span>
+      <h2>32.1 <code>Queue</code> Operations: Return Value vs. Exception</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Operation</th><th>Returns Special Value</th><th>Throws Exception</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Insert</strong></td><td><code>offer(e)</code> &rarr; <code>false</code> if full</td><td><code>add(e)</code> &rarr; <code>IllegalStateException</code> if full</td></tr>
+          <tr><td><strong>Remove head</strong></td><td><code>poll()</code> &rarr; <code>null</code> if empty</td><td><code>remove()</code> &rarr; <code>NoSuchElementException</code> if empty</td></tr>
+          <tr><td><strong>Examine head</strong></td><td><code>peek()</code> &rarr; <code>null</code> if empty</td><td><code>element()</code> &rarr; <code>NoSuchElementException</code> if empty</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-32-2">
+    <div class="chapter-header">
+      <span class="chapter-num blue">Part A &middot; Circular Array Buffer</span>
+      <h2>32.2 <code>ArrayDeque</code> (Preferred for Stacks &amp; Queues)</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArrayDeque resizable circular buffer with head and tail wrap-around">
+        <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+        <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">ArrayDeque: Resizable Circular Array (head / tail wrap modulo capacity)</text>
+        <rect x="160" y="54" width="65" height="32" fill="#e2e8f0" stroke="#94a3b8"/><text x="192" y="75" text-anchor="middle" font-size="10">free</text>
+        <rect x="225" y="54" width="65" height="32" fill="#f0fdf4" stroke="#0d9488"/><text x="257" y="75" text-anchor="middle" font-size="11" font-weight="700">H: A</text>
+        <rect x="290" y="54" width="65" height="32" fill="#f0fdf4" stroke="#0d9488"/><text x="322" y="75" text-anchor="middle" font-size="11">B</text>
+        <rect x="355" y="54" width="65" height="32" fill="#f0fdf4" stroke="#0d9488"/><text x="387" y="75" text-anchor="middle" font-size="11">C</text>
+        <rect x="420" y="54" width="65" height="32" fill="#eff6ff" stroke="#1d4ed8"/><text x="452" y="75" text-anchor="middle" font-size="11" font-weight="700">T: next</text>
+        <rect x="485" y="54" width="65" height="32" fill="#e2e8f0" stroke="#94a3b8"/><text x="517" y="75" text-anchor="middle" font-size="10">free</text>
+        <text x="420" y="106" text-anchor="middle" font-size="10.5" fill="#475569">Amortized O(1) at both ends &bull; no per-node wrapper overhead &bull; rejects null (NPE)</text>
+      </svg>
+      <div class="diagram-caption">Figure 32.1: ArrayDeque wraps head and tail indices inside one contiguous array, avoiding LinkedList node allocations.</div>
+    </div>
+
+    <p><code>ArrayDeque</code> supports both FIFO queues (<code>offer</code> / <code>poll</code>) and LIFO stacks (<code>push</code> / <code>pop</code>), replacing legacy <code>Stack</code> (see Ch 21 &amp; Ch 30). Because <code>poll()</code> and <code>peek()</code> use <code>null</code> to signal an empty queue, <strong><code>ArrayDeque</code> prohibits <code>null</code> elements</strong> (verified: <code>q.offer(null)</code> throws <code>NullPointerException</code>).</p>
+  </section>
+
+  <section class="chapter" id="sec-32-3">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Part B &middot; Binary Heap</span>
+      <h2>32.3 <code>PriorityQueue</code> (Min-Heap, Max-Heap &amp; Complexities)</h2>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Binary min-heap tree and backing array [10, 20, 50, 30, 40]">
+        <rect x="16" y="14" width="380" height="126" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="206" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">Min-Heap Tree (Parent &le; Children)</text>
+        <circle cx="206" cy="58" r="14" fill="#0f172a"/><text x="206" y="62" text-anchor="middle" font-size="10.5" fill="#fbbf24">10</text>
+        <line x1="194" y1="68" x2="146" y2="88" stroke="#1d4ed8" stroke-width="1.5"/><line x1="218" y1="68" x2="266" y2="88" stroke="#1d4ed8" stroke-width="1.5"/>
+        <circle cx="146" cy="96" r="14" fill="#ffffff" stroke="#1d4ed8"/><text x="146" y="100" text-anchor="middle" font-size="10.5">20</text>
+        <circle cx="266" cy="96" r="14" fill="#ffffff" stroke="#1d4ed8"/><text x="266" y="100" text-anchor="middle" font-size="10.5">50</text>
+        <line x1="134" y1="106" x2="112" y2="120" stroke="#1d4ed8" stroke-width="1.4"/><line x1="158" y1="106" x2="180" y2="120" stroke="#1d4ed8" stroke-width="1.4"/>
+        <circle cx="110" cy="124" r="11" fill="#ffffff" stroke="#1d4ed8"/><text x="110" y="128" text-anchor="middle" font-size="9.5">30</text>
+        <circle cx="182" cy="124" r="11" fill="#ffffff" stroke="#1d4ed8"/><text x="182" y="128" text-anchor="middle" font-size="9.5">40</text>
+
+        <rect x="434" y="14" width="390" height="126" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="629" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">Backing Array (toString / Iterator Order)</text>
+        <text x="629" y="72" text-anchor="middle" font-size="12" font-family="JetBrains Mono, monospace" fill="#9f1239">[10, 20, 50, 30, 40]  &larr; NOT sorted</text>
+        <text x="629" y="106" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f766e">Repeated poll() &rarr; [10, 20, 30, 40, 50]</text>
+      </svg>
+      <div class="diagram-caption">Figure 32.2: PriorityQueue is a binary heap array; only the head (index 0) is guaranteed to be the smallest (or largest with reverseOrder()).</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>QueueAndHeapDemo.java &mdash; Min-Heap, Max-Heap &amp; Empty Traps</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">PriorityQueue</span>&lt;<span class="cls">Integer</span>&gt; minHeap = <span class="kw">new</span> <span class="cls">PriorityQueue</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="kw">int</span> x : <span class="kw">new int</span>[]{<span class="num">30</span>, <span class="num">10</span>, <span class="num">50</span>, <span class="num">20</span>, <span class="num">40</span>}) minHeap.<span class="fn">offer</span>(x);
+<span class="cls">System</span>.out.<span class="fn">println</span>(minHeap);              <span class="cmt">// [10, 20, 50, 30, 40] (NOT sorted)</span>
+<span class="cmt">// Repeated poll() yields: [10, 20, 30, 40, 50]</span>
+
+<span class="cls">PriorityQueue</span>&lt;<span class="cls">Integer</span>&gt; maxHeap = <span class="kw">new</span> <span class="cls">PriorityQueue</span>&lt;&gt;(<span class="cls">Collections</span>.<span class="fn">reverseOrder</span>());
+maxHeap.<span class="fn">addAll</span>(<span class="cls">List</span>.<span class="fn">of</span>(<span class="num">30</span>, <span class="num">10</span>, <span class="num">50</span>, <span class="num">20</span>, <span class="num">40</span>));
+<span class="cls">System</span>.out.<span class="fn">println</span>(maxHeap.<span class="fn">poll</span>());       <span class="cmt">// 50</span></code></pre>
+    </div>
+    <p>Complexities: <code>offer</code>/<code>poll</code> take <strong><code>O(log n)</code></strong>; <code>peek</code> takes <strong><code>O(1)</code></strong>; <code>remove(Object)</code> and <code>contains(Object)</code> scan linearly in <strong><code>O(n)</code></strong>. <code>PriorityQueue</code> also forbids <code>null</code> elements.</p>
+  </section>
+
+  <section class="chapter" id="sec-32-qa">
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>32.4 TCS &amp; Interview Questions (5 Solved)</h2></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">How do <code>offer</code>/<code>poll</code>/<code>peek</code> differ from <code>add</code>/<code>remove</code>/<code>element</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>offer</code>/<code>poll</code>/<code>peek</code> return special values (<code>false</code> or <code>null</code>) on capacity/empty failures, whereas <code>add</code>/<code>remove</code>/<code>element</code> throw exceptions (<code>IllegalStateException</code> or <code>NoSuchElementException</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified on an empty <code>ArrayDeque</code>: <code>poll()</code> and <code>peek()</code> return <code>null</code>, while <code>remove()</code> throws <code>NoSuchElementException</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>q.remove()</code> on a possibly empty queue without checking <code>isEmpty()</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>offer</code>/<code>poll</code>/<code>peek</code> when empty/full is expected flow; use <code>add</code>/<code>remove</code>/<code>element</code> when it is an error.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Does <code>ArrayDeque</code> allow <code>null</code> elements? Why?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; <code>offer(null)</code> and <code>add(null)</code> throw <code>NullPointerException</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because <code>poll()</code> and <code>peek()</code> use <code>null</code> as the sentinel return value meaning "queue is empty," allowing <code>null</code> elements would make empty vs. <code>null</code>-element ambiguous.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Migrating from <code>LinkedList</code> (which allows <code>null</code>) to <code>ArrayDeque</code> without checking for <code>null</code> inserts.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Both <code>ArrayDeque</code> and <code>PriorityQueue</code> forbid <code>null</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why is printing or iterating over a <code>PriorityQueue</code> not in sorted order?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>PriorityQueue</code> is backed by a <strong>binary heap</strong> array, not a fully sorted list. The iterator walks the backing array level-by-level, where only the heap property (parent &le; children) holds.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: inserting <code>30, 10, 50, 20, 40</code> produced <code>toString() = [10, 20, 50, 30, 40]</code>, while draining via <code>poll()</code> produced <code>[10, 20, 30, 40, 50]</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>for (int x : pq)</code> expecting sorted output.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>To read a <code>PriorityQueue</code> in priority order, repeatedly call <code>poll()</code>.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How do you create a max-heap using <code>PriorityQueue</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Pass <code>Collections.reverseOrder()</code> (or a custom <code>Comparator</code>, see Ch 33) to the constructor: <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified on <code>[30, 10, 50, 20, 40]</code>: <code>maxHeap.peek()</code> and <code>maxHeap.poll()</code> return <code>50</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing <code>(a, b) -&gt; b - a</code>, which can overflow for extreme <code>int</code> values (use <code>Integer.compare(b, a)</code> instead, see Ch 33).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>Collections.reverseOrder()</code> or <code>Integer.compare(b, a)</code> for overflow-safe max-heaps.</p></div>
+    </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the time complexity of <code>PriorityQueue.remove(Object)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>O(n)</code></strong>, because finding an arbitrary element in a binary heap array requires a linear scan before sifting in <code>O(log n)</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Only <code>poll()</code> (removing the head) is <code>O(log n)</code>. If your algorithm needs frequent arbitrary deletions in sorted order, consider <code>TreeSet</code> / <code>TreeMap</code> or lazy deletion.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming every <code>PriorityQueue</code> removal is <code>O(log n)</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>PriorityQueue</code>: <code>peek O(1)</code>, <code>offer/poll O(log n)</code>, <code>remove(Object)/contains O(n)</code>.</p></div>
+    </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-32-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>32.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 32 Key Takeaways</span>
+      <ul>
+        <li><strong>Queue API:</strong> Special-value (<code>offer</code>/<code>poll</code>/<code>peek</code>) vs. throwing (<code>add</code>/<code>remove</code>/<code>element</code>).</li>
+        <li><strong><code>ArrayDeque</code>:</strong> Resizable circular buffer, amortized <code>O(1)</code> both ends, rejects <code>null</code>; preferred over <code>Stack</code> and <code>LinkedList</code>.</li>
+        <li><strong><code>PriorityQueue</code>:</strong> Binary heap, rejects <code>null</code>, iteration/<code>toString</code> not sorted, <code>offer/poll O(log n)</code>, <code>remove(Object) O(n)</code>. Max-heap via <code>Collections.reverseOrder()</code>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
