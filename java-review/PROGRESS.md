@@ -31,8 +31,8 @@
 | Ch 21 | DONE | 6 | 1 (suite covering copy, comp & fragile base class) | 0 | Fixed `<title>`, added Dependency (`USES-A`), `List.copyOf` in `College` (Ch 14 consistency), runnable `InstrumentedHashSet`/`InstrumentedSet` (`6` vs `3`), Quick Revision. Report: `java-review/reports/ch21_report.md` |
 | Ch 22 | DONE | 6 | 1 (suite covering S/O/L/I/D) | 0 | Fixed `<title>`, added `FestiveDiscount` (OCP), violating+refactored LSP & ISP code, `When not to apply` per principle, `BigDecimal` note, Quick Revision. Report: `java-review/reports/ch22_report.md` |
 | Ch 23 | DONE | 6 | 1 (suite + reflection tests) | 0 | Fixed `<title>`, added Fig 23.1 (2 SVGs), Bill Pugh & Enum reflection tests, `null`-safe Factory, validated Builder, runnable Strategy, Quick Revision. Report: `java-review/reports/ch23_report.md` |
-| Module 1 Bank | TODO | — | — | — | Existing (`module_01_interview_bank.html`) |
-| Module 2 Bank | TODO | — | — | — | Existing (`module_02_interview_bank.html`) |
+| Module 1 Bank | DONE | 10 | 0 (text/claim audit; excerpts match Ch 01–05) | 0 | Softened Q3 `Always`→`Prefer`, checked Q5 `javac` attribution, 0 banned/LaTeX. Report: `java-review/reports/m1_bank_report.md` |
+| Module 2 Bank | DONE | 10 | 0 (text/claim audit) | 0 | Fixed Q1 Heap/escape-analysis caveat (Ch 06 consistency), removed `!` in Q7/Q8, 0 banned/LaTeX. Report: `java-review/reports/m2_bank_report.md` |
 | Module 3 Bank | DONE | 30 | 1 (suite covering key tricky snippets) | 0 | Fixed `<title>`, `College` `List.copyOf`, JEP 394/513/519, `BigDecimal` note, `Advanced / optional` tags, verified `Child x=0` trap. Report: `java-review/reports/m3_bank_report.md` |
 | Ch 24 | TODO | — | — | — | New (`chapter_24_wrapper_classes_and_autoboxing.html`) |
 | Ch 25 | TODO | — | — | — | New (`chapter_25_nested_and_inner_classes.html`) |
