@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 18: Runtime Polymorphism, Dynamic Dispatch &amp; Casting — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,15 +609,16 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 18 &middot; L17 P3 &middot; Runtime Poly</p>
+    <p>Ch 18 &middot; Runtime Poly</p>
     <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
   </div>
   <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 18 sections...">
   <div class="nav-group-label">Module 3 &middot; Runtime Poly</div>
-  <a href="#sec-18-1">18.1 Overriding Rules &amp; Covariant Return</a>
+  <a href="#sec-18-1">18.1 Overriding Rules &amp; Overload Trap</a>
   <a href="#sec-18-2">18.2 Dynamic Dispatch &amp; vtable</a>
   <a href="#sec-18-3">18.3 Upcasting, Downcasting &amp; instanceof</a>
   <a href="#sec-18-qa">18.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-18-rev">18.5 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -650,7 +651,7 @@
         <tbody>
           <tr><td>1. Signature</td><td>Exact same name &amp; parameter list</td><td>Changing parameters creates an <em>overload</em>, not an override</td></tr>
           <tr><td>2. Return Type</td><td>Same type or <strong>Covariant subtype</strong></td><td><code>Dog adopt()</code> can override <code>Animal adopt()</code> (since <code>Dog IS-A Animal</code>)</td></tr>
-          <tr><td>3. Access Modifier</td><td>Same or <strong>wider</strong> visibility</td><td><code>protected &rarr; public</code> is legal; <code>public &rarr; protected</code> is a compile error!</td></tr>
+          <tr><td>3. Access Modifier</td><td>Same or <strong>wider</strong> visibility</td><td><code>protected &rarr; public</code> is legal; <code>public &rarr; protected</code> is a compile error</td></tr>
           <tr><td>4. Checked Exceptions</td><td>Same, narrower, or fewer</td><td>Cannot throw a broader checked exception than the parent method</td></tr>
           <tr><td>5. Non-Overridable</td><td>Cannot override <code>static</code>, <code>private</code>, <code>final</code></td><td><code>static</code> is hidden; <code>private</code> is invisible; <code>final</code> is locked</td></tr>
         </tbody>
@@ -666,30 +667,84 @@
 
 <span class="kw">class</span> <span class="cls">Dog</span> <span class="kw">extends</span> <span class="cls">Animal</span> {
     <span class="ja">@Override</span>
-    <span class="cls">Dog</span> <span class="fn">adopt</span>() { <span class="kw">return this</span>; } <span class="cmt">// Legal! Dog is a covariant subtype of Animal</span>
+    <span class="cls">Dog</span> <span class="fn">adopt</span>() { <span class="kw">return this</span>; } <span class="cmt">// Legal: Dog is a covariant subtype of Animal</span>
 
     <span class="ja">@Override</span>
     <span class="kw">public void</span> <span class="fn">speak</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Dog barks"</span>); }
+}
+
+<span class="kw">public class</span> <span class="cls">CovariantOverride</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Animal</span> a = <span class="kw">new</span> <span class="cls">Dog</span>();
+        a.<span class="fn">speak</span>();                 <span class="cmt">// Dog barks</span>
+        <span class="cls">Dog</span> adopted = <span class="kw">new</span> <span class="cls">Dog</span>().<span class="fn">adopt</span>();
+        adopted.<span class="fn">speak</span>();           <span class="cmt">// Dog barks</span>
+    }
 }</code></pre>
     </div>
 
     <div class="box how">
       <span class="box-title">Why Rules 3 &amp; 4 Exist (Substitutability)</span>
-      <p>Any code written against an <code>Animal</code> reference expects <code>a.speak()</code> to be <code>public</code> and to throw at most the checked exceptions declared on <code>Animal.speak()</code>. If <code>Dog</code> made <code>speak()</code> <code>private</code> or threw a new checked <code>IOException</code>, passing a <code>Dog</code> where an <code>Animal</code> is expected would break the caller!</p>
+      <p>Any code written against an <code>Animal</code> reference expects <code>a.speak()</code> to be <code>public</code> and to throw at most the checked exceptions declared on <code>Animal.speak()</code> (see Ch 36). If <code>Dog</code> made <code>speak()</code> <code>private</code> or threw a new checked <code>IOException</code>, passing a <code>Dog</code> where an <code>Animal</code> is expected would break the caller.</p>
+    </div>
+
+    <div class="box trap">
+      <span class="box-title">Classic Overload-vs.-Override Trap: <code>equals(Student)</code> vs. <code>equals(Object)</code></span>
+      <p>Without <code>@Override</code>, writing <code>equals(StudentBad other)</code> <strong>overloads</strong> rather than overrides <code>Object.equals(Object)</code> (see Ch 26). Any caller holding an <code>Object</code> reference (such as collections) calls the inherited <code>Object.equals(Object)</code> reference comparison:</p>
+      <div class="code-wrap" style="margin:10px 0 6px;">
+        <div class="code-bar"><span>EqualsOverloadTrap.java &mdash; Overload Instead of Override</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">class</span> <span class="cls">StudentBad</span> {
+    <span class="kw">int</span> id;
+    <span class="fn">StudentBad</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; }
+
+    <span class="cmt">// Overload, NOT an override of Object.equals(Object)</span>
+    <span class="kw">public boolean</span> <span class="fn">equals</span>(<span class="cls">StudentBad</span> other) {
+        <span class="kw">return</span> other != <span class="kw">null</span> &amp;&amp; <span class="kw">this</span>.id == other.id;
+    }
+}
+
+<span class="cmt">// In main:</span>
+<span class="cls">Object</span> s1 = <span class="kw">new</span> <span class="cls">StudentBad</span>(<span class="num">101</span>);
+<span class="cls">StudentBad</span> s2 = <span class="kw">new</span> <span class="cls">StudentBad</span>(<span class="num">101</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(s1.<span class="fn">equals</span>(s2)); <span class="cmt">// false (Object ref calls Object.equals)</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(s2.<span class="fn">equals</span>(s2)); <span class="cmt">// true  (StudentBad ref calls overload)</span></code></pre>
+      </div>
+      <p style="margin-bottom:0;">Adding <code>@Override</code> forces <code>javac</code> to flag the wrong parameter type at compile time.</p>
     </div>
   </section>
 
   <section class="chapter" id="sec-18-2">
     <div class="chapter-header">
-      <span class="chapter-num blue">Part B &middot; JVM Internals</span>
+      <span class="chapter-num blue">Part B &middot; JVM Internals (Advanced / optional)</span>
       <h2>18.2 Dynamic Method Dispatch &amp; How HotSpot <code>vtable</code> Works</h2>
     </div>
 
     <p>Consider <code>Animal a = new Dog(); a.speak();</code>. Notice that <code>a</code> has compile-time type <code>Animal</code>, while the Heap object is a <code>Dog</code>:</p>
     <ol>
       <li><strong>At Compile Time:</strong> <code>javac</code> verifies that <code>Animal</code> has a <code>speak()</code> method and emits <code>invokevirtual Animal.speak</code>.</li>
-      <li><strong>At Runtime:</strong> The JVM follows <code>a</code>'s Stack reference (<code>@2048</code>) to the Heap <code>Dog</code> object, reads its <strong>Klass Pointer</strong> &rarr; <code>Dog</code>'s <strong>Virtual Method Table (<code>vtable</code>)</strong>, and jumps directly to <code>Dog.speak()</code> (printing <code>"Dog barks"</code>)!</li>
+      <li><strong>At Runtime:</strong> The JVM dispatches to <code>Dog.speak()</code> (printing <code>"Dog barks"</code>). <em>Advanced / optional (HotSpot detail):</em> HotSpot typically follows <code>a</code>'s reference to the Heap <code>Dog</code> object, reads its <strong>Klass Pointer</strong> to locate <code>Dog</code>'s <strong>Virtual Method Table (<code>vtable</code>)</strong>, and jumps to <code>Dog.speak()</code>. When only one concrete implementation is loaded or seen at a call site, HotSpot's <strong>JIT compiler</strong> (see Ch 01) can often <strong>devirtualize</strong> and inline the call to remove dispatch overhead.</li>
     </ol>
+
+    <div class="box trap">
+      <span class="box-title">Dynamic Dispatch Puzzle: Constructor Calls Overridden Method</span>
+      <p>As introduced in Chapter 16, dynamic dispatch is already active inside a parent constructor &mdash; before child instance field initializers run (compare with a <code>final</code> compile-time constant folded by <code>javac</code>):</p>
+      <div class="code-wrap" style="margin:10px 0 6px;">
+        <div class="code-bar"><span>CtorDispatchPuzzle.java &mdash; Runtime Field vs. Compile-Time Constant</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <pre><code><span class="kw">class</span> <span class="cls">BaseCtor</span> {
+    <span class="fn">BaseCtor</span>() { <span class="fn">describe</span>(); }
+    <span class="kw">void</span> <span class="fn">describe</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"BaseCtor"</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">SubCtor</span> <span class="kw">extends</span> <span class="cls">BaseCtor</span> {
+    <span class="cls">String</span> tag = <span class="str">"READY"</span>;                   <span class="cmt">// Not initialized yet during BaseCtor()</span>
+    <span class="kw">final</span> <span class="cls">String</span> constTag = <span class="str">"CONST_READY"</span>; <span class="cmt">// Compile-time constant inlined by javac</span>
+    <span class="ja">@Override void</span> <span class="fn">describe</span>() {
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"SubCtor tag = "</span> + tag + <span class="str">", constTag = "</span> + constTag);
+    }
+}
+<span class="cmt">// new SubCtor(); prints: SubCtor tag = null, constTag = CONST_READY</span></code></pre>
+      </div>
+    </div>
 
     <div class="diagram-box">
       <svg viewBox="0 0 840 175" width="840" height="175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dynamic Method Dispatch via Heap Object Klass Pointer and vtable">
@@ -713,24 +768,37 @@
 
     <div class="code-wrap">
       <div class="code-bar"><span>CastingAndPatternMatch.java &mdash; Upcasting, ClassCastException &amp; Java 16+ instanceof</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cls">Animal</span> a = <span class="kw">new</span> <span class="cls">Dog</span>();          <span class="cmt">// UPCASTING (implicit &amp; always safe)</span>
-a.<span class="fn">speak</span>();                     <span class="cmt">// Runs Dog.speak()</span>
-<span class="cmt">// a.fetch();                  // COMPILE ERROR: Animal has no fetch() method!</span>
-
-<span class="cmt">// SAFE DOWNCASTING (Java 16+ Pattern Matching for instanceof)</span>
-<span class="kw">if</span> (a <span class="kw">instanceof</span> <span class="cls">Dog</span> d) {      <span class="cmt">// Checks runtime type AND binds 'd' in one step</span>
-    d.<span class="fn">fetch</span>();                 <span class="cmt">// Prints "Dog fetches ball"</span>
+      <pre><code><span class="kw">class</span> <span class="cls">Animal</span> { <span class="kw">void</span> <span class="fn">speak</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Animal sound"</span>); } }
+<span class="kw">class</span> <span class="cls">Dog</span> <span class="kw">extends</span> <span class="cls">Animal</span> {
+    <span class="ja">@Override void</span> <span class="fn">speak</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Dog barks"</span>); }
+    <span class="kw">void</span> <span class="fn">fetch</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Dog fetches ball"</span>); }
+}
+<span class="kw">class</span> <span class="cls">Cat</span> <span class="kw">extends</span> <span class="cls">Animal</span> {
+    <span class="ja">@Override void</span> <span class="fn">speak</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Cat meows"</span>); }
 }
 
-<span class="cls">Animal</span> c = <span class="kw">new</span> <span class="cls">Cat</span>();
-<span class="cmt">// Dog bad = (Dog) c;          // Compiles, then throws ClassCastException at runtime!</span></code></pre>
+<span class="kw">public class</span> <span class="cls">CastingAndPatternMatch</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Animal</span> a = <span class="kw">new</span> <span class="cls">Dog</span>();          <span class="cmt">// Upcasting (implicit and safe)</span>
+        a.<span class="fn">speak</span>();                     <span class="cmt">// Dog barks</span>
+        <span class="cmt">// a.fetch();                  // Compile error: Animal has no fetch() method</span>
+
+        <span class="cmt">// Safe downcasting (Java 16+ Pattern Matching for instanceof, JEP 394)</span>
+        <span class="kw">if</span> (a <span class="kw">instanceof</span> <span class="cls">Dog</span> d) {      <span class="cmt">// Checks runtime type and binds 'd'</span>
+            d.<span class="fn">fetch</span>();                 <span class="cmt">// Dog fetches ball</span>
+        }
+
+        <span class="cls">Animal</span> c = <span class="kw">new</span> <span class="cls">Cat</span>();
+        <span class="cmt">// Dog bad = (Dog) c;          // Compiles, then throws ClassCastException at runtime</span>
+    }
+}</code></pre>
     </div>
 
     <div class="box trap">
       <span class="box-title">Line-by-Line Casting Rules</span>
       <ul>
-        <li><strong>Upcasting (<code>Animal a = new Dog();</code>):</strong> Always safe and automatic because every <code>Dog</code> is an <code>Animal</code>. You gain polymorphism (an <code>Animal[]</code> array can hold <code>Dog</code>, <code>Cat</code>, <code>Bird</code>), at the cost of only seeing <code>Animal</code>'s methods through <code>a</code>.</li>
-        <li><strong>Unsafe Downcasting (<code>(Dog) c</code>):</strong> <code>javac</code> allows it if <code>Dog</code> and <code>Animal</code> are in the same hierarchy, but if <code>c</code> holds a <code>Cat</code> at runtime, the JVM throws <strong><code>ClassCastException</code></strong>. Always guard with <code>if (a instanceof Dog d)</code>!</li>
+        <li><strong>Upcasting (<code>Animal a = new Dog();</code>):</strong> Safe and automatic because every <code>Dog</code> is an <code>Animal</code>. You gain polymorphism (an <code>Animal[]</code> array can hold <code>Dog</code>, <code>Cat</code>, <code>Bird</code>), at the cost of seeing only <code>Animal</code>'s methods through <code>a</code>.</li>
+        <li><strong>Unsafe Downcasting (<code>(Dog) c</code>):</strong> <code>javac</code> allows it if <code>Dog</code> and <code>Animal</code> are in the same hierarchy, but if <code>c</code> holds a <code>Cat</code> at runtime, the JVM throws <strong><code>ClassCastException</code></strong>. Guard downcasts with <code>if (a instanceof Dog d)</code>.</li>
       </ul>
     </div>
   </section>
@@ -740,45 +808,58 @@ a.<span class="fn">speak</span>();                     <span class="cmt">// Runs
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is Dynamic Method Dispatch, and how does the JVM choose which overridden method runs?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Dynamic Method Dispatch is the runtime mechanism where a call to an overridden method on a parent reference (<code>Animal a = new Dog(); a.speak();</code>) resolves to the <strong>actual Heap object's class</strong> (<code>Dog</code>), not the reference type.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. How HotSpot Does It</span><p>Every object header contains a Klass Pointer to its class's <code>vtable</code> (Virtual Method Table). <code>invokevirtual</code> looks up the slot in constant time and jumps to <code>Dog.speak()</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Why It Matters</span><p>Allows writing generic code against <code>List</code>, <code>Payment</code>, or <code>Shape</code> without knowing concrete subclasses upfront.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>javac</code> decides which overridden method runs at compile time.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In HotSpot (<em>Advanced / optional</em>), each object header carries a Klass Pointer to class metadata containing a <code>vtable</code> (Virtual Method Table). <code>invokevirtual</code> typically looks up the method slot and jumps to <code>Dog.speak()</code>; the JIT (see Ch 01) may devirtualize and inline the call when only one implementation is observed. This lets code operate on <code>List</code> (see Ch 30), <code>Payment</code> (see Ch 19), or <code>Shape</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>javac</code> decides which overridden method runs at compile time.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compile-time type checks method visibility; runtime object type picks the override (and JIT may devirtualize monomorphic sites).</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can an overriding method change visibility from <code>public</code> to <code>protected</code> or <code>private</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; compile error! An overriding method cannot assign weaker access privileges than the parent method.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why (Liskov Substitution)</span><p>If <code>Animal.speak()</code> is <code>public</code>, callers holding an <code>Animal</code> reference expect to call <code>a.speak()</code> anywhere. If <code>Dog</code> made it <code>private</code>, substituting a <code>Dog</code> would break callers.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Allowed Direction</span><p>Widening is legal: <code>protected &rarr; public</code> works cleanly.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Omitting <code>public</code> when overriding a <code>public</code> method (leaving it package-private fails to compile!).</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; compile error. An overriding method cannot assign weaker access privileges than the parent method.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>If <code>Animal.speak()</code> is <code>public</code>, callers holding an <code>Animal</code> reference expect to call <code>a.speak()</code> anywhere. If <code>Dog</code> made it <code>private</code>, substituting a <code>Dog</code> would break callers (Liskov Substitution). Widening is legal: <code>protected &rarr; public</code> compiles cleanly.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Omitting <code>public</code> when overriding a <code>public</code> method (leaving it package-private fails to compile).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Overrides may keep or widen access visibility, never narrow it.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is a Covariant Return Type in method overriding?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Introduced in Java 5, it allows an overriding method in a subclass to return a <strong>subtype</strong> of the return type declared by the parent method.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Example</span><p><code>Dog adopt()</code> can override <code>Animal adopt()</code> because every <code>Dog</code> is an <code>Animal</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Primitive Trap</span><p>Covariant returns apply only to reference types, NOT primitives (<code>long f()</code> cannot override <code>int f()</code>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking the return type in an override must always be 100% identical.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>Dog adopt()</code> can override <code>Animal adopt()</code> because every <code>Dog</code> is an <code>Animal</code>. Covariant returns apply only to reference types, not primitives (<code>long f()</code> cannot override <code>int f()</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking the return type in an override must be identical in every case, or trying covariance with primitives.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Reference return types can narrow in overrides; primitive return types must match identically.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does <code>Animal a = new Dog(); a.fetch();</code> fail to compile even though the Heap object is a <code>Dog</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>javac</code> checks method availability strictly against the <strong>compile-time reference type</strong> (<code>Animal</code>), which does not declare <code>fetch()</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Rule of Thumb</span><p>Reference type = what you are <em>allowed</em> to call at compile time; Heap object type = which override <em>actually runs</em> at runtime.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>Safely downcast with <code>if (a instanceof Dog d) d.fetch();</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>javac</code> tracks the runtime type <code>new Dog()</code> across variable assignments.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>javac</code> checks method availability against the <strong>compile-time reference type</strong> (<code>Animal</code>), which does not declare <code>fetch()</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Reference type determines what you are allowed to call at compile time; Heap object type determines which override runs at runtime. To call <code>fetch()</code>, downcast safely with <code>if (a instanceof Dog d) d.fetch();</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>javac</code> tracks the runtime type <code>new Dog()</code> across variable assignments.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Declared type controls compile-time visibility; actual object type controls runtime dispatch.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">When does <code>ClassCastException</code> occur during Downcasting?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When you explicitly downcast a parent reference (<code>Dog d = (Dog) a;</code>) and the actual Heap object is <strong>not</strong> an instance of <code>Dog</code> (or a subclass of <code>Dog</code>), such as a <code>Cat</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Compile vs. Runtime</span><p><code>javac</code> allows downcasting between classes in the same inheritance tree because <code>a</code> <em>might</em> hold a <code>Dog</code>; the JVM performs the real check at runtime.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Unrelated Types</span><p>Casting between unrelated classes (<code>String s = (String) new Dog();</code>) is caught at <strong>compile time</strong>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Downcasting without an <code>instanceof</code> guard.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>javac</code> allows downcasting between classes in the same inheritance tree because <code>a</code> <em>might</em> hold a <code>Dog</code>; the JVM performs the real check at runtime. Casting between unrelated classes (<code>String s = (String) new Dog();</code>, see Ch 28) is rejected at compile time.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Downcasting without an <code>instanceof</code> guard.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Unrelated casts fail at compile time; invalid hierarchy downcasts throw <code>ClassCastException</code> at runtime.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">How does Java 16+ <code>instanceof</code> pattern matching improve downcasting?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>if (a instanceof Dog d)</code> combines the runtime type check and the typed variable binding into one clean expression, eliminating manual casts.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Scope</span><p><code>d</code> is in scope inside the <code>if</code> block (and even in <code>if (a instanceof Dog d &amp;&amp; d.age &gt; 2)</code>), and is guaranteed non-null.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Java 21 Synergy</span><p>Pairs directly with Java 21 <code>switch</code> pattern matching: <code>case Dog d -&gt; d.fetch();</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing legacy <code>if (a instanceof Dog) { Dog d = (Dog) a; ... }</code> in modern Java 17/21 codebases.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Finalized in Java 16 (<a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener">JEP 394</a>), <code>if (a instanceof Dog d)</code> combines the runtime type check and typed variable binding into one expression, eliminating manual casts.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>d</code> is flow-scoped to branches where the match is known to succeed (including <code>if (a instanceof Dog d &amp;&amp; d.age &gt; 2)</code>), and is guaranteed non-null when matched. It pairs directly with Java 21 <code>switch</code> pattern matching (<a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener">JEP 441</a>): <code>case Dog d -&gt; d.fetch();</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing redundant <code>if (a instanceof Dog) { Dog d = (Dog) a; ... }</code> casts when targeting Java 16+.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Pattern <code>instanceof</code> eliminates redundant casts and uses flow scoping to prevent unmatched variable access.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-18-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>18.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 18 Key Takeaways</span>
+      <ul>
+        <li><strong>5 Overriding Rules:</strong> Same signature, covariant reference return, same/wider visibility, same/narrower checked exceptions (see Ch 36), and cannot override <code>static</code>/<code>private</code>/<code>final</code>. Use <code>@Override</code> to prevent accidental overloads such as <code>equals(Student)</code>.</li>
+        <li><strong>Dynamic Dispatch (<code>invokevirtual</code>):</strong> Reference type governs compile-time calls; runtime object type picks the override. HotSpot uses a <code>vtable</code> (<em>Advanced / optional</em>) and its JIT can devirtualize monomorphic call sites (see Ch 01).</li>
+        <li><strong>Constructor Puzzle:</strong> Calling an overridable method from a parent constructor dispatches to the child override before child non-constant field initializers run.</li>
+        <li><strong>Safe Downcasting:</strong> Upcasting is implicit and safe. Guard downcasts with Java 16+ pattern matching <code>if (a instanceof Dog d)</code> (<a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener">JEP 394</a>) to avoid <code>ClassCastException</code>.</li>
+      </ul>
+    </div>
   </section>
 
 </main>
