@@ -33,7 +33,7 @@
 | Ch 23 | DONE | 6 | 1 (suite + reflection tests) | 0 | Fixed `<title>`, added Fig 23.1 (2 SVGs), Bill Pugh & Enum reflection tests, `null`-safe Factory, validated Builder, runnable Strategy, Quick Revision. Report: `java-review/reports/ch23_report.md` |
 | Module 1 Bank | TODO | — | — | — | Existing (`module_01_interview_bank.html`) |
 | Module 2 Bank | TODO | — | — | — | Existing (`module_02_interview_bank.html`) |
-| Module 3 Bank | TODO | — | — | — | Existing (`module_03_interview_bank.html`) — not yet reviewed |
+| Module 3 Bank | DONE | 30 | 1 (suite covering key tricky snippets) | 0 | Fixed `<title>`, `College` `List.copyOf`, JEP 394/513/519, `BigDecimal` note, `Advanced / optional` tags, verified `Child x=0` trap. Report: `java-review/reports/m3_bank_report.md` |
 | Ch 24 | TODO | — | — | — | New (`chapter_24_wrapper_classes_and_autoboxing.html`) |
 | Ch 25 | TODO | — | — | — | New (`chapter_25_nested_and_inner_classes.html`) |
 | Ch 26 | TODO | — | — | — | New (`chapter_26_io_object_class_equals_hashcode_clone.html`) |

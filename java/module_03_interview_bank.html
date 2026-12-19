@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Module 3 Interview Bank: 30 OOP Questions — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -714,7 +714,7 @@ public class Q01_ObjectAndIsland {
       <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>new Object()</code> = <strong>16B</strong>; <code>Person { int age; }</code> = <strong>16B</strong>; <code>new int[3]</code> = <strong>32B</strong> (with default Compressed OOPs).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Objects have a <strong>12B Header</strong> (8B Mark Word + 4B Compressed Klass Ptr), padded to 8B alignment (12B &rarr; 16B). <code>Person</code>'s 4B <code>int</code> fills the 4B padding gap! Arrays add a 4B <code>length</code> field (16B header + 12B elements = 28B &rarr; 32B).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p><em>Advanced / optional (HotSpot, Compressed OOPs):</em> Objects have a <strong>12B Header</strong> (8B Mark Word + 4B Compressed Klass Ptr), padded to 8B alignment (12B &rarr; 16B). <code>Person</code>'s 4B <code>int</code> fills the 4B padding gap. Arrays add a 4B <code>length</code> field (16B header + 12B elements = 28B &rarr; 32B). As of Java 25, Compact Object Headers (<a href="https://openjdk.org/jeps/519" target="_blank" rel="noopener">JEP 519</a>, opt-in via <code>-XX:+UseCompactObjectHeaders</code>) shrink the header to 8B (see Ch 12).</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q04_ObjectSizeDemo.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -733,16 +733,16 @@ int[] arr = new int[3];                       // 16B array hdr + 12B + 4pad = 32
       <div class="q-header"><span class="q-num">Q5 &middot; TCS Prime · Pass-by-Value</span><span class="q-title">Why does <code>swap(Student a, Student b)</code> fail to swap <code>s1</code> and <code>s2</code>, while <code>a.name = "X"</code> mutates <code>s1</code>?</span></div>
       <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java is <strong>100% Pass-by-Value</strong>. Passing an object reference copies its Heap address (e.g., <code>@1000</code>) into the parameter.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java is <strong>Pass-by-Value</strong> for all types. Passing an object reference copies its Heap address (e.g., <code>@1000</code>) into the parameter.</p></div>
           <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Swapping local variables <code>a</code> and <code>b</code> only swaps the copies inside <code>swap</code>'s Stack Frame. However, <code>a.name = "X"</code> follows <code>@1000</code> to the Heap and mutates the shared object.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q05_PassByValue.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
               <pre><code>static void swap(Student a, Student b) {
-    Student tmp = a; a = b; b = tmp; // Only swaps local Stack copies!
+    Student tmp = a; a = b; b = tmp; // Only swaps local Stack copies
 }
 static void rename(Student s) {
-    s.name = "Riya";                 // Follows copied @1000 -> mutates Heap!
+    s.name = "Riya";                 // Follows copied @1000 -&gt; mutates Heap
 }</code></pre>
             </div>
             <p><strong>Line-by-Line:</strong> <code>swap(s1, s2)</code> exchanges local <code>a</code> and <code>b</code>, then its Stack Frame pops, leaving <code>s1</code> and <code>s2</code> untouched. <code>rename(s1)</code> dereferences <code>@1000</code> via <code>.</code> and updates the Heap field.</p>
@@ -862,14 +862,14 @@ class Child extends Parent {
             <div class="code-wrap">
               <div class="code-bar"><span>Q10_FinalRefTrap.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
               <pre><code>final int[] nums = {10, 20};
-nums[0] = 99;             // LEGAL! Mutates Heap array at @100
-// nums = new int[]{1,2}; // COMPILE ERROR: cannot reassign final ref
+nums[0] = 99;             // Legal: mutates Heap array at @100
+// nums = new int[]{1,2}; // Compile error: cannot reassign final ref
 
 final class Secret { }    // Cannot be extended (like String, Integer, Math)</code></pre>
             </div>
             <p><strong>Line-by-Line:</strong> Line 1 locks <code>nums</code> to address <code>@100</code>. Line 2 follows <code>@100</code> and changes element <code>0</code>. Line 3 tries to change <code>nums</code> itself and is rejected by <code>javac</code>.</p>
           </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking <code>final List&lt;String&gt; list = new ArrayList&lt;&gt;();</code> makes the list immutable (use <code>List.of()</code>).</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Thinking <code>final List&lt;String&gt; list = new ArrayList&lt;&gt;();</code> makes the list unmodifiable (use <code>List.of()</code> for a shallowly unmodifiable list, see Ch 14 &amp; Ch 30).</p></div>
         </div>
       </details>
     </div>
@@ -912,13 +912,13 @@ public class Child extends Parent {
         Child c = new Child();
         System.out.println(c.secret);    // LEGAL: via Child ref
         Parent p = new Parent();
-        // System.out.println(p.secret); // COMPILE ERROR across packages!
+        // System.out.println(p.secret); // Compile error: secret has protected access in Parent
     }
 }</code></pre>
             </div>
-            <p><strong>Line-by-Line:</strong> Lines 5 and 7 access <code>secret</code> through the subclass type (<code>Child</code>), which is legal. Line 9 tries to access <code>secret</code> through a raw <code>Parent</code> reference across packages, which <code>javac</code> rejects.</p>
+            <p><strong>Line-by-Line:</strong> Lines 5 and 7 access <code>secret</code> through the subclass type (<code>Child</code>), which is legal under JLS &sect;6.6.2. Line 9 tries to access <code>secret</code> through a raw <code>Parent</code> reference across packages, which <code>javac</code> rejects.</p>
           </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Testing <code>protected</code> only inside the same package (where <code>p.secret</code> works because package access applies!).</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Testing <code>protected</code> only inside the same package (where <code>p.secret</code> works because package access applies).</p></div>
         </div>
       </details>
     </div>
@@ -955,8 +955,8 @@ class Child extends Parent {
       <div class="q-header"><span class="q-num">Q14 &middot; TCS Digital · Diamond & super</span><span class="q-title">Why does Java forbid multiple class inheritance, and why can't <code>super()</code> and <code>this()</code> appear in the same constructor?</span></div>
       <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Multiple class inheritance is forbidden to avoid the <strong>Diamond Problem</strong>. <code>super()</code> and <code>this()</code> cannot coexist because <strong>both must be the very first statement</strong>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>If a constructor calls <code>this(...)</code>, the last constructor in that chain calls <code>super(...)</code> once, ensuring Parent initializes once.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Multiple class inheritance is forbidden to avoid the <strong>Diamond Problem</strong>. A constructor cannot contain both <code>super(...)</code> and <code>this(...)</code> (at most one explicit constructor invocation is allowed).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Through Java 24, <code>super(...)</code> or <code>this(...)</code> also had to be the first statement; in Java 25 (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>), prologue statements that do not use <code>this</code> may precede it (calling both remains illegal). If a constructor calls <code>this(...)</code>, the last constructor in that chain calls <code>super(...)</code> once.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q14_SuperVsThis.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -1043,11 +1043,11 @@ class Dog extends Animal {
       </details>
     </div>
     <div class="q-card" id="q18">
-      <div class="q-header"><span class="q-num">Q18 &middot; Amazon / TCS · vtable & Casting</span><span class="q-title">How does Dynamic Method Dispatch (<code>vtable</code>) work, and how does Java 16+ <code>instanceof</code> prevent <code>ClassCastException</code>?</span></div>
+      <div class="q-header"><span class="q-num">Q18 &middot; Amazon / TCS · vtable &amp; Casting</span><span class="q-title">How does Dynamic Method Dispatch (<code>vtable</code>) work, and how does Java 16+ <code>instanceof</code> prevent <code>ClassCastException</code>?</span></div>
       <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>At runtime, <code>invokevirtual</code> follows the Heap object's Klass Pointer to its class's <strong><code>vtable</code></strong> and invokes the actual object's overridden method.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Reference type controls compile-time visibility; Heap object type controls runtime dispatch. Pattern matching <code>instanceof</code> checks and binds in one safe step.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>At runtime, <code>invokevirtual</code> dispatches to the actual object's overridden method. <em>Advanced / optional (HotSpot detail):</em> HotSpot typically follows the Heap object's Klass Pointer to its class's <strong><code>vtable</code></strong> (and JIT may devirtualize monomorphic sites, see Ch 01).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Reference type controls compile-time visibility; Heap object type controls runtime dispatch. Pattern matching <code>instanceof</code> (final in Java 16, <a href="https://openjdk.org/jeps/394" target="_blank" rel="noopener">JEP 394</a>) checks and binds in one step.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q18_VtableAndCasting.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -1069,11 +1069,11 @@ if (a instanceof Dog d) {       // Safe Java 16+ Pattern Matching
   <section class="chapter" id="m3-part-d">
     <div class="chapter-header"><span class="chapter-num purple">Part D &middot; Q19&ndash;Q24</span><h2>Abstraction, Interfaces &amp; Object Relationships</h2></div>
     <div class="q-card" id="q19">
-      <div class="q-header"><span class="q-num">Q19 &middot; TCS NQT · Abstraction</span><span class="q-title">Differentiate Encapsulation vs. Abstraction, and explain why an <code>abstract</code> class CAN have constructors.</span></div>
+      <div class="q-header"><span class="q-num">Q19 &middot; TCS NQT · Abstraction</span><span class="q-title">Differentiate Encapsulation vs. Abstraction, and explain why an <code>abstract</code> class can have constructors.</span></div>
       <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Encapsulation</strong> hides data/invariants inside a class; <strong>Abstraction</strong> hides complexity behind a contract. Abstract classes have constructors so subclasses can initialize inherited fields via <code>super(...)</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Even though <code>new Payment(500)</code> fails to compile, <code>new UpiPayment(500)</code> runs <code>Payment(500)</code> via <code>super(500)</code>.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>Even though <code>new Payment(500)</code> fails to compile, <code>new UpiPayment(500)</code> runs <code>Payment(500)</code> via <code>super(500)</code>. (Note: <code>double</code> is simplified for teaching; prefer <code>BigDecimal</code> for money, see Ch 02.)</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q19_AbstractConstructor.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
@@ -1171,13 +1171,13 @@ interface Discount {
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q23_AggVsComp.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-              <pre><code>// AGGREGATION: Student created outside -> survives if College = null
-class College { private List&lt;Student&gt; list; College(List&lt;Student&gt; list) { this.list = list; } }
+              <pre><code>// AGGREGATION: Student created outside; list structure defensively copied (see Ch 14 &amp; Ch 21)
+class College { private final List&lt;Student&gt; list; College(List&lt;Student&gt; list) { this.list = List.copyOf(list); } }
 
-// COMPOSITION: Engine created inside Car -> GC'd when Car = null
+// COMPOSITION: Engine created inside Car -&gt; eligible for GC when Car = null
 class Car { private final Engine eng; Car(int hp) { this.eng = new Engine(hp); } }</code></pre>
             </div>
-            <p><strong>Line-by-Line:</strong> <code>College</code> receives <code>list</code> from the caller, so <code>Student</code> objects outlive <code>College</code>. <code>Car</code> creates and hides <code>Engine</code>, owning its entire lifecycle.</p>
+            <p><strong>Line-by-Line:</strong> <code>College</code> defensively copies the list container with <code>List.copyOf(list)</code> (Java 10+) while the same <code>Student</code> objects remain independent outside <code>College</code>. <code>Car</code> creates and hides <code>Engine</code>, owning its lifecycle.</p>
           </div>
           <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Exposing a composed component via a public getter like <code>getEngine()</code>.</p></div>
         </div>
@@ -1331,24 +1331,24 @@ class NotificationService {
       <div class="q-header"><span class="q-num">Q30 &middot; TCS Prime · Tricky Output Trace</span><span class="q-title">Trace the exact output: <code>Parent</code> constructor calls <code>show()</code> (overridden in <code>Child</code> with <code>int x = 20</code>).</span></div>
       <details><summary>Click to view 4-Part In-Depth Solution &amp; Code</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <strong><code>0</code></strong> (NOT <code>20</code>!), because <code>Parent()</code> runs and dynamically dispatches <code>Child.show()</code> <em>before</em> <code>Child</code>'s field initializer <code>int x = 20</code> executes!</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>In <code>new Child()</code>, Heap memory is zeroed first (<code>x = 0</code>), then <code>Parent()</code> runs and calls <code>Child.show()</code> via <code>vtable</code>, and only <em>after</em> <code>Parent()</code> returns does <code>Child</code> set <code>x = 20</code>.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <strong><code>0</code></strong> (not <code>20</code>), because <code>Parent()</code> runs and dynamically dispatches <code>Child.show()</code> <em>before</em> <code>Child</code>'s field initializer <code>int x = 20</code> executes.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Deep Internals / Why</span><p>In <code>new Child()</code>, Heap memory is zeroed first (<code>x = 0</code>), then <code>Parent()</code> runs and calls <code>Child.show()</code> (verified output: <code>Child x=0</code>), and only <em>after</em> <code>Parent()</code> returns does <code>Child</code> set <code>x = 20</code>.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Java Code &amp; Line-by-Line Explanation</span>
             <div class="code-wrap">
               <div class="code-bar"><span>Q30_CtorOverrideTrap.java</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
               <pre><code>class Parent {
-    Parent() { show(); }               // Calls overridden Child.show()!
+    Parent() { show(); }               // Calls overridden Child.show()
     void show() { System.out.println("Parent"); }
 }
 class Child extends Parent {
-    int x = 20;                        // Runs AFTER Parent() finishes!
+    int x = 20;                        // Runs after Parent() finishes
     @Override void show() { System.out.println("Child x=" + x); }
 }
-// new Child(); -> Prints: Child x=0</code></pre>
+// new Child(); -&gt; Prints: Child x=0</code></pre>
             </div>
             <p><strong>Line-by-Line:</strong> Line 2 triggers dynamic dispatch to line 7 while line 6 (<code>x = 20</code>) has not executed yet, so <code>x</code> still holds its Heap zero-default <code>0</code>.</p>
           </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p><strong>Golden Rule:</strong> NEVER call an overridable method from a constructor! Make it <code>private</code> or <code>final</code>.</p></div>
+          <div class="sol-part sol-mistake"><span class="sol-label">4. Interview Trap</span><p>Avoid calling an overridable method from a constructor; make helper methods called in constructors <code>private</code> or <code>final</code>.</p></div>
         </div>
       </details>
     </div>
