@@ -835,6 +835,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lecture 19",
             file: "java/chapter_25_nested_and_inner_classes.html",
           },
+          {
+            id: "java_26",
+            badge: "Ch 26 · L20 & L22",
+            badgeColor: "#6d28d9",
+            title: "Chapter 26: I/O, Object Class, equals/hashCode & clone",
+            shortTitle: "Ch 26: Object, equals & hashCode",
+            subtitle:
+              "Scanner Pitfall, Object & Interfaces, equals/hashCode HashMap Contract, Overload Trap & Copy Constructors",
+            lessons: "Lectures 20 & 22",
+            file: "java/chapter_26_io_object_class_equals_hashcode_clone.html",
+          },
         ],
       },
     ],
