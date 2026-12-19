@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 21: Object Relationships — Association, Aggregation &amp; Composition — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,15 +609,16 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 21 &middot; L21 + Bonus &middot; Relationships</p>
+    <p>Ch 21 &middot; Relationships</p>
     <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
   </div>
   <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 21 sections...">
   <div class="nav-group-label">Module 3 &middot; Relationships</div>
-  <a href="#sec-21-1">21.1 IS-A vs. HAS-A &amp; Association</a>
+  <a href="#sec-21-1">21.1 IS-A, HAS-A, Association &amp; Dependency</a>
   <a href="#sec-21-2">21.2 Aggregation vs. Composition</a>
   <a href="#sec-21-3">21.3 Composition Over Inheritance</a>
   <a href="#sec-21-qa">21.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-21-rev">21.5 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -637,13 +638,15 @@
   <section class="chapter" id="sec-21-1">
     <div class="chapter-header">
       <span class="chapter-num">Part A &middot; Taxonomy</span>
-      <h2>21.1 <code>IS-A</code> vs. <code>HAS-A</code> &amp; Association Cardinalities</h2>
+      <h2>21.1 <code>IS-A</code> vs. <code>HAS-A</code>, Association &amp; Dependency</h2>
     </div>
 
-    <p>In object-oriented design, classes connect in two fundamental ways:</p>
+    <p>In object-oriented design, classes connect in four common ways:</p>
     <ul>
-      <li><strong><code>IS-A</code> (Inheritance / Implementation):</strong> <code>Dog extends Animal</code> or <code>ArrayList implements List</code>. Tightly couples child to parent.</li>
-      <li><strong><code>HAS-A</code> (Association):</strong> One object holds a reference to another object to collaborate with it &mdash; e.g., a <code>Teacher</code> teaches <code>Student</code>s, or a <code>Car</code> has an <code>Engine</code>. Associations have cardinalities: <strong>1-to-1</strong> (<code>Person</code> &harr; <code>Passport</code>), <strong>1-to-Many</strong> (<code>Department</code> &rarr; <code>List&lt;Employee&gt;</code>), and <strong>Many-to-Many</strong> (<code>Student</code> &harr; <code>Course</code>).</li>
+      <li><strong><code>IS-A</code> (Inheritance / Implementation):</strong> <code>Dog extends Animal</code> or <code>ArrayList implements List</code> (see Ch 30). Couples child closely to parent.</li>
+      <li><strong>Association (<code>HAS-A</code>):</strong> One object holds a reference to another object to collaborate with it &mdash; e.g., a <code>Teacher</code> teaches <code>Student</code>s, or a <code>Car</code> has an <code>Engine</code>. Associations have cardinalities: <strong>1-to-1</strong> (<code>Person</code> &harr; <code>Passport</code>), <strong>1-to-Many</strong> (<code>Department</code> &rarr; <code>List&lt;Employee&gt;</code>), and <strong>Many-to-Many</strong> (<code>Student</code> &harr; <code>Course</code>).</li>
+      <li><strong>Aggregation (weak <code>HAS-A</code>) &amp; Composition (strong <code>HAS-A</code>):</strong> Specialized forms of Association distinguished by lifecycle ownership (Section 21.2).</li>
+      <li><strong>Dependency (<code>USES-A</code>):</strong> The weakest coupling &mdash; one class uses another transiently as a method parameter, return type, or local variable without storing it in a field (e.g., <code>void printReport(Printer p)</code>).</li>
     </ul>
   </section>
 
@@ -665,26 +668,31 @@
         <text x="629" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">Composition (Strong Ownership &#9670;)</text>
         <text x="629" y="66" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f172a">Car &#9670;&mdash;&mdash; Engine</text>
         <text x="629" y="94" text-anchor="middle" font-size="11" fill="#475569">Engine created INSIDE Car's ctor</text>
-        <text x="629" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Car = null &rArr; Engine DIES (GC'd too)</text>
+        <text x="629" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Car = null &rArr; Engine eligible for GC</text>
       </svg>
       <div class="diagram-caption">Figure 21.1: Aggregation injects an independent object; Composition creates and owns the child's entire lifecycle.</div>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>AggregationVsComposition.java &mdash; Dependency Injection vs. Owned Lifecycle</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// AGGREGATION: Student is created OUTSIDE and passed in</span>
+      <div class="code-bar"><span>AggregationVsComposition.java &mdash; Defensive Copy vs. Owned Lifecycle</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// AGGREGATION: Student objects live outside College; list container is defensively copied (see Ch 14)</span>
 <span class="kw">class</span> <span class="cls">College</span> {
     <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">Student</span>&gt; students;
-    <span class="fn">College</span>(<span class="cls">List</span>&lt;<span class="cls">Student</span>&gt; students) { <span class="kw">this</span>.students = students; }
+    <span class="fn">College</span>(<span class="cls">List</span>&lt;<span class="cls">Student</span>&gt; students) {
+        <span class="kw">this</span>.students = <span class="cls">List</span>.<span class="fn">copyOf</span>(students); <span class="cmt">// Shallow unmodifiable copy (Java 10+)</span>
+    }
+    <span class="kw">int</span> <span class="fn">size</span>() { <span class="kw">return</span> students.<span class="fn">size</span>(); }
 }
 
-<span class="cmt">// COMPOSITION: Engine is created INSIDE Car and never exposed</span>
+<span class="cmt">// COMPOSITION: Engine is created inside Car and not exposed externally</span>
 <span class="kw">class</span> <span class="cls">Car</span> {
     <span class="kw">private final</span> <span class="cls">Engine</span> engine;
     <span class="fn">Car</span>(<span class="kw">int</span> hp) { <span class="kw">this</span>.engine = <span class="kw">new</span> <span class="cls">Engine</span>(hp); }
     <span class="kw">void</span> <span class="fn">drive</span>() { engine.<span class="fn">start</span>(); }
 }</code></pre>
     </div>
+
+    <p>Note the defensive copy in <code>College</code> (consistent with Chapter 14): <code>List.copyOf(students)</code> stops the caller's later <code>roster.clear()</code> from mutating <code>College</code>'s list structure (verified: <code>college.size() = 2, roster.size() = 0</code>), while keeping the relationship Aggregation because the same <code>Student</code> instances can still be referenced independently outside <code>College</code>.</p>
 
     <div class="table-scroll">
       <table>
@@ -694,7 +702,7 @@
         <tbody>
           <tr><td><strong>Ownership</strong></td><td>Weak ("has-a", shared)</td><td>Strong ("owns-a", exclusive)</td></tr>
           <tr><td><strong>Where Child Is Created</strong></td><td>Outside parent (passed via constructor/setter)</td><td>Inside parent's constructor/factory</td></tr>
-          <tr><td><strong>When Parent Is Destroyed</strong></td><td>Child continues to live independently</td><td>Child becomes unreachable &amp; is GC'd with parent</td></tr>
+          <tr><td><strong>When Parent Is Destroyed</strong></td><td>Child continues to live independently</td><td>Child becomes unreachable &amp; eligible for GC</td></tr>
           <tr><td><strong>Examples</strong></td><td><code>College &amp; Student</code>, <code>Playlist &amp; Song</code></td><td><code>Car &amp; Engine</code>, <code>House &amp; Room</code>, <code>Order &amp; LineItem</code></td></tr>
         </tbody>
       </table>
@@ -707,54 +715,107 @@
       <h2>21.3 Why "Favor Composition Over Inheritance" (Fragile Base Class)</h2>
     </div>
 
-    <p>Inheritance is often overused just to reuse code (for example, extending <code>ArrayList</code> to build a <code>Stack</code> &mdash; which is why <code>java.util.Stack extends Vector</code> is considered a legacy JDK mistake, because callers can call <code>stack.add(0, x)</code> and break LIFO!). Extending a concrete class exposes all of its internal methods and creates the <strong>Fragile Base Class</strong> problem: if the parent's internal implementation changes (e.g., <code>addAll</code> stops calling <code>add</code>), subclasses break silently.</p>
-    <p><strong>The Fix (Composition + Forwarding):</strong> Hold a <code>private final Set&lt;T&gt; inner</code> field inside your wrapper class and delegate only the methods you want to expose. You gain 100% control, runtime swappability (swap <code>HashSet</code> for <code>TreeSet</code>), and zero coupling to parent internals.</p>
+    <p>Inheritance is often overused just to reuse code (for example, extending <code>Vector</code> to build <code>java.util.Stack</code> is widely considered a legacy JDK flaw because callers can invoke <code>stack.add(0, x)</code> and violate LIFO; prefer <code>ArrayDeque</code>, see Ch 30 &amp; Ch 32). Extending a concrete class also exposes its internal self-use patterns, causing the <strong>Fragile Base Class</strong> problem &mdash; demonstrated below with <code>HashSet</code> (see Ch 31), where <code>HashSet.addAll</code> delegates internally to <code>add</code> and double-counts elements:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>FragileBaseClassDemo.java &mdash; Broken Inheritance vs. Forwarding Wrapper</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// BROKEN (Inheritance): relies on HashSet.addAll's internal call to add()</span>
+<span class="kw">class</span> <span class="cls">InstrumentedHashSet</span>&lt;E&gt; <span class="kw">extends</span> <span class="cls">HashSet</span>&lt;E&gt; {
+    <span class="kw">private int</span> addCount = <span class="num">0</span>;
+
+    <span class="ja">@Override public boolean</span> <span class="fn">add</span>(E e) {
+        addCount++;
+        <span class="kw">return super</span>.<span class="fn">add</span>(e);
+    }
+
+    <span class="ja">@Override public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
+        addCount += c.<span class="fn">size</span>();
+        <span class="kw">return super</span>.<span class="fn">addAll</span>(c); <span class="cmt">// Superclass calls add() per element &rarr; double-counts!</span>
+    }
+
+    <span class="kw">int</span> <span class="fn">getAddCount</span>() { <span class="kw">return</span> addCount; }
+}
+
+<span class="cmt">// FIXED (Composition + Forwarding): delegates to private Set&lt;E&gt;</span>
+<span class="kw">class</span> <span class="cls">InstrumentedSet</span>&lt;E&gt; {
+    <span class="kw">private final</span> <span class="cls">Set</span>&lt;E&gt; inner;
+    <span class="kw">private int</span> addCount = <span class="num">0</span>;
+
+    <span class="fn">InstrumentedSet</span>(<span class="cls">Set</span>&lt;E&gt; inner) { <span class="kw">this</span>.inner = inner; }
+
+    <span class="kw">public boolean</span> <span class="fn">add</span>(E e) {
+        addCount++;
+        <span class="kw">return</span> inner.<span class="fn">add</span>(e);
+    }
+
+    <span class="kw">public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
+        addCount += c.<span class="fn">size</span>();
+        <span class="kw">return</span> inner.<span class="fn">addAll</span>(c); <span class="cmt">// Calls inner directly; no double-counting</span>
+    }
+
+    <span class="kw">int</span> <span class="fn">getAddCount</span>() { <span class="kw">return</span> addCount; }
+}</code></pre>
+    </div>
+
+    <p>Calling <code>addAll(List.of("A", "B", "C"))</code> prints <code>InstrumentedHashSet count = 6</code> (buggy) vs. <code>InstrumentedSet count = 3</code> (correct). Composition also lets you swap the wrapped implementation (e.g., <code>HashSet</code> vs. <code>TreeSet</code>, see Ch 31) without inheriting fragile implementation details.</p>
   </section>
 
   <section class="chapter" id="sec-21-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>21.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the key difference between Aggregation and Composition in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Lifecycle ownership:</strong> in Aggregation, the child object can exist independently of the parent; in Composition, the parent creates and exclusively owns the child, so destroying the parent destroys the child.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Code Clue</span><p>Aggregation receives the child via constructor/setter (<code>College(List&lt;Student&gt; s)</code>); Composition instantiates it internally (<code>this.engine = new Engine(hp);</code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>Department</code> &amp; <code>Professor</code> = Aggregation; <code>Order</code> &amp; <code>OrderItem</code> = Composition.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking Java has different keywords for Aggregation and Composition &mdash; both use object reference fields; the difference is lifecycle design.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Lifecycle ownership:</strong> in Aggregation, the child object can exist independently of the parent; in Composition, the parent creates and exclusively owns the child, so destroying the parent leaves the child unreachable and eligible for GC.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Aggregation receives existing objects via constructor/setter (e.g., <code>College(List&lt;Student&gt; s)</code>, defensively copying the list container via <code>List.copyOf(s)</code>); Composition instantiates the component internally (<code>this.engine = new Engine(hp);</code>). Examples: <code>Department</code> &amp; <code>Professor</code> (Aggregation); <code>Order</code> &amp; <code>OrderItem</code> (Composition).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking Java has different keywords for Aggregation and Composition &mdash; both use object reference fields; the difference is lifecycle design.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Ask whether the part can meaningfully outlive the whole: yes = Aggregation, no = Composition.</p></div>
     </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does Association relate to Aggregation and Composition?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Association</strong> is the general <code>HAS-A</code> relationship between two independent classes. Aggregation and Composition are specialized forms of Association with weak vs. strong ownership.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Hierarchy</span><p>Association &sup; Aggregation &sup; Composition.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>Driver</code> uses <code>Car</code> = simple Association.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Treating Association as completely unrelated to Aggregation/Composition.</p></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does Association relate to Aggregation, Composition, and Dependency?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Association</strong> is the general <code>HAS-A</code> relationship where one object keeps a reference to another. Aggregation and Composition are specialized forms of Association with weak vs. strong ownership, while <strong>Dependency</strong> (<code>USES-A</code>) is transient use without storing a field.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Association &sup; Aggregation &sup; Composition (stored references). Dependency is weaker than Association: for example, <code>Invoice.print(Printer p)</code> uses <code>Printer</code> only during the method call.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Treating Association as completely unrelated to Aggregation/Composition, or omitting Dependency.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Coupling strength from weakest to strongest: Dependency &lt; Association &lt; Aggregation &lt; Composition.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why is <code>java.util.Stack extends Vector</code> considered a design flaw?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because a Stack is NOT a random-access list! Extending <code>Vector</code> leaks methods like <code>insertElementAt(0, x)</code> and <code>get(i)</code>, letting callers violate LIFO invariants.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Modern Fix</span><p>Use <code>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();</code> or wrap a <code>List</code> privately using Composition.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Lesson</span><p>Never use Inheritance just for code reuse if the <code>IS-A</code> relationship is false.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Extending <code>ArrayList</code> when you only need a restricted collection.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because a Stack is not a random-access list. Extending <code>Vector</code> (see Ch 30) leaks methods like <code>insertElementAt(0, x)</code> and <code>get(i)</code>, letting callers violate LIFO invariants.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Modern Java code should use <code>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();</code> (see Ch 24 &amp; Ch 32) or wrap a <code>List</code> privately using Composition and expose only <code>push</code>/<code>pop</code>/<code>peek</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Extending <code>ArrayList</code> when you only need a restricted collection.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Never use Inheritance just for code reuse when the <code>IS-A</code> contract is false.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the Fragile Base Class problem?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When a subclass depends on internal implementation details of its superclass (like whether <code>addAll</code> calls <code>add</code>), any internal refactor in the superclass can silently break the subclass.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Solution</span><p>Favor Composition (wrapping a <code>private</code> instance and calling its public interface) over extending concrete classes.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Effective Java Rule</span><p>"Design and document for inheritance, or else prohibit it (make the class <code>final</code>)."</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming inheritance is always better than composition because it saves writing 3 forwarding lines.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When a subclass depends on internal implementation details of its superclass (such as whether <code>HashSet.addAll</code> calls <code>add</code>), an internal change in the superclass can break the subclass unexpectedly.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In <code>InstrumentedHashSet</code>, <code>addAll</code> adds <code>c.size()</code> and calls <code>super.addAll(c)</code>, which calls <code>add</code> for each element &mdash; counting 3 items as 6. Wrapping a <code>private final Set&lt;E&gt;</code> in <code>InstrumentedSet</code> eliminates the double-count.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming inheritance is always better than composition because it saves writing forwarding methods.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Design and document classes for inheritance, or prohibit it (<code>final</code>) and favor Composition + forwarding.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">In Composition, what happens if <code>Car</code> exposes <code>public Engine getEngine()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>If a caller stores that returned <code>Engine</code> reference, the <code>Engine</code> can outlive the <code>Car</code> (breaking exclusive lifecycle ownership) and be mutated externally.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Fix</span><p>Keep <code>engine</code> strictly <code>private final</code> and expose only behavior on <code>Car</code> (<code>car.drive()</code>), or return an immutable status DTO.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Connection</span><p>Directly applies Defensive Encapsulation from Chapter 14.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Generating a public getter for a composed internal component.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Keep <code>engine</code> <code>private final</code> and expose only behavior on <code>Car</code> (<code>car.drive()</code>), or return an immutable status snapshot (applying Defensive Encapsulation from Chapter 14).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Generating a public getter for a composed internal component.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Composition requires keeping internal component references encapsulated.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Is a <code>Car</code> &rarr; <code>Wheel</code> relationship <code>IS-A</code> or <code>HAS-A</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>HAS-A</code></strong> (a <code>Car</code> has 4 <code>Wheel</code>s, it is not a <code>Wheel</code>). Conversely, <code>Sedan extends Car</code> is <code>IS-A</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Cardinality</span><p>1-to-Many (<code>Wheel[]</code> or <code>List&lt;Wheel&gt;</code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Quick Test</span><p>Ask: "Is X a specialized type of Y?" (<code>IS-A</code>) vs. "Does X contain/use Y?" (<code>HAS-A</code>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>extends Engine</code> on <code>Car</code> just to call <code>start()</code> without prefixing <code>engine.</code>.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>HAS-A</code></strong> (a <code>Car</code> has 4 <code>Wheel</code>s; it is not a <code>Wheel</code>). Conversely, <code>Sedan extends Car</code> is <code>IS-A</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Its cardinality is 1-to-Many (<code>Wheel[]</code> or <code>List&lt;Wheel&gt;</code>). Quick test: ask whether X is a specialized kind of Y (<code>IS-A</code>) or contains/uses Y (<code>HAS-A</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>extends Engine</code> on <code>Car</code> just to call <code>start()</code> without prefixing <code>engine.</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Reserve <code>extends</code> for genuine substitutable <code>IS-A</code> hierarchies; use fields for <code>HAS-A</code>.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-21-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>21.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 21 Key Takeaways</span>
+      <ul>
+        <li><strong>Four Relationships:</strong> Dependency (<code>USES-A</code>, transient param), Association (<code>HAS-A</code> field), Aggregation (weak ownership; child survives), Composition (strong ownership; parent creates and encapsulates child).</li>
+        <li><strong>Defensive Copy in Aggregation:</strong> Use <code>List.copyOf(students)</code> (Ch 14) so caller mutations to the list do not alter <code>College</code>, even though individual <code>Student</code> objects remain independent.</li>
+        <li><strong>Fragile Base Class:</strong> Subclassing concrete classes like <code>HashSet</code> can break due to internal self-calls (<code>addAll</code> calling <code>add</code>: count <code>6</code> instead of <code>3</code>). Prefer a forwarding wrapper (<code>InstrumentedSet</code>: count <code>3</code>).</li>
+      </ul>
+    </div>
   </section>
 
 </main>
