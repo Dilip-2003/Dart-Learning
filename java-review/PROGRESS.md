@@ -54,4 +54,4 @@
 | Ch 39 | DONE | 6 | 1 (suite covering race, sync, wait/notifyAll) | 0 | New chapter built, 2 SVGs, `volatile` happens-before, 4 Coffman conditions, `while+wait`, registered in `subjects.js`. Report: `java-review/reports/ch39_report.md` |
 | Ch 40 | DONE | 5 | 1 (suite covering locks, CAS, ABA, LongAdder) | 0 | New chapter built, 2 SVGs, `StampedLock` non-reentrant, `AtomicStampedReference`, registered in `subjects.js`. Report: `java-review/reports/ch40_report.md` |
 | Ch 41 | DONE | 6 | 1 (suite covering pool, Future, CF, VT) | 0 (JEP 491 not runnable on JDK 21) | New chapter built, 2 SVGs, 6 Q&As, JEP 444/491 version-qualified pinning, registered in `subjects.js`. Report: `java-review/reports/ch41_report.md` |
-| Module 6 Bank | TODO | — | — | — | New (`module_06_interview_bank.html`) |
+| Module 6 Bank | DONE | 10 | 1 (5 6-step coding/concurrency answers) | 0 (JEP 491 not runnable on JDK 21) | New bank built (5 theory + 5 verified 6-step solutions), registered in `subjects.js`. Report: `java-review/reports/m6_bank_report.md` |

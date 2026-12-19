@@ -1043,6 +1043,18 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 56–57",
             file: "java/chapter_41_executors_completablefuture_and_virtual_threads.html",
           },
+          {
+            id: "java_m6_bank",
+            badge: "Module 6 · 10 Q&As",
+            badgeColor: "#be123c",
+            title:
+              "Module 6 Interview Bank: 10 Functional, Exceptions, JVM GC & Concurrency Questions",
+            shortTitle: "Module 6 Bank: 10 Q&As",
+            subtitle:
+              "5 Theory Deep-Dives (Lambdas, Streams, GC/JEP 248, JMM, Loom/JEP 491) + 5 Verified 6-Step Coding Solutions",
+            lessons: "TCS & Product Prep",
+            file: "java/module_06_interview_bank.html",
+          },
         ],
       },
     ],
