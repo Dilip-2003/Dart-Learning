@@ -917,6 +917,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 32–34",
             file: "java/chapter_31_sets_maps_and_hashmap_internals.html",
           },
+          {
+            id: "java_32",
+            badge: "Ch 32 · L35",
+            badgeColor: "#b45309",
+            title: "Chapter 32: Queues, ArrayDeque & PriorityQueue",
+            shortTitle: "Ch 32: Queues & Heaps",
+            subtitle:
+              "offer/poll/peek vs add/remove/element, ArrayDeque (No null) & PriorityQueue Binary Heap (Not Sorted Iteration)",
+            lessons: "Lecture 35",
+            file: "java/chapter_32_queues_arraydeque_and_priorityqueue.html",
+          },
         ],
       },
     ],

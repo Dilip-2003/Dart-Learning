@@ -43,7 +43,7 @@
 | Ch 29 | DONE | 6 | 1 (+ unchecked demo + javap bridge) | 0 | New chapter built, 2 SVGs, verified bridge method & unchecked `ClassCastException`, PECS, registered in `subjects.js`. Report: `java-review/reports/ch29_report.md` |
 | Ch 30 | DONE | 6 | 1 (suite covering CME & CopyOnWriteArrayList) | 0 | New chapter built, 2 SVGs, verified 2nd-to-last no-CME trap, ~1.5x OpenJDK caveat, registered in `subjects.js`. Report: `java-review/reports/ch30_report.md` |
 | Ch 31 | DONE | 6 | 1 (suite covering mutable key, spread, LRU) | 0 | New chapter built, 2 SVGs, OpenJDK HashMap caveats, accurate `ConcurrentHashMap` (CAS + per-bin sync), registered in `subjects.js`. Report: `java-review/reports/ch31_report.md` |
-| Ch 32 | TODO | — | — | — | New (`chapter_32_queues_arraydeque_and_priorityqueue.html`) |
+| Ch 32 | DONE | 5 | 1 (suite covering ArrayDeque & PriorityQueue) | 0 | New chapter built, 2 SVGs, verified unsorted `toString()` & `offer(null)` NPE, registered in `subjects.js`. Report: `java-review/reports/ch32_report.md` |
 | Ch 33 | TODO | — | — | — | New (`chapter_33_comparable_vs_comparator_sorting.html`) |
 | Module 5 Bank | TODO | — | — | — | New (`module_05_interview_bank.html`) |
 | Ch 34 | TODO | — | — | — | New (`chapter_34_functional_interfaces_lambdas_method_references.html`) |
