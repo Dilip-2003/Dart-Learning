@@ -52,6 +52,6 @@
 | Ch 37 | DONE | 6 | 1 (`WeakReference` demo) | 0 | New chapter built, 2 SVGs, JEP 248 + server-class G1 ergonomics, non-guaranteed `System.gc()`, registered in `subjects.js`. Report: `java-review/reports/ch37_report.md` |
 | Ch 38 | DONE | 6 | 1 (suite covering start/run, states, daemon) | 0 | New chapter built, 2 SVGs, `Runnable` real reasons (no "faster"), all 6 `Thread.State` values, registered in `subjects.js`. Report: `java-review/reports/ch38_report.md` |
 | Ch 39 | DONE | 6 | 1 (suite covering race, sync, wait/notifyAll) | 0 | New chapter built, 2 SVGs, `volatile` happens-before, 4 Coffman conditions, `while+wait`, registered in `subjects.js`. Report: `java-review/reports/ch39_report.md` |
-| Ch 40 | TODO | — | — | — | New (`chapter_40_locks_and_atomic_cas_concurrency.html`) |
+| Ch 40 | DONE | 5 | 1 (suite covering locks, CAS, ABA, LongAdder) | 0 | New chapter built, 2 SVGs, `StampedLock` non-reentrant, `AtomicStampedReference`, registered in `subjects.js`. Report: `java-review/reports/ch40_report.md` |
 | Ch 41 | TODO | — | — | — | New (`chapter_41_executors_completablefuture_and_virtual_threads.html`) |
 | Module 6 Bank | TODO | — | — | — | New (`module_06_interview_bank.html`) |

@@ -1021,6 +1021,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "Lectures 50–52",
             file: "java/chapter_39_synchronization_volatile_jmm_and_wait_notify.html",
           },
+          {
+            id: "java_40",
+            badge: "Ch 40 · L53–55",
+            badgeColor: "#1d4ed8",
+            title: "Chapter 40: Explicit Locks, CAS & Atomic Concurrency",
+            shortTitle: "Ch 40: Locks & CAS",
+            subtitle:
+              "ReentrantLock, ReadWriteLock, StampedLock (Not Reentrant), CAS, ABA & LongAdder vs AtomicLong",
+            lessons: "Lectures 53–55",
+            file: "java/chapter_40_locks_and_atomic_cas_concurrency.html",
+          },
         ],
       },
     ],
