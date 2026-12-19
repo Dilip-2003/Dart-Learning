@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 13: static &amp; final Keywords — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -618,6 +618,7 @@
   <a href="#sec-13-2">13.2 Init Order &amp; Constant Folding Trap</a>
   <a href="#sec-13-3">13.3 final Primitives, Refs, Blank &amp; Classes</a>
   <a href="#sec-13-qa">13.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-13-rev">13.5 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -663,9 +664,10 @@
     <div class="box how">
       <span class="box-title">Line-by-Line Memory &amp; Design Rules</span>
       <ul>
-        <li><strong>Where <code>static</code> Lives (JDK 8+):</strong> Class bytecode &amp; metadata live in native <strong>Metaspace</strong>, while the <code>Class&lt;Student&gt;</code> object and its <code>static</code> variables live on the <strong>Heap</strong>. Always access static members via the class name (<code>Student.totalStudents</code>), not <code>s1.totalStudents</code>.</li>
-        <li><strong>Why <code>static</code> Methods Have No <code>this</code>:</strong> You can call <code>Math.sqrt(25)</code> without creating a <code>Math</code> object. Because no object exists, there is no <code>this</code> pointer &mdash; so a <code>static</code> method can only read instance fields through an explicit parameter like <code>s.name</code>.</li>
-        <li><strong>Static Factory Methods (<code>Integer.valueOf(5)</code>, <code>LocalDate.of(...)</code>):</strong> Returning objects from a <code>static</code> method instead of a raw constructor gives you descriptive names, caching/pooling, and the freedom to return subtypes.</li>
+        <li><strong>Where <code>static</code> Lives (JDK 8+):</strong> Class bytecode &amp; metadata live in native <strong>Metaspace</strong>, while the <code>Class&lt;Student&gt;</code> object and its <code>static</code> variables live on the <strong>Heap</strong> (consistent with Ch 10). Prefer accessing static members via the class name (<code>Student.totalStudents</code>), not <code>s1.totalStudents</code>.</li>
+        <li><strong>Why <code>static</code> Methods Have No <code>this</code>:</strong> You can call <code>Math.sqrt(25)</code> without creating a <code>Math</code> object. Because no object exists, there is no <code>this</code> pointer &mdash; so a <code>static</code> method can read instance fields only through an explicit parameter like <code>s.name</code>.</li>
+        <li><strong>Static Nested Classes (Preview &mdash; see Ch 25):</strong> A <code>static class Helper {}</code> inside an outer class does not hold a hidden reference to an outer instance, avoiding accidental memory leaks.</li>
+        <li><strong>Static Factory Methods (<code>Integer.valueOf(5)</code>, <code>LocalDate.of(...)</code>):</strong> Returning objects from a <code>static</code> method instead of a raw constructor gives you descriptive names, caching/pooling (see Ch 24), and the freedom to return subtypes.</li>
         <li><strong>Static Import:</strong> Writing <code>import static java.lang.Math.sqrt;</code> lets you write <code>sqrt(25)</code> directly without repeating <code>Math.</code>.</li>
       </ul>
     </div>
@@ -712,7 +714,12 @@
 <span class="cmt">// System.out.println(Config.MAX);  -&gt; Prints 100 WITHOUT running static {}!</span>
 <span class="cmt">// System.out.println(Config.SEED); -&gt; Loads Config and prints "Config loaded!"</span></code></pre>
     </div>
-    <p><strong>Why That Happens:</strong> Because <code>MAX = 100</code> is a compile-time constant expression, <code>javac</code> inlines the literal <code>100</code> directly into the caller's bytecode (Constant Folding), so the JVM never needs to load <code>Config.class</code>! By contrast, <code>SEED</code> depends on <code>Math.random()</code> at runtime, forcing the JVM to load <code>Config</code> and execute its <code>static {}</code> block.</p>
+    <p><strong>Why That Happens:</strong> Because <code>MAX = 100</code> is a compile-time constant expression, <code>javac</code> inlines the literal <code>100</code> directly into the caller's bytecode (Constant Folding), so the JVM does not need to initialize <code>Config.class</code>. By contrast, <code>SEED</code> depends on <code>Math.random()</code> at runtime, causing the JVM to initialize <code>Config</code> and execute its <code>static {}</code> block.</p>
+
+    <div class="box how">
+      <span class="box-title">Static Initialization Order With Inheritance (see Ch 16)</span>
+      <p style="margin-bottom:0;">When creating <code>new Child()</code> where <code>Child extends Parent</code>, execution runs in this exact order: <strong>1.</strong> <code>Parent static {}</code> &rarr; <strong>2.</strong> <code>Child static {}</code> &rarr; <strong>3.</strong> <code>Parent</code> field initializers / instance <code>{}</code> &rarr; <strong>4.</strong> <code>Parent()</code> &rarr; <strong>5.</strong> <code>Child</code> field initializers / instance <code>{}</code> &rarr; <strong>6.</strong> <code>Child()</code>.</p>
+    </div>
   </section>
 
   <section class="chapter" id="sec-13-3">
@@ -722,16 +729,18 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>FinalRefAndBlank.java &mdash; Reference Trap &amp; Blank final</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>FinalRefAndBlank.java &mdash; Fragment (Reference Trap &amp; Blank final)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">class</span> <span class="cls">Account</span> {
-    <span class="kw">final int</span> id;                    <span class="cmt">// Blank final: MUST be set in every constructor</span>
-    <span class="fn">Account</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; } <span class="cmt">// Locked once assigned!</span>
+    <span class="kw">final int</span> id;                    <span class="cmt">// Blank final: must be assigned in every ctor path</span>
+    <span class="fn">Account</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; }
 }
 
+<span class="cmt">// Inside a method:</span>
 <span class="kw">final int</span>[] nums = {<span class="num">10</span>, <span class="num">20</span>};
-nums[<span class="num">0</span>] = <span class="num">99</span>;                        <span class="cmt">// LEGAL! Heap contents change; ref stays @100</span>
-<span class="cmt">// nums = new int[]{1, 2};           // COMPILE ERROR: cannot reassign final ref</span></code></pre>
+nums[<span class="num">0</span>] = <span class="num">99</span>;                        <span class="cmt">// Legal: Heap contents change; ref stays the same</span>
+<span class="cmt">// nums = new int[]{1, 2};           // Compile error: cannot reassign final ref</span></code></pre>
     </div>
+    <p style="font-size:13.5px;color:#475569;"><em>Effectively Final (Lambdas &amp; Local Classes — see Ch 25 &amp; Ch 34):</em> A local variable captured by a lambda or local inner class does not need the <code>final</code> keyword, but it must be <strong>effectively final</strong> (never reassigned after initialization).</p>
 
     <div class="table-scroll">
       <table>
@@ -755,7 +764,7 @@ nums[<span class="num">0</span>] = <span class="num">99</span>;                 
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>public</code> so the JVM can invoke it from outside the class; <code>static</code> so the JVM can call it without creating an object first; <code>void</code> because the JVM does not expect a return value.</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Why <code>static</code> Matters</span><p>If <code>main</code> were non-static, the JVM wouldn't know which constructor arguments to pass to instantiate your class first.</p></div>
       <div class="sol-part sol-code"><span class="sol-label">3. Runtime Behavior</span><p><code>java MyApp</code> invokes <code>MyApp.main(args)</code> directly on the loaded class.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Removing <code>static</code> compiles cleanly in Java, then crashes at launch with <code>Main method is not static</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Claiming removing <code>static</code> always fails at launch regardless of JDK version. Through <strong>Java 21</strong> (without preview flags), removing <code>static</code> compiles and fails at launch with <code>Main method is not static</code>. Starting in <strong>Java 25</strong> (<a href="https://openjdk.org/jeps/512" target="_blank" rel="noopener">JEP 512</a>, final; preview in Java 21 via JEP 445), instance <code>main</code> methods are supported. <em>(Not runtime-verified on JDK 25.)</em></p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can a <code>static</code> method access an instance variable directly?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
@@ -768,7 +777,7 @@ nums[<span class="num">0</span>] = <span class="num">99</span>;                 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the exact execution order of <code>static</code> blocks, instance blocks, and constructors for two objects?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>static</code> block (once) &rarr; Instance block (Obj 1) &rarr; Constructor (Obj 1) &rarr; Instance block (Obj 2) &rarr; Constructor (Obj 2).</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Multiple Blocks</span><p>If a class has multiple <code>static</code> blocks, they run top-to-bottom at class load time; multiple instance blocks run top-to-bottom before the constructor body.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Compiler Detail</span><p><code>javac</code> injects instance initializer blocks into the start of every constructor right after <code>super()</code>.</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Compiler Detail</span><p><code>javac</code> injects instance initializer blocks into every constructor that calls <code>super(...)</code> (not those delegating via <code>this(...)</code> — see Ch 11).</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking the constructor body runs before the instance initializer block, or that <code>static {}</code> runs for every object.</p></div>
     </div></details></div>
 
@@ -787,11 +796,28 @@ nums[<span class="num">0</span>] = <span class="num">99</span>;                 
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why are <code>String</code> and <code>Integer</code> declared <code>final</code> classes in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To prevent subclasses from overriding methods and breaking <strong>immutability</strong>, <strong>security</strong>, and <strong>String Pool / HashMap</strong> guarantees.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To prevent subclasses from overriding methods and breaking <strong>immutability</strong> (see Ch 27), <strong>security</strong>, and <strong>String Pool / HashMap</strong> assumptions (see Ch 28 &amp; Ch 31).</p></div>
       <div class="sol-part sol-trace"><span class="sol-label">2. Security Example</span><p>If <code>String</code> were non-final, an attacker could subclass <code>String</code>, override <code>equals()</code> or <code>charAt()</code>, pass security checks, and then mutate the string afterward.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Other Standard Final Classes</span><p><code>java.lang.Math</code>, <code>System</code>, and all 8 Wrapper classes (<code>Integer</code>, <code>Double</code>, etc.) are <code>final</code>.</p></div>
+      <div class="sol-part sol-code"><span class="sol-label">3. Other Standard Final Classes</span><p><code>java.lang.Math</code>, <code>System</code>, and all 8 Wrapper classes (<code>Integer</code>, <code>Double</code>, etc. — see Ch 24) are <code>final</code>.</p></div>
       <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Trying to write <code>class MyString extends String</code> &mdash; fails to compile ("cannot inherit from final String").</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-13-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>13.5 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong><code>static</code> Memory (JDK 8+):</strong> Metadata in Metaspace; <code>Class</code> object and <code>static</code> fields on the <strong>Heap</strong> (consistent with Ch 10).</li>
+        <li><strong>Init Order (Inheritance):</strong> <code>Parent static</code> &rarr; <code>Child static</code> &rarr; <code>Parent instance</code> &rarr; <code>Parent()</code> &rarr; <code>Child instance</code> &rarr; <code>Child()</code>.</li>
+        <li><strong>Constant Folding:</strong> Compile-time <code>static final</code> constants are inlined by <code>javac</code> without initializing the declaring class.</li>
+        <li><strong><code>final</code> &amp; Effectively Final:</strong> <code>final</code> locks reassignment (not mutable Heap contents); lambdas/local classes capture effectively final variables (see Ch 25, Ch 34).</li>
+        <li><strong>Version Note:</strong> Instance <code>main</code> methods finalized in Java 25 (<a href="https://openjdk.org/jeps/512" target="_blank" rel="noopener">JEP 512</a>).</li>
+      </ul>
+    </div>
   </section>
 
 </main>
