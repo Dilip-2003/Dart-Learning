@@ -881,6 +881,22 @@ window.LEARNING_HUB_SUBJECTS = [
           },
         ],
       },
+      {
+        title: "Module 5: Generics, Collections & Sorting",
+        chapters: [
+          {
+            id: "java_29",
+            badge: "Ch 29 · L27–28",
+            badgeColor: "#0d9488",
+            title: "Chapter 29: Generics, Type Erasure & Wildcards (PECS)",
+            shortTitle: "Ch 29: Generics & Wildcards",
+            subtitle:
+              "javac Type Erasure, Bridge Methods, Array Covariance vs Invariance, PECS (? extends / ? super) & Unchecked Warnings",
+            lessons: "Lectures 27–28",
+            file: "java/chapter_29_generics_type_erasure_and_wildcards.html",
+          },
+        ],
+      },
     ],
   },
 ];

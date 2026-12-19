@@ -40,7 +40,7 @@
 | Ch 27 | DONE | 6 | 1 (suite covering immutable, record, enum) | 0 | New chapter built, verified bidirectional defensive copies, shallow `record`, enum abstract methods & `EnumSet`/`EnumMap`, registered in `subjects.js`. Report: `java-review/reports/ch27_report.md` |
 | Ch 28 | DONE | 6 | 1 (suite covering SCP + 4 6-step problems) | 0 | New chapter built, 2 SVGs, JEP 254, Heap SCP (Java 7+), 4 Unicode-safe 6-step String problems, registered in `subjects.js`. Report: `java-review/reports/ch28_report.md` |
 | Module 4 Bank | DONE | 10 | 1 (5 6-step coding answers) | 0 | New bank built (5 theory + 5 verified 6-step String problems), registered in `subjects.js`. Report: `java-review/reports/m4_bank_report.md` |
-| Ch 29 | TODO | — | — | — | New (`chapter_29_generics_type_erasure_and_wildcards.html`) |
+| Ch 29 | DONE | 6 | 1 (+ unchecked demo + javap bridge) | 0 | New chapter built, 2 SVGs, verified bridge method & unchecked `ClassCastException`, PECS, registered in `subjects.js`. Report: `java-review/reports/ch29_report.md` |
 | Ch 30 | TODO | — | — | — | New (`chapter_30_collections_hierarchy_iterators_and_lists.html`) |
 | Ch 31 | TODO | — | — | — | New (`chapter_31_sets_maps_and_hashmap_internals.html`) |
 | Ch 32 | TODO | — | — | — | New (`chapter_32_queues_arraydeque_and_priorityqueue.html`) |
