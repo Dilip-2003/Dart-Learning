@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 22: SOLID Principles in Java — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 22 &middot; Bonus P1 &middot; SOLID Principles</p>
+    <p>Ch 22 &middot; SOLID Principles</p>
     <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
   </div>
   <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 22 sections...">
@@ -619,6 +619,7 @@
   <a href="#sec-22-3">22.3 L &mdash; Liskov Substitution (LSP)</a>
   <a href="#sec-22-4">22.4 I &amp; D &mdash; ISP &amp; Dependency Inversion</a>
   <a href="#sec-22-qa">22.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-22-rev">22.6 Quick Revision</a>
 </nav>
 
 <main class="main">
@@ -645,18 +646,20 @@
 
     <div class="code-wrap">
       <div class="code-bar"><span>SRP_BadVsGood.java &mdash; Splitting Calculation, Persistence &amp; Printing</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// BAD: 3 unrelated reasons to change (tax math, DB schema, PDF layout)</span>
+      <pre><code><span class="cmt">// Note: double is simplified for teaching; prefer BigDecimal for real money (see Ch 02)</span>
+<span class="cmt">// BAD: 3 unrelated reasons to change (tax math, DB schema, PDF layout)</span>
 <span class="kw">class</span> <span class="cls">InvoiceGodClass</span> {
     <span class="kw">double</span> <span class="fn">calculateTotal</span>() { <span class="kw">return</span> <span class="num">100.0</span>; }
     <span class="kw">void</span> <span class="fn">saveToDatabase</span>() { <span class="cmt">/* SQL logic */</span> }
     <span class="kw">void</span> <span class="fn">printPdf</span>()       { <span class="cmt">/* PDF logic */</span> }
 }
 
-<span class="cmt">// GOOD: Each class owns exactly one responsibility</span>
+<span class="cmt">// GOOD: Each class owns one cohesive responsibility</span>
 <span class="kw">class</span> <span class="cls">Invoice</span>           { <span class="kw">double</span> <span class="fn">calculateTotal</span>() { <span class="kw">return</span> <span class="num">100.0</span>; } }
 <span class="kw">class</span> <span class="cls">InvoiceRepository</span> { <span class="kw">void</span> <span class="fn">save</span>(<span class="cls">Invoice</span> inv) { <span class="cmt">/* SQL logic */</span> } }
 <span class="kw">class</span> <span class="cls">InvoicePrinter</span>    { <span class="kw">void</span> <span class="fn">printPdf</span>(<span class="cls">Invoice</span> inv) { <span class="cmt">/* PDF logic */</span> } }</code></pre>
     </div>
+    <p><strong>When not to apply SRP:</strong> Avoid splitting tiny cohesive utilities or short throwaway scripts into many single-method classes that obscure the control flow.</p>
   </section>
 
   <section class="chapter" id="sec-22-2">
@@ -665,24 +668,31 @@
       <h2>22.2 Open/Closed Principle (OCP)</h2>
     </div>
 
-    <p><strong>Definition:</strong> <em>Software entities should be open for extension, but closed for modification.</em> Whenever adding a new feature forces you to edit a giant <code>if-else</code> or <code>switch</code> chain inside existing tested code, you are violating OCP:</p>
+    <p><strong>Definition:</strong> <em>Software entities should be open for extension, but closed for modification.</em> Whenever adding a new feature forces you to edit a growing <code>if-else</code> or <code>switch</code> chain inside existing tested code, you are violating OCP:</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>OCP_BadVsGood.java &mdash; Replacing if-else Chains with Polymorphism</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// BAD: Every new discount forces editing CheckoutService!</span>
+      <pre><code><span class="cmt">// BAD: Every new discount forces editing badPrice (String: see Ch 28; double simplified, see Ch 02)</span>
 <span class="kw">double</span> <span class="fn">badPrice</span>(<span class="cls">String</span> type, <span class="kw">double</span> amt) {
     <span class="kw">if</span> (type.<span class="fn">equals</span>(<span class="str">"STUDENT"</span>)) <span class="kw">return</span> amt * <span class="num">0.85</span>;
     <span class="kw">if</span> (type.<span class="fn">equals</span>(<span class="str">"FESTIVE"</span>)) <span class="kw">return</span> amt * <span class="num">0.80</span>;
     <span class="kw">return</span> amt;
 }
 
-<span class="cmt">// GOOD: Extend by adding a new class; CheckoutService NEVER changes!</span>
+<span class="cmt">// GOOD: Extend by adding a new class; CheckoutService does not change</span>
 <span class="kw">interface</span> <span class="cls">DiscountPolicy</span> { <span class="kw">double</span> <span class="fn">apply</span>(<span class="kw">double</span> amount); }
-<span class="kw">class</span> <span class="cls">StudentDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountPolicy</span> { <span class="kw">public double</span> <span class="fn">apply</span>(<span class="kw">double</span> a) { <span class="kw">return</span> a * <span class="num">0.85</span>; } }
+<span class="kw">class</span> <span class="cls">StudentDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountPolicy</span> {
+    <span class="ja">@Override public double</span> <span class="fn">apply</span>(<span class="kw">double</span> a) { <span class="kw">return</span> a * <span class="num">0.85</span>; }
+}
+<span class="kw">class</span> <span class="cls">FestiveDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountPolicy</span> {
+    <span class="ja">@Override public double</span> <span class="fn">apply</span>(<span class="kw">double</span> a) { <span class="kw">return</span> a * <span class="num">0.80</span>; }
+}
 <span class="kw">class</span> <span class="cls">CheckoutService</span> {
     <span class="kw">double</span> <span class="fn">finalPrice</span>(<span class="kw">double</span> amt, <span class="cls">DiscountPolicy</span> p) { <span class="kw">return</span> p.<span class="fn">apply</span>(amt); }
-}</code></pre>
+}
+<span class="cmt">// finalPrice(1000, new StudentDiscount()) &rarr; 850.0  |  FestiveDiscount &rarr; 800.0</span></code></pre>
     </div>
+    <p><strong>When not to apply OCP:</strong> Do not introduce plugin interfaces for speculative variations that have only one implementation and no foreseeable reason to vary.</p>
   </section>
 
   <section class="chapter" id="sec-22-3">
@@ -691,7 +701,37 @@
       <h2>22.3 Liskov Substitution Principle (LSP)</h2>
     </div>
 
-    <p><strong>Definition:</strong> <em>Subtypes must be substitutable for their base types without breaking correctness.</em> The classic trap is <code>Square extends Rectangle</code>: if <code>Rectangle</code> allows <code>setWidth(5); setHeight(4);</code> expecting area <code>20</code>, a <code>Square</code> that overrides <code>setWidth</code> to also change <code>height</code> breaks the caller's expectation (producing area <code>16</code>)! Fix: make both <code>Rectangle</code> and <code>Square</code> implement a common <code>Shape { int area(); }</code> interface instead of forcing an invalid inheritance.</p>
+    <p><strong>Definition:</strong> <em>Subtypes must be substitutable for their base types without breaking correctness.</em> The classic trap is <code>Square extends Rectangle</code>: if <code>Rectangle</code> allows <code>setWidth(5); setHeight(4);</code> expecting area <code>20</code>, a <code>Square</code> that overrides <code>setWidth</code>/<code>setHeight</code> to mutate both dimensions produces area <code>16</code> and breaks the caller's assumption:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>LSP_BadVsGood.java &mdash; Square/Rectangle Trap vs. Common Shape Interface</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// BAD: SquareBad violates RectBad's independent width/height contract</span>
+<span class="kw">class</span> <span class="cls">RectBad</span> {
+    <span class="kw">protected int</span> width, height;
+    <span class="kw">void</span> <span class="fn">setWidth</span>(<span class="kw">int</span> w)  { <span class="kw">this</span>.width = w; }
+    <span class="kw">void</span> <span class="fn">setHeight</span>(<span class="kw">int</span> h) { <span class="kw">this</span>.height = h; }
+    <span class="kw">int</span> <span class="fn">area</span>() { <span class="kw">return</span> width * height; }
+}
+<span class="kw">class</span> <span class="cls">SquareBad</span> <span class="kw">extends</span> <span class="cls">RectBad</span> {
+    <span class="ja">@Override void</span> <span class="fn">setWidth</span>(<span class="kw">int</span> w)  { <span class="kw">this</span>.width = w; <span class="kw">this</span>.height = w; }
+    <span class="ja">@Override void</span> <span class="fn">setHeight</span>(<span class="kw">int</span> h) { <span class="kw">this</span>.width = h; <span class="kw">this</span>.height = h; }
+}
+<span class="cmt">// RectBad r = new SquareBad(); r.setWidth(5); r.setHeight(4); r.area() &rarr; 16 (expected 20)</span>
+
+<span class="cmt">// GOOD: Immutable sibling implementations of a shared Shape contract</span>
+<span class="kw">interface</span> <span class="cls">Shape</span> { <span class="kw">int</span> <span class="fn">area</span>(); }
+<span class="kw">class</span> <span class="cls">RectGood</span> <span class="kw">implements</span> <span class="cls">Shape</span> {
+    <span class="kw">private final int</span> width, height;
+    <span class="fn">RectGood</span>(<span class="kw">int</span> w, <span class="kw">int</span> h) { <span class="kw">this</span>.width = w; <span class="kw">this</span>.height = h; }
+    <span class="ja">@Override public int</span> <span class="fn">area</span>() { <span class="kw">return</span> width * height; } <span class="cmt">// RectGood(5, 4).area() &rarr; 20</span>
+}
+<span class="kw">class</span> <span class="cls">SquareGood</span> <span class="kw">implements</span> <span class="cls">Shape</span> {
+    <span class="kw">private final int</span> side;
+    <span class="fn">SquareGood</span>(<span class="kw">int</span> side) { <span class="kw">this</span>.side = side; }
+    <span class="ja">@Override public int</span> <span class="fn">area</span>() { <span class="kw">return</span> side * side; }     <span class="cmt">// SquareGood(4).area() &rarr; 16</span>
+}</code></pre>
+    </div>
+    <p><strong>When not to apply LSP refactorings:</strong> If both types are truly immutable and share identical behavior contracts, inheritance can still be valid; avoid splitting hierarchies unless a subtype actually breaks a base-type invariant or precondition/postcondition.</p>
   </section>
 
   <section class="chapter" id="sec-22-4">
@@ -710,71 +750,109 @@
         <line x1="574" y1="87" x2="520" y2="87" stroke="#0d9488" stroke-width="2"/><polygon points="520,87 527,82 527,92" fill="#0d9488"/>
         <rect x="576" y="58" width="220" height="58" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="686" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">EmailSender / SmsSender</text><text x="686" y="102" text-anchor="middle" font-size="10.5" fill="#475569">(Low-level details)</text>
       </svg>
-      <div class="diagram-caption">Figure 22.1: NotificationService never calls new EmailSender() directly; it receives MessageSender via constructor injection.</div>
+      <div class="diagram-caption">Figure 22.1: NotificationService avoids calling new EmailSender() directly; it receives MessageSender via constructor injection.</div>
     </div>
 
     <ul>
-      <li><strong>ISP (Interface Segregation Principle):</strong> <em>No client should be forced to depend on methods it does not use.</em> Split a bloated <code>Worker { work(); eat(); sleep(); }</code> interface into smaller role interfaces (<code>Workable</code>, <code>Feedable</code>) so a <code>RobotWorker</code> doesn't have to implement <code>eat()</code> with <code>throw new UnsupportedOperationException()</code>.</li>
+      <li><strong>ISP (Interface Segregation Principle):</strong> <em>No client should be forced to depend on methods it does not use.</em> Split a bloated <code>FatWorker</code> interface into focused role interfaces (<code>Workable</code>, <code>Feedable</code>) so a robot does not have to throw <code>UnsupportedOperationException</code> for <code>eat()</code>.</li>
       <li><strong>DIP (Dependency Inversion Principle):</strong> <em>High-level modules should not depend on low-level modules; both should depend on abstractions.</em> Inject <code>MessageSender</code> into <code>NotificationService(MessageSender sender)</code> instead of hardcoding <code>new EmailSender()</code> inside it.</li>
     </ul>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>ISP_BadVsGood.java &mdash; Splitting Fat Interfaces into Role Contracts</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// BAD: RobotBad is forced to implement eat() and throws at runtime</span>
+<span class="kw">interface</span> <span class="cls">FatWorker</span> { <span class="kw">void</span> <span class="fn">work</span>(); <span class="kw">void</span> <span class="fn">eat</span>(); }
+<span class="kw">class</span> <span class="cls">RobotBad</span> <span class="kw">implements</span> <span class="cls">FatWorker</span> {
+    <span class="ja">@Override public void</span> <span class="fn">work</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Robot working"</span>); }
+    <span class="ja">@Override public void</span> <span class="fn">eat</span>()  { <span class="kw">throw new</span> <span class="cls">UnsupportedOperationException</span>(<span class="str">"Robots do not eat"</span>); }
+}
+
+<span class="cmt">// GOOD: Small role interfaces; each class implements only what it supports</span>
+<span class="kw">interface</span> <span class="cls">Workable</span> { <span class="kw">void</span> <span class="fn">work</span>(); }
+<span class="kw">interface</span> <span class="cls">Feedable</span> { <span class="kw">void</span> <span class="fn">eat</span>(); }
+<span class="kw">class</span> <span class="cls">HumanWorker</span> <span class="kw">implements</span> <span class="cls">Workable</span>, <span class="cls">Feedable</span> {
+    <span class="ja">@Override public void</span> <span class="fn">work</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Human working"</span>); }
+    <span class="ja">@Override public void</span> <span class="fn">eat</span>()  { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Human eating"</span>); }
+}
+<span class="kw">class</span> <span class="cls">RobotGood</span> <span class="kw">implements</span> <span class="cls">Workable</span> {
+    <span class="ja">@Override public void</span> <span class="fn">work</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Robot working"</span>); }
+}</code></pre>
+    </div>
+    <p><strong>When not to apply ISP:</strong> Avoid fragmenting cohesive domain contracts into dozens of 1-method interfaces when all real clients legitimately need those methods together.</p>
 
     <div class="code-wrap">
       <div class="code-bar"><span>DIP_Example.java &mdash; Constructor Injection Against an Abstraction</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">interface</span> <span class="cls">MessageSender</span> { <span class="kw">void</span> <span class="fn">send</span>(<span class="cls">String</span> msg); }
 <span class="kw">class</span> <span class="cls">EmailSender</span> <span class="kw">implements</span> <span class="cls">MessageSender</span> { <span class="kw">public void</span> <span class="fn">send</span>(<span class="cls">String</span> m) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Email: "</span> + m); } }
+<span class="kw">class</span> <span class="cls">SmsSender</span> <span class="kw">implements</span> <span class="cls">MessageSender</span>   { <span class="kw">public void</span> <span class="fn">send</span>(<span class="cls">String</span> m) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"SMS: "</span> + m); } }
 
 <span class="kw">class</span> <span class="cls">NotificationService</span> {
     <span class="kw">private final</span> <span class="cls">MessageSender</span> sender;
-    <span class="fn">NotificationService</span>(<span class="cls">MessageSender</span> sender) { <span class="kw">this</span>.sender = sender; } <span class="cmt">// Injected!</span>
+    <span class="fn">NotificationService</span>(<span class="cls">MessageSender</span> sender) { <span class="kw">this</span>.sender = sender; } <span class="cmt">// Injected via constructor</span>
     <span class="kw">void</span> <span class="fn">alert</span>(<span class="cls">String</span> msg) { sender.<span class="fn">send</span>(msg); }
 }</code></pre>
     </div>
+    <p><strong>When not to apply DIP:</strong> Do not wrap stable standard-library value types or concrete classes that are never mocked or swapped (such as <code>StringBuilder</code> or internal pure math helpers) behind artificial interfaces.</p>
   </section>
 
   <section class="chapter" id="sec-22-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>22.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Does SRP mean a class should only have 1 method?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No!</strong> SRP means a class should have one cohesive responsibility (one reason to change), not one method.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Example</span><p><code>BankAccount</code> has <code>deposit()</code>, <code>withdraw()</code>, and <code>getBalance()</code> &mdash; all three belong to the single responsibility of managing account balance.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Violation Sign</span><p>Putting SQL queries, email formatting, and tax math inside the same class.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Over-fragmenting a cohesive class into dozens of 1-method classes.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> SRP means a class should have one cohesive responsibility (one reason to change), not one method.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>BankAccount</code> has <code>deposit()</code>, <code>withdraw()</code>, and <code>getBalance()</code> &mdash; all three belong to the single responsibility of managing account balance. A violation sign is mixing SQL queries, email formatting, and tax math inside the same class.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Over-fragmenting a cohesive class into dozens of 1-method classes.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Group methods that change together for the same stakeholder/actor.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does OCP help avoid regression bugs when adding new features?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because you add new behavior by creating a new implementing class rather than editing already-tested <code>if-else</code> branches in existing classes.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Mechanism</span><p>Depend on an <code>interface</code> (like <code>DiscountPolicy</code>) and pass new implementations via polymorphism.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Real-World</span><p>Adding a new payment gateway (Apple Pay) without touching <code>CheckoutService</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>if (type.equals("NEW"))</code> chains everywhere.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Depend on an <code>interface</code> (such as <code>DiscountPolicy</code>) and pass new implementations (like <code>FestiveDiscount</code> or a new payment gateway) through polymorphism without touching <code>CheckoutService</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Editing long <code>if (type.equals("NEW"))</code> chains for every new business rule.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Add new variations via new classes implementing a stable interface rather than editing tested branches.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>Square extends Rectangle</code> violate Liskov Substitution Principle?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because a caller holding a <code>Rectangle</code> expects <code>setWidth(5)</code> and <code>setHeight(4)</code> to be independent (area = 20), which <code>Square</code> breaks (area = 16).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Other LSP Violation</span><p>Throwing <code>UnsupportedOperationException</code> in a subclass override (like <code>Bird.fly()</code> on <code>Penguin</code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>Have both implement a common <code>Shape</code> interface with <code>area()</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Modeling mathematical "is-a" (a square is a rectangle in geometry) blindly as mutable OOP inheritance.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Another common LSP violation is throwing <code>UnsupportedOperationException</code> in a subclass override (such as <code>fly()</code> on <code>Penguin</code>). Have both <code>RectGood</code> and <code>SquareGood</code> implement a common <code>Shape</code> interface with <code>area()</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Modeling mathematical "is-a" (a square is a rectangle in geometry) blindly as mutable OOP inheritance.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Behavioral substitutability &mdash; not real-world taxonomy &mdash; governs valid inheritance.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How do you spot an Interface Segregation Principle (ISP) violation in a codebase?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When implementing classes are forced to leave interface methods empty or throw <code>UnsupportedOperationException</code> because they don't need them.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Fix</span><p>Split fat interfaces into small, focused role interfaces (<code>Printable</code>, <code>Scannable</code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. JDK Example</span><p><code>Comparable</code>, <code>Closeable</code>, and <code>Iterable</code> are small, single-purpose interfaces.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Creating one giant <code>ManagerService</code> interface with 20 methods.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When implementing classes are forced to leave interface methods empty or throw <code>UnsupportedOperationException</code> because they do not need them.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Split fat interfaces into small, focused role interfaces (such as <code>Workable</code> / <code>Feedable</code> or <code>Printable</code> / <code>Scannable</code>). The JDK follows this with <code>Comparable</code> (see Ch 33), <code>Closeable</code> (see Ch 36), and <code>Iterable</code> (see Ch 30).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Creating one giant <code>ManagerService</code> interface with 20 unrelated methods.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Design interfaces around what each caller actually invokes, not every capability a class happens to have.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the difference between Dependency Inversion (DIP) and Dependency Injection (DI)?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>DIP</strong> is the design principle ("depend on abstractions, not concrete classes"); <strong>DI</strong> is the technique (passing dependencies via constructor/setter) used to implement DIP.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Testing Benefit</span><p>DI lets unit tests pass a mock/fake <code>MessageSender</code> without sending real emails.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>new NotificationService(new FakeSender())</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Calling <code>new EmailSender()</code> directly inside <code>NotificationService</code>'s constructor.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>DIP</strong> is the design principle ("depend on abstractions, not concrete classes"); <strong>DI</strong> is the technique (passing dependencies via constructor/setter) commonly used to implement DIP.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Passing <code>new NotificationService(new FakeSender())</code> lets unit tests replace real email/SMS calls cleanly without editing <code>NotificationService</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>new EmailSender()</code> directly inside <code>NotificationService</code>'s constructor.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>DIP defines the dependency direction; DI supplies the concrete implementation from outside.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Which SOLID principles are most closely related to Interfaces and Polymorphism?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>OCP</strong> (extend via new interface implementations), <strong>LSP</strong> (subtypes honor parent contracts), <strong>ISP</strong> (small focused interfaces), and <strong>DIP</strong> (depend on interfaces).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Summary</span><p>All 5 SOLID principles work together to keep large Java systems modular, testable, and easy to change.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Next Step</span><p>Design Patterns (Chapter 23) like Strategy and Factory are concrete implementations of SOLID.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Memorizing the acronym without being able to show a concrete code refactor.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Together, the 5 SOLID principles help keep growing Java systems modular and testable. Next, Chapter 23 shows Design Patterns (such as Strategy and Factory) that apply these principles concretely.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Memorizing the acronym without being able to show a concrete code refactor or know when not to over-abstract.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Apply SOLID pragmatically to reduce real coupling and change cost, not as rigid dogma.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-22-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>22.6 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 22 Key Takeaways</span>
+      <ul>
+        <li><strong>SRP:</strong> One cohesive reason to change per class (<code>Invoice</code>, <code>InvoiceRepository</code>, <code>InvoicePrinter</code>).</li>
+        <li><strong>OCP:</strong> Extend via new implementations (<code>StudentDiscount</code>, <code>FestiveDiscount</code>) without modifying <code>CheckoutService</code>.</li>
+        <li><strong>LSP:</strong> Subtypes must honor base-type contracts (<code>RectGood</code>/<code>SquareGood</code> share <code>Shape</code> rather than <code>SquareBad extends RectBad</code>).</li>
+        <li><strong>ISP:</strong> Prefer small role interfaces (<code>Workable</code>, <code>Feedable</code>) over fat contracts that force <code>UnsupportedOperationException</code>.</li>
+        <li><strong>DIP:</strong> Depend on abstractions (<code>MessageSender</code>) supplied via constructor injection. Avoid over-abstracting stable helpers or single-use classes.</li>
+      </ul>
+    </div>
   </section>
 
 </main>
