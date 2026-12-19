@@ -13,7 +13,7 @@
 | Ch 03 | DONE | 6 | 6 | 0 | Fixed `<title>`, renumbered `2.8`/`2.10`→`3.3`/`3.5`, added Fig 3.2, `char` math, constant narrowing, wrapped fragments, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch03_report.md` |
 | Ch 04 | DONE | 6 | 3 | 0 | Fixed heading 4.3 (`javac`), removed `Lecture07`/`Practice PDF`, wrapped `PatternMatchingSwitch21`, cited JEP 441, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch04_report.md` |
 | Ch 05 | DONE | 6 | 4 | 0 | Added Fig 5.2, Palindrome & Count Digits (6-step), Constraints, renamed code bars, wrapped LoopsOverview, 4-part Q&As, Quick Revision. Report: `java-review/reports/ch05_report.md` |
-| Ch 06 | TODO | — | — | — | Existing (`chapter_06_1d_arrays_ram_internals_and_interview_problems.html`) |
+| Ch 06 | DONE | 6 | 1 (suite covering all methods) | 0 | Fixed `secondLargest` `[MIN,5]` bug (`hasFirst`), `2x` writes, Heap/escape-analysis caveat, header note, Dual-Pivot worst case, Quick Revision. Report: `java-review/reports/ch06_report.md` |
 | Ch 07 | TODO | — | — | — | Existing (`chapter_07_2d_jagged_3d_arrays_and_matrix_problems.html`) |
 | Ch 08 | TODO | — | — | — | Existing (`chapter_08_methods_overloading_scope_varargs_pass_by_value.html`) |
 | Ch 09 | TODO | — | — | — | Existing (`chapter_09_call_stack_and_recursion_mastery.html`) |

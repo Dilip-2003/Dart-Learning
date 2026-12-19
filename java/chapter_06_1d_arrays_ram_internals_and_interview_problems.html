@@ -632,6 +632,7 @@
 
   <div class="nav-group-label">Interview &amp; Practice</div>
   <a href="#sec-6-qa">6.4 TCS &amp; Interview Q&amp;As (6)</a>
+  <a href="#sec-6-rev">6.5 Quick Revision</a>
 
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
@@ -727,7 +728,7 @@
       <h2>6.2 Stack vs. Heap Memory &amp; Why <code>arr[i]</code> Is <code>O(1)</code></h2>
     </div>
 
-    <p>Remember the exact rule: <strong>only local primitive variables and local object references live on the Stack</strong>. The array object itself — including all of its primitive elements — lives in <strong>Heap memory</strong>.</p>
+    <p>Conceptually in the JVM model, <strong>local primitive variables and local object references live on the Stack</strong>, while the array object itself — including its primitive elements — lives on the <strong>Heap</strong> (HotSpot's escape analysis may scalar-replace or stack-allocate non-escaping arrays as an optimization).</p>
 
     <div class="diagram-box">
       <svg viewBox="0 0 840 230" width="840" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stack Reference to Contiguous Heap Array and Address Calculation">
@@ -749,23 +750,23 @@
         <rect x="606" y="64" width="96" height="54" fill="#fff7ed" stroke="#ea580c" stroke-width="2.2"/><text x="654" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#9a3412">40</text><text x="654" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ea580c">[3] &bull; 112</text>
         <rect x="702" y="64" width="96" height="54" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/><text x="750" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">50</text><text x="750" y="108" text-anchor="middle" font-size="10.5" fill="#64748b">[4] &bull; 116</text>
         <rect x="318" y="136" width="480" height="54" rx="8" fill="#0f172a"/>
-        <text x="558" y="159" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fbbf24">Address(arr[i]) = BaseAddr + (DataTypeSize &times; i)</text>
-        <text x="558" y="178" text-anchor="middle" font-size="11.5" fill="#86efac">arr[3] = 100 + (4 bytes &times; 3) = 112 &rarr; Direct 1-step O(1) Random Access</text>
+        <text x="558" y="159" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fbbf24">Simplified: Address(arr[i]) = BaseAddr + (Size &times; i)</text>
+        <text x="558" y="178" text-anchor="middle" font-size="11.5" fill="#86efac">arr[3] = 100 + (4 &times; 3) = 112 (omits array header; Advanced / optional)</text>
       </svg>
-      <div class="diagram-caption">Figure 6.1: Contiguous Heap allocation lets the CPU compute any element address in one multiplication and one addition = O(1).</div>
+      <div class="diagram-caption">Figure 6.1: Simplified contiguous Heap layout showing <code>O(1)</code> index arithmetic (in HotSpot, the element data begins after the array object header — see Ch 12).</div>
     </div>
 
     <div class="box how" id="sec-6-3">
-      <span class="box-title"><code>boolean[]</code> Size, CPU Cache Lines &amp; Pass-by-Value for Arrays</span>
+      <span class="box-title">Advanced / optional &mdash; <code>boolean[]</code> Size, CPU Cache Lines &amp; Pass-by-Value</span>
       <ul>
-        <li><strong>Why <code>boolean[]</code> Uses 1 Byte Per Slot in HotSpot:</strong> The JVM spec leaves <code>boolean</code> size implementation-defined, but HotSpot uses <strong>1 byte per element</strong> in <code>boolean[]</code> because CPUs are byte-addressable &mdash; reading <code>Base + 1 &times; i</code> avoids slow bit-masking.</li>
-        <li><strong>CPU Cache Lines (~64 Bytes):</strong> When you read <code>arr[0]</code>, the CPU loads a whole 64-byte Cache Line into L1 cache, so <code>arr[1], arr[2], ...</code> are already cached (spatial locality).</li>
-        <li><strong>Java Is Always Pass-by-Value (Including Arrays):</strong> Passing <code>arr</code> to a method copies the <strong>reference value (Heap address)</strong>. Modifying <code>a[0] = 99</code> mutates the shared Heap array, while reassigning <code>a = new int[]{1, 2}</code> only changes the local copy <code>a</code>.</li>
+        <li><strong>Why <code>boolean[]</code> Uses 1 Byte Per Slot in HotSpot:</strong> The JVM spec leaves <code>boolean</code> array element size implementation-defined, and HotSpot uses <strong>1 byte per element</strong> in <code>boolean[]</code> because CPUs are byte-addressable, avoiding bit-masking on every read/write.</li>
+        <li><strong>CPU Cache Lines (~64 Bytes):</strong> When you read <code>arr[0]</code>, the CPU typically loads a 64-byte Cache Line into L1 cache, so <code>arr[1], arr[2], ...</code> benefit from spatial locality.</li>
+        <li><strong>Java Is Pass-by-Value (Including Arrays):</strong> Passing <code>arr</code> to a method copies the <strong>reference value</strong>. Modifying <code>a[0] = 99</code> mutates the shared Heap array, while reassigning <code>a = new int[]{1, 2}</code> changes only the local parameter copy <code>a</code>.</li>
       </ul>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>PassByValueArrayDemo.java &mdash; Mutation vs. Reference Reassignment</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>PassByValueArrayDemo.java &mdash; Method Fragment (Mutation vs. Reassignment)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">static void</span> <span class="fn">mutate</span>(<span class="kw">int</span>[] a) {
     a[<span class="num">0</span>] = <span class="num">99</span>;               <span class="cmt">// Mutates shared Heap array -&gt; caller sees 99</span>
 }
@@ -801,7 +802,7 @@
       <h4>Approach 1: Brute Force (Allocate a Second Array)</h4>
       <p><strong>How a Beginner Thinks:</strong> To reverse an array, create a new array <code>copy</code> of size <code>n</code>. Place the last element <code>arr[n - 1]</code> at <code>copy[0]</code>, <code>arr[n - 2]</code> at <code>copy[1]</code>, and in general <code>arr[n - 1 - i]</code> at <code>copy[i]</code>. Then copy every element back into <code>arr</code> so the caller sees the reversed array.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>ReverseBrute.java &mdash; O(n) Time, O(n) Extra Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>ReverseBrute.java &mdash; Method Fragment (O(n) Time, O(n) Extra Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static void</span> <span class="fn">reverseBrute</span>(<span class="kw">int</span>[] arr) {
     <span class="kw">if</span> (arr == <span class="kw">null</span> || arr.length &lt;= <span class="num">1</span>) <span class="kw">return</span>;
     <span class="kw">int</span> n = arr.length;
@@ -822,7 +823,7 @@
       <p><strong>Key Insight:</strong> Reversing simply pairs the first element with the last, the second with the second-to-last, and so on. If we place a <code>left</code> pointer at index <code>0</code> and a <code>right</code> pointer at index <code>n - 1</code>, we can swap <code>arr[left]</code> and <code>arr[right]</code> using a single temporary variable <code>tmp</code>, then move <code>left++</code> and <code>right--</code> toward the center. When <code>left &gt;= right</code>, every pair has been swapped once (and for odd <code>n</code>, the middle element stays untouched).</p>
       <p><strong>Complexity Derivation:</strong><br>
       &bull; On each iteration, <code>left</code> moves right by 1 and <code>right</code> moves left by 1, shrinking the gap <code>(right - left)</code> by 2.<br>
-      &bull; Total iterations = <code>&lfloor;n / 2&rfloor;</code>. Dropping the constant <code>1/2</code> gives <strong><code>O(n)</code> time</strong> (4x fewer writes than Brute Force).<br>
+      &bull; Total iterations = <code>&lfloor;n / 2&rfloor;</code>. Dropping the constant <code>1/2</code> gives <strong><code>O(n)</code> time</strong> (about 2&times; fewer array writes than Brute Force: <code>&le; n</code> writes vs. <code>2n</code> writes).<br>
       &bull; Only one <code>int tmp</code> variable is created on the Stack &rarr; <strong><code>O(1)</code> extra space</strong>.</p>
       <p><strong>Edge Cases:</strong> <code>arr == null</code> (return safely without <code>NullPointerException</code>), <code>arr.length == 0</code> or <code>1</code> (already reversed, loop <code>0 &lt; 0</code> does not run), and even vs. odd lengths.</p>
       <p><strong>Step-by-Step Dry Run (<code>arr = [1, 2, 3, 4, 5]</code>, <code>n = 5</code>):</strong><br>
@@ -830,7 +831,7 @@
       &bull; Step 2: <code>l = 1, r = 3</code> &rarr; <code>1 &lt; 3</code> is true &rarr; swap <code>arr[1]</code> (<code>2</code>) and <code>arr[3]</code> (<code>4</code>) &rarr; <code>[5, 4, 3, 2, 1]</code>, <code>l = 2, r = 2</code>.<br>
       &bull; Step 3: <code>l = 2, r = 2</code> &rarr; <code>2 &lt; 2</code> is false &rarr; loop terminates. Result: <code>[5, 4, 3, 2, 1]</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>ReverseOptimal.java &mdash; O(n) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>ReverseOptimal.java &mdash; Method Fragment (O(n) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static void</span> <span class="fn">reverseOptimal</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> l, <span class="kw">int</span> r) {
     <span class="kw">if</span> (arr == <span class="kw">null</span> || arr.length &lt;= <span class="num">1</span>) <span class="kw">return</span>;
     <span class="kw">while</span> (l &lt; r) {
@@ -853,7 +854,7 @@
       <h4>Approach 1: Brute Force (Sort and Scan Backward)</h4>
       <p><strong>How a Beginner Thinks:</strong> Sort the array in ascending order using <code>Arrays.sort(arr)</code>. Now the largest element is at <code>arr[n - 1]</code>. Why can't we just return <code>arr[n - 2]</code>? Because duplicates may exist (in <code>[5, 8, 10, 10]</code>, <code>arr[n - 2]</code> is still <code>10</code>!). So we scan backward from <code>n - 2</code> down to <code>0</code> and return the first element strictly smaller than <code>arr[n - 1]</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>SecondLargestBrute.java &mdash; O(n log n) Time</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>SecondLargestBrute.java &mdash; Method Fragment (O(n log n) Time)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static int</span> <span class="fn">secondLargestBrute</span>(<span class="kw">int</span>[] arr) {
     <span class="kw">if</span> (arr == <span class="kw">null</span> || arr.length &lt; <span class="num">2</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Need &gt;= 2"</span>);
     <span class="cls">Arrays</span>.<span class="fn">sort</span>(arr); <span class="cmt">// Mutates input array</span>
@@ -864,31 +865,33 @@
     <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"No distinct 2nd max"</span>);
 }</code></pre>
       </div>
-      <p><strong>Time &amp; Space Complexity Derivation:</strong> <code>Arrays.sort(int[])</code> uses Dual-Pivot Quicksort, which takes <strong><code>O(n log n)</code></strong> average time (and mutates the caller's array). The backward scan takes at most <code>n - 1</code> steps = <code>O(n)</code>. Total time = <code>O(n log n) + O(n) = <strong>O(n log n)</strong></code>.</p>
+      <p><strong>Time &amp; Space Complexity Derivation:</strong> <code>Arrays.sort(int[])</code> uses Dual-Pivot Quicksort, which takes <strong><code>O(n log n)</code></strong> average time (worst-case <code>O(n<sup>2</sup>)</code> on adversarial inputs, and mutates the caller's array). The backward scan takes at most <code>n - 1</code> steps = <code>O(n)</code>. Total average time = <strong><code>O(n log n)</code></strong>.</p>
 
-      <h4>Approach 2: Optimal Single Pass (<code>max1</code>, <code>max2</code> &amp; <code>hasSecond</code>)</h4>
-      <p><strong>How to Optimize to <code>O(n)</code>:</strong> Sorting arranges all <code>n</code> elements, which is wasted work when we only care about the top 2. Keep two variables: <code>max1</code> (largest seen so far) and <code>max2</code> (second largest seen so far). For each element <code>x</code>:<br>
-      &bull; If <code>x &gt; max1</code>: the old <code>max1</code> is now the second largest! So demote <code>max2 = max1</code>, then update <code>max1 = x</code>.<br>
-      &bull; Else if <code>x &lt; max1</code> and <code>(!hasSecond || x &gt; max2)</code>: <code>x</code> is strictly smaller than <code>max1</code> (so duplicates of <code>max1</code> are ignored) and beats <code>max2</code>, so update <code>max2 = x</code>.</p>
-      <p><strong>Why <code>hasSecond</code> Is Mandatory (Sentinel Trap):</strong> Many beginners initialize <code>max1 = max2 = Integer.MIN_VALUE</code> and check <code>if (max2 == Integer.MIN_VALUE)</code> at the end. That fails on <code>[5, Integer.MIN_VALUE]</code>, where <code>Integer.MIN_VALUE</code> <em>is</em> the valid second largest element! Tracking a boolean <code>hasSecond</code> eliminates this bug completely.</p>
+      <h4>Approach 2: Optimal Single Pass (<code>max1</code>, <code>max2</code>, <code>hasFirst</code> &amp; <code>hasSecond</code>)</h4>
+      <p><strong>How to Optimize to <code>O(n)</code>:</strong> Sorting arranges all <code>n</code> elements, which is wasted work when we only care about the top 2. Keep <code>max1</code> (largest seen so far), <code>max2</code> (second largest distinct seen so far), and two booleans <code>hasFirst</code> and <code>hasSecond</code> so no sentinel value like <code>Integer.MIN_VALUE</code> can collide with real input data:<br>
+      &bull; If <code>!hasFirst || x &gt; max1</code>: if we already had a first value (<code>hasFirst</code>), demote <code>max2 = max1</code> and set <code>hasSecond = true</code>; then set <code>max1 = x</code> and <code>hasFirst = true</code>.<br>
+      &bull; Else if <code>x &lt; max1</code> and <code>(!hasSecond || x &gt; max2)</code>: <code>x</code> is strictly smaller than <code>max1</code> (ignoring duplicates of <code>max1</code>) and beats the current <code>max2</code>, so update <code>max2 = x</code> and <code>hasSecond = true</code>.</p>
+      <p><strong>Why Both <code>hasFirst</code> &amp; <code>hasSecond</code> Matter (Sentinel Trap):</strong> Initializing <code>max1 = max2 = Integer.MIN_VALUE</code> and testing <code>max1 != Integer.MIN_VALUE</code> fails on <code>[Integer.MIN_VALUE, 5]</code>: the first element is skipped as if it were a duplicate of the sentinel, leaving <code>hasSecond = false</code> and throwing erroneously. Tracking both <code>hasFirst</code> and <code>hasSecond</code> handles <code>Integer.MIN_VALUE</code> cleanly in any position.</p>
       <p><strong>Complexity Derivation:</strong> Single enhanced <code>for</code> loop visits each of the <code>n</code> elements once doing <code>O(1)</code> comparisons &rarr; <strong><code>O(n)</code> time</strong>, <strong><code>O(1)</code> space</strong>, and does not mutate the input array.</p>
-      <p><strong>Step-by-Step Dry Run (<code>arr = [10, 10, 5, 8]</code>):</strong><br>
-      &bull; Start: <code>max1 = MIN, max2 = MIN, hasSecond = false</code>.<br>
-      &bull; <code>x = 10</code>: <code>10 &gt; MIN</code> &rarr; <code>max1 == MIN</code> so <code>hasSecond</code> stays <code>false</code>, <code>max2 = MIN, max1 = 10</code>.<br>
-      &bull; <code>x = 10</code>: <code>10 &gt; 10</code> false; <code>10 &lt; 10</code> false &rarr; skipped (duplicate handled!).<br>
-      &bull; <code>x = 5</code>: <code>5 &lt; 10 &amp;&amp; !hasSecond</code> true &rarr; <code>max2 = 5, hasSecond = true</code>.<br>
-      &bull; <code>x = 8</code>: <code>8 &lt; 10 &amp;&amp; 8 &gt; 5</code> true &rarr; <code>max2 = 8, hasSecond = true</code>. Returns <code>8</code>.</p>
+      <p><strong>Step-by-Step Dry Run (<code>arr = [Integer.MIN_VALUE, 5]</code>):</strong><br>
+      &bull; Start: <code>hasFirst = false, hasSecond = false</code>.<br>
+      &bull; <code>x = MIN</code>: <code>!hasFirst</code> is true &rarr; <code>max1 = MIN, hasFirst = true, hasSecond = false</code>.<br>
+      &bull; <code>x = 5</code>: <code>5 &gt; MIN</code> is true and <code>hasFirst</code> is true &rarr; <code>max2 = MIN, hasSecond = true, max1 = 5</code>.<br>
+      &bull; Returns <code>max2 = -2147483648</code> (<code>Integer.MIN_VALUE</code>).</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>SecondLargestOptimal.java &mdash; O(n) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>SecondLargestOptimal.java &mdash; Method Fragment (O(n) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static int</span> <span class="fn">secondLargest</span>(<span class="kw">int</span>[] arr) {
     <span class="kw">if</span> (arr == <span class="kw">null</span> || arr.length &lt; <span class="num">2</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Need &gt;= 2"</span>);
-    <span class="kw">int</span> max1 = <span class="cls">Integer</span>.MIN_VALUE, max2 = <span class="cls">Integer</span>.MIN_VALUE;
-    <span class="kw">boolean</span> hasSecond = <span class="kw">false</span>;
+    <span class="kw">int</span> max1 = <span class="num">0</span>, max2 = <span class="num">0</span>;
+    <span class="kw">boolean</span> hasFirst = <span class="kw">false</span>, hasSecond = <span class="kw">false</span>;
     <span class="kw">for</span> (<span class="kw">int</span> x : arr) {
-        <span class="kw">if</span> (x &gt; max1) {
-            <span class="kw">if</span> (max1 != <span class="cls">Integer</span>.MIN_VALUE) hasSecond = <span class="kw">true</span>;
-            max2 = max1;
+        <span class="kw">if</span> (!hasFirst || x &gt; max1) {
+            <span class="kw">if</span> (hasFirst) {
+                max2 = max1;
+                hasSecond = <span class="kw">true</span>;
+            }
             max1 = x;
+            hasFirst = <span class="kw">true</span>;
         } <span class="kw">else if</span> (x &lt; max1 &amp;&amp; (!hasSecond || x &gt; max2)) {
             max2 = x;
             hasSecond = <span class="kw">true</span>;
@@ -909,7 +912,7 @@
       <h4>Approach 1: Brute Force (Shift Left by 1, Repeated <code>k % n</code> Times)</h4>
       <p><strong>How a Beginner Thinks:</strong> Save <code>arr[0]</code> in <code>first</code>, shift every element <code>arr[1..n-1]</code> one slot left, and put <code>first</code> at <code>arr[n - 1]</code>. Repeat this single-step shift <code>k % n</code> times.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>RotateBrute.java &mdash; O(n &times; (k % n)) Time</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>RotateBrute.java &mdash; Method Fragment (O(n &times; (k % n)) Time)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static void</span> <span class="fn">rotateLeftBrute</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> k) {
     <span class="kw">if</span> (arr == <span class="kw">null</span> || arr.length &lt;= <span class="num">1</span>) <span class="kw">return</span>;
     <span class="kw">int</span> n = arr.length;
@@ -921,7 +924,7 @@
     }
 }</code></pre>
       </div>
-      <p><strong>Time Complexity Derivation:</strong> Outer loop runs <code>k % n</code> times; inner loop shifts <code>n - 1</code> elements. Total operations &asymp; <code>k &times; n</code> = <strong><code>O(n &times; k)</code></strong>. If <code>n = 10<sup>5</sup></code> and <code>k = 50,000</code>, that is <code>5 &times; 10<sup>9</sup></code> shifts &rarr; guaranteed TLE in TCS Digital/Prime.<br>
+      <p><strong>Time Complexity Derivation:</strong> Outer loop runs <code>k % n</code> times; inner loop shifts <code>n - 1</code> elements. Total operations &asymp; <code>k &times; n</code> = <strong><code>O(n &times; k)</code></strong>. If <code>n = 10<sup>5</sup></code> and <code>k = 50,000</code>, that is <code>5 &times; 10<sup>9</sup></code> shifts &rarr; likely TLE in TCS Digital/Prime.<br>
       <em>Note on <code>O(n)</code> extra-space shortcut:</em> Copying <code>arr[i]</code> into <code>res[(i - k + n) % n]</code> runs in <code>O(n)</code> time, but uses <code>O(n)</code> extra Heap memory.</p>
 
       <h4>Approach 2: Optimal 3-Step Reversal Algorithm (<code>O(n)</code> Time, <code>O(1)</code> Space)</h4>
@@ -944,7 +947,7 @@
       </div>
 
       <div class="code-wrap">
-        <div class="code-bar"><span>RotateLeftOptimal.java &mdash; O(n) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>RotateLeftOptimal.java &mdash; Method Fragment (O(n) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static void</span> <span class="fn">rotateLeftOptimal</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> k) {
     <span class="kw">if</span> (arr == <span class="kw">null</span> || arr.length &lt;= <span class="num">1</span>) <span class="kw">return</span>;
     <span class="kw">int</span> n = arr.length;
@@ -965,7 +968,7 @@
       <h4>Approach 1: Brute Force (Loop <code>L..R</code> for Every Query)</h4>
       <p><strong>How a Beginner Thinks:</strong> Whenever a query <code>(L, R)</code> arrives, write a <code>for</code> loop from <code>i = L</code> to <code>R</code> and accumulate <code>sum += arr[i]</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>RangeSumBrute.java &mdash; O(q &times; n) Time</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>RangeSumBrute.java &mdash; Method Fragment (O(q &times; n) Time)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static long</span> <span class="fn">rangeSumBrute</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> l, <span class="kw">int</span> r) {
     <span class="kw">long</span> sum = <span class="num">0</span>;
     <span class="kw">for</span> (<span class="kw">int</span> i = l; i &lt;= r; i++) sum += arr[i];
@@ -984,7 +987,7 @@
       &bull; Query <code>[1..3]</code>: <code>L = 1 != 0 &rarr; pref[3] - pref[0] = 20 - 2 = 18</code> (matches <code>4+6+8</code>).<br>
       &bull; Query <code>[0..2]</code>: <code>L = 0 &rarr; pref[2] = 12</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>PrefixSumOptimal.java &mdash; O(n) Build, O(1) Query</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>PrefixSumOptimal.java &mdash; Method Fragment (O(n) Build, O(1) Query)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static long</span>[] <span class="fn">buildPrefix</span>(<span class="kw">int</span>[] arr) {
     <span class="kw">long</span>[] pref = <span class="kw">new long</span>[arr.length];
     <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; arr.length; i++) {
@@ -1007,7 +1010,7 @@
       <h4>Approach 1: Brute Force (Linear Search)</h4>
       <p><strong>How a Beginner Thinks:</strong> Check every element from index <code>0</code> to <code>n - 1</code> until <code>arr[i] == target</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>LinearSearchBrute.java &mdash; O(n) Time</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>LinearSearchBrute.java &mdash; Method Fragment (O(n) Time)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static int</span> <span class="fn">linearSearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
     <span class="kw">if</span> (arr == <span class="kw">null</span>) <span class="kw">return</span> -<span class="num">1</span>;
     <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; arr.length; i++) {
@@ -1028,13 +1031,13 @@
       &bull; Step 1: size shrinks to <code>n / 2</code>. Step 2: <code>n / 4</code>. After <code>k</code> steps: <code>n / 2<sup>k</sup></code>.<br>
       &bull; The loop stops when the remaining range has 1 element: <code>n / 2<sup>k</sup> = 1 &rArr; 2<sup>k</sup> = n &rArr; k = log<sub>2</sub> n</code>.<br>
       &bull; For <code>n = 1,000,000,000</code>, Linear Search takes up to 1 billion steps; Binary Search takes at most <strong>30 steps</strong> (<code>2<sup>30</sup> &asymp; 1.07 &times; 10<sup>9</sup></code>).</p>
-      <p><strong>Overflow-Safe Midpoint Proof:</strong> Never write <code>(low + high) / 2</code>. If <code>low = 1.5 &times; 10<sup>9</sup></code> and <code>high = 2 &times; 10<sup>9</sup></code>, <code>low + high</code> exceeds <code>Integer.MAX_VALUE</code> (<code>2,147,483,647</code>), wraps negative, and crashes with <code>ArrayIndexOutOfBoundsException</code>. Writing <code>low + (high - low) / 2</code> computes the distance first (which never overflows when <code>low &le; high</code>).</p>
+      <p><strong>Overflow-Safe Midpoint Proof:</strong> Avoid writing <code>(low + high) / 2</code>. If <code>low = 1.5 &times; 10<sup>9</sup></code> and <code>high = 2 &times; 10<sup>9</sup></code>, <code>low + high</code> exceeds <code>Integer.MAX_VALUE</code> (<code>2,147,483,647</code>), wraps negative, and crashes with <code>ArrayIndexOutOfBoundsException</code>. Writing <code>low + (high - low) / 2</code> computes the distance first (safe whenever <code>0 &le; low &le; high</code>).</p>
       <p><strong>Dry Run (<code>arr = [3, 9, 14, 21, 35, 42], target = 21</code>):</strong><br>
       &bull; Iter 1: <code>low = 0, high = 5 &rarr; mid = 0 + (5-0)/2 = 2</code>. <code>arr[2] = 14 &lt; 21</code> &rarr; <code>low = 3</code>.<br>
       &bull; Iter 2: <code>low = 3, high = 5 &rarr; mid = 3 + (5-3)/2 = 4</code>. <code>arr[4] = 35 &gt; 21</code> &rarr; <code>high = 3</code>.<br>
       &bull; Iter 3: <code>low = 3, high = 3 &rarr; mid = 3 + (3-3)/2 = 3</code>. <code>arr[3] = 21 == 21</code> &rarr; returns <code>3</code>.</p>
       <div class="code-wrap">
-        <div class="code-bar"><span>BinarySearchSafe.java &mdash; O(log n) Time, O(1) Space</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+        <div class="code-bar"><span>BinarySearchSafe.java &mdash; Method Fragment (O(log n) Time, O(1) Space)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
         <pre><code><span class="kw">static int</span> <span class="fn">binarySearch</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> target) {
     <span class="kw">if</span> (arr == <span class="kw">null</span>) <span class="kw">return</span> -<span class="num">1</span>;
     <span class="kw">int</span> low = <span class="num">0</span>, high = arr.length - <span class="num">1</span>;
@@ -1061,7 +1064,7 @@
       <details><summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
           <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>arr[3]</code> sits at address <code>112</code>. Accessing <code>arr[5]</code> throws <code>ArrayIndexOutOfBoundsException</code> at runtime.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Every <code>int</code> occupies <code>4</code> bytes in contiguous Heap memory, so <code>Address(arr[i]) = Base + (4 &times; i) = 100 + 4 &times; 3 = 112</code>. The JVM stores the array's <code>length</code> (<code>5</code>) in its object header and performs an automatic bounds check on every index access.</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>In the simplified model, every <code>int</code> occupies <code>4</code> bytes in contiguous memory, so <code>Address(arr[i]) = Base + (4 &times; i) = 100 + 4 &times; 3 = 112</code> (HotSpot also places an array object header before index <code>0</code> — see Ch 12). The JVM stores the array's <code>length</code> (<code>5</code>) and performs bounds checks on index access.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Trace</span><p>Valid indices are <code>0, 1, 2, 3, 4</code> (occupying bytes <code>100..119</code>). Index <code>5</code> fails <code>0 &le; 5 &lt; 5</code>, so the JVM aborts before reading unowned memory.</p></div>
           <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>i &lt;= arr.length</code> instead of <code>i &lt; arr.length</code> in a <code>for</code> loop causes an off-by-one crash on the final iteration.</p></div>
         </div>
@@ -1072,8 +1075,8 @@
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">Do array elements live on the Stack or Heap?</span></div>
       <details><summary>Click to view 4-Part Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Heap!</strong> Every Java array is an object, so the array object and <em>all</em> of its elements (even primitive <code>int</code>s) live on the Heap.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Only the local reference variable <code>arr</code> (holding the Heap address) lives in the Stack Frame of the method that declared it. When the method returns, the Stack variable disappears, and the Heap array becomes eligible for Garbage Collection if no other reference points to it.</p></div>
+          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Conceptually on the Heap.</strong> Every Java array is an object, so the array object and its elements (including primitives) live on the Heap (HotSpot's escape analysis may optimize away heap allocation for non-escaping local arrays).</p></div>
+          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Only the local reference variable <code>arr</code> lives in the method's Stack Frame. When the method returns, the Stack variable disappears, and the Heap array becomes eligible for Garbage Collection (see Ch 37) if no other reference reaches it.</p></div>
           <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>In <code>int[] arr = new int[5];</code>, <code>arr</code> is a 4- or 8-byte reference on the Stack; the 5 <code>int</code> slots (<code>20</code> bytes + object header) are allocated on the Heap.</p></div>
           <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming "primitives always live on the Stack." Only <em>local</em> primitive variables live on the Stack; primitive array elements and object fields live on the Heap.</p></div>
         </div>
@@ -1126,6 +1129,22 @@
           <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>new int[-1]</code> is a compile-time error, or confusing <code>new int[0]</code> with <code>null</code> (<code>arr.length</code> is <code>0</code> for <code>new int[0]</code>, but throws NPE for <code>null</code>).</p></div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-6-rev">
+    <div class="chapter-header">
+      <span class="chapter-num teal">Quick Revision</span>
+      <h2>6.5 Quick Revision</h2>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Quick Revision Checklist</span>
+      <ul>
+        <li><strong>Memory:</strong> Local primitive/reference slots live on the Stack; arrays conceptually live on the Heap (escape analysis may avoid allocation).</li>
+        <li><strong>Indexing:</strong> Simplified <code>Base + (Size &times; i)</code> explains <code>O(1)</code> access (real HotSpot layout adds an array header — see Ch 12).</li>
+        <li><strong>Pass-by-Value:</strong> Methods receive a copy of the array reference; mutating <code>a[0]</code> affects the caller, reassigning <code>a = new int[]{...}</code> does not.</li>
+        <li><strong>Key Fixes:</strong> <code>secondLargest</code> uses both <code>hasFirst</code> and <code>hasSecond</code> for <code>[Integer.MIN_VALUE, 5]</code>; in-place reverse does ~2&times; fewer writes than brute force; binary search uses <code>low + (high - low) / 2</code>.</li>
+      </ul>
     </div>
   </section>
 
