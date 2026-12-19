@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 06: 1D Arrays &amp; Linear RAM Internals — Java &amp; OOP Mastery</title>
+<title>Chapter 19: Abstraction &amp; Abstract Classes — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 19 &middot; L17 &amp; L24 P1 &middot; Abstraction</p>
+    <p>Ch 19 &middot; Abstraction</p>
     <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
   </div>
   <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 19 sections...">
@@ -618,13 +618,14 @@
   <a href="#sec-19-2">19.2 Abstract Classes &amp; Template Method</a>
   <a href="#sec-19-3">19.3 Illegal Modifier Combinations</a>
   <a href="#sec-19-qa">19.4 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-19-rev">19.5 Quick Revision</a>
 </nav>
 
 <main class="main">
   <header class="hero">
     <div class="hero-badge">Module 3 &middot; Chapter 19 &middot; OOP Pillar #4</div>
     <h1>Abstraction &amp; Abstract Classes</h1>
-    <p class="subtitle">Understand how Abstraction hides implementation complexity behind a clean contract, how Encapsulation differs from Abstraction, why <code>abstract</code> classes CAN have constructors and concrete/<code>final</code>/<code>static</code> methods (Template Method pattern), and why <code>abstract final</code>, <code>abstract private</code>, and <code>abstract static</code> are illegal.</p>
+    <p class="subtitle">Understand how Abstraction hides implementation complexity behind a clean contract, how Encapsulation differs from Abstraction, why <code>abstract</code> classes can have constructors and concrete/<code>final</code>/<code>static</code> methods (Template Method pattern), and why <code>abstract final</code>, <code>abstract private</code>, and <code>abstract static</code> are illegal.</p>
     <div class="hero-pills">
       <span class="hero-pill">Encapsulation vs Abstraction</span>
       <span class="hero-pill">Partial Abstraction (0&ndash;100%)</span>
@@ -677,9 +678,9 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>PaymentTemplate.java &mdash; Constructor, final Template Method &amp; abstract Hook</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Payment.java &mdash; Constructor, final Template Method &amp; abstract Hook</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">abstract class</span> <span class="cls">Payment</span> {
-    <span class="kw">protected final double</span> amount;
+    <span class="kw">protected final double</span> amount; <span class="cmt">// Simplified for teaching; prefer BigDecimal for money (see Ch 02)</span>
 
     <span class="fn">Payment</span>(<span class="kw">double</span> amount) {
         <span class="kw">if</span> (amount &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Invalid amount"</span>);
@@ -691,10 +692,15 @@
         <span class="fn">printReceipt</span>();
     }
 
-    <span class="kw">protected abstract void</span> <span class="fn">pay</span>();   <span class="cmt">// Subclasses MUST implement this</span>
+    <span class="kw">protected abstract void</span> <span class="fn">pay</span>();   <span class="cmt">// Subclasses must implement this</span>
 
     <span class="kw">private void</span> <span class="fn">printReceipt</span>() {
         <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Receipt generated for INR "</span> + amount);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">Payment</span> upi = <span class="kw">new</span> <span class="cls">UpiPayment</span>(<span class="num">750</span>);
+        upi.<span class="fn">process</span>();               <span class="cmt">// Paid INR 750.0 via UPI | Receipt generated for INR 750.0</span>
     }
 }
 
@@ -708,8 +714,8 @@
     <div class="box how">
       <span class="box-title">Line-by-Line Walkthrough</span>
       <ul>
-        <li><strong><code>Payment(double amount)</code>:</strong> Runs when <code>UpiPayment</code> calls <code>super(amount)</code>, guaranteeing every payment object has a valid positive <code>amount</code>.</li>
-        <li><strong><code>public final void process()</code>:</strong> Marked <code>final</code> so subclasses cannot alter the mandatory sequence (pay first, print receipt second).</li>
+        <li><strong><code>Payment(double amount)</code>:</strong> Runs when <code>UpiPayment</code> calls <code>super(amount)</code>, ensuring every payment object has a valid positive <code>amount</code> (<code>double</code> is used here for brevity; prefer <code>BigDecimal</code> for real currency, see Ch 02).</li>
+        <li><strong><code>public final void process()</code>:</strong> Marked <code>final</code> so subclasses cannot alter the required sequence (pay first, print receipt second).</li>
         <li><strong><code>protected abstract void pay();</code>:</strong> Has no body (ends with <code>;</code>), forcing every concrete subclass to supply its own payment logic.</li>
       </ul>
     </div>
@@ -740,45 +746,58 @@
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">If an <code>abstract</code> class cannot be instantiated with <code>new</code>, why can it have a constructor?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To initialize the <code>abstract</code> class's own instance fields when a concrete subclass calls <code>super(...)</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p><code>new UpiPayment(750)</code> calls <code>super(750)</code>, which runs <code>Payment(double amount)</code> to validate and store <code>amount</code> inside the single Heap object.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Trap</span><p><code>new Payment(750)</code> is a compile error, unless you create an anonymous subclass: <code>new Payment(750) { void pay() {} }</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "abstract classes cannot have constructors" because they cannot be instantiated directly.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>new UpiPayment(750)</code> calls <code>super(750)</code>, which runs <code>Payment(double amount)</code> to validate and store <code>amount</code> inside the single Heap object. Calling <code>new Payment(750)</code> directly fails to compile unless you define an anonymous subclass (see Ch 25) that overrides <code>pay()</code> with at least <code>protected</code> visibility: <code>new Payment(750) { @Override protected void pay() {} }</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing <code>new Payment(750) { void pay() {} }</code> (package-private weakens <code>protected</code> and fails to compile with <code>attempting to assign weaker access privileges; was protected</code>), or claiming abstract classes cannot have constructors.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Abstract class constructors initialize parent state via <code>super(...)</code>; anonymous subclasses must still preserve or widen overridden method visibility.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can an <code>abstract</code> class have zero <code>abstract</code> methods? Why would you do that?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes!</strong> Marking a class <code>abstract</code> even with 0 abstract methods prevents callers from instantiating the base class directly (forcing them to use a specific subclass).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. JDK Example</span><p>Swing/AWT adapter classes (e.g., <code>MouseAdapter</code>) and base framework classes often provide empty concrete defaults so subclasses only override what they need.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Converse Rule</span><p>If a class has <em>at least one</em> <code>abstract</code> method, the class <strong>must</strong> be declared <code>abstract</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking an <code>abstract</code> class must contain at least one <code>abstract</code> method.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> Marking a class <code>abstract</code> even with 0 abstract methods prevents callers from instantiating the base class directly, guiding them to use a specific subclass.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Framework base classes and adapter classes (such as Swing/AWT <code>MouseAdapter</code>) sometimes provide empty concrete defaults so subclasses override only the hooks they need. Conversely, if a class declares <em>at least one</em> <code>abstract</code> method, the class must be declared <code>abstract</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking an <code>abstract</code> class must contain at least one <code>abstract</code> method.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>0 abstract methods is valid in an abstract class; 1+ abstract methods forces the class to be abstract.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What happens if a subclass extends an <code>abstract</code> class and does not implement all <code>abstract</code> methods?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>That subclass must also be declared <code>abstract</code>, otherwise <code>javac</code> throws a compile-time error.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why</span><p>The first concrete (non-abstract) class down the inheritance chain must provide implementations for every remaining abstract method.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>abstract class OnlinePayment extends Payment</code> can defer <code>pay()</code> to <code>UpiPayment extends OnlinePayment</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting to mark an intermediate partial-implementation class as <code>abstract</code>.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>That subclass must also be declared <code>abstract</code>, otherwise <code>javac</code> reports a compile-time error.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The first concrete (non-abstract) class down the inheritance chain must implement every remaining abstract method. For example, <code>abstract class OnlinePayment extends Payment</code> can defer <code>pay()</code> to <code>UpiPayment extends OnlinePayment</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting to mark an intermediate partial-implementation class as <code>abstract</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Every inherited abstract method must be implemented by the first concrete subclass.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why are <code>abstract final</code>, <code>abstract private</code>, and <code>abstract static</code> illegal?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>abstract</code> means "must be overridden/implemented in a subclass," while <code>final</code>, <code>private</code>, and <code>static</code> all prevent overriding.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Breakdown</span><p><code>final</code> locks it, <code>private</code> hides it from subclasses, and <code>static</code> binds it to the class without dynamic dispatch.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Legal Contrast</span><p>An <code>abstract</code> class <em>can</em> have separate concrete <code>final</code> or <code>static</code> methods alongside its <code>abstract</code> methods.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing "an abstract class cannot be <code>final</code>" with "an abstract class cannot contain a <code>final</code> method" (the latter IS legal!).</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>abstract</code> requires overriding/implementation in a subclass, while <code>final</code>, <code>private</code>, and <code>static</code> all prevent overriding.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>final</code> prevents subclassing/overriding, <code>private</code> hides the member from subclasses, and <code>static</code> binds to the class rather than dynamic dispatch. However, an <code>abstract</code> class <em>can</em> declare separate concrete <code>final</code> or <code>static</code> methods alongside its <code>abstract</code> methods (like <code>Payment.process()</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing "an abstract class cannot be <code>final</code>" with "an abstract class cannot contain a <code>final</code> method" (the latter is legal).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Never combine <code>abstract</code> with <code>final</code>, <code>private</code>, or <code>static</code> on the same declaration.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the difference between Encapsulation and Abstraction?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
       <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Encapsulation</strong> hides internal data and guards invariants inside a class (implementation level); <strong>Abstraction</strong> hides implementation complexity behind a minimal contract (design level).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Tools Used</span><p>Encapsulation uses <code>private</code> fields + validated methods; Abstraction uses <code>abstract</code> classes and <code>interface</code>s.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Analogy</span><p>A sealed ATM cash vault = Encapsulation; the simple Withdraw/Balance screen = Abstraction.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Giving identical definitions for both pillars in interviews.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Encapsulation uses <code>private</code> fields plus validated methods (see Ch 14); Abstraction uses <code>abstract</code> classes and <code>interface</code>s (see Ch 20). Analogy: a locked ATM cash vault represents Encapsulation, while the Withdraw/Balance screen represents Abstraction.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Giving identical definitions for both pillars in interviews.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Encapsulation protects <em>state</em>; Abstraction simplifies the <em>contract</em>.</p></div>
     </div></details></div>
 
     <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Can an <code>abstract</code> class have a <code>main</code> method?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes!</strong> Because <code>main</code> is <code>static</code>, the JVM can run <code>Payment.main(args)</code> without instantiating <code>Payment</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why</span><p>Static methods belong to the class, not an instance.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Usage</span><p>Often used in small demos or factory entry points inside abstract base classes.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming you cannot run a <code>static</code> method on an <code>abstract</code> class.</p></div>
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> Because <code>public static void main(String[] args)</code> is <code>static</code>, the JVM can run <code>Payment.main(args)</code> without instantiating <code>Payment</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Static methods belong to the class rather than an instance, so an <code>abstract</code> class can act as an entry point for demos or factory methods (see Ch 13 for Java 25 instance <code>main</code> rules, which require instantiating the class).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming you cannot run a <code>static</code> method on an <code>abstract</code> class.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>abstract</code> forbids direct <code>new</code> instantiation, not <code>static</code> method calls such as <code>main</code>.</p></div>
     </div></details></div>
+  </section>
+
+  <section class="chapter" id="sec-19-rev">
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>19.5 Quick Revision</h2></div>
+    <div class="box how">
+      <span class="box-title">Chapter 19 Key Takeaways</span>
+      <ul>
+        <li><strong>Encapsulation vs. Abstraction:</strong> Encapsulation protects invariants inside a class (Ch 14); Abstraction exposes a minimal contract (Ch 19&ndash;20).</li>
+        <li><strong>Abstract Class Capabilities:</strong> Can have fields, constructors (invoked via <code>super(...)</code>), concrete methods, <code>final</code> Template Methods, and <code>static</code> methods (including <code>main</code>). Cannot be instantiated directly.</li>
+        <li><strong>Illegal Combinations:</strong> <code>abstract final</code>, <code>abstract private</code>, and <code>abstract static</code> are rejected by <code>javac</code>.</li>
+        <li><strong>Visibility in Subclasses:</strong> An anonymous or concrete subclass implementing <code>protected abstract void pay()</code> must declare at least <code>protected</code> (not package-private).</li>
+      </ul>
+    </div>
   </section>
 
 </main>
