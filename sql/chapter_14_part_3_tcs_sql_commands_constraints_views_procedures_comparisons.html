@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 14 (Part 3 of 4): TCS SQL Commands, Joins, 3VL, Views &amp; Routines (S01–S16) — MySQL 8.4 LTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-soft: #eff6ff;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 286px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+    background: rgba(15, 23, 42, 0.08); z-index: 300;
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar */
+  .sidebar {
+    position: fixed; top: 4px; left: 0; width: var(--sidebar-w);
+    height: calc(100vh - 4px); background: #0f172a; color: #cbd5e1;
+    overflow-y: auto; padding: 20px 16px 36px; border-right: 1px solid #1e293b; z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand { padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid #1e293b; }
+  .sidebar-brand .badge {
+    display: inline-block; background: #2563eb; color: #ffffff; font-size: 10px;
+    font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .sidebar-brand h2 { margin: 0; font-size: 16px; color: #ffffff; line-height: 1.28; font-weight: 800; }
+  .sidebar-brand p { margin: 4px 0 0; font-size: 11.8px; color: #94a3b8; }
+
+  .nav-search {
+    width: 100%; padding: 8px 11px; border-radius: 8px; border: 1px solid #334155;
+    background: #1e293b; color: #f8fafc; font-size: 12.5px; font-family: inherit;
+    margin-bottom: 10px; outline: none; transition: border-color 0.15s;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #3b82f6; }
+
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+  .nav-group-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #64748b; margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block; color: #cbd5e1; text-decoration: none; font-size: 12.4px;
+    padding: 6px 10px; border-radius: 7px; margin-bottom: 2px; transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: #1d4ed8; color: #ffffff; font-weight: 600; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer; transition: opacity 0.15s;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .print-btn { background: linear-gradient(135deg, #2563eb, #0d9488); color: #ffffff; }
+  .print-btn:hover { opacity: 0.92; }
+
+  /* Main Container */
+  .main { margin-left: var(--sidebar-w); padding: 30px 38px 80px; max-width: 1280px; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 56%, #0f766e 100%);
+    color: #ffffff; border-radius: 16px; padding: 38px 44px; margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 31px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; }
+  .hero p.subtitle { margin: 0 0 20px; font-size: 15px; color: #dbeafe; max-width: 860px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15,23,42,0.44); border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 12px; border-radius: 8px; font-size: 12.2px; color: #f8fafc; font-weight: 500;
+  }
+
+  /* Chapter Sections */
+  .chapter {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 30px 34px; margin-bottom: 28px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    border-bottom: 2px solid var(--primary-soft); padding-bottom: 12px; margin-bottom: 20px;
+  }
+  .chapter-num {
+    background: var(--primary); color: #ffffff; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 11px; border-radius: 6px;
+  }
+  .chapter-header h2 { margin: 0; font-size: 22.5px; color: var(--ink); font-weight: 800; }
+
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+    padding: 16px 18px; margin: 16px 0; text-align: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); font-style: italic; }
+
+  /* LeetCode Question Cards */
+  .lc-card {
+    background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid var(--primary);
+    border-radius: 14px; padding: 24px 26px; margin-bottom: 26px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+  }
+  .lc-card.hidden-card { display: none; }
+  .lc-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .lc-card.is-open,
+  .lc-card:has(> details.sol-details[open]) {
+    border-color: #2563eb;
+    border-top: 4px solid #1d4ed8;
+    border-left: 5px solid #1d4ed8;
+    background: #f8fbff;
+    box-shadow: 0 8px 26px rgba(29, 78, 216, 0.16);
+  }
+  .lc-card.is-open .q-num,
+  .lc-card:has(> details.sol-details[open]) .q-num {
+    background: #1d4ed8;
+  }
+  .lc-card.is-open > details.sol-details > summary,
+  .lc-card:has(> details.sol-details[open]) > details.sol-details > summary {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1e40af;
+  }
+  .lc-card.is-open > details.sol-details > summary:hover,
+  .lc-card:has(> details.sol-details[open]) > details.sol-details > summary:hover {
+    background: #1e40af;
+  }
+  .lc-header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+  .lc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 9px; }
+  .lc-title-row h3 { margin: 0; font-size: 18.5px; color: var(--ink); font-weight: 800; border: none; padding: 0; flex: 1; }
+  .q-num {
+    background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.04em;
+  }
+  .diff-badge {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .diff-easy { background: #dcfce7; color: #166534; }
+  .diff-easymed { background: #fef3c7; color: #92400e; }
+  .diff-ninja { background: #dcfce7; color: #166534; }
+  .diff-digital { background: #dbeafe; color: #1e40af; }
+  .diff-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.6px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item a { color: #1d4ed8; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  @media (max-width: 1040px) {
+    .roadmap-grid-4 { grid-template-columns: 1fr; }
+  }
+
+  .lc-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+  .meta-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .comp-pill {
+    font-size: 11.2px; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+  }
+  .tag {
+    display: inline-block; font-size: 10.8px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+  }
+
+  .lc-problem-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 16px;
+  }
+  .lc-sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--primary-dark); margin-bottom: 6px;
+  }
+  .trainer-brief {
+    margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+    background: #eff6ff; border-left: 4px solid var(--primary); font-size: 13.8px; color: #1e293b;
+  }
+
+  /* Side-by-Side LeetCode Input / Output Tables */
+  .io-showcase {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px;
+    align-items: start; margin-bottom: 14px;
+  }
+  .io-col {
+    background: #fcfdff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;
+  }
+  .io-banner {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
+  }
+  .in-banner { background: #dbeafe; color: #1e3a8a; }
+  .out-banner { background: #ccfbf1; color: #115e59; }
+
+  /* Tables */
+  .table-label {
+    font-size: 11.4px; font-weight: 700; color: #334155; text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 8px 0 5px;
+  }
+  .table-label.in { color: #1d4ed8; }
+  .table-label.out { color: #0f766e; }
+  .table-scroll { overflow-x: auto; margin-bottom: 10px; border-radius: 8px; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff;
+    border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden;
+  }
+  th {
+    background: #1e293b; color: #ffffff; text-align: left; padding: 7px 10px;
+    font-weight: 600; font-size: 12px;
+  }
+  table.in-tbl th { background: #1e40af; }
+  table.out-tbl th { background: #0f766e; }
+  table.cmp-tbl th { background: #334155; }
+  td { padding: 7px 10px; border-top: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.null-cell {
+    color: #be123c; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    background: #fff1f2 !important;
+  }
+  td.hl-cell { background: #fef9c3 !important; font-weight: 600; color: #713f12; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.drop-cell { color: #94a3b8; text-decoration: line-through; background: #f1f5f9 !important; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative; margin: 10px 0 12px; border-radius: 10px; overflow: hidden;
+    background: var(--code-bg); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #1e293b; padding: 6px 13px; font-size: 11.8px; color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .copy-btn {
+    background: #334155; color: #f8fafc; border: none; border-radius: 5px;
+    padding: 4px 10px; font-size: 11.2px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0; padding: 13px 16px; overflow-x: auto; color: #e2e8f0;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.6px; line-height: 1.55;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.87em;
+    background: #f1f5f9; color: #0f172a; padding: 1.5px 5px; border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Collapsible Solutions & Mini DDL */
+  details.mini-ddl {
+    margin: 8px 0 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 7px 12px;
+  }
+  details.mini-ddl summary {
+    cursor: pointer; font-weight: 600; color: #475569; font-size: 12.6px; user-select: none;
+  }
+  details.sol-details {
+    margin-top: 8px; border-top: 2px dashed #cbd5e1; padding-top: 10px;
+  }
+  details.sol-details > summary {
+    cursor: pointer; font-weight: 800; color: var(--primary); font-size: 14px;
+    user-select: none; padding: 5px 10px; background: #eff6ff; border-radius: 8px;
+    border: 1px solid #bfdbfe; display: inline-block;
+  }
+  details.sol-details > summary:hover { background: #dbeafe; }
+
+  /* 6-Part Pro-Trainer Solution Blocks */
+  .sol-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .sol-part {
+    background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #334155;
+    border-radius: 8px; padding: 13px 16px; font-size: 13.7px;
+  }
+  .sol-part p:last-child, .sol-part ul:last-child, .sol-part ol:last-child { margin-bottom: 0; }
+  .sol-label {
+    display: inline-block; font-size: 11.2px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 8px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-sql { border-left-color: #0f172a; background: #ffffff; }
+  .sol-sql .sol-label { color: #0f172a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Roadmap Card */
+  .roadmap-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item {
+    border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px;
+  }
+  .rm-item.current { background: #eff6ff; border-color: #2563eb; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+
+  @media (max-width: 1040px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .io-showcase, .roadmap-grid { grid-template-columns: 1fr; }
+    .chapter, .lc-card { padding: 18px 16px; }
+    .hero { padding: 24px 20px; }
+    .hero h1 { font-size: 24px; }
+  }
+
+  @media print {
+    body { background: #ffffff; font-size: 11.5px; }
+    .sidebar, .copy-btn, .side-btn, .progress-track { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .lc-card { page-break-inside: avoid; break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+
+  /* PORTAL INTEGRATION & MOBILE HARDENING */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { overflow-wrap: break-word; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
+  pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  pre code { overflow-wrap: normal; word-break: normal; }
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  .diagram-box {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+
+  /* Portal Mode (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar {
+    display: block;
+  }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1140px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: #eff6ff; color: #1d4ed8; }
+  .portal-toc-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list {
+    display: grid;
+  }
+  .portal-toc-bar.open .portal-toc-arrow {
+    transform: rotate(180deg);
+  }
+  .portal-toc-arrow {
+    font-size: 11px;
+    color: #475569;
+    transition: transform 0.2s;
+  }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+  }
+  .portal-toc-link.sub {
+    padding-left: 18px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main {
+      padding: 14px 12px 48px !important;
+    }
+    .hero {
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter {
+      padding: 18px 14px !important;
+      border-radius: 12px !important;
+      margin-bottom: 18px !important;
+    }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    h4 { font-size: 14.5px !important; }
+    .subtype-card { padding: 14px 14px !important; }
+    .q-card { padding: 12px 14px !important; }
+    pre { padding: 12px 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav class="sidebar" aria-label="Chapter 14 Part 3 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=sql" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Chapter 14 &bull; Part 3 of 4</span>
+    <h2>TCS DBMS &amp; SQL Bank</h2>
+    <p>S01&ndash;S16 &bull; SQL Theory &amp; Comparisons</p>
+  </div>
+
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search TRUNCATE, JOIN, NULL, Trigger..." aria-label="Search questions">
+
+  <div class="filter-pills">
+    <button type="button" class="fpill active" onclick="setFilter('all', this)">All (16)</button>
+    <button type="button" class="fpill" onclick="setFilter('ninja', this)">Ninja</button>
+    <button type="button" class="fpill" onclick="setFilter('digital', this)">Digital</button>
+    <button type="button" class="fpill" onclick="setFilter('prime', this)">Prime</button>
+  </div>
+
+  <div class="nav-group-label">Overview &amp; Diagrams</div>
+  <a href="#sec-overview">14.3 Execution &amp; Joins SVGs</a>
+
+  <div class="nav-group-label">SQL Theory (S01&ndash;S16)</div>
+  <a href="#s01">S01. DELETE vs TRUNCATE vs DROP</a>
+  <a href="#s02">S02. WHERE vs HAVING</a>
+  <a href="#s03">S03. Logical Execution Order</a>
+  <a href="#s04">S04. Constraints &amp; CASCADE</a>
+  <a href="#s05">S05. All SQL Joins (+ MySQL Full)</a>
+  <a href="#s06">S06. UNION / ALL / INTERSECT / EXCEPT</a>
+  <a href="#s07">S07. CHAR vs VARCHAR vs TEXT</a>
+  <a href="#s08">S08. COUNT(*) vs COUNT(1) vs col</a>
+  <a href="#s09">S09. NULL, 3VL &amp; COALESCE</a>
+  <a href="#s10">S10. IN vs EXISTS &amp; NOT IN Trap</a>
+  <a href="#s11">S11. Subqueries vs Correlated vs CTE</a>
+  <a href="#s12">S12. ROW_NUMBER / RANK / DENSE_RANK</a>
+  <a href="#s13">S13. Scalar / Aggregate / Window</a>
+  <a href="#s14">S14. Views vs Materialized Views</a>
+  <a href="#s15">S15. Proc vs Func vs Trigger vs Cursor</a>
+  <a href="#s16">S16. SQL Injection &amp; LIKE '%x'</a>
+
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <span class="kicker">Module 5 &bull; Chapter 14 (Part 3 of 4) &bull; TCS Master Interview Bank</span>
+    <h1>TCS SQL Bank: Commands, Joins, 3VL Traps, Views, Routines &amp; Security (S01&ndash;S16)</h1>
+    <p class="subtitle">
+      Every conceptual SQL comparison asked across TCS <strong>Ninja, Digital, and Prime</strong> interviews — sourced from LinkedIn, GeeksforGeeks, Reddit, Medium, PrepInsta, and InterviewBit — written accurately for <strong>MySQL 8.4 LTS</strong> with engine-specific caveats (Oracle / SQL Server / PostgreSQL).
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">16 Full 6-Part Cards (S01&ndash;S16)</span>
+      <span class="hero-pill">2 Inline SQL SVGs</span>
+      <span class="hero-pill">MySQL 8.4 + Cross-DB Caveats</span>
+      <span class="hero-pill">Ninja &bull; Digital &bull; Prime Tagged</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-overview">
+    <div class="chapter-header"><span class="chapter-num">Section 14.3</span><h2>Visual SQL Execution Order &amp; Join Matrix</h2></div>
+    <div class="roadmap-grid-4">
+      <div class="rm-item"><strong><a href="chapter_14_part_1_tcs_dbms_core_keys_er_normalization.html">Part 1: D01&ndash;D14</a></strong>Core DBMS, Keys, ER &amp; Normalization.</div>
+      <div class="rm-item"><strong><a href="chapter_14_part_2_tcs_transactions_acid_concurrency_indexing.html">Part 2: T01&ndash;T14</a></strong>ACID, Isolation, 2PL, Deadlocks &amp; Indexing.</div>
+      <div class="rm-item current"><strong>Part 3 (This File): S01&ndash;S16</strong>SQL Commands, Joins, NULL/3VL, Views &amp; Routines.</div>
+      <div class="rm-item"><strong><a href="chapter_14_part_4_tcs_sql_queries_and_scenarios.html">Part 4: Q01&ndash;Q18</a></strong>18 TCS SQL Queries &amp; Scenarios with Setup Script.</div>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 112" width="860" height="112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logical SQL execution order: FROM/JOIN, WHERE, GROUP BY, HAVING, WINDOW/SELECT, DISTINCT, ORDER BY, LIMIT">
+        <rect x="12" y="12" width="836" height="88" rx="12" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="430" y="33" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">Logical SQL Execution Order (Not Written Order!)</text>
+        <rect x="26" y="47" width="90" height="34" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="71" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">1. FROM/JOIN</text>
+        <rect x="128" y="47" width="76" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="166" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">2. WHERE</text>
+        <rect x="216" y="47" width="88" height="34" rx="6" fill="#ccfbf1" stroke="#0d9488"/><text x="260" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">3. GROUP BY</text>
+        <rect x="316" y="47" width="80" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="356" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">4. HAVING</text>
+        <rect x="408" y="47" width="126" height="34" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="471" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">5. WINDOW/SELECT</text>
+        <rect x="546" y="47" width="82" height="34" rx="6" fill="#ede9fe" stroke="#6d28d9"/><text x="587" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b21b6">6. DISTINCT</text>
+        <rect x="640" y="47" width="88" height="34" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="684" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">7. ORDER BY</text>
+        <rect x="740" y="47" width="90" height="34" rx="6" fill="#fee2e2" stroke="#be123c"/><text x="785" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9f1239">8. LIMIT/OFF</text>
+      </svg>
+      <div class="diagram-caption">Figure 14.5: Because WHERE runs at step 2 and SELECT runs at step 5, column aliases and window functions cannot be used inside WHERE.</div>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 128" width="860" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Venn diagrams for INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN">
+        <rect x="12" y="10" width="836" height="108" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <!-- INNER -->
+        <circle cx="95" cy="58" r="30" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+        <circle cx="130" cy="58" r="30" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+        <ellipse cx="112.5" cy="58" rx="12" ry="24" fill="#1d4ed8" fill-opacity="0.72"/>
+        <text x="112" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">INNER JOIN</text>
+        <!-- LEFT -->
+        <circle cx="295" cy="58" r="30" fill="#0d9488" fill-opacity="0.55" stroke="#0f766e" stroke-width="1.6"/>
+        <circle cx="330" cy="58" r="30" fill="#e2e8f0" stroke="#334155" stroke-width="1.4" fill-opacity="0.35"/>
+        <text x="312" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">LEFT JOIN</text>
+        <!-- RIGHT -->
+        <circle cx="495" cy="58" r="30" fill="#e2e8f0" stroke="#334155" stroke-width="1.4" fill-opacity="0.35"/>
+        <circle cx="530" cy="58" r="30" fill="#0d9488" fill-opacity="0.55" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="512" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">RIGHT JOIN</text>
+        <!-- FULL -->
+        <circle cx="695" cy="58" r="30" fill="#1d4ed8" fill-opacity="0.55" stroke="#1e3a8a" stroke-width="1.5"/>
+        <circle cx="730" cy="58" r="30" fill="#1d4ed8" fill-opacity="0.55" stroke="#1e3a8a" stroke-width="1.5"/>
+        <text x="712" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">FULL OUTER (UNION)</text>
+      </svg>
+      <div class="diagram-caption">Figure 14.6: MySQL 8.4 has no native FULL OUTER JOIN keyword — emulate it with LEFT JOIN UNION RIGHT JOIN (or UNION ALL with anti-join for zero duplicate handling issues).</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-cards">
+    <div class="chapter-header"><span class="chapter-num">S01&ndash;S16</span><h2>SQL Commands, Comparisons, Routines &amp; Security Cards</h2></div>
+
+    <article class="lc-card" id="s01" data-tiers="ninja digital prime" data-search="s01 delete truncate drop rollback ddl dml triggers auto_increment">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S01</span><h3><code>DELETE</code> vs. <code>TRUNCATE</code> vs. <code>DROP</code> (including the exact rollback nuance across engines).</h3><span class="diff-badge diff-ninja">All Tiers</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; Reddit &bull; Medium &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
+      <details class="sol-details" open><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>DELETE</code></strong> (DML) removes selected rows one by one (supports <code>WHERE</code>). <strong><code>TRUNCATE</code></strong> (DDL) quickly clears all rows and resets <code>AUTO_INCREMENT</code>. <strong><code>DROP</code></strong> (DDL) removes the table data, structure, indexes, triggers, and grants entirely.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Exact Comparison Matrix</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Feature</th><th><code>DELETE</code></th><th><code>TRUNCATE</code></th><th><code>DROP</code></th></tr></thead><tbody>
+          <tr><td>Command Type</td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+          <tr><td>Supports <code>WHERE</code>?</td><td class="ok-cell">Yes</td><td class="drop-cell">No (all rows)</td><td class="drop-cell">No (whole table)</td></tr>
+          <tr><td>Table schema kept?</td><td>Yes</td><td>Yes</td><td>No (removed)</td></tr>
+          <tr><td>Fires row triggers?</td><td>Yes (<code>DELETE</code> triggers)</td><td>No</td><td>No</td></tr>
+          <tr><td>Resets <code>AUTO_INCREMENT</code>?</td><td>No (in InnoDB)</td><td>Yes (resets counter)</td><td>N/A (table gone)</td></tr>
+          <tr><td>Rollback?</td><td class="ok-cell">Yes (inside transaction)</td><td><strong>No in MySQL/Oracle*</strong></td><td><strong>No in MySQL/Oracle*</strong></td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Crucial Cross-DB Nuance (*)</span><p>In <strong>MySQL 8.4</strong> and <strong>Oracle</strong>, <code>TRUNCATE</code> and <code>DROP</code> trigger an <em>implicit commit</em> and cannot be rolled back. In <strong>SQL Server</strong> and <strong>PostgreSQL</strong>, <code>TRUNCATE</code> and <code>DROP</code> <em>can</em> be rolled back when executed inside an explicit transaction.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In MySQL InnoDB, <code>TRUNCATE</code> fails if another table has an active <code>FOREIGN KEY</code> referencing it (even if child table is empty — unless disabled deliberately).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying "TRUNCATE can never be rolled back in any database" — mention MySQL/Oracle vs. PostgreSQL/SQL Server to stand out.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>DELETE = filtered DML rows &bull; TRUNCATE = fast empty + reset &bull; DROP = erase schema too.</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s02" data-tiers="ninja digital" data-search="s02 where having group by aggregate filter">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S02</span><h3><code>WHERE</code> vs. <code>HAVING</code> — and why can't aggregates appear inside <code>WHERE</code>?</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">LinkedIn &bull; GfG &bull; Reddit &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>WHERE</code> filters <strong>individual rows before grouping</strong>; <code>HAVING</code> filters <strong>aggregated groups after <code>GROUP BY</code></strong>. Because aggregates like <code>COUNT(*)</code> or <code>AVG(salary)</code> do not exist until groups are formed (step 3 of Figure 14.5), they cannot appear in <code>WHERE</code> (step 2).</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Using Both Together (Best Practice)</span><div class="code-wrap"><div class="code-bar"><span>Filter rows early with WHERE, groups with HAVING</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+<span class="kw">FROM</span> employee
+<span class="kw">WHERE</span> salary &gt;= <span class="num">50000</span>          <span class="cmt">-- row-level filter BEFORE grouping (can use index!)</span>
+<span class="kw">GROUP BY</span> dept_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">2</span>;          <span class="cmt">-- group-level filter AFTER grouping</span></code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Why Putting Row Filters in WHERE Wins</span><p>Filtering <code>dept_id = 10</code> in <code>WHERE</code> discards 90% of rows early (often via an index) before hashing/sorting groups. Putting it in <code>HAVING</code> forces the engine to group the entire table first.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>HAVING</code> can technically be used <em>without</em> <code>GROUP BY</code> (treating the whole table as 1 group, e.g., <code>SELECT COUNT(*) FROM employee HAVING COUNT(*) &gt; 5;</code>).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Writing <code>WHERE COUNT(*) &gt; 2</code> (raises SQL error: invalid use of group function) or filtering plain columns lazily in <code>HAVING</code>.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>WHERE = before GROUP BY (rows); HAVING = after GROUP BY (groups/aggregates).</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s03" data-tiers="ninja digital prime" data-search="s03 execution order from join where group by having select distinct order by limit alias">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S03</span><h3>What is the logical execution order of a SQL query, and why do aliases fail in <code>WHERE</code>?</h3><span class="diff-badge diff-digital">All Tiers</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; Medium &bull; GfG</span></div><div class="meta-group"><span class="tag">Core SQL</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>SQL executes logically in this sequence (Figure 14.5): <strong><code>FROM / JOIN</code> &rarr; <code>WHERE</code> &rarr; <code>GROUP BY</code> &rarr; <code>HAVING</code> &rarr; Window Functions &amp; <code>SELECT</code> &rarr; <code>DISTINCT</code> &rarr; <code>ORDER BY</code> &rarr; <code>LIMIT / OFFSET</code></strong>.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Alias Trap Example</span><div class="code-wrap"><div class="code-bar"><span>Why WHERE Sees No SELECT Alias</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- FAILS: Unknown column 'annual_sal' in 'where clause'</span>
+<span class="kw">SELECT</span> emp_name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_sal
+<span class="kw">FROM</span> employee
+<span class="kw">WHERE</span> annual_sal &gt; <span class="num">1000000</span>;
+
+<span class="cmt">-- WORKS: Repeat expression in WHERE (or wrap in a CTE/subquery)</span>
+<span class="kw">SELECT</span> emp_name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_sal
+<span class="kw">FROM</span> employee
+<span class="kw">WHERE</span> salary * <span class="num">12</span> &gt; <span class="num">1000000</span>
+<span class="kw">ORDER BY</span> annual_sal <span class="kw">DESC</span>;      <span class="cmt">-- ORDER BY runs AFTER SELECT, so alias WORKS!</span></code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Window Function Link</span><p>Window functions (like <code>DENSE_RANK()</code>) evaluate right before <code>ORDER BY</code>/<code>LIMIT</code>, so you cannot filter <code>WHERE rnk = 2</code> directly — wrap it in a CTE or subquery (see Q02 in Part 4).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>MySQL permits <code>SELECT</code> aliases inside <code>GROUP BY</code>/<code>HAVING</code> as a non-standard extension, but standard ANSI SQL, PostgreSQL, Oracle, and SQL Server reject them there. Prefer explicit expressions or CTEs.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying <code>SELECT</code> executes first simply because it appears on line 1.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Logical order differs from written order</strong> — that single diagram explains <code>WHERE</code> vs. <code>HAVING</code>, alias errors, and why window filters need CTEs.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s04" data-tiers="ninja digital" data-search="s04 constraints not null unique primary key foreign key check default on delete cascade set null restrict">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S04</span><h3>List SQL Constraints and explain Referential Integrity actions (<code>ON DELETE CASCADE</code>, <code>SET NULL</code>, <code>RESTRICT</code>).</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">PrepInsta &bull; GfG</span></div><div class="meta-group"><span class="tag">DDL</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Constraints enforce business and integrity rules inside the database itself: <code>NOT NULL</code>, <code>UNIQUE</code>, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>CHECK</code> (enforced in MySQL 8.0.16+ / 8.4!), and <code>DEFAULT</code>.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 DDL Example</span><div class="code-wrap"><div class="code-bar"><span>All 6 Constraints + ON DELETE Action</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">CREATE TABLE</span> orders (
+    order_id <span class="kw">INT PRIMARY KEY</span>,
+    user_id  <span class="kw">INT</span>,
+    code     <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    amount   <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">CHECK</span> (amount &gt; <span class="num">0</span>),
+    status   <span class="kw">VARCHAR</span>(<span class="num">15</span>) <span class="kw">DEFAULT</span> <span class="str">'PENDING'</span>,
+    <span class="kw">FOREIGN KEY</span> (user_id) <span class="kw">REFERENCES</span> users(user_id) <span class="kw">ON DELETE SET NULL</span>
+);</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. <code>ON DELETE</code> Actions When a Parent Row Is Deleted</span><ul><li><strong><code>RESTRICT</code> / <code>NO ACTION</code> (InnoDB default):</strong> Rejects deleting parent while child rows exist.</li><li><strong><code>CASCADE</code>:</strong> Automatically deletes all matching child rows (great for weak entities like <code>order_items</code>, dangerous on financial audit logs!).</li><li><strong><code>SET NULL</code>:</strong> Keeps child rows and sets FK column to <code>NULL</code> (requires FK column to be nullable).</li></ul></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Old MySQL 5.7 silently <em>ignored</em> <code>CHECK</code> constraints; MySQL 8.0.16+ and <strong>MySQL 8.4 LTS</strong> strictly enforce them.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Putting <code>ON DELETE CASCADE</code> on <code>users &rarr; payments</code> in an interview schema design (accidentally wipes tax/accounting history).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Choose <code>RESTRICT</code> by default for audit safety; use <code>CASCADE</code> only for tightly owned dependent records.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s05" data-tiers="ninja digital prime" data-search="s05 joins inner left right full outer cross self join mysql emulation">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S05</span><h3>Explain all SQL Join types (<code>INNER</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>FULL OUTER</code>, <code>CROSS</code>, <code>SELF</code>) &amp; MySQL <code>FULL OUTER</code> emulation.</h3><span class="diff-badge diff-digital">All Tiers</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; Reddit &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Joins combine rows from two tables horizontally based on a related condition (Figure 14.6): <code>INNER</code> (matching only), <code>LEFT</code> (all left + matching right), <code>RIGHT</code> (all right + matching left), <code>FULL OUTER</code> (all from both sides), <code>CROSS</code> (Cartesian product <code>M &times; N</code>), and <code>SELF</code> (a table joined to itself using aliases).</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Emulating <code>FULL OUTER JOIN</code> in MySQL 8.4</span><div class="code-wrap"><div class="code-bar"><span>MySQL Has No FULL OUTER JOIN Keyword</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Safe emulation (preserves genuine duplicate rows, unlike UNION alone):</span>
+<span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name
+<span class="kw">FROM</span> employee e <span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name
+<span class="kw">FROM</span> employee e <span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
+<span class="kw">WHERE</span> e.emp_id <span class="kw">IS NULL</span>;</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Crucial Filter Placement Trap (<code>ON</code> vs. <code>WHERE</code>)</span><p>For a <code>LEFT JOIN</code>, putting a right-table filter like <code>AND d.dept_name = 'Legal'</code> inside <strong><code>ON</code></strong> keeps unmatched left rows (with <code>NULL</code> right cols). Putting it inside <strong><code>WHERE</code></strong> discards those <code>NULL</code> rows and silently turns the <code>LEFT JOIN</code> into an <code>INNER JOIN</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>LEFT JOIN UNION RIGHT JOIN</code> deduplicates rows that are <em>legitimately identical</em> across both tables. The <code>UNION ALL ... WHERE left_pk IS NULL</code> pattern above is exact and faster.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Writing <code>FULL OUTER JOIN</code> directly in a MySQL interview (syntax error 1064) or omitting table aliases in a Self Join.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Know all 6 joins, emulate <code>FULL OUTER JOIN</code> safely in MySQL, and remember <strong>right-table filter in <code>WHERE</code> kills <code>LEFT JOIN</code></strong>.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s06" data-tiers="ninja digital" data-search="s06 union union all intersect except set operators mysql 8.4">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S06</span><h3>Compare <code>UNION</code>, <code>UNION ALL</code>, <code>INTERSECT</code>, and <code>EXCEPT</code> (vertical set operations).</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">Reddit &bull; GfG &bull; InterviewBit</span></div><div class="meta-group"><span class="tag">Set Ops</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Set operators stack result sets <strong>vertically</strong> (both queries must have the same number of columns and compatible types). <code>UNION</code> removes duplicates (sort/hash cost); <code>UNION ALL</code> keeps all rows (faster). <code>INTERSECT</code> returns common rows; <code>EXCEPT</code> (Oracle: <code>MINUS</code>) returns rows in the first query not in the second.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Set Operators Matrix (MySQL 8.0.31+ / 8.4 LTS)</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Operator</th><th>Result (A={1,2,2}, B={2,3})</th><th>Duplicates?</th><th>MySQL 8.4 Support</th></tr></thead><tbody>
+          <tr><td><code>UNION</code></td><td><code>{1, 2, 3}</code></td><td>Removed</td><td class="ok-cell">Yes</td></tr>
+          <tr><td><code>UNION ALL</code></td><td><code>{1, 2, 2, 2, 3}</code></td><td>Kept (faster)</td><td class="ok-cell">Yes</td></tr>
+          <tr><td><code>INTERSECT</code></td><td><code>{2}</code></td><td>Removed (unless <code>ALL</code>)</td><td class="ok-cell">Yes (8.0.31+)</td></tr>
+          <tr><td><code>EXCEPT</code></td><td><code>{1}</code></td><td>Removed (unless <code>ALL</code>)</td><td class="ok-cell">Yes (8.0.31+)</td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Column Name &amp; ORDER BY Rule</span><p>Output column names always come from the <strong>first <code>SELECT</code></strong>. A single <code>ORDER BY</code> goes at the very end of the combined query.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Unlike SQL equality (where <code>NULL = NULL</code> is UNKNOWN), set operators treat two <code>NULL</code> values as <strong>matching duplicates</strong> for deduplication.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>UNION</code> by default when inputs are guaranteed disjoint (pays unnecessary deduplication overhead — prefer <code>UNION ALL</code>).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Joins merge columns horizontally; Set operators stack rows vertically.</strong> Prefer <code>UNION ALL</code> unless deduplication is required.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s07" data-tiers="ninja digital" data-search="s07 char varchar text blob storage fixed variable trailing spaces">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S07</span><h3><code>CHAR</code> vs. <code>VARCHAR</code> (plus <code>TEXT</code> &amp; <code>BLOB</code> overview).</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">PrepInsta &bull; GfG</span></div><div class="meta-group"><span class="tag">Data Types</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>CHAR(n)</code> stores fixed-length strings (pads shorter values with spaces on storage in MySQL; strips trailing spaces on retrieval). <code>VARCHAR(n)</code> stores variable-length strings using only actual character bytes plus a 1- or 2-byte length prefix.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Comparison Matrix (MySQL 8.4)</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Property</th><th><code>CHAR(n)</code></th><th><code>VARCHAR(n)</code></th><th><code>TEXT</code> / <code>BLOB</code></th></tr></thead><tbody>
+          <tr><td>Length</td><td>Fixed (0&ndash;255 chars)</td><td>Variable (max 65,535 bytes/row)</td><td>Large text / binary (up to 4 GB)</td></tr>
+          <tr><td>Storage for <code>'IN'</code> (<code>n=10</code>)</td><td>10 chars worth of bytes</td><td>2 chars + 1B length</td><td>Stored off-page (pointer in row)</td></tr>
+          <tr><td>Best Use Case</td><td><code>'IN'</code>, <code>'US'</code>, <code>'Y'/'N'</code>, SHA hash</td><td>Names, emails, cities</td><td>Articles, logs, images (prefer object store)</td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. UTF-8 (<code>utf8mb4</code>) Note</span><p>In MySQL 8.4 default <code>utf8mb4</code>, one character takes 1&ndash;4 bytes, so <code>VARCHAR(100)</code> holds up to 100 characters (up to 400 bytes max).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>CHAR(36)</code> for UUIDs wastes space if the app only stores ASCII; <code>BINARY(16)</code> is less than half the size.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>CHAR(50)</code> for variable-length addresses or emails (bloats memory/index pages with padding).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Fixed known length &rarr; <code>CHAR</code>; variable length &rarr; <code>VARCHAR</code>.</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s08" data-tiers="ninja digital prime" data-search="s08 count(*) count(1) count(col) count(distinct) null">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S08</span><h3><code>COUNT(*)</code> vs. <code>COUNT(1)</code> vs. <code>COUNT(column_name)</code> vs. <code>COUNT(DISTINCT col)</code>.</h3><span class="diff-badge diff-digital">All Tiers</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">GfG &bull; InterviewBit &bull; Medium</span></div><div class="meta-group"><span class="tag">Aggregates</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>COUNT(*)</code> and <code>COUNT(1)</code> count <strong>every row</strong> (including rows containing <code>NULL</code>s). <code>COUNT(col)</code> counts only rows where <code>col IS NOT NULL</code>. <code>COUNT(DISTINCT col)</code> counts unique non-NULL values.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Trace on <code>emails = ['a', 'a', NULL, 'b', NULL]</code></span><div class="table-scroll"><table class="out-tbl"><thead><tr><th>Expression</th><th>Output</th><th>Why</th></tr></thead><tbody>
+          <tr><td><code>COUNT(*)</code></td><td><strong>5</strong></td><td>All 5 rows counted</td></tr>
+          <tr><td><code>COUNT(1)</code></td><td><strong>5</strong></td><td>Constant <code>1</code> is non-NULL for all 5 rows</td></tr>
+          <tr><td><code>COUNT(email)</code></td><td><strong>3</strong></td><td>Skips both <code>NULL</code>s; keeps duplicate <code>'a'</code></td></tr>
+          <tr><td><code>COUNT(DISTINCT email)</code></td><td><strong>2</strong></td><td>Unique non-NULL values: <code>'a'</code>, <code>'b'</code></td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Crucial <code>LEFT JOIN</code> Connection</span><p>In Q04 (department employee count including 0-employee departments), using <code>COUNT(*)</code> wrongly outputs <strong>1</strong> for empty department <code>Legal</code> because the unmatched row has <code>NULL</code> employee columns. Using <strong><code>COUNT(e.emp_id)</code></strong> correctly outputs <strong>0</strong>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In MySQL InnoDB, <code>COUNT(*)</code> and <code>COUNT(1)</code> execute with identical performance (explicitly documented by MySQL — neither reads unnecessary column values). Use idiomatic <code>COUNT(*)</code>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Repeating the myth that "<code>COUNT(1)</code> is faster than <code>COUNT(*)</code> because <code>*</code> fetches all columns" — false in modern optimizers.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong><code>COUNT(*)</code> = <code>COUNT(1)</code> (all rows); <code>COUNT(col)</code> skips <code>NULL</code>s</strong> — critical inside <code>LEFT JOIN</code>s.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s09" data-tiers="digital prime" data-search="s09 null 3vl three valued logic is null coalesce ifnull nullif unknown">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S09</span><h3>Explain <code>NULL</code>, Three-Valued Logic (3VL), <code>COALESCE</code>, <code>IFNULL</code>, and <code>NULLIF</code>.</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; LeetCode Discuss</span></div><div class="meta-group"><span class="tag">3VL Trap</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>NULL</code> means <em>missing / unknown</em> — it is <strong>not</strong> <code>0</code>, <code>''</code>, or <code>false</code>. Any comparison with <code>NULL</code> using <code>=</code>, <code>!=</code>, <code>&lt;</code>, or <code>&gt;</code> yields <strong><code>UNKNOWN</code></strong> (Three-Valued Logic: TRUE / FALSE / UNKNOWN). <code>WHERE</code> only keeps rows where the condition evaluates to <strong><code>TRUE</code></strong>.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Essential NULL-Handling Functions (MySQL 8.4)</span><div class="code-wrap"><div class="code-bar"><span>IS NULL, Null-Safe Equal &lt;=&gt;, COALESCE, IFNULL, NULLIF</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> emp_name
+<span class="kw">FROM</span> employee
+<span class="kw">WHERE</span> email <span class="kw">IS NULL</span>;                         <span class="cmt">-- email = NULL ALWAYS returns 0 rows!</span>
+
+<span class="kw">SELECT</span>
+  <span class="fn">COALESCE</span>(email, <span class="str">'missing@tcs.com'</span>) <span class="kw">AS</span> e1,  <span class="cmt">-- ANSI: first non-NULL arg (variadic)</span>
+  <span class="fn">IFNULL</span>(email, <span class="str">'missing@tcs.com'</span>)   <span class="kw">AS</span> e2,  <span class="cmt">-- MySQL 2-arg shortcut</span>
+  total / <span class="fn">NULLIF</span>(cnt, <span class="num">0</span>)             <span class="kw">AS</span> avg_x <span class="cmt">-- returns NULL if cnt=0 (avoids /0)</span>
+<span class="kw">FROM</span> summary;</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Classic TCS/LeetCode Trap</span><p><code>WHERE referee_id != 2</code> silently drops rows where <code>referee_id IS NULL</code> (because <code>NULL != 2</code> is UNKNOWN). Fix: <code>WHERE referee_id != 2 OR referee_id IS NULL</code> (or MySQL null-safe <code>NOT (referee_id &lt;=&gt; 2)</code>). See Ch 13 Q09.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In arithmetic, <code>10 + NULL</code> evaluates to <code>NULL</code>. In <code>GROUP BY</code> and <code>DISTINCT</code>, multiple <code>NULL</code>s are grouped together into one bucket.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Writing <code>col = NULL</code> or <code>col &lt;&gt; NULL</code> instead of <code>IS NULL</code> / <code>IS NOT NULL</code>.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Use <strong><code>IS NULL</code></strong> for checks, <strong><code>COALESCE</code></strong> (ANSI) for defaults, and <strong><code>NULLIF(denom, 0)</code></strong> to guard division by zero.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s10" data-tiers="digital prime" data-search="s10 in exists not in not exists null trap semi-join anti-join">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S10</span><h3><code>IN</code> vs. <code>EXISTS</code> vs. <code>JOIN</code> — and the infamous <code>NOT IN</code> + <code>NULL</code> Zero-Row Trap.</h3><span class="diff-badge diff-prime">Digital / Prime</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">Medium &bull; InterviewBit &bull; GfG</span></div><div class="meta-group"><span class="tag">Trap Question</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>IN</code> checks membership against a list/subquery; <code>EXISTS</code> tests whether a correlated subquery returns <em>at least one row</em> (stops at first match — semi-join); <code>JOIN</code> merges columns from both tables (and can multiply rows on 1:M matches unless deduplicated).</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Why <code>NOT IN</code> Breaks on a Single <code>NULL</code></span><div class="code-wrap"><div class="code-bar"><span>Expand NOT IN Algebraically:</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- If subquery returns (1, 2, NULL):</span>
+x <span class="kw">NOT IN</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="kw">NULL</span>)
+<span class="cmt">-- Expands to: (x != 1) AND (x != 2) AND (x != NULL)</span>
+<span class="cmt">-- For x = 5:  TRUE AND TRUE AND UNKNOWN  =  UNKNOWN  -&gt; ZERO ROWS RETURNED!</span>
+
+<span class="cmt">-- SAFE anti-join alternative: NOT EXISTS (immune to NULLs)</span>
+<span class="kw">SELECT</span> d.dept_name <span class="kw">FROM</span> department d
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_id = d.dept_id);</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. When to Prefer Which</span><ul><li><strong>Small static list:</strong> <code>WHERE status IN ('OPEN', 'PENDING')</code>.</li><li><strong>Anti-join / presence check with nullable FK:</strong> <code>EXISTS</code> / <code>NOT EXISTS</code> (or <code>LEFT JOIN ... WHERE right.id IS NULL</code>).</li><li><strong>Need columns from both tables:</strong> <code>JOIN</code>.</li></ul></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Modern MySQL 8.4 optimizers rewrite many simple <code>IN</code> and <code>EXISTS</code> subqueries into semi-joins automatically, so readability and <strong>NULL safety</strong> are often just as important as speed.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>NOT IN (SELECT manager_id FROM employee)</code> without adding <code>WHERE manager_id IS NOT NULL</code> (returns 0 rows because the CEO has <code>manager_id = NULL</code>!).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Prefer <strong><code>NOT EXISTS</code></strong> or <strong><code>LEFT JOIN ... IS NULL</code></strong> over <code>NOT IN</code> whenever the subquery column can be <code>NULL</code>.</p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s11" data-tiers="digital prime" data-search="s11 correlated subquery non-correlated cte with recursive readability">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S11</span><h3>Non-Correlated Subquery vs. Correlated Subquery vs. CTE (<code>WITH</code>).</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">Medium &bull; GfG &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Query Design</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>non-correlated subquery</strong> runs independently once and passes its result to the outer query. A <strong>correlated subquery</strong> references a column from the outer query, conceptually evaluating once per outer row. A <strong>CTE (Common Table Expression)</strong> names a temporary result set using <code>WITH</code> for readability, reuse inside a query, and recursion (<code>WITH RECURSIVE</code>).</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Side-by-Side Example</span><div class="code-wrap"><div class="code-bar"><span>Correlated vs. CTE Rewrite (Employees Above Dept Average)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Correlated subquery (references outer e.dept_id)</span>
+<span class="kw">SELECT</span> e.emp_name, e.salary <span class="kw">FROM</span> employee e
+<span class="kw">WHERE</span> e.salary &gt; (<span class="kw">SELECT</span> <span class="fn">AVG</span>(e2.salary) <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.dept_id = e.dept_id);
+
+<span class="cmt">-- Readable CTE version (single pass per dept_id)</span>
+<span class="kw">WITH</span> dept_avg <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_id
+)
+<span class="kw">SELECT</span> e.emp_name, e.salary <span class="kw">FROM</span> employee e
+<span class="kw">JOIN</span> dept_avg d <span class="kw">ON</span> e.dept_id = d.dept_id <span class="kw">WHERE</span> e.salary &gt; d.avg_sal;</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Bonus: Recursive CTEs</span><p>Only <code>WITH RECURSIVE</code> can traverse arbitrary-depth hierarchies like org charts (CEO &rarr; VP &rarr; Manager &rarr; Engineer) or generate date series directly in SQL (see Ch 05).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>CTEs exist only for the duration of that single SQL statement (unlike temporary tables or views). In MySQL 8.4, non-recursive CTEs can be merged or materialized by the optimizer automatically.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Calling a CTE "always materialized and faster than a subquery" — in MySQL 8.4 it is primarily a <em>readability/reuse/recursion</em> tool; check <code>EXPLAIN</code> to verify plan.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Non-correlated = independent; Correlated = per outer row; CTE = clean named block &amp; recursion.</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s12" data-tiers="digital prime" data-search="s12 row_number rank dense_rank window functions ties nth highest">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S12</span><h3><code>ROW_NUMBER()</code> vs. <code>RANK()</code> vs. <code>DENSE_RANK()</code> (Tie-Handling Trace).</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; Reddit &bull; Medium</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>All three assign ordered numbers inside a window partition (<code>OVER (PARTITION BY ... ORDER BY ...)</code>), differing strictly in how they handle <strong>ties</strong>.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Exact Output on Salaries <code>[120k, 95k, 95k, 80k]</code></span><div class="table-scroll"><table class="out-tbl"><thead><tr><th>Salary</th><th><code>ROW_NUMBER()</code></th><th><code>RANK()</code></th><th><code>DENSE_RANK()</code></th></tr></thead><tbody>
+          <tr><td>120000</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>95000</td><td>2</td><td class="hl-cell">2</td><td class="ok-cell">2</td></tr>
+          <tr><td>95000</td><td>3</td><td class="hl-cell">2</td><td class="ok-cell">2</td></tr>
+          <tr><td>80000</td><td>4</td><td><strong>4</strong> (skips 3!)</td><td><strong>3</strong> (no gap!)</td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. When to Pick Each</span><ul><li><strong><code>ROW_NUMBER()</code>:</strong> Pagination, deduplicating keeping exactly 1 row per group, odd/even row numbering.</li><li><strong><code>RANK()</code>:</strong> Olympic medals (two silvers &rarr; next is 4th place, no bronze).</li><li><strong><code>DENSE_RANK()</code>:</strong> <strong>"Nth highest distinct salary"</strong> and "Top-N earners per department including ties" (always no gap!).</li></ul></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>ROW_NUMBER()</code> is non-deterministic for tied values unless you add a unique tie-breaker column in <code>ORDER BY</code> (e.g., <code>ORDER BY salary DESC, emp_id ASC</code>).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>ROW_NUMBER() = 2</code> for "2nd highest salary" — fails when two employees share the highest salary!</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>ROW_NUMBER = 1,2,3,4 &bull; RANK = 1,2,2,4 (gaps) &bull; DENSE_RANK = 1,2,2,3 (no gaps).</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s13" data-tiers="ninja digital prime" data-search="s13 scalar aggregate window function group by over partition">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S13</span><h3>Scalar vs. Aggregate vs. Window Functions (<code>GROUP BY</code> vs. <code>OVER()</code>).</h3><span class="diff-badge diff-ninja">All Tiers</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; PrepInsta &bull; GfG</span></div><div class="meta-group"><span class="tag">Functions</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Scalar functions</strong> take 1 row and return 1 value per row (<code>UPPER</code>, <code>LOWER</code>, <code>ROUND</code>, <code>LENGTH</code>, <code>DATEDIFF</code>). <strong>Aggregate functions</strong> (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>, <code>MIN</code>, <code>MAX</code>) collapse multiple rows into 1 summary row per group. <strong>Window functions</strong> compute across related rows (<code>OVER(...)</code>) while <strong>keeping every individual row intact</strong>.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Side-by-Side Comparison</span><div class="code-wrap"><div class="code-bar"><span>GROUP BY Collapses Rows vs. Window Function Keeps Every Row</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Aggregate + GROUP BY: 1 row per department</span>
+<span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_id;
+
+<span class="cmt">-- Window function: ALL employee rows kept + each dept's average attached!</span>
+<span class="kw">SELECT</span> emp_name, dept_id, salary,
+       <span class="fn">AVG</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_id) <span class="kw">AS</span> dept_avg
+<span class="kw">FROM</span> employee;</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Extra Popular Window Functions</span><p>Besides ranks (S12), know <code>LAG()</code> / <code>LEAD()</code> (compare row to previous/next day, Ch 13 Q08) and running totals via <code>SUM(x) OVER (ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Avoid wrapping an indexed column in a scalar function inside <code>WHERE</code> (e.g., <code>WHERE YEAR(hire_date) = 2026</code>) — it prevents normal B+ Tree range seek (non-sargable!). Use a range instead (see Q15).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Selecting non-grouped columns alongside <code>GROUP BY</code> without aggregating them (fails in MySQL 8.4 default <code>ONLY_FULL_GROUP_BY</code>).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Scalar = 1&rarr;1 &bull; Aggregate = N&rarr;1 (collapses) &bull; Window = N&rarr;N (keeps rows + group context).</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s14" data-tiers="ninja digital prime" data-search="s14 view materialized view virtual table updatable security mysql">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S14</span><h3>Views vs. Materialized Views (security, updatability &amp; MySQL 8.4 workaround).</h3><span class="diff-badge diff-digital">All Tiers</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Views</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A standard <strong>View</strong> is a <em>virtual table</em> storing only the SQL query definition (no data copy on disk) — used to hide sensitive columns, simplify repeated joins, and shield apps from schema changes. A <strong>Materialized View</strong> physically stores the precomputed result set on disk for fast reads at the cost of periodic refreshes (potential staleness).</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Comparison Matrix</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Feature</th><th>Standard View</th><th>Materialized View</th></tr></thead><tbody>
+          <tr><td>Stores data on disk?</td><td>No (runs query fresh on read)</td><td>Yes (precomputed table snapshot)</td></tr>
+          <tr><td>Data freshness</td><td class="ok-cell">Always live</td><td class="hl-cell">Can be stale until refresh</td></tr>
+          <tr><td>Read speed on heavy joins</td><td>Same as underlying query</td><td class="ok-cell">Very fast (can even index it!)</td></tr>
+          <tr><td>Native in MySQL 8.4?</td><td class="ok-cell">Yes</td><td class="drop-cell">No (use summary table + Event/Trigger)</td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Updatability Rule</span><p>Simple 1-table views containing the PK without aggregates, <code>DISTINCT</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>UNION</code>, or window functions can often accept <code>UPDATE</code>/<code>INSERT</code>; views with joins/aggregates usually cannot.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>PostgreSQL and Oracle support native <code>CREATE MATERIALIZED VIEW</code> + <code>REFRESH MATERIALIZED VIEW</code>. In MySQL 8.4, emulate it with a summary table refreshed by a scheduled <code>EVENT</code> or ETL job (see Ch 08).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Claiming "standard Views cache data and make queries faster automatically" — they are a logical abstraction, <em>not</em> a cache.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>View = saved virtual query (security/simplicity); Materialized View = stored snapshot (speed vs. freshness).</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s15" data-tiers="digital prime" data-search="s15 stored procedure function trigger cursor implicit explicit set-based row-by-row">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S15</span><h3>Stored Procedure vs. User-Defined Function vs. Trigger vs. Cursor.</h3><span class="diff-badge diff-prime">Digital / Prime</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; Code360</span></div><div class="meta-group"><span class="tag">Programmability</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Stored Procedures</strong> bundle reusable SQL + control flow invoked via <code>CALL</code>. <strong>Functions (UDFs)</strong> compute and return a single value usable inside <code>SELECT</code>/<code>WHERE</code>. <strong>Triggers</strong> fire <em>implicitly</em> on DML events (<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>). <strong>Cursors</strong> iterate a result set <em>one row at a time</em> inside procedural code.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. 4-Way Comparison Table</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Property</th><th>Stored Procedure</th><th>Function (UDF)</th><th>Trigger</th><th>Cursor</th></tr></thead><tbody>
+          <tr><td>How invoked?</td><td>Explicit (<code>CALL</code>)</td><td>Inside SQL expr (<code>SELECT fn(x)</code>)</td><td>Implicit on table DML</td><td>Opened/fetched in proc</td></tr>
+          <tr><td>Return value</td><td>0, 1, or many (OUT/result sets)</td><td>Must return 1 scalar value</td><td>None (side effects)</td><td>1 row per <code>FETCH</code></td></tr>
+          <tr><td>Inside <code>SELECT</code>?</td><td>No</td><td class="ok-cell">Yes</td><td>No</td><td>No</td></tr>
+          <tr><td><code>COMMIT</code>/<code>ROLLBACK</code>?</td><td>Yes (MySQL)</td><td>No</td><td>No</td><td>Follows enclosing proc</td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Set-Based vs. Cursor Performance</span><p>SQL engines are optimized for <strong>set-based operations</strong> (updating 100,000 rows in one <code>UPDATE</code> statement). Cursors force row-by-row procedural loops (higher overhead and locks) — use cursors only when sequential stateful logic genuinely cannot be expressed with window functions or joins.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In MySQL 8.4, triggers cannot modify the same table that fired them (prevents infinite recursion), and only <code>ROW</code>-level DML triggers exist (no DDL triggers like SQL Server).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying "stored procedures always fire automatically" (that is a <strong>Trigger</strong>) or forgetting to mention cursors are slow compared to set-based SQL.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Proc = CALL &bull; Func = returns value in SELECT &bull; Trigger = auto on DML &bull; Cursor = row-by-row iterator.</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="lc-card" id="s16" data-tiers="digital prime" data-search="s16 sql injection sqli prepared statement parameterized query like wildcard % index">
+      <div class="lc-header"><div class="lc-title-row"><span class="q-num">S16</span><h3>What is SQL Injection (SQLi) &amp; how do <code>LIKE 'abc%'</code> vs. <code>LIKE '%abc'</code> affect index performance?</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
+      <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">Reddit &bull; GfG &bull; InterviewBit</span></div><div class="meta-group"><span class="tag">Security &amp; Perf</span></div></div></div>
+      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>SQL Injection</strong> occurs when untrusted input is concatenated directly into a SQL string so the attacker alters the query's logic (e.g., entering <code>' OR '1'='1</code>). Fix it primarily with <strong>parameterized queries / prepared statements</strong>. On wildcards: <code>LIKE 'abc%'</code> can use a B+ Tree index range scan; <code>LIKE '%abc'</code> or <code>'%abc%'</code> usually cannot.</p></div>
+        <div class="sol-part sol-sql"><span class="sol-label">2. Vulnerable vs. Safe Parameterized Query (Java JDBC)</span><div class="code-wrap"><div class="code-bar"><span>Never Concatenate User Input Into SQL!</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code><span class="cmt">// VULNERABLE: ' OR '1'='1 -- bypasses password check!</span>
+String bad = <span class="str">"SELECT id FROM users WHERE email = '"</span> + email + <span class="str">"'"</span>;
+
+<span class="cmt">// SAFE: PreparedStatement binds input strictly as DATA, never SQL syntax</span>
+PreparedStatement ps = conn.prepareStatement(
+    <span class="str">"SELECT id FROM users WHERE email = ? AND active = 1"</span>);
+ps.setString(<span class="num">1</span>, email);</code></pre></div></div>
+        <div class="sol-part sol-trace"><span class="sol-label">3. Defense-in-Depth &amp; Wildcard Trace</span><ul><li><strong>SQLi Defense:</strong> Prepared statements + ORM binding + strict input allow-listing + least-privilege DB user (no <code>root</code> in app config!).</li><li><strong><code>LIKE 'abc%'</code> vs. <code>'%abc'</code>:</strong> A B+ Tree sorts keys left-to-right like a phonebook. You can jump straight to names starting with <code>'Din'</code> (<code>range</code> scan), but finding names <em>ending</em> in <code>'esh'</code> requires scanning every entry (or using a <code>FULLTEXT</code> index / trigram search engine).</li></ul></div>
+        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Even a Stored Procedure is vulnerable to SQLi if it builds dynamic SQL strings with concatenation (<code>CONCAT('SELECT ... ', user_input)</code>) instead of binding parameters.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying "escaping quotes on the frontend prevents SQLi" — attackers call the API directly, bypassing frontend JavaScript completely.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Prepared statements stop SQLi</strong>; prefix wildcards (<code>'abc%'</code>) use B+ Trees, leading wildcards (<code>'%abc'</code>) force scans.</p></div>
+      </div></details>
+    </article>
+  </section>
+</main>
+
+<script>
+  // Iframe-safe Copy to Clipboard using document.execCommand('copy')
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Top Reading Progress Bar + Active Sidebar Scroll-Spy
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  // Difficulty / Company Filter Pills + Live Search
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.lc-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && /^#[dqts]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  // Sync visual active highlight (.is-open) on every question card
+  const allSolutions = Array.from(document.querySelectorAll('details.sol-details'));
+  function syncOpenHighlight() {
+    allSolutions.forEach(d => {
+      const card = d.closest('.lc-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenHighlight();
+
+  // Expand / Collapse All Solutions
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allSolutions.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenHighlight();
+    document.getElementById('toggleAllBtn').textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  // Single-open accordion: highlight opened card & scroll it cleanly to start of screen
+  allSolutions.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.lc-card');
+      if (!d.open) {
+        allSolutions.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.lc-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
+    });
+  });
+
+  // Auto-expand all solutions when printing to PDF
+  window.addEventListener('beforeprint', () => {
+    allSolutions.forEach(d => d.setAttribute('open', ''));
+    syncOpenHighlight();
+  });
+
+  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
+  (function initSqlPortalMode() {
+    const inIframe = (window.self !== window.top);
+    if (inIframe) {
+      document.body.classList.add('in-portal');
+    }
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => {
+        bar.classList.remove('open');
+      });
+      list.appendChild(link);
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+
+</script>
+</body>
+</html>

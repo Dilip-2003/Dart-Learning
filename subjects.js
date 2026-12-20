@@ -482,6 +482,59 @@ window.LEARNING_HUB_SUBJECTS = [
           },
         ],
       },
+      {
+        title: "Module 5: TCS DBMS & SQL Interview Master Bank (Chapter 14)",
+        chapters: [
+          {
+            id: "sql_14_p1",
+            badge: "TCS Bank P1",
+            badgeColor: "#1d4ed8",
+            title:
+              "Chapter 14 · Part 1: TCS DBMS Core, Keys, ER & Normalization (D01–D14)",
+            shortTitle: "Ch 14 P1: DBMS Core & Norm (D01–D14)",
+            subtitle:
+              "DBMS vs RDBMS/NoSQL, 3-Schema & 3-Tier, Keys, ER, Weak Entity, Closure, 1NF–5NF & Denormalization",
+            lessons: "D01–D14",
+            file: "sql/chapter_14_part_1_tcs_dbms_core_keys_er_normalization.html",
+          },
+          {
+            id: "sql_14_p2",
+            badge: "TCS Bank P2",
+            badgeColor: "#0f766e",
+            title:
+              "Chapter 14 · Part 2: TCS Transactions, ACID, Concurrency & Indexing (T01–T14)",
+            shortTitle: "Ch 14 P2: ACID & Indexing (T01–T14)",
+            subtitle:
+              "ACID, Isolation & MVCC, 2PL, Deadlocks, WAL/Checkpoints, B+ Trees, OLTP/OLAP, Sharding & CAP",
+            lessons: "T01–T14",
+            file: "sql/chapter_14_part_2_tcs_transactions_acid_concurrency_indexing.html",
+          },
+          {
+            id: "sql_14_p3",
+            badge: "TCS Bank P3",
+            badgeColor: "#6d28d9",
+            title:
+              "Chapter 14 · Part 3: TCS SQL Commands, Joins, 3VL, Views & Routines (S01–S16)",
+            shortTitle: "Ch 14 P3: SQL Theory & Traps (S01–S16)",
+            subtitle:
+              "DELETE/TRUNCATE/DROP, WHERE/HAVING, Joins, Set Ops, NULL/3VL, IN/EXISTS, Window Ranks, Views, Triggers & SQLi",
+            lessons: "S01–S16",
+            file: "sql/chapter_14_part_3_tcs_sql_commands_constraints_views_procedures_comparisons.html",
+          },
+          {
+            id: "sql_14_p4",
+            badge: "TCS Queries P4",
+            badgeColor: "#b45309",
+            title:
+              "Chapter 14 · Part 4: TCS SQL Query & Scenario Pack (Q01–Q18)",
+            shortTitle: "Ch 14 P4: TCS SQL Queries (Q01–Q18)",
+            subtitle:
+              "18 Real TCS SQL Queries, View/Trigger/Procedure DDL & Concurrency Scenario with MySQL 8.4 Setup Script",
+            lessons: "Q01–Q18",
+            file: "sql/chapter_14_part_4_tcs_sql_queries_and_scenarios.html",
+          },
+        ],
+      },
     ],
   },
   {
