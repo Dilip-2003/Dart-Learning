@@ -1110,6 +1110,59 @@ window.LEARNING_HUB_SUBJECTS = [
           },
         ],
       },
+      {
+        title: "Module 7: TCS Java & OOP Interview Master Bank (Chapter 42)",
+        chapters: [
+          {
+            id: "java_42_p1",
+            badge: "TCS Bank P1",
+            badgeColor: "#ea580c",
+            title:
+              "Chapter 42 · Part 1: TCS Core Java, JVM Memory, Strings & Traps (J01–J15)",
+            shortTitle: "Ch 42 P1: Core Java & JVM (J01–J15)",
+            subtitle:
+              "JDK/JRE/JVM, Heap/Metaspace, Integer Cache, SCP, Immutability, Init Order, finally, Serialization & Java 17/21",
+            lessons: "J01–J15",
+            file: "java/chapter_42_part_1_tcs_core_java_jvm_strings_and_traps.html",
+          },
+          {
+            id: "java_42_p2",
+            badge: "TCS Bank P2",
+            badgeColor: "#c2410c",
+            title:
+              "Chapter 42 · Part 2: TCS OOPs in Java, SOLID & Design Patterns (O01–O15)",
+            shortTitle: "Ch 42 P2: OOPs & SOLID (O01–O15)",
+            subtitle:
+              "4 Pillars, Diamond Problem, this/super, Overloading/Overriding, Method Hiding, Abstract vs Interface, Coupling, SOLID & Singleton",
+            lessons: "O01–O15",
+            file: "java/chapter_42_part_2_tcs_oops_solid_and_design_patterns.html",
+          },
+          {
+            id: "java_42_p3",
+            badge: "TCS Bank P3",
+            badgeColor: "#0f766e",
+            title:
+              "Chapter 42 · Part 3: TCS Java Collections, Java 8+ Streams & Concurrency (C01–C15)",
+            shortTitle: "Ch 42 P3: Collections & Loom (C01–C15)",
+            subtitle:
+              "HashMap/CHM, Fail-Fast, Comparable, Lambdas/Streams/Optional, Threads, volatile, Deadlock, ThreadPool & Virtual Threads",
+            lessons: "C01–C15",
+            file: "java/chapter_42_part_3_tcs_collections_java8_and_concurrency.html",
+          },
+          {
+            id: "java_42_p4",
+            badge: "TCS Coding P4",
+            badgeColor: "#6d28d9",
+            title:
+              "Chapter 42 · Part 4: TCS Java Coding & Stream API Pack (P01–P15)",
+            shortTitle: "Ch 42 P4: TCS Coding & Streams (P01–P15)",
+            subtitle:
+              "15 Verified 6-Step Coding & Stream Solutions Compiled & Executed on JDK 21",
+            lessons: "P01–P15",
+            file: "java/chapter_42_part_4_tcs_java_coding_and_streams.html",
+          },
+        ],
+      },
     ],
   },
 ];

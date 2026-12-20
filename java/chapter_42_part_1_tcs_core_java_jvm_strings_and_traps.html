@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 42 (Part 1 of 4): TCS Core Java, JVM Memory, Strings &amp; Traps (J01–J15) — Java &amp; OOP Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #ea580c;
+    --primary-dark: #9a3412;
+    --primary-soft: #fff7ed;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --danger: #be123c;
+    --danger-soft: #fff1f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.68;
+    font-size: 15.5px;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+  }
+
+  /* Top Reading Progress Bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    z-index: 300;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ea580c, #f59e0b, #0d9488);
+    transition: width 0.08s linear;
+  }
+
+  /* Fixed Dark-Slate Sidebar (Standalone View) */
+  .sidebar {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - 4px);
+    background: #0f172a;
+    color: #cbd5e1;
+    overflow-y: auto;
+    padding: 20px 16px 36px;
+    border-right: 1px solid #1e293b;
+    z-index: 200;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .sidebar-brand {
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .hub-back-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b !important;
+    border: 1px solid #334155;
+    color: #38bdf8 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    margin-bottom: 10px !important;
+    text-decoration: none;
+  }
+  .hub-back-link:hover { background: #334155 !important; color: #ffffff !important; }
+  .sidebar-brand .badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    margin: 0;
+    font-size: 16.5px;
+    color: #ffffff;
+    line-height: 1.28;
+    font-weight: 800;
+  }
+  .sidebar-brand p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .nav-search {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .nav-search::placeholder { color: #94a3b8; }
+  .nav-search:focus { border-color: #fb923c; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 14px 0 5px 8px;
+  }
+  .sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: #1e293b; color: #ffffff; }
+  .sidebar a.active { background: var(--primary); color: #ffffff; font-weight: 600; }
+  .sidebar a.sub { padding-left: 22px; font-size: 11.8px; color: #94a3b8; }
+  .sidebar a.sub:hover { color: #e2e8f0; }
+  .sidebar a.sub.active { background: var(--primary-dark); color: #ffffff; }
+  .sidebar a.hidden-nav { display: none; }
+
+  .print-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #ea580c, #d97706);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .print-btn:hover { opacity: 0.92; }
+
+  /* Main Container */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding: 30px 40px 80px;
+    max-width: 1180px;
+  }
+
+  /* Hero Cover */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #7c2d12 52%, #c2410c 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 38px 42px;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 31px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    color: #ffedd5;
+    max-width: 850px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-pill {
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #f8fafc;
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid var(--primary-soft);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .chapter-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .chapter-num.teal { background: var(--accent); }
+  .chapter-num.purple { background: var(--purple); }
+  .chapter-num.blue { background: var(--blue); }
+  .chapter-header h2 {
+    margin: 0;
+    font-size: 22.5px;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: var(--primary-dark);
+    margin: 26px 0 11px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 15.5px;
+    color: #1e293b;
+    margin: 18px 0 9px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 13px; color: #1e293b; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border-left: 4px solid;
+  }
+  .box-title {
+    font-weight: 800;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .box.teacher { background: var(--primary-soft); border-color: var(--primary); }
+  .box.teacher .box-title { color: var(--primary-dark); }
+  .box.def { background: var(--blue-soft); border-color: var(--blue); }
+  .box.def .box-title { color: #1e3a8a; }
+  .box.how { background: var(--accent-soft); border-color: var(--accent); }
+  .box.how .box-title { color: #0f766e; }
+  .box.warn { background: var(--warn-soft); border-color: #d97706; }
+  .box.warn .box-title { color: var(--warn); }
+  .box.danger { background: var(--danger-soft); border-color: var(--danger); }
+  .box.danger .box-title { color: var(--danger); }
+  .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
+  .box.beyond .box-title { color: var(--purple); }
+  .box.tip { background: var(--success-soft); border-color: var(--success); }
+  .box.tip .box-title { color: var(--success); }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin: 14px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; margin: 14px 0; }
+  .mini-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .mini-card h4 { margin: 0 0 8px; color: var(--primary-dark); font-size: 15px; }
+
+  /* Code Blocks */
+  .code-wrap {
+    position: relative;
+    margin: 14px 0 18px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #475569; }
+  .copy-btn.copied { background: #15803d; color: #ffffff; }
+  pre {
+    margin: 0;
+    padding: 15px 18px;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.2px;
+    line-height: 1.58;
+  }
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  pre code {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .kw { color: #7dd3fc; font-weight: 600; }
+  .cls { color: #fcd34d; font-weight: 600; }
+  .fn { color: #f472b6; font-weight: 600; }
+  .str { color: #86efac; }
+  .num { color: #fdba74; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0 18px;
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px 13px;
+    font-weight: 700;
+    font-size: 12.8px;
+  }
+  td {
+    padding: 9px 13px;
+    border-top: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
+  td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+
+  /* Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 18px 0;
+    text-align: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .diagram-caption { margin-top: 10px; font-size: 12.6px; color: var(--ink-muted); font-style: italic; }
+
+  /* Practice Q&A Cards */
+  .q-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+  }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .q-num {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .q-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+  details { margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 13.5px;
+    user-select: none;
+    padding: 3px 0;
+  }
+  summary:hover { text-decoration: underline; }
+  .sol-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .sol-part {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #334155;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13.8px;
+  }
+  .sol-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sol-why { border-left-color: #1d4ed8; background: #f8fbff; }
+  .sol-why .sol-label { color: #1e3a8a; }
+  .sol-trace { border-left-color: #0d9488; background: #f0fdfa; }
+  .sol-trace .sol-label { color: #0f766e; }
+  .sol-mistake { border-left-color: #be123c; background: #fff1f2; }
+  .sol-mistake .sol-label { color: #be123c; }
+  .sol-takeaway { border-left-color: #15803d; background: #f0fdf4; }
+  .sol-takeaway .sol-label { color: #15803d; }
+
+  /* Portal Mode Integration (inside Learning Hub iframe) */
+  .portal-toc-bar {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+  }
+  body.in-portal .sidebar,
+  body.in-portal .hub-back-link {
+    display: none !important;
+  }
+  body.in-portal .portal-toc-bar { display: block; }
+  body.in-portal .main {
+    margin-left: 0 !important;
+    max-width: 1120px;
+    margin-right: auto;
+    padding: 20px 32px 64px;
+  }
+  .portal-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+  }
+  .portal-toc-toggle:hover { background: var(--primary-soft); color: var(--primary-dark); }
+  .portal-toc-meta { font-size: 11.5px; font-weight: 600; color: #64748b; }
+  .portal-toc-list {
+    display: none;
+    padding: 10px 14px 14px;
+    border-top: 1px solid #e2e8f0;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 12px;
+    background: #ffffff;
+  }
+  .portal-toc-bar.open .portal-toc-list { display: grid; }
+  .portal-toc-bar.open .portal-toc-arrow { transform: rotate(180deg); }
+  .portal-toc-arrow { font-size: 11px; color: #475569; transition: transform 0.2s; }
+  .portal-toc-link {
+    display: block;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+  }
+  .portal-toc-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-left-color: var(--primary);
+  }
+  .portal-toc-link.sub { padding-left: 18px; font-size: 12px; color: #64748b; }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { position: static; width: 100%; height: auto; top: 0; }
+    .main { margin-left: 0; padding: 18px 16px 56px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    body.in-portal .main,
+    .main { padding: 14px 12px 48px !important; }
+    .hero { padding: 20px 16px !important; border-radius: 12px !important; margin-bottom: 18px !important; }
+    .hero h1 { font-size: 21px !important; line-height: 1.25 !important; }
+    .hero p.subtitle { font-size: 13.8px !important; margin-bottom: 14px !important; }
+    .hero-pill { font-size: 11.5px !important; padding: 4px 10px !important; }
+    .chapter { padding: 18px 14px !important; border-radius: 12px !important; margin-bottom: 18px !important; }
+    .chapter-header h2 { font-size: 18.5px !important; }
+    h3 { font-size: 16.5px !important; }
+    pre { padding: 12px !important; font-size: 12px !important; }
+    th, td { padding: 7px 9px !important; font-size: 12.5px !important; }
+    .portal-toc-list { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .sidebar, .copy-btn, .print-btn, .progress-track, .portal-toc-bar { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
+  }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<nav class="sidebar" aria-label="Chapter 42 Part 1 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Chapter 42 &bull; Part 1 of 4</span>
+    <h2>TCS Java &amp; OOP Bank</h2>
+    <p>J01&ndash;J15 &bull; Core Java, JVM &amp; Traps</p>
+  </div>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search JVM, String, final, init..." aria-label="Search questions">
+  <div class="filter-pills">
+    <button type="button" class="fpill active" onclick="setFilter('all', this)">All (15)</button>
+    <button type="button" class="fpill" onclick="setFilter('ninja', this)">Ninja</button>
+    <button type="button" class="fpill" onclick="setFilter('digital', this)">Digital</button>
+    <button type="button" class="fpill" onclick="setFilter('prime', this)">Prime</button>
+  </div>
+  <div class="nav-group-label">Overview</div>
+  <a href="#sec-overview">42.0 Bank Roadmap &amp; Sources</a>
+  <div class="nav-group-label">Core Java (J01&ndash;J15)</div>
+  <a href="#j01">J01. JDK vs JRE vs JVM</a>
+  <a href="#j02">J02. JVM Memory (Heap/Metaspace)</a>
+  <a href="#j03">J03. Garbage Collection &amp; Roots</a>
+  <a href="#j04">J04. Pass-by-Value Proof</a>
+  <a href="#j05">J05. == vs equals &amp; Integer Cache</a>
+  <a href="#j06">J06. String Pool &amp; intern()</a>
+  <a href="#j07">J07. String Immutability &amp; Builders</a>
+  <a href="#j08">J08. final vs finally vs finalize</a>
+  <a href="#j09">J09. static &amp; Init Order Puzzle</a>
+  <a href="#j10">J10. finally Return Override Trap</a>
+  <a href="#j11">J11. Exceptions &amp; try-with-res</a>
+  <a href="#j12">J12. Serialization &amp; Risks</a>
+  <a href="#j13">J13. Cloning vs Copy Constructor</a>
+  <a href="#j14">J14. Marker Interface vs Annotation</a>
+  <a href="#j15">J15. Java 17/21: record &amp; sealed</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
+</nav>
+
+<main class="main">
+  <header class="hero">
+    <span class="kicker">Module 7 &bull; Chapter 42 (Part 1 of 4) &bull; TCS Master Interview Bank</span>
+    <h1>TCS Java Interview Bank: Core Java, JVM Memory, Strings &amp; Output Traps (J01&ndash;J15)</h1>
+    <p class="subtitle">
+      60 deduplicated TCS <strong>Ninja, Digital, and Prime</strong> Java &amp; OOP questions gathered from publicly indexed <strong>GeeksforGeeks, Reddit (r/PlacementsPrep, r/developersIndia, r/TCS_India), LeetCode Discuss, Medium, PrepInsta, InterviewBit, and Code360</strong>. Note: LinkedIn feeds require login and could not be crawled directly, so only publicly indexed summaries were used. Every code output is verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
+    <div class="hero-pills">
+      <span class="hero-pill">15 Core Java Cards (J01&ndash;J15)</span>
+      <span class="hero-pill">Part of 60-Q TCS Java Bank</span>
+      <span class="hero-pill">Single-Open Highlighted Accordion</span>
+      <span class="hero-pill">Verified on JDK 21.0.13.1</span>
+    </div>
+  </header>
+
+  <section class="chapter" id="sec-overview">
+    <div class="chapter-header"><span class="chapter-num">Section 42.0</span><h2>60-Question TCS Java &amp; OOP Bank Roadmap &amp; HotSpot Memory Map</h2></div>
+    <div class="roadmap-grid-4">
+      <div class="rm-item current"><strong>Part 1 (This File): J01&ndash;J15</strong>Core Java, JVM Memory, String Pool, Init Order, Exceptions, Serialization &amp; Java 17/21.</div>
+      <div class="rm-item"><strong><a href="chapter_42_part_2_tcs_oops_solid_and_design_patterns.html">Part 2: O01&ndash;O15</a></strong>4 OOP Pillars, Overloading/Overriding, Abstract vs Interface, Coupling, SOLID &amp; Singleton.</div>
+      <div class="rm-item"><strong><a href="chapter_42_part_3_tcs_collections_java8_and_concurrency.html">Part 3: C01&ndash;C15</a></strong>Collections, HashMap, Java 8 Streams, Threads, volatile, Deadlock &amp; Virtual Threads.</div>
+      <div class="rm-item"><strong><a href="chapter_42_part_4_tcs_java_coding_and_streams.html">Part 4: P01&ndash;P15</a></strong>15 Live TCS Coding &amp; Stream Problems (6-Step Format, All Compiled &amp; Verified).</div>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 148" width="860" height="148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HotSpot JVM Memory Areas: Thread-private Stack/PC/Native Stack vs Shared Heap (Objects, Arrays, String Pool, Class static fields) and Metaspace (class metadata)">
+        <rect x="12" y="10" width="836" height="128" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <rect x="28" y="26" width="235" height="96" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="145" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">Thread-Private Areas</text>
+        <text x="145" y="70" text-anchor="middle" font-size="10.2" fill="#334155">JVM Stack (frames, local vars, refs)</text>
+        <text x="145" y="88" text-anchor="middle" font-size="10.2" fill="#334155">PC Register (current bytecode)</text>
+        <text x="145" y="106" text-anchor="middle" font-size="10.2" fill="#334155">Native Method Stack</text>
+
+        <rect x="280" y="26" width="320" height="96" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+        <text x="440" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">Shared Heap (GC-Managed)</text>
+        <text x="440" y="70" text-anchor="middle" font-size="10.2" fill="#334155">Objects &amp; Arrays (Eden / S0 / S1 / Old)</text>
+        <text x="440" y="88" text-anchor="middle" font-size="10.2" fill="#334155">String Constant Pool (Java 7+)</text>
+        <text x="440" y="106" text-anchor="middle" font-size="10.2" fill="#9a3412" font-weight="700">static fields (inside Class object)</text>
+
+        <rect x="617" y="26" width="215" height="96" rx="8" fill="#f0fdf4" stroke="#0d9488"/>
+        <text x="724" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">Metaspace (Native Memory)</text>
+        <text x="724" y="70" text-anchor="middle" font-size="10.2" fill="#334155">Class metadata &amp; bytecode</text>
+        <text x="724" y="88" text-anchor="middle" font-size="10.2" fill="#334155">Runtime constant pool</text>
+        <text x="724" y="106" text-anchor="middle" font-size="10.2" fill="#334155">Method / field descriptors</text>
+      </svg>
+      <div class="diagram-caption">Figure 42.1: HotSpot JVM runtime memory (Java 8+). Common interview error corrected: static variables live on the Heap (in the Class object), not in Metaspace (consistent with Ch 10, Ch 13, Ch 37).</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-jcards">
+    <div class="chapter-header"><span class="chapter-num">J01&ndash;J15</span><h2>Core Java, Memory &amp; Output-Trap Cards</h2></div>
+
+    <article class="q-card" id="j01" data-tiers="ninja digital" data-search="j01 jdk jre jvm jit bytecode wora platform independent">
+      <div class="q-header"><span class="q-num">J01</span><span class="q-title"><code>JDK</code> vs. <code>JRE</code> vs. <code>JVM</code>, JIT Compiler &amp; why Java is platform-independent</span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">Ninja / Digital</span><span class="src-pill">GfG &bull; InterviewBit &bull; PrepInsta</span><a href="chapter_01_java_foundations_jvm_jre_jdk_jit.html">See Ch 01</a></div>
+      <details open><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>JVM</strong> executes bytecode (<code>.class</code>) using an interpreter + <strong>JIT (Just-In-Time) compiler</strong> that compiles hot code paths to native machine instructions. <strong>JRE</strong> (conceptually JVM + core runtime libraries) runs Java apps; <strong>JDK</strong> adds developer tools (<code>javac</code>, <code>javadoc</code>, <code>jar</code>, <code>jlink</code>). Java is platform-independent at the bytecode level ("Write Once, Run Anywhere"), though each OS needs its own platform-specific JVM.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>App.java</code> &rarr; <code>javac</code> produces OS-neutral <code>App.class</code> bytecode &rarr; Windows/Linux/macOS JVM loads, verifies, interprets, and JIT-compiles hot loops into CPU instructions. Since Java 11+, standalone JRE installers are no longer shipped separately; custom runtimes are built with <code>jlink</code>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming the JVM itself is platform-independent (JVM binaries are OS/CPU-specific; only <em>bytecode</em> is portable) or calling <code>javac</code> the JIT compiler.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>JDK &sup; JRE &sup; JVM</strong>; <code>javac</code> produces bytecode; the JVM/JIT turns hot bytecode into native code at runtime.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j02" data-tiers="ninja digital prime" data-search="j02 jvm memory heap stack metaspace static variables outofmemoryerror stackoverflowerror">
+      <div class="q-header"><span class="q-num">J02</span><span class="q-title">Explain JVM Memory Areas (Heap, Stack, Metaspace) &amp; <code>StackOverflowError</code> vs. <code>OutOfMemoryError</code></span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">All Tiers</span><span class="src-pill">Medium &bull; InterviewBit &bull; GfG</span><a href="chapter_37_jvm_memory_architecture_and_garbage_collection.html">See Ch 37</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Thread-private areas: <strong>Stack</strong> (call frames, local primitives/references), <strong>PC Register</strong>, <strong>Native Method Stack</strong>. Shared areas: <strong>Heap</strong> (objects, arrays, String Constant Pool since Java 7, and <strong>static fields in the <code>Class</code> object</strong>) and <strong>Metaspace</strong> (native-memory class metadata, bytecode, method descriptors — see Figure 42.1).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Unbounded recursion exhausts a thread's Stack &rarr; <strong><code>StackOverflowError</code></strong>. Unbounded object retention (memory leaks, huge arrays) exhausts Heap &rarr; <strong><code>OutOfMemoryError: Java heap space</code></strong>. Escape analysis in HotSpot may avoid Heap allocation for short-lived non-escaping objects (optimization, not a spec guarantee).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "static variables live in Metaspace in Java 8+" — many outdated blog posts repeat this, but in HotSpot static fields reside on the <strong>Heap</strong> inside the <code>java.lang.Class</code> object.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Stack = frames (SOF) &bull; Heap = objects + SCP + static fields (OOM) &bull; Metaspace = class metadata.</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j03" data-tiers="ninja digital prime" data-search="j03 garbage collection gc roots island of isolation system.gc g1">
+      <div class="q-header"><span class="q-num">J03</span><span class="q-title">How does Garbage Collection work, what is Island of Isolation, and does <code>System.gc()</code> force GC?</span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">Ninja / Digital</span><span class="src-pill">GfG &bull; Medium</span><a href="chapter_37_jvm_memory_architecture_and_garbage_collection.html">See Ch 37</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>HotSpot GC uses <strong>reachability tracing</strong> from <strong>GC Roots</strong> (active stack locals, static fields, JNI refs, live threads). Any object unreachable from all GC Roots is eligible for reclamation — even if two unreachable objects point to each other (<strong>Island of Isolation</strong>). <code>System.gc()</code> is only a <strong>hint</strong>, not a guarantee.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Since Java 9 (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), G1 is the default HotSpot collector on server-class machines (&ge; 2 CPUs and &ge; 1792 MB RAM; smaller configs default to SerialGC). Because tracing GC follows roots rather than reference counts, cycles like <code>a.next = b; b.next = a; a = b = null;</code> are collected safely.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying Java GC uses reference counting (it does not) or claiming <code>System.gc()</code> immediately frees memory.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Reachability from GC Roots beats cycles; <code>System.gc()</code> is advisory only.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j04" data-tiers="ninja digital" data-search="j04 pass by value reference swap object">
+      <div class="q-header"><span class="q-num">J04</span><span class="q-title">Is Java pass-by-value or pass-by-reference?</span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">Ninja / Digital</span><span class="src-pill">PrepInsta &bull; GfG</span><a href="chapter_12_object_memory_layout_and_pass_by_value_copy.html">See Ch 12</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java is <strong>always pass-by-value</strong> (guaranteed by JLS &sect;8.4.1). For primitives, the value itself is copied. For objects, the <strong>value of the reference</strong> (pointer) is copied.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Inside <code>foo(Student s)</code>, calling <code>s.name = "Aarav"</code> mutates the shared Heap object (visible outside). Reassigning <code>s = new Student("Other")</code> or swapping two parameters <code>swap(s1, s2)</code> only modifies the local parameter copies — caller references remain unchanged.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "primitives are pass-by-value and objects are pass-by-reference." True pass-by-reference would let <code>swap(s1, s2)</code> rebind caller variables.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Pass-by-value of the reference</strong> explains why mutation shows up outside while reassignment does not.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j05" data-tiers="ninja digital prime" data-search="j05 == equals integer cache 127 128 autoboxing javac">
+      <div class="q-header"><span class="q-num">J05</span><span class="q-title"><code>==</code> vs. <code>.equals()</code> — and predict the <code>Integer</code> cache output for <code>127</code> vs. <code>128</code></span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">All Tiers</span><span class="src-pill">Medium &bull; DevGenius &bull; GfG</span><a href="chapter_24_wrapper_classes_and_autoboxing.html">See Ch 24</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>==</code> compares primitive values or object <em>references</em> (memory addresses). <code>.equals()</code> defaults to <code>==</code> on <code>Object</code>, and compares logical content when overridden (as in <code>String</code>, <code>Integer</code>, etc.).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>TcsJavaBankVerify.java</code>, JDK 21)</span><div class="code-wrap"><div class="code-bar"><span>Integer Cache (javac inserts Integer.valueOf)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code>Integer a = 127, b = 127;
+Integer c = 128, d = 128;
+System.out.println((a == b) + ", " + (c == d) + ", " + c.equals(d));
+// Verified output: true, false, true</code></pre></div><p><code>javac</code> compiles autoboxing into <code>Integer.valueOf(int)</code>, which caches <code>-128..127</code> by default (upper bound configurable via <code>-Djava.lang.Integer.IntegerCache.high</code>).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Comparing boxed <code>Integer</code> or <code>String</code> values with <code>==</code> in business code, or forgetting <code>NullPointerException</code> when unboxing a <code>null</code> wrapper.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always use <strong><code>Objects.equals(a, b)</code></strong> or <code>.equals()</code> for wrapper/object value comparison.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j06" data-tiers="digital prime" data-search="j06 string constant pool heap intern constant folding">
+      <div class="q-header"><span class="q-num">J06</span><span class="q-title">How does the String Constant Pool (SCP) work? Trace literal, folding, runtime concat &amp; <code>intern()</code></span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">Digital / Prime</span><span class="src-pill">Medium &bull; InterviewBit</span><a href="chapter_28_strings_pool_immutability_and_builders.html">See Ch 28</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The SCP lives on the <strong>Heap (since Java 7)</strong> and deduplicates string literals to save memory. Compile-time constant expressions like <code>"T" + "CS"</code> are folded by <code>javac</code> into the single pooled literal <code>"TCS"</code>; runtime concatenations allocate a new Heap <code>String</code>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>TcsJavaBankVerify.java</code>, JDK 21)</span><div class="code-wrap"><div class="code-bar"><span>SCP Trace</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code>String s1 = "TCS";
+String s2 = "T" + "CS";     // folded by javac
+String prefix = "T";
+String s3 = prefix + "CS";  // runtime concat -&gt; new Heap object
+String s4 = new String("TCS");
+// Verified: s1==s2:true, s1==s3:false, s1==s3.intern():true, s1==s4:false</code></pre></div></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying SCP still lives in PermGen (removed in Java 8; SCP moved to Heap in Java 7) or claiming <code>new String("TCS")</code> always creates 2 objects (if <code>"TCS"</code> is already pooled, only 1 new Heap object is created).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Literals &amp; constant-folded expressions share SCP references; <code>intern()</code> returns the canonical pooled reference.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j07" data-tiers="ninja digital prime" data-search="j07 string immutable reasons stringbuilder stringbuffer thread safety">
+      <div class="q-header"><span class="q-num">J07</span><span class="q-title">Why is <code>String</code> immutable? Compare <code>String</code>, <code>StringBuilder</code>, and <code>StringBuffer</code></span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">All Tiers</span><span class="src-pill">GfG &bull; Medium &bull; PrepInsta</span><a href="chapter_28_strings_pool_immutability_and_builders.html">See Ch 28</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Four real reasons for <code>String</code> immutability: (1) <strong>SCP sharing</strong> (changing one ref would corrupt aliases), (2) <strong>cached <code>hashCode()</code></strong> (fast <code>HashMap</code> keys), (3) <strong>security</strong> (class names, DB URLs, file paths cannot mutate post-validation), and (4) <strong>inherent thread safety</strong>. Java 9 Compact Strings (<a href="https://openjdk.org/jeps/254" target="_blank" rel="noopener">JEP 254</a>) store Latin-1 strings in <code>byte[]</code> (1 byte/char) instead of <code>char[]</code>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Builder Comparison</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Class</th><th>Mutable?</th><th>Thread-Safe?</th><th>Best Use</th></tr></thead><tbody>
+          <tr><td><code>String</code></td><td>No</td><td>Yes (immutable)</td><td>Keys, constants, public APIs</td></tr>
+          <tr><td><code>StringBuilder</code></td><td>Yes</td><td>No (no sync overhead)</td><td>Loop concatenation inside 1 thread</td></tr>
+          <tr><td><code>StringBuffer</code></td><td>Yes</td><td>Yes (<code>synchronized</code> methods)</td><td>Legacy shared mutable buffer</td></tr>
+        </tbody></table></div></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Concatenating <code>String s += part</code> inside a large loop (<code>O(n<sup>2</sup>)</code> copies) instead of <code>StringBuilder</code>.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <strong><code>StringBuilder</code></strong> for single-thread loops; <code>String</code> immutability powers SCP, caching, security &amp; thread safety.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j08" data-tiers="ninja digital" data-search="j08 final finally finalize deprecated try-with-resources">
+      <div class="q-header"><span class="q-num">J08</span><span class="q-title">Differentiate <code>final</code>, <code>finally</code>, and <code>finalize()</code></span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">Ninja / Digital</span><span class="src-pill">Medium &bull; PrepInsta</span><a href="chapter_13_static_and_final_keywords.html">See Ch 13</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>final</code></strong> is a modifier (variable cannot be reassigned; method cannot be overridden; class cannot be subclassed). <strong><code>finally</code></strong> is a block that executes cleanup after <code>try</code>/<code>catch</code> (except on <code>System.exit</code> or JVM crash). <strong><code>finalize()</code></strong> is an <code>Object</code> hook deprecated in Java 9 and deprecated for removal in Java 18 (<a href="https://openjdk.org/jeps/421" target="_blank" rel="noopener">JEP 421</a>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>final List&lt;String&gt; list = new ArrayList&lt;&gt;();</code> prevents reassigning <code>list = ...</code>, <strong>not</strong> mutating contents via <code>list.add("x")</code>! For resource cleanup, replace <code>finalize()</code> with <code>try-with-resources</code> (<code>AutoCloseable</code>) or <code>Cleaner</code>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming <code>final</code> makes an object immutable or recommending <code>finalize()</code> for closing DB connections.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>final</code> = modifier, <code>finally</code> = cleanup block, <code>finalize()</code> = obsolete GC hook (use <code>try-with-resources</code>).</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j09" data-tiers="ninja digital prime" data-search="j09 static block instance block constructor initialization order parent child">
+      <div class="q-header"><span class="q-num">J09</span><span class="q-title">Output Puzzle: Execution order of <code>static</code> blocks, instance blocks &amp; constructors with Inheritance</span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">All Tiers</span><span class="src-pill">LinkedIn &bull; GfG &bull; Interview-Hub</span><a href="chapter_16_inheritance_and_super_keyword.html">See Ch 16</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Class initialization runs <code>static</code> blocks <strong>once per class load</strong> (Parent &rarr; Child). Then each <code>new Child()</code> runs Parent instance initializers &rarr; Parent constructor &rarr; Child instance initializers &rarr; Child constructor.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>TcsJavaBankVerify.java</code>, JDK 21)</span><div class="code-wrap"><div class="code-bar"><span>InitParent / InitChild</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code>// Parent: static("A "), instance("B "), ctor("C ")
+// Child : static("D "), instance("E "), ctor("F ")
+new InitChild();
+// Verified output: A D B C E F</code></pre></div></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting <code>A B C D E F</code> (interleaving static with instance) or forgetting that a constructor delegating with <code>this(...)</code> does <em>not</em> re-run instance initializers.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Static Parent &rarr; Static Child &rarr; (Inst Parent &rarr; Ctor Parent &rarr; Inst Child &rarr; Ctor Child).</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j10" data-tiers="digital prime" data-search="j10 finally return override system.exit exception suppression">
+      <div class="q-header"><span class="q-num">J10</span><span class="q-title">Output Puzzle: <code>try { return 10; } finally { return 20; }</code> — &amp; when does <code>finally</code> NOT run?</span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">Digital / Prime</span><span class="src-pill">DevGenius &bull; Medium</span><a href="chapter_36_exception_handling_and_try_with_resources.html">See Ch 36</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It returns <strong><code>20</code></strong> (verified in <code>TcsJavaBankVerify.java</code>). <code>finally</code> executes after <code>try</code>'s return expression is computed and overrides it if <code>finally</code> itself returns or throws.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. When <code>finally</code> Does NOT Run</span><ul><li><code>System.exit(code)</code> or <code>Runtime.getRuntime().halt(code)</code> terminates the JVM.</li><li>Hard JVM crash (e.g., native segfault / power cut / OS kill -9).</li><li>Infinite loop before leaving <code>try</code>, or a daemon thread dying when all non-daemon threads finish.</li></ul></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Returning from inside <code>finally</code> in real code (silently swallows any exception thrown in <code>try</code>).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Never <code>return</code> inside <code>finally</code>; remember <code>System.exit()</code> bypasses <code>finally</code>.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j11" data-tiers="ninja digital prime" data-search="j11 checked unchecked exception error try-with-resources autocloseable suppressed">
+      <div class="q-header"><span class="q-num">J11</span><span class="q-title"><code>Error</code> vs. Checked vs. Unchecked Exceptions &amp; <code>try-with-resources</code></span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">All Tiers</span><span class="src-pill">Medium &bull; GfG &bull; Reddit</span><a href="chapter_36_exception_handling_and_try_with_resources.html">See Ch 36</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Throwable</code> splits into <strong><code>Error</code></strong> (serious JVM conditions applications normally cannot recover from: <code>OutOfMemoryError</code>, <code>StackOverflowError</code>) and <strong><code>Exception</code></strong>. Checked exceptions (e.g., <code>IOException</code>, <code>SQLException</code>) are enforced at compile time by <code>javac</code>; unchecked exceptions extend <code>RuntimeException</code> (<code>NullPointerException</code>, <code>IllegalArgumentException</code>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>try-with-resources</code> closes <code>AutoCloseable</code> resources in <strong>reverse declaration order</strong>. If both the <code>try</code> body and <code>close()</code> throw, the <code>try</code> exception wins and the <code>close()</code> exception is attached via <code>getSuppressed()</code> instead of being lost.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Catching broad <code>Exception</code> / empty catch blocks ("swallowing exceptions") or claiming <code>RuntimeException</code> subclasses are caught at compile time.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <strong><code>try-with-resources</code></strong> so resources close reliably in reverse order without losing primary exceptions.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j12" data-tiers="digital prime" data-search="j12 serialization serialversionuid transient deserialization security json protobuf">
+      <div class="q-header"><span class="q-num">J12</span><span class="q-title">What is Java Serialization (<code>transient</code>, <code>serialVersionUID</code>), why is it discouraged, and what replaces it?</span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">Digital / Prime</span><span class="src-pill">Medium &bull; InterviewBit</span></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Serialization converts a Java object implementing <code>Serializable</code> into a byte stream (and deserialization reconstructs it). Mark sensitive/derived fields <code>transient</code> to skip them, and declare <code>private static final long serialVersionUID</code> to control version compatibility.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Why Modern Systems Discourage It</span><p>Java native deserialization exposes severe <strong>security risks</strong> (remote code execution via untrusted gadget chains), couples payloads tightly to Java class internals, and produces verbose/slow binary streams. Modern services use <strong>JSON</strong> (Jackson/Gson) or <strong>Protobuf / Avro</strong> instead.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming deserialization calls the class's normal constructor (it bypasses it — which is how it can break naive Singletons unless <code>readResolve()</code> or an <code>enum</code> Singleton is used, see O14).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer JSON/Protobuf over native Java serialization; mark secrets <code>transient</code> when serialization is required.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j13" data-tiers="digital prime" data-search="j13 clone cloneable shallow deep copy constructor">
+      <div class="q-header"><span class="q-num">J13</span><span class="q-title">Shallow Copy vs. Deep Copy &mdash; why is a Copy Constructor preferred over <code>Object.clone()</code>?</span></div>
+      <div class="q-meta"><span class="tier-badge tier-digital">Digital / Prime</span><span class="src-pill">GfG &bull; LinkedIn</span><a href="chapter_26_io_object_class_equals_hashcode_clone.html">See Ch 26</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>shallow copy</strong> copies field values bit-for-bit, so nested mutable objects share the same reference. A <strong>deep copy</strong> recursively copies nested mutable objects so edits to the copy never leak back. A <strong>copy constructor</strong> (<code>Student(Student other)</code>) is cleaner, type-safe, works with <code>final</code> fields, and avoids checked <code>CloneNotSupportedException</code>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Calling <code>super.clone()</code> without implementing <code>Cloneable</code> throws <code>CloneNotSupportedException</code>. Even when implemented, <code>Object.clone()</code> performs only a shallow copy unless you manually clone every mutable field inside it.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>super.clone()</code> produces a deep copy automatically.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Prefer copy constructors or static factory copy methods</strong> over <code>Cloneable</code>/<code>clone()</code>.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j14" data-tiers="ninja digital" data-search="j14 marker interface serializable cloneable remote annotation">
+      <div class="q-header"><span class="q-num">J14</span><span class="q-title">What is a Marker Interface, and how do Annotations compare?</span></div>
+      <div class="q-meta"><span class="tier-badge tier-ninja">Ninja / Digital</span><span class="src-pill">Medium &bull; InterviewBit</span><a href="chapter_20_interfaces_and_modern_java_contracts.html">See Ch 20</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>marker (tagging) interface</strong> has zero methods or fields (e.g., <code>Serializable</code>, <code>Cloneable</code>, <code>RandomAccess</code>, <code>Remote</code>) and conveys metadata to the JVM/libraries via type checks (<code>instanceof</code>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><strong>Annotations</strong> (<code>@Entity</code>, <code>@Override</code>, <code>@Deprecated</code>) have largely replaced custom marker interfaces because annotations accept configuration attributes, can target fields/methods/parameters (not just whole classes), and work cleanly with compile-time processors.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing a marker interface (0 abstract methods) with a <em>functional interface</em> (exactly 1 abstract method).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Marker = 0 methods (type tag); Functional = 1 abstract method (lambda target); prefer annotations for new metadata.</strong></p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="j15" data-tiers="digital prime" data-search="j15 java 17 java 21 record compact constructor shallow immutable sealed class interface jep 409">
+      <div class="q-header"><span class="q-num">J15</span><span class="q-title">Java 17/21 Modern OOP: <code>record</code> (shallow immutability + compact constructor) &amp; <code>sealed</code> hierarchies</span></div>
+      <div class="q-meta"><span class="tier-badge tier-prime">Digital / Prime</span><span class="src-pill">Medium &bull; InterviewEra</span><a href="chapter_27_immutable_classes_and_enums.html">See Ch 27</a></div>
+      <details><summary>View 4-Part Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong><code>record</code></strong> (Java 16 final, <a href="https://openjdk.org/jeps/395" target="_blank" rel="noopener">JEP 395</a>) is a concise data-carrier class generating <code>private final</code> fields, accessors, <code>equals</code>, <code>hashCode</code>, and <code>toString</code>. A <strong><code>sealed</code></strong> class/interface (Java 17 final, <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener">JEP 409</a>) restricts subtypes via <code>permits</code> (each subtype must be <code>final</code>, <code>sealed</code>, or <code>non-sealed</code>), enabling exhaustive pattern-matching <code>switch</code> in Java 21 (JEP 441).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Compact Constructor &amp; Shallow Trap</span><div class="code-wrap"><div class="code-bar"><span>Validation + Defensive Copy Inside Compact Constructor</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code>public record Team(String name, List&lt;String&gt; members) {
+    public Team {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("blank name");
+        members = List.copyOf(members); // without this, caller can still mutate original list!
+    }
+}</code></pre></div></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming a <code>record</code> is automatically <em>deeply</em> immutable — records are <strong>shallowly immutable</strong>; arrays or mutable <code>List</code> fields can still be mutated unless defensively copied.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Records = shallow data carriers (copy mutable fields); Sealed = closed hierarchies + exhaustive <code>switch</code>.</strong></p></div>
+      </div></details>
+    </article>
+  </section>
+</main>
+
+<script>
+  function copyCode(btn) {
+    const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
+    const ta = document.createElement('textarea');
+    ta.value = codeText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
+    } catch (e) {
+      btn.textContent = 'Copy Failed';
+    }
+    document.body.removeChild(ta);
+  }
+
+  const progressBar = document.getElementById('progressBar');
+  const navLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+    const pos = scrollTop + 120;
+    let currentId = sections[0] ? sections[0].id : '';
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) currentId = sec.id;
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + currentId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', onScroll);
+
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
+    });
+  });
+
+  window.addEventListener('beforeprint', () => {
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
+  });
+
+  (function initPortalMode() {
+    if (window.self !== window.top) document.body.classList.add('in-portal');
+    const mainEl = document.querySelector('main.main');
+    const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
+    if (!mainEl || sidebarLinks.length === 0) return;
+    const bar = document.createElement('div');
+    bar.className = 'portal-toc-bar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'portal-toc-toggle';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
+    btn.addEventListener('click', () => bar.classList.toggle('open'));
+    const list = document.createElement('div');
+    list.className = 'portal-toc-list';
+    sidebarLinks.forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent;
+      link.className = 'portal-toc-link' + (a.classList.contains('sub') ? ' sub' : '');
+      link.addEventListener('click', () => bar.classList.remove('open'));
+      list.appendChild(link);
+    });
+    bar.appendChild(btn);
+    bar.appendChild(list);
+    mainEl.insertBefore(bar, mainEl.firstChild);
+  })();
+</script>
+</body>
+</html>

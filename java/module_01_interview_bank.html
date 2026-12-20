@@ -460,6 +460,34 @@
     padding: 16px 18px;
     margin-bottom: 16px;
     background: #f8fafc;
+    scroll-margin-top: 18px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num {
+    background: #c2410c;
+  }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c;
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 6px 11px;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover {
+    background: #c2410c;
+    text-decoration: none;
   }
   .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .q-num {
@@ -1007,8 +1035,42 @@
     });
   });
 
+  // Single-open accordion + active highlight (.is-open) + scroll-to-start for interview Q&A cards
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
+    });
+  });
+
   window.addEventListener('beforeprint', () => {
     document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
   // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar

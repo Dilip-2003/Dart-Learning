@@ -165,6 +165,29 @@
   }
   .lc-card.med-hard-card { border-top-color: var(--warn); }
   .lc-card.hidden-card { display: none; }
+  .lc-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .lc-card.is-open,
+  .lc-card:has(> details.sol-details[open]) {
+    border-color: #2563eb;
+    border-top: 4px solid #1d4ed8;
+    border-left: 5px solid #1d4ed8;
+    background: #f8fbff;
+    box-shadow: 0 8px 26px rgba(29, 78, 216, 0.16);
+  }
+  .lc-card.is-open .q-num,
+  .lc-card:has(> details.sol-details[open]) .q-num {
+    background: #1d4ed8;
+  }
+  .lc-card.is-open > details.sol-details > summary,
+  .lc-card:has(> details.sol-details[open]) > details.sol-details > summary {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1e40af;
+  }
+  .lc-card.is-open > details.sol-details > summary:hover,
+  .lc-card:has(> details.sol-details[open]) > details.sol-details > summary:hover {
+    background: #1e40af;
+  }
   .lc-header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
   .lc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 9px; }
   .lc-title-row h3 { margin: 0; font-size: 18.5px; color: var(--ink); font-weight: 800; border: none; padding: 0; flex: 1; }
@@ -1765,19 +1788,58 @@ grouped <span class="kw">AS</span> (
   searchInput.addEventListener('input', applyFilters);
 
   // Expand / Collapse All Solutions
+  // Sync visual active highlight (.is-open) on every question card
+  const allSolutions = Array.from(document.querySelectorAll('details.sol-details'));
+  function syncOpenHighlight() {
+    allSolutions.forEach(d => {
+      const card = d.closest('.lc-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenHighlight();
+
   let expanded = false;
   function toggleAllSolutions() {
     expanded = !expanded;
-    document.querySelectorAll('details.sol-details').forEach(d => {
+    allSolutions.forEach(d => {
       if (expanded) d.setAttribute('open', '');
       else d.removeAttribute('open');
     });
+    syncOpenHighlight();
     document.getElementById('toggleAllBtn').textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
   }
 
+  // Single-open accordion: highlight opened card & scroll it cleanly to start of screen
+  allSolutions.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.lc-card');
+      if (!d.open) {
+        allSolutions.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.lc-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
+    });
+  });
+
   // Auto-expand all solutions when printing to PDF
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details.sol-details').forEach(d => d.setAttribute('open', ''));
+    allSolutions.forEach(d => d.setAttribute('open', ''));
+    syncOpenHighlight();
   });
 
   // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
