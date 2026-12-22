@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 12: Object Memory Layout &amp; Pass-by-Value Copy — Java &amp; OOP Mastery</title>
+<title>Chapter 12: Object Memory Layout, Pass-by-Value &amp; Copy Semantics — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,295 +619,392 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 12 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 12</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 12 &middot; L14 &middot; Object Layout &amp; Copy</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Object Memory Layout &amp; Copy Semantics</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 12 sections...">
-  <div class="nav-group-label">Module 3 &middot; Memory &amp; Copy</div>
-  <a href="#sec-12-1">12.1 HotSpot 64-bit Object Layout</a>
-  <a href="#sec-12-2">12.2 Pass-by-Value Swap &amp; Mutation Proof</a>
-  <a href="#sec-12-3">12.3 Alias vs. Shallow vs. Deep Copy</a>
-  <a href="#sec-12-qa">12.4 Mastery Check (6 Q&amp;As)</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search mark word, padding, swap..." aria-label="Search Chapter 12">
+  <div class="nav-group-label">Core Foundations</div>
+  <a href="#sec-12-1">12.1 Java Is Strictly Pass-by-Value</a>
+  <a href="#sec-12-2">12.2 Alias vs. Shallow vs. Deep Copy</a>
+  <a href="#sec-12-3">12.3 HotSpot Object Layout (Advanced)</a>
+  <a href="#sec-12-3-jep" class="sub">Compact Headers (JEP 450/519)</a>
+  <a href="#sec-12-qa">12.4 Interview Mastery (6 Deep Q&amp;As)</a>
   <a href="#sec-12-rev">12.5 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 12 &middot; JVM Internals</div>
-    <h1>Object Memory Layout &amp; Pass-by-Value Copy</h1>
-    <p class="subtitle">Understand exactly how 64-bit HotSpot lays out every object on the Heap (Mark Word, Klass Pointer, Array Header, Field Reordering, Compressed OOPs 32 GB math &amp; 8-byte Padding), trace why <code>swap(s1, s2)</code> fails while <code>rename(s1)</code> succeeds, and master Alias vs. Shallow Copy vs. Deep Copy across objects, arrays, and lists.</p>
+    <span class="kicker">Module 3 &bull; Chapter 12 &bull; Full-Depth Reference Edition</span>
+    <h1>Object Memory Layout, Pass-by-Value Proof &amp; Copy Semantics</h1>
+    <p class="subtitle">
+      Aligned with <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course</a>: prove with live JDK 21 output why <strong>Java has zero pass-by-reference</strong> (even when object fields mutate!), visually compare <strong>Alias vs. Shallow Copy vs. Deep Copy</strong>, and explore HotSpot&rsquo;s 64-bit object memory layout (<strong>Mark Word, Compressed Klass Pointer, field reordering, 8-byte alignment, and Java 24/25 Compact Object Headers JEP 450/519</strong>).
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">12B Header + 16B Array Header</span>
-      <span class="hero-pill">Compressed OOPs (32 GB Math)</span>
-      <span class="hero-pill">Field Reordering</span>
-      <span class="hero-pill">Pass-by-Value Stack Trace</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">2 Custom Inline SVGs</span>
+      <span class="hero-pill">Pass-by-Value Proof</span>
+      <span class="hero-pill">Alias / Shallow / Deep</span>
+      <span class="hero-pill">JEP 450 / 519 Noted</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
   <section class="chapter" id="sec-12-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Heap Anatomy (Advanced / optional)</span>
-      <h2>12.1 HotSpot 64-bit Object Layout (Header + Fields + Padding)</h2>
-    </div>
-
-    <p><em>Advanced / optional (HotSpot implementation details, not JVM spec guarantees):</em> Suppose a backend caches <strong>10 million</strong> <code>Student</code> objects in RAM. If each object takes 32 bytes instead of 16 bytes, that costs an extra <strong>160 MB</strong> of Heap (and extra Garbage Collection work — see Ch 37). In 64-bit HotSpot JVM (with <strong>Compressed OOPs</strong> enabled, the default for heaps under 32 GB), each object typically consists of three regions:</p>
-
-    <div class="grid-2">
-      <div class="mini-card">
-        <h4>1. Object Header (12 Bytes / 16B for Arrays)</h4>
-        <ul>
-          <li><strong>Mark Word (8 bytes):</strong> Stores runtime metadata &mdash; the object's identity hashcode, 4-bit GC survivor age (0&ndash;15), and thread lock/synchronization bits.</li>
-          <li><strong>Klass Pointer (4 bytes compressed, 8 bytes uncompressed):</strong> Points to the class blueprint in Metaspace so the JVM knows what class this object belongs to (used by <code>getClass()</code>, <code>instanceof</code>, and <code>vtable</code> dispatch).</li>
-          <li><strong>Array Length (extra 4 bytes):</strong> Arrays add a 4-byte <code>length</code> field right after the Klass Pointer, making every array header <strong>16 bytes</strong>.</li>
-        </ul>
-      </div>
-      <div class="mini-card">
-        <h4>2. Instance Fields &amp; Field Reordering</h4>
-        <ul>
-          <li>Primitives occupy: <code>1B</code> (<code>byte</code>, <code>boolean</code>), <code>2B</code> (<code>short</code>, <code>char</code>), <code>4B</code> (<code>int</code>, <code>float</code>), <code>8B</code> (<code>long</code>, <code>double</code>).</li>
-          <li>Object references occupy <strong><code>4B</code></strong> with Compressed OOPs (<code>+UseCompressedOops</code>) or <code>8B</code> if disabled (<code>-XX:-UseCompressedOops</code>).</li>
-          <li><strong>Field Reordering:</strong> Unlike C/C++ structs, HotSpot typically reorders fields within a class (8B &rarr; 4B &rarr; 2B &rarr; 1B) to pack small fields into alignment gaps. (Superclass fields precede subclass fields.)</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="mini-card" style="margin:14px 0;">
-      <h4>3. Why 8-Byte Alignment Padding Exists (And the 32 GB Compressed OOPs Math)</h4>
-      <p style="margin-bottom:0;">In standard HotSpot layout, each object's total size is rounded up to a <strong>multiple of 8 bytes</strong>. On a 64-bit CPU, memory addresses are 64 bits wide. When objects start at addresses divisible by 8 (lowest 3 bits are <code>000</code>), a <strong>32-bit</strong> compressed reference can store <code>address &gt;&gt; 3</code> and address up to <code>2<sup>32</sup> &times; 8 bytes = <strong>32 GB</strong></code> of Heap using 4 bytes per reference instead of 8.</p>
-    </div>
-
-    <div class="box beyond">
-      <span class="box-title">Java 24 / 25 Update: Compact Object Headers (<a href="https://openjdk.org/jeps/450" target="_blank" rel="noopener">JEP 450</a> &amp; <a href="https://openjdk.org/jeps/519" target="_blank" rel="noopener">JEP 519</a>)</span>
-      <p style="margin-bottom:0;">The 12-byte header (8B Mark Word + 4B Compressed Klass Pointer) shown below is the classic HotSpot layout on Java 21. <strong>Compact Object Headers</strong> (experimental in Java 24 via JEP 450; promoted to a product feature in Java 25 via JEP 519, enabled with <code>-XX:+UseCompactObjectHeaders</code>) reduce HotSpot object headers on 64-bit x64/AArch64 from 96&ndash;128 bits down to <strong>64 bits (8 bytes)</strong>. <em>(Not runtime-verified on installed JDK 21.)</em></p>
-    </div>
+    <div class="chapter-header"><span class="chapter-num">Section 12.1</span><h2>Java Is Strictly Pass-by-Value (Primitives &amp; References)</h2></div>
+    <p>One of the most frequent interview traps in Java is: <em>&ldquo;If Java is pass-by-value, why did modifying <code>p.x</code> inside a method change <code>p1.x</code> in <code>main()</code>?&rdquo;</em> The exact answer under JLS &sect;4.3.1 and &sect;15.12.4.2 is: <strong>Java copies the value of the argument</strong>. For a primitive, that value is the number itself (<code>4</code>). For an object variable, that value is the <strong>reference (memory handle)</strong> pointing to the Heap object &mdash; so the callee receives a <em>copy of the arrow</em>, not the caller&rsquo;s Stack slot!</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 190" width="840" height="190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HotSpot 64-bit Object Byte Layout for Empty, Person, and Student">
-        <rect x="16" y="16" width="808" height="158" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">HotSpot 64-bit Object Layout (Compressed OOPs = 12B Header, 4B Refs, 8B Alignment)</text>
-
-        <text x="34" y="72" font-size="11.5" font-weight="800" fill="#0f172a">Empty (0 fields):</text>
-        <rect x="165" y="54" width="160" height="28" fill="#0f172a"/><text x="245" y="73" text-anchor="middle" font-size="11" fill="#fbbf24">8B Mark Word</text>
-        <rect x="325" y="54" width="90" height="28" fill="#1e3a8a"/><text x="370" y="73" text-anchor="middle" font-size="11" fill="#ffffff">4B Klass</text>
-        <rect x="415" y="54" width="90" height="28" fill="#e2e8f0" stroke="#94a3b8"/><text x="460" y="73" text-anchor="middle" font-size="11" fill="#475569">4B Pad</text>
-        <text x="520" y="73" font-size="11.5" font-weight="800" fill="#15803d">= 16 Bytes</text>
-
-        <text x="34" y="112" font-size="11.5" font-weight="800" fill="#0f172a">Person (int age):</text>
-        <rect x="165" y="94" width="160" height="28" fill="#0f172a"/><text x="245" y="113" text-anchor="middle" font-size="11" fill="#fbbf24">8B Mark Word</text>
-        <rect x="325" y="94" width="90" height="28" fill="#1e3a8a"/><text x="370" y="113" text-anchor="middle" font-size="11" fill="#ffffff">4B Klass</text>
-        <rect x="415" y="94" width="90" height="28" fill="#f0fdf4" stroke="#0d9488"/><text x="460" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">4B age</text>
-        <text x="520" y="113" font-size="11.5" font-weight="800" fill="#15803d">= 16 Bytes (0 pad!)</text>
-
-        <text x="34" y="152" font-size="11.5" font-weight="800" fill="#0f172a">Student (3 fields):</text>
-        <rect x="165" y="134" width="160" height="28" fill="#0f172a"/><text x="245" y="153" text-anchor="middle" font-size="11" fill="#fbbf24">8B Mark Word</text>
-        <rect x="325" y="134" width="90" height="28" fill="#1e3a8a"/><text x="370" y="153" text-anchor="middle" font-size="11" fill="#ffffff">4B Klass</text>
-        <rect x="415" y="134" width="80" height="28" fill="#f0fdf4" stroke="#0d9488"/><text x="455" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">4B roll</text>
-        <rect x="495" y="134" width="140" height="28" fill="#eff6ff" stroke="#1d4ed8"/><text x="565" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">8B cgpa + 4B name</text>
-        <rect x="635" y="134" width="70" height="28" fill="#e2e8f0" stroke="#94a3b8"/><text x="670" y="153" text-anchor="middle" font-size="10.5" fill="#475569">4B Pad</text>
-        <text x="720" y="153" font-size="11.5" font-weight="800" fill="#15803d">= 32 Bytes</text>
+      <svg viewBox="0 0 860 156" width="860" height="156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stack frames for main and swapPoints showing copied reference arrows pointing to the same Heap Point objects so reassigning local copies does not swap caller variables">
+        <rect x="12" y="10" width="836" height="136" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.6" font-weight="800" fill="#0f172a">Why swapPoints(p1, p2) Fails While p.x += 10 Succeeds</text>
+        <rect x="30" y="46" width="210" height="86" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="135" y="65" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1e3a8a">Stack: main()</text><text x="135" y="88" text-anchor="middle" font-size="9.8" font-family="JetBrains Mono, monospace" fill="#0f172a">p1 = 0xA1</text><text x="135" y="110" text-anchor="middle" font-size="9.8" font-family="JetBrains Mono, monospace" fill="#0f172a">p2 = 0xB2</text>
+        <rect x="274" y="46" width="244" height="86" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="396" y="65" text-anchor="middle" font-size="10.2" font-weight="800" fill="#9a3412">Stack: swapPoints(a, b)</text><text x="396" y="88" text-anchor="middle" font-size="9.8" font-family="JetBrains Mono, monospace" fill="#be123c">a: 0xA1 &rarr; 0xB2 (local copy!)</text><text x="396" y="110" text-anchor="middle" font-size="9.8" font-family="JetBrains Mono, monospace" fill="#be123c">b: 0xB2 &rarr; 0xA1 (discarded!)</text>
+        <rect x="576" y="46" width="250" height="38" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="701" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Heap 0xA1: Point(14, 15)</text>
+        <rect x="576" y="94" width="250" height="38" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="701" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Heap 0xB2: Point(100, 200)</text>
+        <line x1="518" y1="65" x2="574" y2="65" stroke="#15803d" stroke-width="1.6"/><polygon points="574,65 567,61 567,69" fill="#15803d"/>
+        <line x1="518" y1="113" x2="574" y2="113" stroke="#15803d" stroke-width="1.6"/><polygon points="574,113 567,109 567,117" fill="#15803d"/>
       </svg>
-      <div class="diagram-caption">Figure 12.1: In classic HotSpot layout (Compressed OOPs), Person fits its 4-byte int into Empty's alignment gap, so both are 16 bytes (JEP 519 reduces headers further on JDK 25 when enabled).</div>
+      <div class="diagram-caption">Figure 12.1: Mutating fields follows the copied reference into the Heap (visible to caller); reassigning the parameter only repoints the callee&rsquo;s Stack slot (invisible to caller).</div>
     </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter12DeepVerify.java &mdash; Pass-by-Value Proof (Compiled &amp; Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static void</span> <span class="fn">addTenPrimitive</span>(<span class="kw">int</span> x, <span class="kw">int</span> y) { x += <span class="num">10</span>; y += <span class="num">10</span>; }
+<span class="kw">static void</span> <span class="fn">addTenObjectField</span>(<span class="cls">Point</span> p)   { p.x += <span class="num">10</span>; p.y += <span class="num">10</span>; }
+<span class="kw">static void</span> <span class="fn">swapPoints</span>(<span class="cls">Point</span> a, <span class="cls">Point</span> b) { <span class="cls">Point</span> tmp = a; a = b; b = tmp; }
+
+<span class="cmt">// Inside main():</span>
+<span class="kw">int</span> x = <span class="num">4</span>, y = <span class="num">5</span>;
+<span class="fn">addTenPrimitive</span>(x, y);
+<span class="cls">Point</span> p1 = <span class="kw">new</span> <span class="cls">Point</span>(<span class="num">4</span>, <span class="num">5</span>), p2 = <span class="kw">new</span> <span class="cls">Point</span>(<span class="num">100</span>, <span class="num">200</span>);
+<span class="fn">addTenObjectField</span>(p1);
+<span class="fn">swapPoints</span>(p1, p2);
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Primitive after addTen: 4, 5</span>
+<span class="cmt">// Point p1 after field mutation: 14, 15</span>
+<span class="cmt">// After swapPoints: p1=(14,15), p2=(100,200)</span></code></pre>
+    </div>
+    <p><strong>Line-by-Line Note:</strong> If Java had true C++-style pass-by-reference, <code>swapPoints(p1, p2)</code> would have swapped the caller&rsquo;s variables so <code>p1</code> became <code>(100,200)</code>. Because <code>p1</code> stays <code>(14,15)</code>, Java is provably strictly pass-by-value.</p>
 
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>Object / Array</th><th>Header</th><th>Fields / Elements</th><th>Raw Sum</th><th>Padding</th><th>Total Heap Size</th></tr>
-        </thead>
+        <thead><tr><th>Scenario</th><th>What Is Passed?</th><th>Mutating Object Field Visible?</th><th>Reassigning Parameter Visible?</th></tr></thead>
         <tbody>
-          <tr><td><code>new Object()</code> (Empty)</td><td>12B</td><td>0B</td><td>12B</td><td>+4B</td><td><strong>16 Bytes</strong></td></tr>
-          <tr><td><code>Person { int age; }</code></td><td>12B</td><td>4B</td><td>16B</td><td>+0B</td><td><strong>16 Bytes</strong></td></tr>
-          <tr><td><code>BadOrder { byte a; long b; byte c; }</code></td><td>12B</td><td>8B + 1B + 1B = 10B (reordered!)</td><td>22B</td><td>+2B</td><td><strong>24 Bytes</strong> (C++ would take 32B)</td></tr>
-          <tr><td><code>Student { String; int; double; }</code></td><td>12B</td><td>4B + 4B + 8B = 16B</td><td>28B</td><td>+4B</td><td><strong>32 Bytes</strong></td></tr>
-          <tr><td><code>new int[3]</code> (Array)</td><td>16B (12B + 4B len)</td><td>3 &times; 4B = 12B</td><td>28B</td><td>+4B</td><td><strong>32 Bytes</strong></td></tr>
+          <tr><td><strong>Primitive</strong> (<code>int x</code>)</td><td>Copy of value (<code>4</code>)</td><td>N/A (no fields)</td><td class="drop-cell">No</td></tr>
+          <tr><td><strong>Immutable Ref</strong> (<code>String</code>, <code>Integer</code>, <code>BigDecimal</code>)</td><td>Copy of reference</td><td>N/A (immutable)</td><td class="drop-cell">No</td></tr>
+          <tr><td><strong>Mutable Ref</strong> (<code>Point</code>, <code>StringBuilder</code>, <code>int[]</code>)</td><td>Copy of reference</td><td class="ok-cell">Yes (same Heap object)</td><td class="drop-cell">No (local copy repointed)</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="chapter" id="sec-12-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part B &middot; Pass-by-Value Proof</span>
-      <h2>12.2 Why <code>swap(s1, s2)</code> Fails While <code>rename(s1)</code> Succeeds</h2>
+    <div class="chapter-header"><span class="chapter-num blue">Section 12.2</span><h2>Reference Alias vs. Shallow Copy vs. Deep Copy (Definitions, Diagrams &amp; Code)</h2></div>
+    <p>In Java, writing <code>Employee e2 = e1;</code> does <strong>not</strong> duplicate an object &mdash; it only copies the reference variable. When you genuinely need a separate copy of an object that contains nested mutable fields (such as <code>Employee</code> holding an <code>Address</code>), you must choose between a <strong>Shallow Copy</strong> and a <strong>Deep Copy</strong>.</p>
+
+    <h3>1. Clear Definitions (Memorize These Three)</h3>
+    <div class="grid-3">
+      <div class="mini-card">
+        <h4>Reference Alias (<code>e2 = e1</code>)</h4>
+        <p style="margin-bottom:0;"><strong>Zero new objects created.</strong> Copies only the Stack reference value so two variables point to the <strong>exact same Heap object</strong> (<code>orig == alias</code> is <code>true</code>). Any edit through one variable is immediately seen through the other.</p>
+      </div>
+      <div class="mini-card">
+        <h4>Shallow Copy</h4>
+        <p style="margin-bottom:0;">Creates a <strong>new top-level object</strong> on the Heap, copies primitive fields <em>by value</em>, and copies object-reference fields <em>by reference (address)</em>. It does <strong>not</strong> duplicate nested objects &mdash; both objects still <strong>share the exact same nested <code>Address</code></strong>! (Default behavior of <code>Object.clone()</code>.)</p>
+      </div>
+      <div class="mini-card">
+        <h4>Deep Copy</h4>
+        <p style="margin-bottom:0;">Creates a <strong>new top-level object</strong> <em>and</em> recursively creates <strong>brand-new duplicate copies of every nested mutable object</strong>. Both objects are <strong>100% independent</strong> &mdash; mutating <code>deep.address.city</code> can never affect <code>orig.address.city</code>.</p>
+      </div>
     </div>
 
-    <p>One of the most common interview questions is: <em>"If Java is always pass-by-value, why does modifying an object inside a method change the caller's object, yet swapping two objects inside a method does not?"</em> Let us compare both cases side by side:</p>
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 198" width="860" height="198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-panel Heap memory diagram contrasting Reference Alias (1 Employee, 1 Address), Shallow Copy (2 Employees sharing 1 Address), and Deep Copy (2 independent Employees each owning its own Address)">
+        <rect x="8" y="8" width="844" height="182" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="30" text-anchor="middle" font-size="11.8" font-weight="800" fill="#0f172a">Heap Memory Comparison: Reference Alias vs. Shallow Copy vs. Deep Copy</text>
+
+        <!-- Panel 1: Alias -->
+        <rect x="20" y="42" width="256" height="136" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+        <text x="148" y="61" text-anchor="middle" font-size="10.4" font-weight="800" fill="#9f1239">1. Reference Alias (e2 = e1)</text>
+        <rect x="34" y="72" width="66" height="22" rx="4" fill="#ffffff" stroke="#be123c"/><text x="67" y="87" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">orig</text>
+        <rect x="34" y="102" width="66" height="22" rx="4" fill="#ffffff" stroke="#be123c"/><text x="67" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">alias</text>
+        <line x1="100" y1="83" x2="128" y2="92" stroke="#be123c" stroke-width="1.6"/><polygon points="128,92 121,87 120,94" fill="#be123c"/>
+        <line x1="100" y1="113" x2="128" y2="100" stroke="#be123c" stroke-width="1.6"/><polygon points="128,100 120,99 122,106" fill="#be123c"/>
+        <rect x="130" y="74" width="132" height="44" rx="6" fill="#ffffff" stroke="#be123c"/><text x="196" y="92" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Employee @100</text><text x="196" y="108" text-anchor="middle" font-size="8.2" fill="#475569">address &rarr; @500</text>
+        <line x1="196" y1="118" x2="196" y2="132" stroke="#be123c" stroke-width="1.5"/><polygon points="196,134 192,127 200,127" fill="#be123c"/>
+        <rect x="130" y="135" width="132" height="28" rx="6" fill="#fee2e2" stroke="#be123c"/><text x="196" y="153" text-anchor="middle" font-size="9" font-weight="700" fill="#9f1239">Address @500 ("Delhi")</text>
+        <text x="148" y="173" text-anchor="middle" font-size="8" font-weight="700" fill="#9f1239">orig == alias (true) &bull; 1 object total</text>
+
+        <!-- Panel 2: Shallow Copy -->
+        <rect x="292" y="42" width="276" height="136" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        <text x="430" y="61" text-anchor="middle" font-size="10.4" font-weight="800" fill="#92400e">2. Shallow Copy (Shared Nested!)</text>
+        <rect x="306" y="72" width="118" height="38" rx="6" fill="#ffffff" stroke="#d97706"/><text x="365" y="88" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">orig @100</text><text x="365" y="102" text-anchor="middle" font-size="8" fill="#475569">address &rarr; @500</text>
+        <rect x="436" y="72" width="118" height="38" rx="6" fill="#ffffff" stroke="#d97706"/><text x="495" y="88" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">shallow @200</text><text x="495" y="102" text-anchor="middle" font-size="8" fill="#475569">address &rarr; @500</text>
+        <line x1="365" y1="110" x2="408" y2="132" stroke="#d97706" stroke-width="1.6"/><polygon points="408,132 401,126 400,133" fill="#d97706"/>
+        <line x1="495" y1="110" x2="452" y2="132" stroke="#d97706" stroke-width="1.6"/><polygon points="452,132 460,133 459,126" fill="#d97706"/>
+        <rect x="348" y="134" width="164" height="28" rx="6" fill="#fde68a" stroke="#b45309"/><text x="430" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">SHARED Address @500!</text>
+        <text x="430" y="173" text-anchor="middle" font-size="8" font-weight="700" fill="#92400e">orig != shallow &bull; SAME Address (@500)!</text>
+
+        <!-- Panel 3: Deep Copy -->
+        <rect x="584" y="42" width="256" height="136" rx="9" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+        <text x="712" y="61" text-anchor="middle" font-size="10.4" font-weight="800" fill="#166534">3. Deep Copy (100% Independent)</text>
+        <rect x="598" y="72" width="108" height="38" rx="6" fill="#ffffff" stroke="#15803d"/><text x="652" y="88" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">orig @100</text><text x="652" y="102" text-anchor="middle" font-size="8" fill="#475569">addr &rarr; @500</text>
+        <rect x="718" y="72" width="108" height="38" rx="6" fill="#ffffff" stroke="#15803d"/><text x="772" y="88" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">deep @300</text><text x="772" y="102" text-anchor="middle" font-size="8" fill="#475569">addr &rarr; @600</text>
+        <line x1="652" y1="110" x2="652" y2="132" stroke="#15803d" stroke-width="1.6"/><polygon points="652,134 648,127 656,127" fill="#15803d"/>
+        <line x1="772" y1="110" x2="772" y2="132" stroke="#15803d" stroke-width="1.6"/><polygon points="772,134 768,127 776,127" fill="#15803d"/>
+        <rect x="598" y="135" width="108" height="28" rx="6" fill="#bbf7d0" stroke="#15803d"/><text x="652" y="153" text-anchor="middle" font-size="8.4" font-weight="700" fill="#166534">Address @500</text>
+        <rect x="718" y="135" width="108" height="28" rx="6" fill="#bbf7d0" stroke="#15803d"/><text x="772" y="153" text-anchor="middle" font-size="8.4" font-weight="700" fill="#166534">Address @600</text>
+        <text x="712" y="173" text-anchor="middle" font-size="8" font-weight="700" fill="#166534">orig != deep &bull; addr @500 != @600 &#10003;</text>
+      </svg>
+      <div class="diagram-caption">Figure 12.2: Alias creates 0 new objects; Shallow Copy creates 1 new outer object sharing <code>Address @500</code>; Deep Copy creates both a new outer object and a brand-new <code>Address @600</code>.</div>
+    </div>
+
+    <h3>2. Side-by-Side Comparison: Alias vs. Shallow Copy vs. Deep Copy</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Property</th><th>Reference Alias (<code>e2 = e1</code>)</th><th>Shallow Copy</th><th>Deep Copy</th></tr></thead>
+        <tbody>
+          <tr><td><strong>New Outer Object?</strong></td><td class="drop-cell">No</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td></tr>
+          <tr><td><strong>Primitive Fields</strong></td><td>Shared in same object</td><td>Copied by value</td><td>Copied by value</td></tr>
+          <tr><td><strong>Nested Mutable Objects</strong></td><td>Shared (same outer &amp; inner)</td><td class="drop-cell">Shared (reference copied)</td><td class="ok-cell">Duplicated (new Heap instances)</td></tr>
+          <tr><td><strong><code>orig == copy</code></strong></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr>
+          <tr><td><strong><code>orig.address == copy.address</code></strong></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+          <tr><td><strong>Editing <code>copy.address.city</code></strong></td><td class="drop-cell">Mutates <code>orig</code></td><td class="drop-cell">Mutates <code>orig</code> (nested leak!)</td><td class="ok-cell">Zero effect on <code>orig</code></td></tr>
+          <tr><td><strong>Memory &amp; Speed</strong></td><td>Zero extra memory / fastest</td><td>Lower memory / faster</td><td>Higher memory / slower (recursive)</td></tr>
+          <tr><td><strong>Typical Implementation</strong></td><td>Assignment <code>=</code></td><td><code>super.clone()</code> or copying outer fields only</td><td>Copy constructor (preferred), custom <code>clone()</code>, or serialization</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>SwapVsMutate.java &mdash; Method Fragment (Reassignment vs. Mutation)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">static void</span> <span class="fn">swapRefs</span>(<span class="cls">Student</span> a, <span class="cls">Student</span> b) {
-    <span class="cls">Student</span> tmp = a;  <span class="cmt">// tmp = @1000</span>
-    a = b;            <span class="cmt">// a = @2048 (ONLY local Stack variable 'a' changes!)</span>
-    b = tmp;          <span class="cmt">// b = @1000 (ONLY local Stack variable 'b' changes!)</span>
+      <div class="code-bar"><span>Chapter12DeepVerify.java &mdash; Alias vs. Shallow vs. Deep Copy (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">Address</span> {
+    <span class="cls">String</span> city;
+    <span class="fn">Address</span>(<span class="cls">String</span> city) { <span class="kw">this</span>.city = city; }
+    <span class="fn">Address</span>(<span class="cls">Address</span> other) { <span class="kw">this</span>.city = other.city; } <span class="cmt">// helper copy ctor</span>
 }
-
-<span class="kw">static void</span> <span class="fn">rename</span>(<span class="cls">Student</span> s) {
-    s.name = <span class="str">"Riya"</span>;  <span class="cmt">// Follows copied address @1000 -&gt; mutates Heap object!</span>
-}</code></pre>
+<span class="kw">static class</span> <span class="cls">Employee</span> {
+    <span class="cls">String</span> name;     <span class="cmt">// String is immutable -&gt; safe to share in both copies!</span>
+    <span class="cls">Address</span> address; <span class="cmt">// Address is mutable -&gt; MUST duplicate for deep copy!</span>
+    <span class="fn">Employee</span>(<span class="cls">String</span> name, <span class="cls">Address</span> address) { <span class="kw">this</span>.name = name; <span class="kw">this</span>.address = address; }
+    <span class="kw">static</span> <span class="cls">Employee</span> <span class="fn">shallowCopy</span>(<span class="cls">Employee</span> e) { <span class="kw">return new</span> <span class="cls">Employee</span>(e.name, e.address); }
+    <span class="kw">static</span> <span class="cls">Employee</span> <span class="fn">deepCopy</span>(<span class="cls">Employee</span> e)    { <span class="kw">return new</span> <span class="cls">Employee</span>(e.name, <span class="kw">new</span> <span class="cls">Address</span>(e.address)); }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// After alias edit: orig=Delhi, shallow=Delhi, deep=Kolkata</span>
+<span class="cmt">// After shallow edit: orig=Mumbai, shallow=Mumbai, deep=Kolkata</span>
+<span class="cmt">// orig==alias? true, orig==shallow? false, orig.address==shallow.address? true, orig.address==deep.address? false</span></code></pre>
     </div>
 
     <div class="box how">
-      <span class="box-title">Step-by-Step Stack Frame Trace</span>
-      <ol>
-        <li>In <code>main</code>, <code>s1</code> holds <code>@1000</code> (<code>"Aarav"</code>) and <code>s2</code> holds <code>@2048</code> (<code>"Diya"</code>).</li>
-        <li>Calling <code>swapRefs(s1, s2)</code> creates a new Stack Frame with local copies <code>a = @1000</code> and <code>b = @2048</code>. Exchanging <code>a</code> and <code>b</code> only alters those local slots; when <code>swapRefs</code> returns, its frame pops and <code>s1, s2</code> in <code>main</code> still hold <code>@1000, @2048</code>.</li>
-        <li>Calling <code>rename(s1)</code> copies <code>@1000</code> into local parameter <code>s</code>. Because <code>s.name = "Riya"</code> uses the dot operator (<code>.</code>) to follow <code>@1000</code> to the Heap, <code>s1</code> in <code>main</code> sees <code>"Riya"</code>! You can verify both hold the same address using <code>System.identityHashCode(s1)</code>.</li>
-      </ol>
+      <span class="box-title">Line-by-Line Why + When to Choose Shallow vs. Deep Copy</span>
+      <ul>
+        <li><strong><code>String name</code> is safe to share:</strong> Because <code>String</code> (and <code>Integer</code>, <code>BigDecimal</code>, <code>LocalDate</code>) are immutable, sharing their reference can never corrupt the original object &mdash; even in a deep copy!</li>
+        <li><strong><code>new Address(e.address)</code> is what makes <code>deepCopy</code> truly deep:</strong> It allocates a second <code>Address</code> instance on the Heap so mutating <code>shallow.address.city = "Mumbai"</code> affects <code>orig</code> (<code>Mumbai</code>) while <code>deep.address.city</code> remains <code>Kolkata</code>.</li>
+        <li><strong>When to use Shallow Copy:</strong> When all fields are primitives or immutable objects (e.g., a <code>Point(int x, int y)</code> or <code>record</code> of Strings/BigDecimals), or when sharing a read-only sub-object is intentional for low memory overhead.</li>
+        <li><strong>When to use Deep Copy:</strong> Whenever the original and duplicate will be mutated independently (e.g., undo/redo snapshots, cloning a shopping cart/config before editing, defensive copying inside constructors/getters in <a href="chapter_14_encapsulation_data_hiding_and_invariants.html">Ch 14</a> &amp; <a href="chapter_27_immutable_classes_and_enums.html">Ch 27</a>).</li>
+      </ul>
+    </div>
+
+    <h3>3. How to Copy Objects in Java: Copy Constructor vs. <code>clone()</code> vs. Serialization</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Mechanism</th><th>Default Depth</th><th>Pros</th><th>Drawbacks / Traps</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Copy Constructor</strong> (<code>new Employee(other)</code>)</td><td>You choose explicitly</td><td>Type-safe, no cast, supports <code>final</code> fields, no checked exception, clear deep/shallow intent (<strong>preferred!</strong>)</td><td>Must write manually (Java has no auto-generated copy ctor like C++)</td></tr>
+          <tr><td><strong><code>Object.clone()</code></strong></td><td><strong>Shallow</strong></td><td>Built-in; fast native array copying (<code>arr.clone()</code>)</td><td>Requires <code>Cloneable</code> marker, returns <code>Object</code> (needs cast), throws checked <code>CloneNotSupportedException</code>, awkward with <code>final</code> fields (Ch 26)</td></tr>
+          <tr><td><strong>Serialization Round-Trip</strong></td><td>Deep (for object graph)</td><td>Copies complex deeply nested graphs automatically</td><td>Slow; requires every class to implement <code>Serializable</code>; skips <code>transient</code> &amp; <code>static</code> fields</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>All 4 Ways to Copy Arrays &amp; The 2D Shallow <code>clone()</code> Trap</h3>
+    <p>Copying arrays follows the exact same shallow-vs-deep rule. For 1D primitive arrays (<code>int[]</code>), all four standard techniques produce an independent copy. For <strong>2D arrays (<code>int[][]</code>)</strong>, calling <code>m.clone()</code> copies only the outer array of row references &mdash; mutating <code>shallow2D[0][0]</code> silently corrupts <code>m[0][0]</code> (see also <a href="chapter_07_2d_jagged_3d_arrays_and_matrix_problems.html">Ch 07</a>)!</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter12ExtrasVerify.java &mdash; 1D Array Copies, 2D Shallow Trap &amp; StringBuilder (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">int</span>[] src = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>};
+<span class="kw">int</span>[] c1 = <span class="kw">new int</span>[src.length];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; src.length; i++) c1[i] = src[i];       <span class="cmt">// 1. manual loop</span>
+<span class="kw">int</span>[] c2 = src.<span class="fn">clone</span>();                                    <span class="cmt">// 2. clone()</span>
+<span class="kw">int</span>[] c3 = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(src, src.length);                 <span class="cmt">// 3. Arrays.copyOf()</span>
+<span class="kw">int</span>[] c4 = <span class="kw">new int</span>[src.length];
+<span class="cls">System</span>.<span class="fn">arraycopy</span>(src, <span class="num">0</span>, c4, <span class="num">0</span>, src.length);               <span class="cmt">// 4. System.arraycopy() (native fast)</span>
+c2[<span class="num">0</span>] = <span class="num">999</span>;
+<span class="cmt">// Verified: 1D src[0]=10, c2[0]=999, c3=[10, 20, 30, 40], c4=[10, 20, 30, 40]</span>
+
+<span class="kw">int</span>[][] m = {{<span class="num">1</span>, <span class="num">2</span>}, {<span class="num">3</span>, <span class="num">4</span>}};
+<span class="kw">int</span>[][] shallow2D = m.<span class="fn">clone</span>();
+shallow2D[<span class="num">0</span>][<span class="num">0</span>] = <span class="num">777</span>; <span class="cmt">// Verified: m[0][0]=777 (SHARED row!)</span>
+
+<span class="kw">int</span>[][] deep2D = <span class="kw">new int</span>[m.length][];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; m.length; i++) deep2D[i] = m[i].<span class="fn">clone</span>();
+deep2D[<span class="num">0</span>][<span class="num">0</span>] = <span class="num">555</span>;    <span class="cmt">// Verified: m[0][0]=777, deep2D[0][0]=555</span>
+
+<span class="cmt">// Bonus trace: mutateSb(sb) calls b.append(" World"); b = new StringBuilder("X");</span>
+<span class="cmt">// Verified: StringBuilder after mutate+reassign: Hello World</span></code></pre>
     </div>
   </section>
 
   <section class="chapter" id="sec-12-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Copying Objects</span>
-      <h2>12.3 Reference Alias vs. Shallow Copy vs. Deep Copy</h2>
-    </div>
-
-    <p>When you actually want an independent duplicate of an object, there are three levels of "copying" in Java, and confusing them causes subtle data-corruption bugs:</p>
+    <div class="chapter-header"><span class="chapter-num purple">Section 12.3</span><h2>Advanced / Optional: HotSpot 64-Bit Object Memory Layout &amp; Alignment</h2></div>
+    <p><em>Note: The JVM Specification does not dictate exact byte layouts &mdash; what follows describes <strong>HotSpot 64-bit</strong> with default CompressedOops enabled (typical heaps under ~32 GB).</em></p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 185" width="840" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alias vs Shallow Copy vs Deep Copy Memory Diagram">
-        <rect x="16" y="16" width="256" height="154" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
-        <text x="144" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">1. Alias (s2 = s1)</text>
-        <text x="144" y="64" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">s1 &rarr; @1000 &larr; s2</text>
-        <text x="144" y="96" text-anchor="middle" font-size="11" fill="#475569">0 new objects created.</text>
-        <text x="144" y="118" text-anchor="middle" font-size="11" fill="#475569">Any change via s2</text>
-        <text x="144" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">mutates s1 too!</text>
-
-        <rect x="292" y="16" width="256" height="154" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">2. Shallow Copy</text>
-        <text x="420" y="64" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">s1(@1000)   copy(@2048)</text>
-        <text x="420" y="92" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">&searr;  both share  &swarr;</text>
-        <text x="420" y="116" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#9a3412">Address @3000</text>
-        <text x="420" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#ea580c">Nested mutation leaks!</text>
-
-        <rect x="568" y="16" width="256" height="154" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
-        <text x="696" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">3. Deep Copy</text>
-        <text x="696" y="64" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">s1(@1000)   deep(@2048)</text>
-        <text x="696" y="92" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">&darr;              &darr;</text>
-        <text x="696" y="116" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#15803d">Addr(@3000)  Addr(@4000)</text>
-        <text x="696" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Isolated mutable state</text>
+      <svg viewBox="0 0 860 132" width="860" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="64-bit HotSpot object layout showing 8-byte Mark Word, 4-byte Compressed Klass Pointer, instance fields, and 8-byte alignment padding">
+        <rect x="12" y="10" width="836" height="112" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Example HotSpot 64-bit Layout (CompressedOops ON): new Employee(int id, boolean active) &rarr; 24 bytes</text>
+        <rect x="28" y="46" width="230" height="48" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="143" y="67" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1e3a8a">Mark Word (8B)</text><text x="143" y="83" text-anchor="middle" font-size="8.8" fill="#334155">hashCode, GC age, lock bits</text>
+        <rect x="262" y="46" width="144" height="48" rx="6" fill="#ccfbf1" stroke="#0d9488"/><text x="334" y="67" text-anchor="middle" font-size="10" font-weight="800" fill="#115e59">Klass Ptr (4B)</text><text x="334" y="83" text-anchor="middle" font-size="8.8" fill="#334155">points to metadata</text>
+        <rect x="410" y="46" width="130" height="48" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="475" y="67" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">int id (4B)</text><text x="475" y="83" text-anchor="middle" font-size="8.8" fill="#334155">reordered first</text>
+        <rect x="544" y="46" width="90" height="48" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="589" y="67" text-anchor="middle" font-size="9.6" font-weight="800" fill="#9a3412">bool (1B)</text><text x="589" y="83" text-anchor="middle" font-size="8.5" fill="#334155">active</text>
+        <rect x="638" y="46" width="194" height="48" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-dasharray="4 3"/><text x="735" y="67" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">Padding (7B)</text><text x="735" y="83" text-anchor="middle" font-size="8.8" fill="#475569">round up to multiple of 8</text>
+        <text x="430" y="111" text-anchor="middle" font-size="9.2" fill="#475569">Arrays add a 4-byte length field (16B header total). Disable CompressedOops (-XX:-UseCompressedOops) &rarr; Klass Ptr grows to 8B.</text>
       </svg>
-      <div class="diagram-caption">Figure 12.2: A Copy Constructor must also copy nested mutable objects (like Address, int[], or ArrayList — see Ch 30) for a true Deep Copy.</div>
+      <div class="diagram-caption">Figure 12.3: HotSpot typically pads every Heap object to an 8-byte boundary (allowing 35-bit/32 GB compressed pointers) and reorders fields largest-to-smallest to minimize internal gaps.</div>
     </div>
 
-    <h3>1. Reference Alias (<code>Student s2 = s1;</code>)</h3>
-    <p>No <code>new</code> keyword runs, so zero Heap memory is allocated. Both <code>s1</code> and <code>s2</code> hold <code>@1000</code> (<code>s1 == s2</code> is <code>true</code>). Any change through <code>s2</code> is visible through <code>s1</code>.</p>
-
-    <h3>2. Shallow Copy Constructor (The Nested Mutable Trap)</h3>
-    <div class="code-wrap">
-      <div class="code-bar"><span>ShallowCopyTrap.java &mdash; Constructor Fragment</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cls">Student</span>(<span class="cls">Student</span> other) {
-    <span class="kw">this</span>.name = other.name;   <span class="cmt">// String is immutable (see Ch 28) -&gt; safe to share</span>
-    <span class="kw">this</span>.addr = other.addr;   <span class="cmt">// TRAP: copies @3000! s1.addr == copy.addr is true</span>
-}</code></pre>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>HotSpot Layout Comparison (64-bit)</th><th>With CompressedOops (Default, &lt; ~32 GB Heap)</th><th>Without CompressedOops (<code>-XX:-UseCompressedOops</code>)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Mark Word</strong></td><td>8 bytes</td><td>8 bytes</td></tr>
+          <tr><td><strong>Klass Pointer</strong></td><td>4 bytes (compressed)</td><td>8 bytes (full 64-bit pointer)</td></tr>
+          <tr><td><strong>Reference Field</strong></td><td>4 bytes (compressed)</td><td>8 bytes</td></tr>
+          <tr><td><strong>Array Header (incl. 4B length)</strong></td><td>16 bytes</td><td>24 bytes (16B + 4B length + 4B align)</td></tr>
+          <tr><td><strong>Alignment Multiple</strong></td><td>8 bytes</td><td>8 bytes</td></tr>
+        </tbody>
+      </table>
     </div>
-    <p><strong>Why This Leaks:</strong> <code>s1 == copy</code> is <code>false</code> (they are two separate outer <code>Student</code> objects), <em>but</em> <code>s1.addr == copy.addr</code> is <code>true</code>. Writing <code>s1.addr.city = "Mumbai";</code> also changes <code>copy.addr.city</code> to <code>"Mumbai"</code>.</p>
 
-    <h3>3. Deep Copy Constructor (Null-Safe Across Objects, Arrays &amp; Lists)</h3>
-    <div class="code-wrap">
-      <div class="code-bar"><span>DeepCopyDemo.java &mdash; Constructor Fragment (Objects, int[] &amp; ArrayList)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cls">Student</span>(<span class="cls">Student</span> other) {
-    <span class="kw">this</span>.name  = other.name; <span class="cmt">// Immutable String (see Ch 28): safe to share</span>
-    <span class="kw">this</span>.addr  = (other.addr == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="kw">new</span> <span class="cls">Address</span>(other.addr);
-    <span class="kw">this</span>.marks = (other.marks == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(other.marks, other.marks.length);
-    <span class="kw">this</span>.tags  = (other.tags == <span class="kw">null</span>) ? <span class="kw">null</span> : <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(other.tags); <span class="cmt">// see Ch 30</span>
-}</code></pre>
-    </div>
-    <div class="box how">
-      <span class="box-title">Line-by-Line Explanation of Deep Copy</span>
-      <ul>
-        <li><strong><code>this.name = other.name;</code>:</strong> <code>String</code> is immutable (see Ch 28), so sharing it is safe and avoids extra allocation.</li>
-        <li><strong><code>new Address(other.addr)</code>:</strong> Calls <code>Address</code>'s own copy constructor to allocate a new <code>Address</code> on the Heap (guarded against <code>null</code> to prevent NPE).</li>
-        <li><strong><code>Arrays.copyOf(...)</code> &amp; <code>new ArrayList&lt;&gt;(other.tags)</code>:</strong> Allocates fresh Heap storage for the array and list (see Ch 30) so mutating <code>s1.marks[0] = 0</code> or <code>s1.tags.add("AI")</code> does not affect the copy.</li>
-      </ul>
+    <div class="box beyond" id="sec-12-3-jep">
+      <span class="box-title">Version Note: Compact Object Headers (JEP 450 &amp; JEP 519)</span>
+      <p style="margin-bottom:0;">In newer OpenJDK releases, <strong>Compact Object Headers</strong> shrink the HotSpot object header from 12 bytes down to 8 bytes (experimental in Java 24 via <a href="https://openjdk.org/jeps/450" target="_blank" rel="noopener">JEP 450</a>; product feature in Java 25 via <a href="https://openjdk.org/jeps/519" target="_blank" rel="noopener">JEP 519</a> &mdash; <em>not runtime-verified on our JDK 21 environment</em>). Always treat 12B/16B header numbers as HotSpot implementation details, not JVM specification guarantees.</p>
     </div>
   </section>
 
   <section class="chapter" id="sec-12-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>12.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">How much Heap memory does <code>new Object()</code> (with zero fields) consume in 64-bit HotSpot with Compressed OOPs?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>16 bytes</strong> (12-byte object header + 4 bytes of alignment padding).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Breakdown</span><p>Mark Word = 8 bytes, Compressed Klass Pointer = 4 bytes (total 12 bytes). HotSpot pads every object up to the next multiple of 8 bytes, which is 16 bytes.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Comparison</span><p>A class with one <code>int</code> field also takes 16 bytes because the 4-byte <code>int</code> fills the padding slot.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying <code>new Object()</code> takes 0 bytes because it has no instance fields.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Does the declaration order of fields in a <code>.java</code> class change its Heap size in HotSpot?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Usually <strong>no</strong>, because HotSpot automatically reorders instance fields in memory (largest alignment first) to pack them tightly.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Packing</span><p>If you declare <code>byte a; long b; byte c;</code>, naive C-style layout would waste 14 bytes of internal padding. HotSpot packs <code>long b</code> (8B), then <code>byte a, byte c</code> together.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Note</span><p>Field reordering happens per class hierarchy level; superclass fields always precede subclass fields.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming Java uses C/C++ struct layout rules where declaration order dictates internal padding.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>swap(Student a, Student b)</code> fail to swap <code>s1</code> and <code>s2</code> in <code>main</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because Java passes object references <strong>by value</strong> &mdash; <code>a</code> and <code>b</code> are local copies on <code>swap</code>'s Stack Frame, so swapping them does not modify <code>s1</code> and <code>s2</code> in <code>main</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p><code>a</code> gets <code>@1000</code>, <code>b</code> gets <code>@2048</code>. Inside <code>swap</code>, <code>a</code> becomes <code>@2048</code> and <code>b</code> becomes <code>@1000</code>, then <code>swap</code> pops off the Stack. <code>s1</code> and <code>s2</code> never changed.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Workaround</span><p>To swap two elements, place them inside an array/wrapper (<code>swap(arr, 0, 1)</code>) and mutate the array's slots.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Believing Java passes objects "by reference" because mutating <code>a.name = "X"</code> is visible to the caller.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the difference between Reference Alias, Shallow Copy, and Deep Copy?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Alias (<code>s2 = s1</code>):</strong> 0 new objects, both point to the same object. <strong>Shallow Copy:</strong> new outer object, nested mutable fields still shared. <strong>Deep Copy:</strong> new outer object AND recursively copied nested mutable objects.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Bug Risk</span><p>In a shallow copy, mutating <code>s1.addr.city = "Mumbai"</code> silently changes <code>shallow.addr.city</code> too.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Deep Copy Rule</span><p>Call copy constructors on every nested mutable field (e.g., <code>this.addr = new Address(other.addr);</code>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>new Student(other)</code> is automatically a deep copy even when it only writes <code>this.addr = other.addr;</code>.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why is a Copy Constructor preferred over <code>Object.clone()</code> in modern Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Copy constructors require no marker interface (<code>Cloneable</code> — see Ch 26), throw no checked <code>CloneNotSupportedException</code>, require no type cast, and allow copying <code>final</code> fields.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why <code>clone()</code> Is Flawed</span><p><code>Object.clone()</code> is <code>protected</code>, performs only a shallow bitwise copy, and bypasses constructors completely.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Clean Pattern</span><p>Write <code>public Student(Student other) { ... }</code> or a static factory <code>Student.copyOf(other)</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Implementing <code>Cloneable</code> without overriding <code>clone()</code> as <code>public</code>, or assuming <code>super.clone()</code> deep-copies nested lists/arrays.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why does a <code>String</code> field NOT need deep copying inside a Copy Constructor?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>String</code> is <strong>immutable</strong> in Java (see Ch 28) &mdash; neither the original nor the copy can mutate the characters inside the shared <code>String</code> object.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. What Happens on Reassignment</span><p>Writing <code>copy.name = "Riya";</code> only points <code>copy.name</code> to a different <code>String</code> object; <code>s1.name</code> still points to <code>"Aarav"</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Contrast</span><p>Mutable fields like <code>StringBuilder</code> (see Ch 28), <code>int[]</code>, <code>ArrayList</code> (see Ch 30), or <code>Address</code> must be deep-copied because their internal contents can be mutated in place.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>new String(other.name)</code> unnecessarily &mdash; that allocates extra Heap memory with no safety benefit.</p></div>
-    </div></details></div>
+    <div class="chapter-header"><span class="chapter-num">Section 12.4</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Is Java pass-by-value or pass-by-reference? Explain the <code>swap()</code> proof.</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Java is <strong>strictly pass-by-value</strong>. For primitives, it copies the value itself; for objects, it copies the reference value. So a method can mutate the target object&rsquo;s fields, yet reassigning the parameter variable inside the method never changes the caller&rsquo;s variable.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>addTenObjectField(p1)</code> changes <code>p1</code> to <code>(14,15)</code>, while <code>swapPoints(p1, p2)</code> leaves <code>p1=(14,15), p2=(100,200)</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Stack Trace</span><p><code>swapPoints</code> receives two local Stack copies <code>a</code> and <code>b</code>. Swapping <code>a</code> and <code>b</code> disappears as soon as the Stack frame pops.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying &ldquo;Primitives are pass-by-value, objects are pass-by-reference.&rdquo; That is false in Java.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;How do you swap two values in Java?&rdquo;</em> &rarr; Swap elements inside a wrapper object or array (<code>int[] arr</code>), or return a pair/record.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between Shallow Copy and Deep Copy?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A shallow copy creates a new outer object but copies nested mutable field references as-is (sharing them). A deep copy recursively allocates new copies of nested mutable objects so mutating one cannot corrupt the other.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p>Editing <code>shallow.address.city = "Mumbai"</code> also changes <code>orig.address.city</code> to <code>Mumbai</code>, while <code>deep.address.city</code> remains <code>Kolkata</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Immutable Optimization</span><p>Immutable fields like <code>String</code> or <code>BigDecimal</code> don&rsquo;t need new copies even in a deep copy.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>Object.clone()</code> or 2D <code>arr.clone()</code> creates a deep copy &mdash; both are shallow (see Ch 07 &amp; Ch 26).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Why prefer copy constructors over <code>clone()</code>?&rdquo;</em> &rarr; No <code>Cloneable</code> quirk, no checked exception, works with <code>final</code> fields.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How much memory does <code>new Object()</code> typically occupy on 64-bit HotSpot?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>With default CompressedOops on JDK 21: <strong>16 bytes</strong> &mdash; 8B Mark Word + 4B Compressed Klass Pointer + 4B alignment padding to hit an 8-byte boundary.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Without CompressedOops</span><p>8B Mark Word + 8B full Klass Pointer = 16B (no padding needed because 16 is already a multiple of 8).</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Java 24/25 Note</span><p>Compact Object Headers (JEP 450/519) reduce the header to 8 bytes (minimum object size can drop accordingly; not runtime-verified on JDK 21).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Answering &ldquo;0 bytes because <code>Object</code> has no fields&rdquo; or claiming the JVM spec mandates 16 bytes.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;How do you measure exact object layout in Java?&rdquo;</em> &rarr; Using OpenJDK&rsquo;s JOL (Java Object Layout) library.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does HotSpot reorder fields inside an object?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>To eliminate internal alignment gaps (padding) and keep each field aligned to its natural width (8B longs/doubles together, then 4B ints, then 2B, then 1B bytes/booleans), reducing total Heap footprint.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Concrete Example</span><p>Declaring <code>boolean a; long b; boolean c;</code> would waste 14 bytes of padding in declaration order; packing <code>long</code> first and both <code>boolean</code>s together shrinks wasted bytes dramatically.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Spec Caveat</span><p>Java source order is irrelevant for layout &mdash; HotSpot optimizes field placement automatically.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>boolean</code> takes 1 bit in an object field (HotSpot uses 1 byte per <code>boolean</code> field).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Does reordering change how <code>s.field</code> works in Java?&rdquo;</em> &rarr; No; access is strictly by symbolic field name.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is stored inside the HotSpot Mark Word?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Runtime object metadata: identity hash code (once computed), GC generational age bits, lock/monitor state bits (unlocked, lightweight/thin lock, inflated monitor), and GC forwarding flags.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Why Lock Bits Live Here</span><p>Every Java object can act as a <code>synchronized</code> monitor lock (Ch 39) without allocating an extra lock object until contention occurs.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Biased Locking Note</span><p>Biased locking was deprecated in JDK 15 and disabled by default (JEP 374).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking the Mark Word stores instance field values or method bytecode.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Where is the class metadata pointer stored?&rdquo;</em> &rarr; In the Klass Pointer pointing into Metaspace (Ch 37).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why does mutating a <code>String</code> parameter inside a method never affect the caller?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Two reasons combined: (1) Java passes the <code>String</code> reference by value (so reassigning <code>s = "new"</code> only changes the local Stack slot), and (2) <code>String</code> is <strong>immutable</strong> (so no method exists to mutate characters inside the original Heap object anyway; see Ch 28).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Contrast With <code>StringBuilder</code></span><p>Passing a mutable <code>StringBuilder</code> and calling <code>sb.append("X")</code> <em>is</em> visible to the caller, whereas reassigning <code>sb = new StringBuilder()</code> is not.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Wrapper Classes Too</span><p><code>Integer</code>, <code>Long</code>, <code>BigDecimal</code> behave identically to <code>String</code> because they are immutable.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>String</code> is a primitive type (it is a final reference class).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can you simulate out-parameters for strings?&rdquo;</em> &rarr; Pass a <code>StringBuilder</code> or return the new <code>String</code>.</p></div>
+    </div></details></article>
   </section>
 
   <section class="chapter" id="sec-12-rev">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Quick Revision</span>
-      <h2>12.5 Quick Revision</h2>
-    </div>
-    <div class="box tip">
-      <span class="box-title">Quick Revision Checklist</span>
-      <ul>
-        <li><strong>Object Layout (Advanced / optional, HotSpot):</strong> Classic Java 21 Compressed OOPs uses 12B header (16B for arrays) + fields + 8B alignment padding. Compact Object Headers: experimental in Java 24 (JEP 450), product feature in Java 25 (JEP 519, <code>-XX:+UseCompactObjectHeaders</code>) shrinking headers to 64 bits (8B).</li>
-        <li><strong>Pass-by-Value:</strong> <code>swap(s1, s2)</code> exchanges local reference copies only; <code>s.name = "Riya"</code> mutates the shared Heap object.</li>
-        <li><strong>Copy Levels:</strong> Alias (same object) vs. Shallow Copy (new outer, shared mutable inner) vs. Deep Copy (new outer + copied nested mutable objects/arrays/lists).</li>
-        <li><strong>Immutable Fields:</strong> <code>String</code> (see Ch 28) is safe to share; copy constructors are generally preferred over <code>Object.clone()</code> (see Ch 26).</li>
-      </ul>
-    </div>
+    <div class="chapter-header"><span class="chapter-num teal">Section 12.5</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip"><ul>
+      <li><strong>Pass-by-Value:</strong> Mutations via copied reference persist; parameter swaps/reassignments never affect caller.</li>
+      <li><strong>Copies:</strong> Alias shares everything; Shallow copies outer object only; Deep copies nested mutable objects too.</li>
+      <li><strong>HotSpot Layout (Advanced):</strong> 8B Mark Word + 4B Compressed Klass Ptr + reordered fields + 8B alignment padding (arrays add 4B length). Check JEP 450/519 for Java 24/25 compact headers.</li>
+    </ul></div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -898,7 +1013,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -923,34 +1041,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -961,7 +1145,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

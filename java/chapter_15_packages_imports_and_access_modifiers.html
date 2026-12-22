@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 15: Packages, Imports &amp; Access Modifiers — Java &amp; OOP Mastery</title>
+<title>Chapter 15: Packages, Imports, Classpath, Access Modifiers &amp; JPMS — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,261 +619,324 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 15 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 15</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 15 &middot; Packages &amp; Access</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Packages, Imports, Access &amp; JPMS</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 15 sections...">
-  <div class="nav-group-label">Module 3 &middot; Packages &amp; Visibility</div>
-  <a href="#sec-15-1">15.1 Packages, Imports &amp; Collisions</a>
-  <a href="#sec-15-2">15.2 The 4&times;5 Access Modifier Matrix</a>
-  <a href="#sec-15-3">15.3 Cross-Package protected Trap</a>
-  <a href="#sec-15-4">15.4 Top-Level Modifiers &amp; JPMS</a>
-  <a href="#sec-15-qa">15.5 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-15-rev">15.6 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search classpath, protected, JPMS..." aria-label="Search Chapter 15">
+  <div class="nav-group-label">First-Principles Flow</div>
+  <a href="#sec-15-1">15.1 What Is a Package? &amp; Classpath</a>
+  <a href="#sec-15-2">15.2 Imports, static Import &amp; Collisions</a>
+  <a href="#sec-15-3">15.3 All 4 Access Modifiers &amp; 4&times;5 Matrix</a>
+  <a href="#sec-15-4">15.4 Cross-Package <code>protected</code> Trap</a>
+  <a href="#sec-15-5">15.5 JPMS (<code>module-info.java</code>, Java 9+)</a>
+  <a href="#sec-15-qa">15.6 Interview Mastery (6 Deep Q&amp;As)</a>
+  <a href="#sec-15-rev">15.7 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 15 &middot; Visibility &amp; Modularity</div>
-    <h1>Packages, Imports &amp; Access Modifiers</h1>
-    <p class="subtitle">Master Java package organization, how <code>javac -d</code> maps packages to directories, wildcard import collisions (<code>java.util.Date</code> vs. <code>java.sql.Date</code>), the default package trap, the complete <code>4&times;5</code> Access Modifier visibility matrix, and the famous cross-package <code>protected</code> reference trap.</p>
+    <span class="kicker">Module 3 &bull; Chapter 15 &bull; Complete First-Principles Textbook Edition</span>
+    <h1>Packages, Imports, Classpath, Access Modifiers &amp; JPMS</h1>
+    <p class="subtitle">
+      Researched across Oracle&rsquo;s Java Tutorials / JLS (&sect;6.6, &sect;7.4&ndash;7.5), Baeldung, GeeksforGeeks, and <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course (Lecture 16)</a>: understand <strong>what a Package is</strong> (directory mapping, naming rules, <strong>Classpath</strong>), master <strong>all 5 import forms + <code>AmbiguousImportErr</code> + default-package limits</strong>, walk through a real multi-package build (<code>college.Student</code>, <code>college.Teacher</code>, <code>school.Student</code>, <code>app.CrossPkgDemo</code>), inspect the <strong>4&times;5 access visibility matrix</strong>, prove the <strong>cross-package <code>protected</code> reference trap</strong>, and learn how <strong>Java 9+ JPMS (<code>module-info.java</code>)</strong> adds a second encapsulation wall. Verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">Package &amp; Import Rules</span>
-      <span class="hero-pill">4&times;5 Visibility Matrix</span>
-      <span class="hero-pill">protected Reference Trap</span>
-      <span class="hero-pill">Top-Level Class Modifiers</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">Real Multi-Pkg Build</span>
+      <span class="hero-pill">5 Import Forms + Classpath</span>
+      <span class="hero-pill">2 Exact javac 21 Errors</span>
+      <span class="hero-pill">2 Custom Inline SVGs</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
+  <!-- 15.1 -->
   <section class="chapter" id="sec-15-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Namespaces</span>
-      <h2>15.1 Packages, <code>javac -d</code>, Imports &amp; Name Collisions</h2>
-    </div>
+    <div class="chapter-header"><span class="chapter-num">Section 15.1</span><h2>What Is a Package? Folder Mapping, Rules &amp; Classpath</h2></div>
+    <p><strong>Definition:</strong> A <strong>package</strong> is a named namespace that groups related classes, interfaces, enums, and records together &mdash; directly matching a folder hierarchy on disk. Without packages, two teams in one company both writing <code>class Student</code> would collide immediately (just like the JDK itself has both <code>java.util.Date</code> and <code>java.sql.Date</code>).</p>
+    <ul>
+      <li><strong>Why Packages Exist:</strong> (1) <strong>Prevent naming conflicts</strong>, (2) <strong>Enable package-private access control</strong>, and (3) <strong>Organize large codebases</strong> by feature or layer.</li>
+      <li><strong>Declaration &amp; Naming Rules:</strong> The <code>package</code> statement must be the <strong>very first non-comment line</strong> in a <code>.java</code> file. By convention, names are all-lowercase reversed domain names (e.g., <code>com.devnotes.billing.api</code>).</li>
+      <li><strong>Classpath (<code>-cp</code>):</strong> Tells <code>javac</code> and <code>java</code> which root directory contains the top-level package folders (or which <code>.jar</code> files to search). For <code>app.CrossPkgDemo</code>, the root folder containing <code>app/</code>, <code>college/</code>, and <code>school/</code> must be on the classpath &mdash; otherwise compilation fails with <code>cannot find symbol</code> or runtime fails with <code>NoClassDefFoundError</code>.</li>
+    </ul>
 
-    <p>Imagine two teams in a large project both create a class named <code>Student</code> &mdash; one for college admissions (<code>com.college.admissions.Student</code>) and one for library tracking (<code>com.college.library.Student</code>). A <strong>Package</strong> acts as a namespace folder so both classes can coexist without colliding.</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>ImportCollisionDemo.java &mdash; Package Line, Wildcards &amp; Explicit Resolution</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">package</span> com.college.portal;            <span class="cmt">// Must be first non-comment declaration</span>
-
-<span class="kw">import</span> java.util.*;                    <span class="cmt">// Contains java.util.Date</span>
-<span class="kw">import</span> java.sql.*;                     <span class="cmt">// Also contains java.sql.Date</span>
-<span class="kw">import</span> java.util.Date;                 <span class="cmt">// Explicit import resolves Date</span>
-<span class="kw">import static</span> java.lang.Math.sqrt;     <span class="cmt">// Static import for methods/constants</span>
-
-<span class="kw">public class</span> <span class="cls">ImportCollisionDemo</span> {
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">Date</span> utilDate = <span class="kw">new</span> <span class="cls">Date</span>(<span class="num">0L</span>);            <span class="cmt">// Resolves to java.util.Date</span>
-        java.sql.<span class="cls">Date</span> sqlDate = <span class="kw">new</span> java.sql.<span class="cls">Date</span>(<span class="num">0L</span>); <span class="cmt">// Fully qualified name</span>
-        <span class="kw">double</span> root = <span class="fn">sqrt</span>(<span class="num">25</span>);                  <span class="cmt">// Calls Math.sqrt(25) via static import</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"utilDate class: "</span> + utilDate.<span class="fn">getClass</span>().<span class="fn">getName</span>()); <span class="cmt">// java.util.Date</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"sqlDate class: "</span> + sqlDate.<span class="fn">getClass</span>().<span class="fn">getName</span>());   <span class="cmt">// java.sql.Date</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"sqrt(25): "</span> + root);                                 <span class="cmt">// 5.0</span>
-    }
-}</code></pre>
-    </div>
-
-    <div class="box how">
-      <span class="box-title">Line-by-Line Package &amp; Import Rules</span>
-      <ul>
-        <li><strong><code>javac -d out ImportCollisionDemo.java</code>:</strong> Compiling with <code>-d out</code> tells <code>javac</code> to create the directory tree <code>out/com/college/portal/ImportCollisionDemo.class</code> automatically. Run it with <code>java -cp out com.college.portal.ImportCollisionDemo</code>.</li>
-        <li><strong>Auto-Imported <code>java.lang.*</code>:</strong> <code>String</code> (see Ch 28), <code>System</code>, <code>Math</code>, <code>Object</code> (see Ch 26), and <code>Integer</code> (see Ch 24) are imported automatically in every Java source file.</li>
-        <li><strong>Wildcard <code>*</code> Is Compile-Time Only:</strong> <code>import java.util.*;</code> is a compile-time lookup convenience for <code>javac</code>; no extra classes are loaded into memory at runtime solely because of the wildcard. Note that <code>import java.util.*;</code> does <em>not</em> import subpackages such as <code>java.util.concurrent</code>.</li>
-        <li><strong>Default (Unnamed) Package Trap:</strong> A <code>.java</code> file with no <code>package</code> statement goes into the unnamed package &mdash; and classes inside any named package <strong>cannot import</strong> it.</li>
-      </ul>
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 128" width="860" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Folder structure mapping Java packages college, school, and app to directories on disk">
+        <rect x="12" y="10" width="836" height="108" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.2" font-weight="800" fill="#0f172a">How Package Names Map Directly to Folders on Disk</text>
+        <rect x="34" y="46" width="234" height="58" rx="7" fill="#dbeafe" stroke="#1d4ed8"/><text x="151" y="68" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1e3a8a">src/college/</text><text x="151" y="88" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#0f172a">Student.java &bull; Teacher.java</text>
+        <rect x="312" y="46" width="234" height="58" rx="7" fill="#ccfbf1" stroke="#0d9488"/><text x="429" y="68" text-anchor="middle" font-size="10.2" font-weight="800" fill="#115e59">src/school/</text><text x="429" y="88" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#0f172a">Student.java (no clash!)</text>
+        <rect x="590" y="46" width="234" height="58" rx="7" fill="#fff7ed" stroke="#ea580c"/><text x="707" y="68" text-anchor="middle" font-size="10.2" font-weight="800" fill="#9a3412">src/app/</text><text x="707" y="88" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#0f172a">CrossPkgDemo.java</text>
+      </svg>
+      <div class="diagram-caption">Figure 15.1: Compile multi-package trees with <code>javac -d out ...</code> and launch with <code>java -cp out app.CrossPkgDemo</code>.</div>
     </div>
   </section>
 
+  <!-- 15.2 -->
   <section class="chapter" id="sec-15-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part B &middot; Visibility Matrix</span>
-      <h2>15.2 The Full <code>4&times;5</code> Access Modifier Visibility Matrix</h2>
-    </div>
-
-    <p>Java provides <strong>4 access levels</strong> (controlled by 3 keywords: <code>private</code>, <code>protected</code>, <code>public</code>, plus no keyword = <em>package-private / default</em>). Each outward ring widens visibility:</p>
-
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concentric Access Modifier Scopes from private to public">
-        <rect x="16" y="16" width="808" height="132" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
-        <text x="720" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">public (Everywhere)</text>
-        <rect x="34" y="34" width="600" height="98" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="530" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">protected (+ Subclasses)</text>
-        <rect x="52" y="52" width="380" height="64" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
-        <text x="335" y="76" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">default / package-private</text>
-        <rect x="68" y="68" width="165" height="34" rx="6" fill="#0f172a"/>
-        <text x="150" y="90" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">private (Same Class)</text>
-      </svg>
-      <div class="diagram-caption">Figure 15.1: private &sub; package-private &sub; protected &sub; public.</div>
-    </div>
+    <div class="chapter-header"><span class="chapter-num blue">Section 15.2</span><h2>Imports, <code>import static</code>, Default Package &amp; Name Collisions</h2></div>
+    <p>An <code>import</code> statement is purely a <strong>compile-time naming shortcut</strong> for <code>javac</code> &mdash; it copies zero bytecode and adds <strong>zero runtime overhead</strong>. Here are all 5 ways Java resolves type and static member names:</p>
 
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>Modifier</th><th>Same Class</th><th>Same Pkg (Non-Sub)</th><th>Same Pkg (Subclass)</th><th>Diff Pkg (Subclass)</th><th>Diff Pkg (Non-Sub)</th></tr>
-        </thead>
+        <thead><tr><th>Import Form</th><th>Syntax</th><th>Precedence &amp; Key Rule</th></tr></thead>
         <tbody>
-          <tr><td><code>private</code></td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
-          <tr><td><em>(default / none)</em></td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
-          <tr><td><code>protected</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td><strong>Yes* (via subclass)</strong></td><td>No</td></tr>
-          <tr><td><code>public</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td><strong>1. Auto-imported</strong></td><td>(implicit <code>java.lang.*</code>)</td><td><code>String</code>, <code>System</code>, <code>Math</code>, <code>Object</code> available automatically everywhere</td></tr>
+          <tr><td><strong>2. Single-type import</strong></td><td><code>import college.Student;</code></td><td><strong>Highest precedence</strong> &mdash; beats wildcard imports on same-name collision</td></tr>
+          <tr><td><strong>3. Wildcard import</strong></td><td><code>import college.*;</code></td><td>Direct types only &mdash; <strong>not recursive</strong> into subpackages!</td></tr>
+          <tr><td><strong>4. Static import (Java 5+)</strong></td><td><code>import static java.lang.Math.sqrt;</code></td><td>Imports <code>static</code> fields/methods (not types); avoid wildcard overuse for readability</td></tr>
+          <tr><td><strong>5. Fully Qualified Name</strong></td><td><code>new school.Student()</code></td><td>Zero import needed; disambiguates two colliding classes side-by-side</td></tr>
         </tbody>
       </table>
     </div>
-  </section>
 
-  <section class="chapter" id="sec-15-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Classic Interview Trap</span>
-      <h2>15.3 The Cross-Package <code>protected</code> Reference Trap</h2>
-    </div>
-
-    <p>Notice the asterisk (<code>Yes*</code>) in the 4&times;5 matrix above. Suppose <code>pkgA.Parent</code> declares <code>protected int secret = 42;</code>, and <code>pkgB.Child</code> extends <code>Parent</code>. Inside <code>Child</code>, which references are allowed to read <code>secret</code>?</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>pkgA/Parent.java &mdash; Superclass Declaring a protected Member</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">package</span> pkgA;
-
-<span class="kw">public class</span> <span class="cls">Parent</span> {
-    <span class="kw">protected int</span> secret = <span class="num">42</span>;
-}</code></pre>
+    <div class="box danger">
+      <span class="box-title">Wildcard Collision &mdash; Exact <code>javac 21</code> Error (<code>AmbiguousImportErr.java</code>)</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>// import college.*; import school.*;  Student s = new Student();
+AmbiguousImportErr.java:6: error: reference to Student is ambiguous
+        Student s = new Student(); // ILLEGAL: matches both college.Student and school.Student
+        ^
+  both class school.Student in school and class college.Student in college match
+2 errors</code></pre>
+      <p style="margin-top:8px; margin-bottom:0;"><strong>Default (Unnamed) Package Trap:</strong> Classes without a <code>package</code> line live in the unnamed default package. Code inside any named package <strong>cannot import</strong> classes from the default package &mdash; use it only for quick throwaway scripts, never multi-file projects.</p>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>pkgB/Child.java &mdash; Cross-Package protected Access Rules</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">package</span> pkgB;
+      <div class="code-bar"><span>college/Student.java, college/Teacher.java, school/Student.java &amp; app/CrossPkgDemo.java (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// File 1: college/Student.java</span>
+<span class="kw">package</span> college;
+<span class="kw">public class</span> <span class="cls">Student</span> {
+    <span class="kw">public</span> <span class="cls">String</span> pubName = <span class="str">"College Public"</span>;
+    <span class="kw">protected</span> <span class="cls">String</span> protNote = <span class="str">"College Protected"</span>;
+    <span class="cls">String</span> pkgNote = <span class="str">"College Package-Private"</span>;
+    <span class="kw">private</span> <span class="cls">String</span> privSecret = <span class="str">"College Private"</span>;
+    <span class="kw">public void</span> <span class="fn">print</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"College Student ("</span> + privSecret + <span class="str">")"</span>); }
+}
 
-<span class="kw">import</span> pkgA.Parent;
-
-<span class="kw">public class</span> <span class="cls">Child</span> <span class="kw">extends</span> <span class="cls">Parent</span> {
-    <span class="kw">public void</span> <span class="fn">test</span>() {
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"this.secret = "</span> + <span class="kw">this</span>.secret); <span class="cmt">// this.secret = 42</span>
-        <span class="cls">Child</span> c = <span class="kw">new</span> <span class="cls">Child</span>();
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"c.secret = "</span> + c.secret);       <span class="cmt">// c.secret = 42</span>
-
-        <span class="cls">Parent</span> p = <span class="kw">new</span> <span class="cls">Parent</span>();
-        <span class="cmt">// System.out.println(p.secret); // Compile error: secret has protected access in Parent</span>
-    }
-
+<span class="cmt">// File 2: college/Teacher.java (SAME package -&gt; sees public, protected &amp; package-private!)</span>
+<span class="kw">package</span> college;
+<span class="kw">public class</span> <span class="cls">Teacher</span> {
     <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="kw">new</span> <span class="cls">Child</span>().<span class="fn">test</span>();
+        <span class="cls">Student</span> s = <span class="kw">new</span> <span class="cls">Student</span>();
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Same pkg public:          "</span> + s.pubName);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Same pkg protected:       "</span> + s.protNote);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Same pkg package-private: "</span> + s.pkgNote);
     }
-}</code></pre>
-    </div>
+}
 
-    <p>Compile and run both packages together with <code>javac -d out pkgA/Parent.java pkgB/Child.java</code> followed by <code>java -cp out pkgB.Child</code>.</p>
+<span class="cmt">// File 3: school/Student.java</span>
+<span class="kw">package</span> school;
+<span class="kw">public class</span> <span class="cls">Student</span> { <span class="kw">public void</span> <span class="fn">print</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"School Student"</span>); } }
 
-    <div class="box trap">
-      <span class="box-title">Why <code>p.secret</code> Fails Across Packages</span>
-      <p>Across different packages, Java's <code>protected</code> rule (JLS &sect;6.6.2) requires a subclass to access an inherited <code>protected</code> instance member through a reference whose compile-time type is the <strong>subclass itself or a subtype</strong> (<code>this</code> or a <code>Child</code> reference), not through a <code>Parent</code> reference (or a sibling <code>OtherChild</code> reference). If <code>p.secret</code> were allowed, <code>pkgB.Child</code> could inspect the <code>protected</code> internals of an unrelated <code>pkgC.OtherChild</code> stored in a <code>Parent</code> variable.</p>
+<span class="cmt">// File 4: app/CrossPkgDemo.java (DIFFERENT package + subclass!)</span>
+<span class="kw">package</span> app;
+<span class="kw">import static</span> java.lang.Math.sqrt;
+<span class="kw">public class</span> <span class="cls">CrossPkgDemo extends</span> college.<span class="cls">Student</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        college.<span class="cls">Student</span> cs = <span class="kw">new</span> college.<span class="cls">Student</span>();
+        school.<span class="cls">Student</span> ss = <span class="kw">new</span> school.<span class="cls">Student</span>();
+        cs.<span class="fn">print</span>(); ss.<span class="fn">print</span>();
+        <span class="cls">CrossPkgDemo</span> sub = <span class="kw">new</span> <span class="cls">CrossPkgDemo</span>();
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Subclass ref -&gt; protected: "</span> + sub.protNote);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Parent ref   -&gt; public:    "</span> + cs.pubName);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"import static sqrt(16) =   "</span> + <span class="fn">sqrt</span>(<span class="num">16</span>));
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Same pkg public: College Public | protected: College Protected | package-private: College Package-Private</span>
+<span class="cmt">// College Student (College Private) | School Student | Subclass ref -&gt; protected: College Protected | sqrt(16) = 4.0</span></code></pre>
     </div>
   </section>
 
+  <!-- 15.3 -->
+  <section class="chapter" id="sec-15-3">
+    <div class="chapter-header"><span class="chapter-num teal">Section 15.3</span><h2>All 4 Access Modifiers &amp; Complete 4&times;5 Visibility Matrix</h2></div>
+    <ul>
+      <li><strong><code>private</code>:</strong> Visible <em>only</em> inside the declaring class (ideal for fields, internal helper methods, Singleton/Utility constructors).</li>
+      <li><strong>Package-private (no keyword / &ldquo;default&rdquo;):</strong> Visible inside the same class and same package &mdash; <em>hidden</em> from every other package (even subclasses!).</li>
+      <li><strong><code>protected</code>:</strong> Strictly <em>wider</em> than package-private &mdash; same package (including non-subclasses like <code>college.Teacher</code>!) <strong>plus</strong> subclasses in other packages (via subclass reference type only &mdash; see Section 15.4).</li>
+      <li><strong><code>public</code>:</strong> Visible everywhere (within the same module, or across modules if the package is exported in JPMS &mdash; see Section 15.5).</li>
+    </ul>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Modifier</th><th>Same Class</th><th>Same Pkg (Non-Sub)</th><th>Same Pkg (Sub)</th><th>Other Pkg (Sub via Sub Ref)</th><th>Other Pkg (Non-Sub / Parent Ref)</th></tr></thead>
+        <tbody>
+          <tr><td><strong><code>private</code></strong></td><td class="ok-cell">Yes</td><td class="drop-cell">No</td><td class="drop-cell">No</td><td class="drop-cell">No</td><td class="drop-cell">No</td></tr>
+          <tr><td><strong>(package-private)</strong></td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="drop-cell">No</td><td class="drop-cell">No</td></tr>
+          <tr><td><strong><code>protected</code></strong></td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes (via <code>Sub</code> ref!)</td><td class="drop-cell">No (compile error!)</td></tr>
+          <tr><td><strong><code>public</code></strong></td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Top-level class rule:</strong> Only <code>public</code> or package-private allowed (never <code>private</code> or <code>protected</code>). Nested member classes allow all 4 modifiers (Ch 25).</p>
+  </section>
+
+  <!-- 15.4 -->
   <section class="chapter" id="sec-15-4">
-    <div class="chapter-header">
-      <span class="chapter-num purple">Part B &middot; Class-Level Rules &amp; Modules</span>
-      <h2>15.4 Top-Level Class Modifiers &amp; Brief Intro to JPMS</h2>
+    <div class="chapter-header"><span class="chapter-num purple">Section 15.4</span><h2>The Cross-Package <code>protected</code> Reference Trap</h2></div>
+    <p>Inside <code>app.CrossPkgDemo extends college.Student</code>, reading <code>sub.protNote</code> (compile-time type <code>CrossPkgDemo</code>) succeeds, yet reading <code>parentRef.protNote</code> (compile-time type <code>college.Student</code>) <strong>fails to compile</strong>. Under JLS &sect;6.6.2, a cross-package subclass may touch an inherited <code>protected</code> member only through its own inherited heritage (a reference typed as the subclass or a subtype of it) &mdash; preventing it from snooping on unrelated sibling instances of <code>college.Student</code>.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 120" width="860" height="120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-package protected access rule showing Subclass ref allowed and Parent ref blocked across package boundary">
+        <rect x="12" y="10" width="260" height="100" rx="10" fill="#eff6ff" stroke="#1d4ed8"/><text x="142" y="34" text-anchor="middle" font-size="10.8" font-weight="800" fill="#1e3a8a">package college</text><text x="142" y="60" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#0f172a">Student.protNote</text><text x="142" y="82" text-anchor="middle" font-size="9" fill="#475569">(protected)</text>
+        <line x1="272" y1="45" x2="366" y2="45" stroke="#15803d" stroke-width="2"/><polygon points="366,45 359,41 359,49" fill="#15803d"/>
+        <line x1="272" y1="82" x2="366" y2="82" stroke="#be123c" stroke-width="2" stroke-dasharray="5 3"/><polygon points="366,82 359,78 359,86" fill="#be123c"/>
+        <rect x="368" y="10" width="480" height="100" rx="10" fill="#f8fafc" stroke="#475569"/><text x="608" y="32" text-anchor="middle" font-size="10.8" font-weight="800" fill="#0f172a">package app (CrossPkgDemo extends college.Student)</text><text x="608" y="53" text-anchor="middle" font-size="9.8" font-family="JetBrains Mono, monospace" fill="#15803d">sub.protNote &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// OK (ref type CrossPkgDemo)</text><text x="608" y="86" text-anchor="middle" font-size="9.8" font-family="JetBrains Mono, monospace" fill="#be123c">parentRef.protNote // COMPILE ERROR (ref type college.Student)</text>
+      </svg>
+      <div class="diagram-caption">Figure 15.2: Across packages, <code>protected</code> inspects the <em>compile-time reference type</em>, not merely whether the line sits inside a subclass.</div>
     </div>
 
-    <p>While fields, methods, constructors, and <em>nested</em> classes (see Ch 25) can use all 4 access modifiers, a <strong>top-level class</strong> can only be <strong><code>public</code></strong> (accessible from other packages, and from other modules if exported) or <strong>package-private</strong> (no modifier, accessible within its own package). Declaring a top-level class <code>private</code> or <code>protected</code> is a compile-time error because an inaccessible top-level class could not be referenced by outside code.</p>
+    <div class="box danger">
+      <span class="box-title">Exact Raw <code>javac 21</code> Error &mdash; <code>ProtTrapErr.java</code></span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>app\ProtTrapErr.java:6: error: protNote has protected access in Student
+        System.out.println(parentRef.protNote); // ILLEGAL cross-package protected access!
+                                    ^
+1 error</code></pre>
+    </div>
+  </section>
 
-    <div class="box how">
-      <span class="box-title">Packages vs. Java Modules (JPMS, Java 9+ &mdash; JEP 261)</span>
-      <p>Packages organize classes inside a project, but before Java 9 a <code>public</code> class was accessible to every class on the classpath. The <strong>Java Platform Module System (JPMS)</strong>, finalized in Java 9 (<a href="https://openjdk.org/jeps/261" target="_blank" rel="noopener">JEP 261</a>), adds a higher boundary declared in <code>module-info.java</code>: a <code>public</code> class inside a named module is accessible to other modules <strong>only</strong> if its package is explicitly listed in an <code>exports</code> directive.</p>
-      <div class="code-wrap" style="margin:10px 0 6px;">
-        <div class="code-bar"><span>module-info.java (conceptual fragment &mdash; not compiled in this chapter)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-        <pre><code><span class="kw">module</span> com.college.portal {
-    <span class="kw">requires</span> java.sql;                  <span class="cmt">// Declare module dependency</span>
-    <span class="kw">exports</span> com.college.portal.api;     <span class="cmt">// Expose only this public API package</span>
+  <!-- 15.5 -->
+  <section class="chapter" id="sec-15-5">
+    <div class="chapter-header"><span class="chapter-num teal">Section 15.5</span><h2>Second Encapsulation Layer: JPMS (<code>module-info.java</code>, Java 9+)</h2></div>
+    <p>Prior to Java 9, any <code>public</code> class inside a JAR was visible to every class on the classpath &mdash; even internal helpers never intended as public API. <strong>Java Platform Module System (JPMS)</strong> adds a <strong>module boundary</strong> above packages: even a <code>public</code> class is <em>blocked</em> from other modules unless its owning module explicitly <code>exports</code> that package (and <code>opens</code> enables reflective access for frameworks like Spring/Jackson):</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>module-info.java (Conceptual JPMS Descriptor &mdash; not compiled in standalone demo)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">module</span> com.devnotes.billing {
+    <span class="kw">requires</span> java.logging;                <span class="cmt">// explicit dependency</span>
+    <span class="kw">exports</span> com.devnotes.billing.api;     <span class="cmt">// public types visible to other modules</span>
+    <span class="kw">opens</span> com.devnotes.billing.model;     <span class="cmt">// allows deep reflection (e.g., Jackson)</span>
+    <span class="cmt">// com.devnotes.billing.internal stays strongly encapsulated even if classes are public!</span>
 }</code></pre>
-      </div>
-      <p style="margin-bottom:0;">Any package not listed in <code>exports</code> (such as <code>com.college.portal.internal</code>) stays encapsulated inside the module even if its classes are declared <code>public</code>. Note that JDK tools like <code>jlink</code> (see Ch 01) use these module declarations to assemble custom runtime images.</p>
     </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Also enables <code>jlink</code>:</strong> JPMS allows building custom minimal JRE images containing only required modules (linked back to <a href="chapter_01_java_foundations_jvm_jre_jdk_jit.html">Ch 01</a>).</p>
   </section>
 
+  <!-- 15.6 -->
   <section class="chapter" id="sec-15-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>15.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What happens if you import both <code>java.util.*</code> and <code>java.sql.*</code> and write <code>Date d;</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Compile error</strong> ("reference to Date is ambiguous") because both packages contain a <code>Date</code> class.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>javac</code> checks single-type (explicit) imports before wildcard imports. Add an explicit import such as <code>import java.util.Date;</code> so unqualified <code>Date</code> resolves cleanly, and use the fully qualified name (<code>java.sql.Date</code>) whenever you also need the other type in the same file.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming the second wildcard import overrides the first wildcard import.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Explicit imports beat wildcards; fully qualified names beat ambiguity when both classes are required in one file.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between default (package-private) and <code>protected</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Both allow access across the entire same package; <code>protected</code> additionally allows access in <strong>subclasses in different packages</strong> (via the subclass reference).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Package-private is bounded at the package level, even for subclasses. For example, in <code>pkgA</code>, a <code>protected</code> method can be inherited and overridden by <code>pkgB.Child</code>, whereas a package-private method is not visible to <code>pkgB.Child</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>protected</code> is <em>only</em> for subclasses and not visible to non-subclass classes in the same package (it is visible to same-package classes).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Remember the rule in one line: <code>protected</code> = package-private + cross-package subclass access through a subclass reference.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>Parent p = new Parent(); p.secret;</code> fail inside <code>pkgB.Child</code> when <code>secret</code> is <code>protected</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Across different packages, <code>protected</code> instance members can be accessed only through a reference whose compile-time type is the <strong>subclass type or a subtype</strong> (<code>this</code> or a <code>Child</code> variable), not through a <code>Parent</code> reference.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Under JLS &sect;6.6.2, if <code>p.secret</code> were allowed, <code>pkgB.Child</code> could read <code>protected</code> fields of an unrelated <code>pkgC.OtherChild</code> stored in a <code>Parent</code> reference. Inside <code>pkgB.Child</code>, both <code>this.secret</code> and <code>new Child().secret</code> compile cleanly.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Testing <code>protected</code> only inside the same package (where <code>p.secret</code> works) and getting surprised when splitting into two packages.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>In cross-package inheritance, check the compile-time type of the reference before the dot, not just the enclosing class.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Can a top-level class be declared <code>private</code> or <code>protected</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Top-level classes can use only <code>public</code> or package-private (no access modifier).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>A <code>private</code> top-level class could not be accessed by any other class. Nested classes (see Ch 25) <em>can</em> be <code>private</code> or <code>protected</code> because they are members of an enclosing class. Non-access modifiers allowed on top-level classes include <code>abstract</code>, <code>final</code>, and <code>sealed</code> / <code>non-sealed</code> (final in Java 17, <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener">JEP 409</a>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing top-level class modifier rules with nested/inner class rules.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Top-level classes allow two access levels (<code>public</code>, package-private); nested classes allow all four.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the unnamed (default) package trap in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Classes without a <code>package</code> declaration belong to the unnamed package and <strong>cannot be imported</strong> by any class inside a named package.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>There is no package name to write in an <code>import</code> statement, so syntax such as <code>import Helper;</code> is rejected by <code>javac</code>. Place production classes inside named packages (e.g., <code>package com.app.model;</code>); the unnamed package is useful mainly for quick single-file demos.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Leaving utility classes in the root source folder without a <code>package</code> line and wondering why named packages cannot reference them.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Named packages cannot import from the unnamed package, so organize multi-file projects into named packages from the start.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Does <code>import java.util.*;</code> also import subpackages like <code>java.util.concurrent</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Wildcard imports are non-recursive &mdash; <code>java.util.*</code> imports types directly inside <code>java.util</code>, not subpackages.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Packages are flat namespaces for import lookup, so you still need <code>import java.util.concurrent.ExecutorService;</code> (see Ch 41) explicitly. At runtime, wildcard imports carry no extra memory or class-loading cost because <code>javac</code> records exact class references in bytecode.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>import java.*;</code> imports the entire JDK or that <code>.*</code> loads every class in the package into memory.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Wildcards affect only compile-time name resolution and never recurse into subpackages.</p></div>
-    </div></details></div>
+    <div class="chapter-header"><span class="chapter-num">Section 15.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>parentRef.protNote</code> fail inside a cross-package subclass?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Under JLS &sect;6.6.2, a cross-package subclass can access an inherited <code>protected</code> member only through a reference typed as that subclass (or its subtype), never through a bare superclass reference.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output / Error</span><p><code>sub.protNote</code> prints <code>College Protected</code>; <code>parentRef.protNote</code> fails with <code>error: protNote has protected access in Student</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Same-Package Contrast</span><p>Inside the same package (<code>college.Teacher</code>), both <code>protNote</code> and <code>pkgNote</code> are accessible on a <code>college.Student</code> reference.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>protected</code> is narrower than package-private (it is strictly wider!).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Why does <code>Object.clone()</code> behave the same way?&rdquo;</em> &rarr; Because <code>clone()</code> is <code>protected</code> in <code>java.lang.Object</code> (Ch 26).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What happens if you import both <code>college.*</code> and <code>school.*</code> and write <code>new Student()</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Compile error: <code>reference to Student is ambiguous</code>. Fix with an FQN (<code>college.Student</code> / <code>school.Student</code>) or a single-type import for the preferred class.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Precedence</span><p>Explicit single-type import beats wildcard import.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Runtime Cost</span><p>Wildcard imports have zero runtime performance cost.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>import java.util.*;</code> also imports subpackage <code>java.util.concurrent.*</code> (wildcards are non-recursive).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Which package is auto-imported in every Java file?&rdquo;</em> &rarr; <code>java.lang</code>.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the difference between <code>import</code> and <code>CLASSPATH</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>import</code> is a source-code typing shortcut so you can write <code>Student</code> instead of <code>college.Student</code>. <code>CLASSPATH</code> (<code>-cp</code>) tells <code>javac</code> and the JVM <em>where on disk / in JARs</em> to physically locate the compiled <code>.class</code> files.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. CLI Proof</span><p><code>javac -d out ...</code> writes mirrored package folders; <code>java -cp out app.CrossPkgDemo</code> executes them.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Modern Build Tools</span><p>Maven and Gradle construct the classpath automatically from declared dependencies.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>import</code> and forgetting to add the JAR/folder to <code>-cp</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What error happens if a class is missing at runtime?&rdquo;</em> &rarr; <code>NoClassDefFoundError</code> or <code>ClassNotFoundException</code>.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why can&rsquo;t a top-level class be <code>private</code> or <code>protected</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Top-level classes allow only <code>public</code> or package-private. A <code>private</code> top-level class could not be accessed by anything outside itself, making it unusable.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Nested Exception</span><p>Member nested classes (like Bill Pugh&rsquo;s <code>private static class Holder</code> in Ch 23) support all 4 modifiers.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Filename Rule</span><p>A <code>public</code> top-level class must match its <code>.java</code> filename.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming the word <code>default</code> can be typed before a field or class as an access modifier.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can one <code>.java</code> file contain two <code>public</code> classes?&rdquo;</em> &rarr; No, at most one.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How does <code>import static</code> differ from normal <code>import</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>import</code> imports types (classes/interfaces); <code>import static</code> (Java 5+) imports <code>static</code> members (fields/methods) so you can call <code>sqrt(16)</code> instead of <code>Math.sqrt(16)</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Readability Caution</span><p>Wildcard static imports can cause ambiguous constant clashes (e.g., two <code>MAX_VALUE</code> constants) and hide method origins.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Great Use Case</span><p>Unit-test assertions like <code>assertEquals</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>static import</code> (wrong keyword order &rarr; compile error!).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Does <code>static import</code> load the class faster?&rdquo;</em> &rarr; No; strictly compile-time sugar.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What did Java 9&rsquo;s JPMS (<code>module-info.java</code>) add beyond packages?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Strong module-level encapsulation: even <code>public</code> classes inside an unexported package remain hidden from other modules, and explicit <code>requires</code> prevents missing/conflicting dependency errors (&ldquo;JAR hell&rdquo;).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Three Core Directives</span><p><code>requires</code> (depends on), <code>exports</code> (compile + runtime API), <code>opens</code> (runtime reflection).</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Optional in Java 21</span><p>Classpath applications continue running via the unnamed module without needing <code>module-info.java</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>public</code> always means accessible across modules.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Which JDK tool builds minimal runtime images from modules?&rdquo;</em> &rarr; <code>jlink</code> (Ch 01).</p></div>
+    </div></details></article>
   </section>
 
+  <!-- 15.7 -->
   <section class="chapter" id="sec-15-rev">
-    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>15.6 Quick Revision</h2></div>
-    <div class="box how">
-      <span class="box-title">Chapter 15 Key Takeaways</span>
-      <ul>
-        <li><strong>Packages &amp; <code>javac -d</code>:</strong> <code>package</code> must be the first non-comment declaration. Use <code>javac -d out ...</code> to build matching directories and <code>java -cp out pkg.MainClass</code> to run.</li>
-        <li><strong>Imports:</strong> Explicit imports override wildcards; wildcard imports do not recurse into subpackages and add no extra runtime class-loading cost. <code>java.lang.*</code> is auto-imported.</li>
-        <li><strong>Unnamed Package:</strong> Classes in a named package cannot import classes from the unnamed (default) package.</li>
-        <li><strong>4&times;5 Matrix:</strong> <code>private</code> (class) &sub; package-private (package) &sub; <code>protected</code> (package + cross-package subclass via subclass ref, JLS &sect;6.6.2) &sub; <code>public</code> (everywhere, or within exported packages under JPMS).</li>
-        <li><strong>Top-Level vs. JPMS:</strong> Top-level classes allow only <code>public</code> or package-private. With Java 9+ modules (<a href="https://openjdk.org/jeps/261" target="_blank" rel="noopener">JEP 261</a>), a package must also be listed in <code>exports</code> inside <code>module-info.java</code> to be accessible to other modules.</li>
-      </ul>
-    </div>
+    <div class="chapter-header"><span class="chapter-num teal">Section 15.7</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip"><ul>
+      <li><strong>Packages &amp; Classpath:</strong> First non-comment line; mirrors folders; default package cannot be imported; <code>-cp</code> locates compiled bytecode/JARs.</li>
+      <li><strong>Imports:</strong> Single-type beats wildcard; wildcards are non-recursive; <code>java.lang.*</code> is auto-imported; <code>import static</code> imports static members.</li>
+      <li><strong>Access Order:</strong> <code>private</code> &lt; package-private &lt; <code>protected</code> &lt; <code>public</code>. Cross-package <code>protected</code> requires subclass reference type!</li>
+      <li><strong>JPMS (Java 9+):</strong> <code>requires</code>, <code>exports</code>, <code>opens</code> add a module boundary above <code>public</code>.</li>
+    </ul></div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -864,7 +945,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -889,34 +973,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -927,7 +1077,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

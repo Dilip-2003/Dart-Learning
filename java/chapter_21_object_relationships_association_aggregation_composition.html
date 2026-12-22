@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 21: Object Relationships — Association, Aggregation &amp; Composition — Java &amp; OOP Mastery</title>
+<title>Chapter 21: Object Relationships, Aggregation, Composition &amp; Fragile Base Class — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,237 +619,589 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 21 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 21</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 21 &middot; Relationships</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Object Relationships &amp; Composition</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 21 sections...">
-  <div class="nav-group-label">Module 3 &middot; Relationships</div>
-  <a href="#sec-21-1">21.1 IS-A, HAS-A, Association &amp; Dependency</a>
-  <a href="#sec-21-2">21.2 Aggregation vs. Composition</a>
-  <a href="#sec-21-3">21.3 Composition Over Inheritance</a>
-  <a href="#sec-21-qa">21.4 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-21-rev">21.5 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search aggregation, fragile base..." aria-label="Search Chapter 21">
+  <div class="nav-group-label">Core Foundations</div>
+  <a href="#sec-21-1">21.1 Coupling Spectrum &amp; Real-Life Uses</a>
+  <a href="#sec-21-2">21.2 Dependency &amp; Association (1:1, 1:N, M:N)</a>
+  <a href="#sec-21-2-mult" class="sub">UML Multiplicity &amp; Bidirectional M:N</a>
+  <a href="#sec-21-3">21.3 Aggregation vs. Composition</a>
+  <a href="#sec-21-3-def" class="sub">Defensive Copy Proof</a>
+  <a href="#sec-21-4">21.4 Fragile Base Class &amp; Wrapper Fix</a>
+  <a href="#sec-21-4-stack" class="sub">Legacy Stack extends Vector</a>
+  <a href="#sec-21-qa">21.5 Interview Mastery (6 Deep Q&amp;As)</a>
+  <a href="#sec-21-rev">21.6 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 21 &middot; System Design Foundations</div>
-    <h1>Object Relationships: Association, Aggregation &amp; Composition</h1>
-    <p class="subtitle">Master how objects collaborate in real systems: <code>IS-A</code> (Inheritance) vs. <code>HAS-A</code> (Association), weak-ownership <strong>Aggregation</strong> (<code>College</code> &amp; <code>Student</code>) vs. strong-ownership <strong>Composition</strong> (<code>Car</code> &amp; <code>Engine</code>), and why senior engineers prefer <strong>Composition over Inheritance</strong> to avoid the Fragile Base Class problem.</p>
+    <span class="kicker">Module 3 &bull; Chapter 21 &bull; Full-Depth Reference Edition</span>
+    <h1>Object Relationships: Dependency, Association, Aggregation, Composition &amp; Inheritance</h1>
+    <p class="subtitle">
+      Aligned with <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course</a> and Refactoring.Guru / <em>Effective Java</em> design principles: understand <strong>every object relationship in UML</strong> from weakest to strongest coupling, write standalone runnable code for <strong>Dependency, Association (1:1 / 1:N / M:N), Aggregation, Composition</strong>, prove <strong>why missing defensive copies break immutability</strong> (<code>LeakyStudent</code> vs. <code>SafeStudent</code>), and see the <strong>Fragile Base Class bug</strong> (<code>addCount = 6</code> instead of <code>3</code>) fixed with a forwarding wrapper. Verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">IS-A vs HAS-A</span>
-      <span class="hero-pill">Association Cardinality</span>
-      <span class="hero-pill">Aggregation (Weak)</span>
-      <span class="hero-pill">Composition (Strong)</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">All 5 UML Relationships</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">Defensive Copy Proof</span>
+      <span class="hero-pill">Fragile Base Class Demo</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
+  <!-- 21.1 -->
   <section class="chapter" id="sec-21-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Taxonomy</span>
-      <h2>21.1 <code>IS-A</code> vs. <code>HAS-A</code>, Association &amp; Dependency</h2>
-    </div>
-
-    <p>In object-oriented design, classes connect in four common ways:</p>
-    <ul>
-      <li><strong><code>IS-A</code> (Inheritance / Implementation):</strong> <code>Dog extends Animal</code> or <code>ArrayList implements List</code> (see Ch 30). Couples child closely to parent.</li>
-      <li><strong>Association (<code>HAS-A</code>):</strong> One object holds a reference to another object to collaborate with it &mdash; e.g., a <code>Teacher</code> teaches <code>Student</code>s, or a <code>Car</code> has an <code>Engine</code>. Associations have cardinalities: <strong>1-to-1</strong> (<code>Person</code> &harr; <code>Passport</code>), <strong>1-to-Many</strong> (<code>Department</code> &rarr; <code>List&lt;Employee&gt;</code>), and <strong>Many-to-Many</strong> (<code>Student</code> &harr; <code>Course</code>).</li>
-      <li><strong>Aggregation (weak <code>HAS-A</code>) &amp; Composition (strong <code>HAS-A</code>):</strong> Specialized forms of Association distinguished by lifecycle ownership (Section 21.2).</li>
-      <li><strong>Dependency (<code>USES-A</code>):</strong> The weakest coupling &mdash; one class uses another transiently as a method parameter, return type, or local variable without storing it in a field (e.g., <code>void printReport(Printer p)</code>).</li>
-    </ul>
-  </section>
-
-  <section class="chapter" id="sec-21-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part A &middot; Ownership Lifecycle</span>
-      <h2>21.2 Aggregation (Weak <code>HAS-A</code>) vs. Composition (Strong <code>HAS-A</code>)</h2>
-    </div>
+    <div class="chapter-header"><span class="chapter-num">Section 21.1</span><h2>Why Relationships Matter: The Coupling Spectrum &amp; Real-Life Uses</h2></div>
+    <p>Production systems are rarely built from one giant god-class. An e-commerce checkout collaborates with orders, line items, receipts, customers, and payment gateways. Choosing the <strong>wrong relationship</strong> &mdash; most commonly forcing <code>extends</code> (Inheritance) where a field (<code>HAS-A</code>) belongs &mdash; locks classes tightly together so a small change in one class breaks dozens of subclasses.</p>
+    <p>In UML and Java design, relationships sit along a <strong>coupling spectrum</strong> from weakest (easiest to change) to strongest (tightest binding):</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aggregation weak ownership vs Composition strong lifecycle ownership">
-        <rect x="16" y="16" width="390" height="132" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="211" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">Aggregation (Weak Ownership &#9671;)</text>
-        <text x="211" y="66" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f172a">College &#9671;&mdash;&mdash; Student</text>
-        <text x="211" y="94" text-anchor="middle" font-size="11" fill="#475569">Student created OUTSIDE College</text>
-        <text x="211" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">College = null &rArr; Student SURVIVES</text>
+      <svg viewBox="0 0 860 164" width="860" height="164" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UML coupling spectrum from weakest Dependency through Association, Aggregation, Composition to strongest Inheritance">
+        <rect x="12" y="10" width="836" height="144" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">UML Object Relationship Spectrum (Weakest Coupling &rarr; Strongest Coupling)</text>
+        <defs><linearGradient id="cplGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#15803d"/><stop offset="50%" stop-color="#d97706"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs>
+        <rect x="34" y="42" width="792" height="7" rx="3.5" fill="url(#cplGrad)"/>
+        <rect x="28" y="60" width="148" height="76" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+        <text x="102" y="80" text-anchor="middle" font-size="10.8" font-weight="800" fill="#166534">1. Dependency</text>
+        <text x="102" y="96" text-anchor="middle" font-size="9.5" fill="#334155">USES-A (method param)</text>
+        <text x="102" y="112" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#15803d">- - - &gt;</text>
+        <text x="102" y="126" text-anchor="middle" font-size="8.8" fill="#475569">No field stored</text>
 
-        <rect x="434" y="16" width="390" height="132" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
-        <text x="629" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">Composition (Strong Ownership &#9670;)</text>
-        <text x="629" y="66" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f172a">Car &#9670;&mdash;&mdash; Engine</text>
-        <text x="629" y="94" text-anchor="middle" font-size="11" fill="#475569">Engine created INSIDE Car's ctor</text>
-        <text x="629" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Car = null &rArr; Engine eligible for GC</text>
+        <rect x="190" y="60" width="148" height="76" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="264" y="80" text-anchor="middle" font-size="10.8" font-weight="800" fill="#1e3a8a">2. Association</text>
+        <text x="264" y="96" text-anchor="middle" font-size="9.5" fill="#334155">HAS-A (stored field)</text>
+        <text x="264" y="112" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#1d4ed8">&mdash;&mdash;&mdash;&gt;</text>
+        <text x="264" y="126" text-anchor="middle" font-size="8.8" fill="#475569">1:1, 1:N, M:N</text>
+
+        <rect x="352" y="60" width="148" height="76" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+        <text x="426" y="80" text-anchor="middle" font-size="10.8" font-weight="800" fill="#0f766e">3. Aggregation</text>
+        <text x="426" y="96" text-anchor="middle" font-size="9.5" fill="#334155">Weak HAS-A (shared)</text>
+        <text x="426" y="112" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#0d9488">&#9671;&mdash;&mdash;&mdash;</text>
+        <text x="426" y="126" text-anchor="middle" font-size="8.8" fill="#475569">Child survives parent</text>
+
+        <rect x="514" y="60" width="148" height="76" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+        <text x="588" y="80" text-anchor="middle" font-size="10.8" font-weight="800" fill="#92400e">4. Composition</text>
+        <text x="588" y="96" text-anchor="middle" font-size="9.5" fill="#334155">Strong HAS-A (owns)</text>
+        <text x="588" y="112" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#d97706">&#9670;&mdash;&mdash;&mdash;</text>
+        <text x="588" y="126" text-anchor="middle" font-size="8.8" fill="#475569">Child dies w/ parent</text>
+
+        <rect x="676" y="60" width="156" height="76" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+        <text x="754" y="80" text-anchor="middle" font-size="10.8" font-weight="800" fill="#9f1239">5. Inheritance</text>
+        <text x="754" y="96" text-anchor="middle" font-size="9.5" fill="#334155">IS-A (extends)</text>
+        <text x="754" y="112" text-anchor="middle" font-size="9.2" font-family="JetBrains Mono, monospace" fill="#be123c">&mdash;&mdash;&mdash;&#9655;</text>
+        <text x="754" y="126" text-anchor="middle" font-size="8.8" fill="#475569">Tightest coupling</text>
       </svg>
-      <div class="diagram-caption">Figure 21.1: Aggregation injects an independent object; Composition creates and owns the child's entire lifecycle.</div>
+      <div class="diagram-caption">Figure 21.1: Rule of thumb &mdash; start from the <strong>left</strong> (weakest coupling that solves the job) and move right only when the domain truly demands it.</div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Relationship</th><th>UML Notation</th><th>Keyword / Code Signal</th><th>Field Stored?</th><th>Child Outlives Parent?</th><th>Real-World Software Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Dependency (<code>USES-A</code>)</strong></td><td><code>- - - &gt;</code> (dashed open arrow)</td><td>Method param / local variable / return type</td><td class="drop-cell">No</td><td class="ok-cell">Yes</td><td><code>CheckoutService.completeOrder(..., ReceiptPrinter)</code></td></tr>
+          <tr><td><strong>Association (<code>HAS-A</code>)</strong></td><td><code>&mdash;&mdash;&gt;</code> or <code>&mdash;&mdash;</code> (solid line)</td><td>Instance field referencing another object</td><td class="ok-cell">Yes</td><td class="ok-cell">Usually yes</td><td><code>Citizen &harr; Passport</code> (1:1), <code>Student &harr; Course</code> (M:N)</td></tr>
+          <tr><td><strong>Aggregation (Weak <code>HAS-A</code>)</strong></td><td><code>&#9671;&mdash;&mdash;</code> (hollow diamond on whole)</td><td>Passed in via ctor/setter (no exclusive ownership)</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td><code>College &amp; Student</code>, <code>Playlist &amp; Song</code></td></tr>
+          <tr><td><strong>Composition (Strong <code>HAS-A</code>)</strong></td><td><code>&#9670;&mdash;&mdash;</code> (filled diamond on whole)</td><td>Created inside parent, kept <code>private final</code></td><td class="ok-cell">Yes</td><td class="drop-cell">No (GC-eligible together)</td><td><code>Car &amp; Engine</code>, <code>Order &amp; LineItem</code>, <code>House &amp; Room</code></td></tr>
+          <tr><td><strong>Inheritance (<code>IS-A</code>)</strong></td><td><code>&mdash;&mdash;&#9655;</code> (solid hollow triangle)</td><td><code>extends</code></td><td>N/A (subtype)</td><td>N/A (one object)</td><td><code>SavingsAccount extends BankAccount</code> (Ch 16)</td></tr>
+          <tr><td><strong>Realization (Contract)</strong></td><td><code>- - -&#9655;</code> (dashed hollow triangle)</td><td><code>implements</code> (interface)</td><td>N/A (contract)</td><td>N/A (one object)</td><td><code>CreditCard implements Payment</code> (Ch 20)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box def">
+      <span class="box-title">UML Hierarchy &amp; Subset Note</span>
+      <p style="margin:0;">Every <strong>Composition</strong> is a stricter form of <strong>Aggregation</strong>, and every <strong>Aggregation</strong> is a specialized form of <strong>Association</strong> (whole&ndash;part). Keep <strong>Realization</strong> (<code>implements</code>) separate from class <strong>Inheritance</strong> (<code>extends</code>) &mdash; realizing an interface shares a contract without inheriting mutable state or fragile internal self-calls.</p>
+    </div>
+  </section>
+
+  <!-- 21.2 -->
+  <section class="chapter" id="sec-21-2">
+    <div class="chapter-header"><span class="chapter-num blue">Section 21.2</span><h2>Dependency (<code>USES-A</code>) &amp; Association (1-to-1, 1-to-Many, Many-to-Many)</h2></div>
+    <p><strong>Dependency</strong> is the lightest connection between two classes: class <code>A</code> temporarily collaborates with class <code>B</code> inside a single method call and forgets it as soon as the method returns. <strong>Association</strong> is longer-lived: class <code>A</code> keeps a reference field to class <code>B</code>, which can be <strong>1-to-1</strong> (one <code>Citizen</code>, one <code>Passport</code>), <strong>1-to-Many</strong> (one <code>Department</code>, many <code>Employee</code>s), or <strong>Many-to-Many</strong> (students enroll in many courses; courses hold many students).</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter21DeepVerify.java &mdash; Dependency &amp; Association (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// 1. DEPENDENCY (USES-A): transient method parameter, zero field stored</span>
+<span class="kw">static class</span> <span class="cls">ReceiptPrinter</span> {
+    <span class="cls">String</span> <span class="fn">print</span>(<span class="cls">String</span> orderId, <span class="cls">BigDecimal</span> total) {
+        <span class="kw">return</span> <span class="str">"Printed Receipt ["</span> + orderId + <span class="str">": INR "</span> + total + <span class="str">"]"</span>;
+    }
+}
+<span class="kw">static class</span> <span class="cls">CheckoutService</span> {
+    <span class="cls">String</span> <span class="fn">completeOrder</span>(<span class="cls">String</span> orderId, <span class="cls">BigDecimal</span> total, <span class="cls">ReceiptPrinter</span> printer) {
+        <span class="kw">return</span> printer.<span class="fn">print</span>(orderId, total); <span class="cmt">// used only for this call</span>
+    }
+}
+
+<span class="cmt">// 2. ASSOCIATION (1-to-1 and 1-to-Many / Many-to-Many)</span>
+<span class="kw">static class</span> <span class="cls">Passport</span> {
+    <span class="kw">final</span> <span class="cls">String</span> number;
+    <span class="fn">Passport</span>(<span class="cls">String</span> number) { <span class="kw">this</span>.number = number; }
+}
+<span class="kw">static class</span> <span class="cls">Citizen</span> {
+    <span class="kw">final</span> <span class="cls">String</span> name;
+    <span class="kw">final</span> <span class="cls">Passport</span> passport; <span class="cmt">// 1-to-1 Association</span>
+    <span class="fn">Citizen</span>(<span class="cls">String</span> name, <span class="cls">Passport</span> passport) { <span class="kw">this</span>.name = name; <span class="kw">this</span>.passport = passport; }
+}
+<span class="kw">static class</span> <span class="cls">Course</span> {
+    <span class="kw">final</span> <span class="cls">String</span> code;
+    <span class="fn">Course</span>(<span class="cls">String</span> code) { <span class="kw">this</span>.code = code; }
+}
+<span class="kw">static class</span> <span class="cls">EnrolledStudent</span> {
+    <span class="kw">final</span> <span class="cls">String</span> name;
+    <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">Course</span>&gt; courses = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(); <span class="cmt">// see Ch 30 (List/ArrayList)</span>
+    <span class="fn">EnrolledStudent</span>(<span class="cls">String</span> name) { <span class="kw">this</span>.name = name; }
+    <span class="kw">void</span> <span class="fn">enroll</span>(<span class="cls">Course</span> c) { courses.<span class="fn">add</span>(c); }
+    <span class="cls">List</span>&lt;<span class="cls">Course</span>&gt; <span class="fn">getCourses</span>() { <span class="kw">return</span> <span class="cls">List</span>.<span class="fn">copyOf</span>(courses); } <span class="cmt">// unmodifiable copy</span>
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// Printed Receipt [ORD-11: INR 799.00]</span>
+<span class="cmt">// Citizen=Meera, Passport=P-90123</span>
+<span class="cmt">// Student=Aarav, courses=2</span></code></pre>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">Line-by-Line Design Note</span>
+      <ul>
+        <li><strong><code>CheckoutService</code></strong> has zero <code>ReceiptPrinter</code> field &mdash; you can swap in a PDF printer, thermal printer, or mock printer per call without changing object state.</li>
+        <li><strong><code>EnrolledStudent &rarr; List&lt;Course&gt;</code></strong> above is <strong>unidirectional</strong> (<code>Course</code> does not know its students). Below we show both <strong>1-to-Many</strong> and true <strong>bidirectional Many-to-Many</strong>.</li>
+        <li><strong><code>List.copyOf(courses)</code></strong> returns an unmodifiable snapshot (Java 10+), preventing callers from doing <code>student.getCourses().clear()</code> and bypassing <code>enroll()</code> validation.</li>
+      </ul>
+    </div>
+
+    <h3 id="sec-21-2-mult">UML Multiplicity (Cardinality) &amp; Bidirectional Many-to-Many</h3>
+    <p>Association lines carry <strong>multiplicity (cardinality)</strong> labels at each end specifying how many instances can link together:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Notation</th><th>Meaning</th><th>Typical Java Field</th><th>Domain Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>1</code></td><td>Exactly one</td><td><code>private final Passport passport;</code> (non-null)</td><td>A <code>Citizen</code> has exactly <code>1</code> <code>Passport</code> record (in this model)</td></tr>
+          <tr><td><code>0..1</code></td><td>Optional (zero or one)</td><td><code>private Passport passport;</code> or <code>Optional&lt;Passport&gt;</code> (Ch 35)</td><td>An applicant may hold <code>0</code> or <code>1</code> active passport</td></tr>
+          <tr><td><code>*</code> or <code>0..*</code></td><td>Zero or more</td><td><code>private final List&lt;Employee&gt; employees;</code></td><td>A new <code>Department</code> starts with <code>0</code> employees</td></tr>
+          <tr><td><code>1..*</code></td><td>One or more</td><td><code>List&lt;LineItem&gt;</code> validated non-empty</td><td>An <code>Order</code> contains at least <code>1</code> line item</td></tr>
+          <tr><td><code>m..n</code></td><td>Fixed range</td><td><code>List&lt;Player&gt;</code> bounded by constructor check</td><td>A chess match has <code>2..2</code> players; a team has <code>5..11</code></td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>AggregationVsComposition.java &mdash; Defensive Copy vs. Owned Lifecycle</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// AGGREGATION: Student objects live outside College; list container is defensively copied (see Ch 14)</span>
-<span class="kw">class</span> <span class="cls">College</span> {
-    <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">Student</span>&gt; students;
-    <span class="fn">College</span>(<span class="cls">List</span>&lt;<span class="cls">Student</span>&gt; students) {
-        <span class="kw">this</span>.students = <span class="cls">List</span>.<span class="fn">copyOf</span>(students); <span class="cmt">// Shallow unmodifiable copy (Java 10+)</span>
+      <div class="code-bar"><span>Chapter21ExtrasVerify.java &mdash; 1-to-Many &amp; Bidirectional M:N (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// 1-to-Many Association: Department -&gt; Employees</span>
+<span class="kw">static class</span> <span class="cls">Department</span> {
+    <span class="kw">final</span> <span class="cls">String</span> title;
+    <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">Employee</span>&gt; employees = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;();
+    <span class="fn">Department</span>(<span class="cls">String</span> title) { <span class="kw">this</span>.title = title; }
+    <span class="kw">void</span> <span class="fn">addEmployee</span>(<span class="cls">Employee</span> e) { employees.<span class="fn">add</span>(<span class="cls">Objects</span>.<span class="fn">requireNonNull</span>(e)); }
+    <span class="cls">List</span>&lt;<span class="cls">Employee</span>&gt; <span class="fn">getEmployees</span>() { <span class="kw">return</span> <span class="cls">List</span>.<span class="fn">copyOf</span>(employees); }
+}
+
+<span class="cmt">// Bidirectional Many-to-Many: BiStudent &lt;-&gt; BiCourse (both sides kept in sync)</span>
+<span class="kw">static class</span> <span class="cls">BiCourse</span> {
+    <span class="kw">final</span> <span class="cls">String</span> code;
+    <span class="kw">private final</span> <span class="cls">Set</span>&lt;<span class="cls">BiStudent</span>&gt; students = <span class="kw">new</span> <span class="cls">LinkedHashSet</span>&lt;&gt;(); <span class="cmt">// see Ch 31</span>
+    <span class="fn">BiCourse</span>(<span class="cls">String</span> code) { <span class="kw">this</span>.code = code; }
+    <span class="kw">void</span> <span class="fn">linkStudent</span>(<span class="cls">BiStudent</span> s) { students.<span class="fn">add</span>(s); }
+    <span class="cls">Set</span>&lt;<span class="cls">BiStudent</span>&gt; <span class="fn">getStudents</span>() { <span class="kw">return</span> <span class="cls">Collections</span>.<span class="fn">unmodifiableSet</span>(students); }
+}
+<span class="kw">static class</span> <span class="cls">BiStudent</span> {
+    <span class="kw">final</span> <span class="cls">String</span> name;
+    <span class="kw">private final</span> <span class="cls">Set</span>&lt;<span class="cls">BiCourse</span>&gt; courses = <span class="kw">new</span> <span class="cls">LinkedHashSet</span>&lt;&gt;();
+    <span class="fn">BiStudent</span>(<span class="cls">String</span> name) { <span class="kw">this</span>.name = name; }
+    <span class="kw">void</span> <span class="fn">enroll</span>(<span class="cls">BiCourse</span> c) {
+        <span class="cls">Objects</span>.<span class="fn">requireNonNull</span>(c);
+        <span class="kw">if</span> (courses.<span class="fn">add</span>(c)) {      <span class="cmt">// guard stops duplicate links / infinite recursion</span>
+            c.<span class="fn">linkStudent</span>(<span class="kw">this</span>);   <span class="cmt">// updates reverse side cleanly</span>
+        }
+    }
+    <span class="cls">Set</span>&lt;<span class="cls">BiCourse</span>&gt; <span class="fn">getCourses</span>() { <span class="kw">return</span> <span class="cls">Collections</span>.<span class="fn">unmodifiableSet</span>(courses); }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Engineering count=2</span>
+<span class="cmt">// Kabir courses=2, CS101 students=1, CS202 students=1</span></code></pre>
+    </div>
+  </section>
+
+  <!-- 21.3 -->
+  <section class="chapter" id="sec-21-3">
+    <div class="chapter-header"><span class="chapter-num teal">Section 21.3</span><h2>Aggregation (Weak <code>HAS-A</code>) vs. Composition (Strong <code>HAS-A</code>)</h2></div>
+    <p>Java has <strong>no special keyword</strong> distinguishing Aggregation from Composition &mdash; both are written as object reference fields. The difference is <strong>lifecycle ownership</strong>:</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 165" width="860" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aggregation weak ownership versus Composition strong lifecycle ownership memory diagram">
+        <rect x="16" y="14" width="394" height="136" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="213" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">Aggregation (Weak Ownership &#9671;)</text>
+        <text x="213" y="62" text-anchor="middle" font-size="11.2" font-family="JetBrains Mono, monospace" fill="#0f172a">College &#9671;&mdash;&mdash;&mdash; Student</text>
+        <text x="213" y="88" text-anchor="middle" font-size="10.4" fill="#334155">Student created OUTSIDE College</text>
+        <text x="213" y="108" text-anchor="middle" font-size="10.4" fill="#334155">Caller &amp; College both hold refs (or copy list)</text>
+        <text x="213" y="132" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1d4ed8">college = null &rArr; Student SURVIVES</text>
+
+        <rect x="450" y="14" width="394" height="136" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="647" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400e">Composition (Strong Ownership &#9670;)</text>
+        <text x="647" y="62" text-anchor="middle" font-size="11.2" font-family="JetBrains Mono, monospace" fill="#0f172a">Car &#9670;&mdash;&mdash;&mdash; Engine</text>
+        <text x="647" y="88" text-anchor="middle" font-size="10.4" fill="#334155">Engine created INSIDE Car's constructor</text>
+        <text x="647" y="108" text-anchor="middle" font-size="10.4" fill="#334155">Engine kept private final (not returned)</text>
+        <text x="647" y="132" text-anchor="middle" font-size="10.8" font-weight="700" fill="#92400e">car = null &rArr; Engine eligible for GC too</text>
+      </svg>
+      <div class="diagram-caption">Figure 21.2: Ask one interview question &mdash; &ldquo;Can the part meaningfully exist on its own after the whole is deleted?&rdquo; Yes = Aggregation; No = Composition.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter21DeepVerify.java &mdash; RosterCollege (Aggregation) &amp; Car/Engine (Composition)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// AGGREGATION: Students live outside RosterCollege; list container is defensively copied (Ch 14)</span>
+<span class="kw">static class</span> <span class="cls">RosterCollege</span> {
+    <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">EnrolledStudent</span>&gt; students;
+    <span class="fn">RosterCollege</span>(<span class="cls">List</span>&lt;<span class="cls">EnrolledStudent</span>&gt; students) {
+        <span class="kw">this</span>.students = <span class="cls">List</span>.<span class="fn">copyOf</span>(students); <span class="cmt">// unmodifiable shallow copy</span>
     }
     <span class="kw">int</span> <span class="fn">size</span>() { <span class="kw">return</span> students.<span class="fn">size</span>(); }
 }
 
-<span class="cmt">// COMPOSITION: Engine is created inside Car and not exposed externally</span>
-<span class="kw">class</span> <span class="cls">Car</span> {
-    <span class="kw">private final</span> <span class="cls">Engine</span> engine;
-    <span class="fn">Car</span>(<span class="kw">int</span> hp) { <span class="kw">this</span>.engine = <span class="kw">new</span> <span class="cls">Engine</span>(hp); }
-    <span class="kw">void</span> <span class="fn">drive</span>() { engine.<span class="fn">start</span>(); }
-}</code></pre>
+<span class="cmt">// COMPOSITION: Engine is created inside Car and not exposed via a getter</span>
+<span class="kw">static class</span> <span class="cls">Engine</span> {
+    <span class="kw">private final int</span> horsepower;
+    <span class="kw">private</span> <span class="fn">Engine</span>(<span class="kw">int</span> horsepower) { <span class="kw">this</span>.horsepower = horsepower; }
+    <span class="cls">String</span> <span class="fn">start</span>() { <span class="kw">return</span> horsepower + <span class="str">"HP engine ignited"</span>; }
+}
+<span class="kw">static class</span> <span class="cls">Car</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> model;
+    <span class="kw">private final</span> <span class="cls">Engine</span> engine; <span class="cmt">// exclusive owner</span>
+    <span class="fn">Car</span>(<span class="cls">String</span> model, <span class="kw">int</span> horsepower) {
+        <span class="kw">this</span>.model = model;
+        <span class="kw">this</span>.engine = <span class="kw">new</span> <span class="cls">Engine</span>(horsepower);
+    }
+    <span class="cls">String</span> <span class="fn">drive</span>() { <span class="kw">return</span> model + <span class="str">": "</span> + engine.<span class="fn">start</span>(); }
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// RosterCollege.size=2, caller roster.size=0</span>
+<span class="cmt">// Sedan: 150HP engine ignited</span></code></pre>
     </div>
+    <p>Note that <code>List.copyOf(students)</code> produces an <strong>unmodifiable shallow copy</strong> of the list container: clearing the caller&rsquo;s <code>roster</code> cannot shrink <code>RosterCollege</code>, yet the <code>EnrolledStudent</code> instances themselves remain shared &mdash; which matches Aggregation&rsquo;s independent-lifecycle semantics (see <a href="chapter_12_object_memory_layout_and_pass_by_value_copy.html">Ch 12</a> for shallow vs. deep copy).</p>
 
-    <p>Note the defensive copy in <code>College</code> (consistent with Chapter 14): <code>List.copyOf(students)</code> stops the caller's later <code>roster.clear()</code> from mutating <code>College</code>'s list structure (verified: <code>college.size() = 2, roster.size() = 0</code>), while keeping the relationship Aggregation because the same <code>Student</code> instances can still be referenced independently outside <code>College</code>.</p>
+    <h3 id="sec-21-3-def">The Hidden <code>HAS-A</code> Trap: Why <code>final</code> Field &ne; Immutability (Defensive Copy Proof)</h3>
+    <p>Suppose a <code>final class Student</code> holds a <code>private final College college;</code> field where <code>College</code> is mutable. Even though the <strong>reference</strong> <code>this.college</code> cannot be reassigned to a different <code>College</code> object, anyone holding a reference to that mutable <code>College</code> can silently rewrite <code>college.name = "IIT B"</code>! The fix (covered deeper in <a href="chapter_27_immutable_classes_and_enums.html">Chapter 27</a>) is to <strong>defensively copy in BOTH the constructor AND the getter</strong>:</p>
 
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th>Property</th><th>Aggregation</th><th>Composition</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Ownership</strong></td><td>Weak ("has-a", shared)</td><td>Strong ("owns-a", exclusive)</td></tr>
-          <tr><td><strong>Where Child Is Created</strong></td><td>Outside parent (passed via constructor/setter)</td><td>Inside parent's constructor/factory</td></tr>
-          <tr><td><strong>When Parent Is Destroyed</strong></td><td>Child continues to live independently</td><td>Child becomes unreachable &amp; eligible for GC</td></tr>
-          <tr><td><strong>Examples</strong></td><td><code>College &amp; Student</code>, <code>Playlist &amp; Song</code></td><td><code>Car &amp; Engine</code>, <code>House &amp; Room</code>, <code>Order &amp; LineItem</code></td></tr>
-        </tbody>
-      </table>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter21DeepVerify.java &mdash; LeakyStudent (Before) vs. SafeStudent (After Defensive Copy)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">MutableCollege</span> {
+    <span class="cls">String</span> name, address;
+    <span class="fn">MutableCollege</span>(<span class="cls">String</span> name, <span class="cls">String</span> address) { <span class="kw">this</span>.name = name; <span class="kw">this</span>.address = address; }
+}
+
+<span class="cmt">// BEFORE (Broken): stores AND returns caller's mutable College directly!</span>
+<span class="kw">static final class</span> <span class="cls">LeakyStudent</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> name;
+    <span class="kw">private final</span> <span class="cls">MutableCollege</span> college;
+    <span class="fn">LeakyStudent</span>(<span class="cls">String</span> name, <span class="cls">MutableCollege</span> college) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.college = college; <span class="cmt">// LEAK #1: caller keeps reference</span>
+    }
+    <span class="cls">MutableCollege</span> <span class="fn">getCollege</span>() { <span class="kw">return</span> college; } <span class="cmt">// LEAK #2: exposes internal object</span>
+}
+
+<span class="cmt">// AFTER (Fixed): defensive copy in BOTH constructor AND getter!</span>
+<span class="kw">static final class</span> <span class="cls">SafeStudent</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> name;
+    <span class="kw">private final</span> <span class="cls">MutableCollege</span> college;
+    <span class="fn">SafeStudent</span>(<span class="cls">String</span> name, <span class="cls">MutableCollege</span> college) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.college = <span class="kw">new</span> <span class="cls">MutableCollege</span>(college.name, college.address); <span class="cmt">// COPY #1</span>
+    }
+    <span class="cls">MutableCollege</span> <span class="fn">getCollege</span>() {
+        <span class="kw">return new</span> <span class="cls">MutableCollege</span>(college.name, college.address); <span class="cmt">// COPY #2</span>
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Leaky before=IIT G</span>
+<span class="cmt">// Leaky after =IIT B   &lt;-- silently corrupted!</span>
+<span class="cmt">// Safe before =IIT G</span>
+<span class="cmt">// Safe after  =IIT G   &lt;-- untouched even after BOTH caller AND getter mutations!</span></code></pre>
+    </div>
+    <div class="box tip">
+      <span class="box-title">Production Defensive-Copy Checklist</span>
+      <p style="margin:0;">In production code, also guard against <code>null</code> (<code>Objects.requireNonNull(college)</code> before reading <code>college.name</code>) and consider giving <code>MutableCollege</code> a <strong>copy constructor</strong> (<code>new MutableCollege(college)</code>, see <a href="chapter_11_constructors_this_keyword_and_chaining.html">Ch 11</a> &amp; <a href="chapter_12_object_memory_layout_and_pass_by_value_copy.html">Ch 12</a>) so adding a new field only requires updating one place.</p>
     </div>
   </section>
 
-  <section class="chapter" id="sec-21-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Best Practice</span>
-      <h2>21.3 Why "Favor Composition Over Inheritance" (Fragile Base Class)</h2>
+  <!-- 21.4 -->
+  <section class="chapter" id="sec-21-4">
+    <div class="chapter-header"><span class="chapter-num purple">Section 21.4</span><h2>Fragile Base Class Problem &amp; &ldquo;Favor Composition Over Inheritance&rdquo;</h2></div>
+    <p><em>Effective Java</em> (Item 18) teaches one of OOP&rsquo;s most famous engineering rules: <strong>favor composition over inheritance</strong>. Subclassing a concrete class couples you to its hidden internal self-use patterns. Look at what happens when you extend <code>HashSet</code> (see <a href="chapter_31_sets_maps_and_hashmap_internals.html">Ch 31</a>) to count how many items were added &mdash; in OpenJDK&rsquo;s <code>AbstractCollection.addAll()</code> implementation (an implementation detail, not a permanent API guarantee), <code>addAll()</code> internally calls <code>add()</code> for every element:</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 154" width="860" height="154" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before diagram showing InstrumentedHashSet.addAll calling super.addAll which calls overridden add causing double count of 6; After diagram showing InstrumentedSet forwarding wrapper counting 3">
+        <rect x="14" y="10" width="406" height="134" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+        <text x="217" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9f1239">BEFORE: Inheritance (Double-Count Bug!)</text>
+        <text x="217" y="56" text-anchor="middle" font-size="10.2" font-family="JetBrains Mono, monospace" fill="#0f172a">addAll([A,B,C]) &rarr; addCount += 3</text>
+        <text x="217" y="78" text-anchor="middle" font-size="10.2" fill="#475569">&darr; calls super.addAll() inside HashSet</text>
+        <text x="217" y="100" text-anchor="middle" font-size="10.2" font-family="JetBrains Mono, monospace" fill="#be123c">calls overridden this.add() 3&times; &rarr; +3 again!</text>
+        <text x="217" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">Result: addCount = 6 (size = 3) &times;</text>
+
+        <rect x="440" y="10" width="406" height="134" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+        <text x="643" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">AFTER: Composition + Forwarding Wrapper</text>
+        <text x="643" y="56" text-anchor="middle" font-size="10.2" font-family="JetBrains Mono, monospace" fill="#0f172a">addAll([A,B,C]) &rarr; addCount += 3</text>
+        <text x="643" y="78" text-anchor="middle" font-size="10.2" fill="#475569">&darr; calls inner.addAll() on separate Set</text>
+        <text x="643" y="100" text-anchor="middle" font-size="10.2" font-family="JetBrains Mono, monospace" fill="#15803d">inner has NO reference back to wrapper!</text>
+        <text x="643" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">Result: addCount = 3 (size = 3) &#10003;</text>
+      </svg>
+      <div class="diagram-caption">Figure 21.3: Composition breaks the hidden self-call cycle and lets you wrap <em>any</em> <code>Set</code> (<code>HashSet</code>, <code>LinkedHashSet</code>, <code>TreeSet</code>) cleanly.</div>
     </div>
 
-    <p>Inheritance is often overused just to reuse code (for example, extending <code>Vector</code> to build <code>java.util.Stack</code> is widely considered a legacy JDK flaw because callers can invoke <code>stack.add(0, x)</code> and violate LIFO; prefer <code>ArrayDeque</code>, see Ch 30 &amp; Ch 32). Extending a concrete class also exposes its internal self-use patterns, causing the <strong>Fragile Base Class</strong> problem &mdash; demonstrated below with <code>HashSet</code> (see Ch 31), where <code>HashSet.addAll</code> delegates internally to <code>add</code> and double-counts elements:</p>
-
     <div class="code-wrap">
-      <div class="code-bar"><span>FragileBaseClassDemo.java &mdash; Broken Inheritance vs. Forwarding Wrapper</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// BROKEN (Inheritance): relies on HashSet.addAll's internal call to add()</span>
-<span class="kw">class</span> <span class="cls">InstrumentedHashSet</span>&lt;E&gt; <span class="kw">extends</span> <span class="cls">HashSet</span>&lt;E&gt; {
+      <div class="code-bar"><span>Chapter21DeepVerify.java &mdash; Fragile Base Class: Broken vs. Forwarding Wrapper (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// BROKEN (Inheritance): relies on HashSet's undocumented internal self-call</span>
+<span class="kw">static class</span> <span class="cls">InstrumentedHashSet</span>&lt;E&gt; <span class="kw">extends</span> <span class="cls">HashSet</span>&lt;E&gt; {
     <span class="kw">private int</span> addCount = <span class="num">0</span>;
-
-    <span class="ja">@Override public boolean</span> <span class="fn">add</span>(E e) {
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">add</span>(E e) {
         addCount++;
         <span class="kw">return super</span>.<span class="fn">add</span>(e);
     }
-
-    <span class="ja">@Override public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
         addCount += c.<span class="fn">size</span>();
-        <span class="kw">return super</span>.<span class="fn">addAll</span>(c); <span class="cmt">// Superclass calls add() per element &rarr; double-counts!</span>
+        <span class="kw">return super</span>.<span class="fn">addAll</span>(c); <span class="cmt">// internally calls add() per item -&gt; DOUBLE COUNT!</span>
     }
-
     <span class="kw">int</span> <span class="fn">getAddCount</span>() { <span class="kw">return</span> addCount; }
 }
 
-<span class="cmt">// FIXED (Composition + Forwarding): delegates to private Set&lt;E&gt;</span>
-<span class="kw">class</span> <span class="cls">InstrumentedSet</span>&lt;E&gt; {
+<span class="cmt">// FIXED (Composition + Forwarding): wraps private final Set&lt;E&gt;</span>
+<span class="kw">static class</span> <span class="cls">InstrumentedSet</span>&lt;E&gt; {
     <span class="kw">private final</span> <span class="cls">Set</span>&lt;E&gt; inner;
     <span class="kw">private int</span> addCount = <span class="num">0</span>;
-
-    <span class="fn">InstrumentedSet</span>(<span class="cls">Set</span>&lt;E&gt; inner) { <span class="kw">this</span>.inner = inner; }
-
-    <span class="kw">public boolean</span> <span class="fn">add</span>(E e) {
+    <span class="fn">InstrumentedSet</span>(<span class="cls">Set</span>&lt;E&gt; inner) { <span class="kw">this</span>.inner = <span class="cls">Objects</span>.<span class="fn">requireNonNull</span>(inner); }
+    <span class="kw">boolean</span> <span class="fn">add</span>(E e) {
         addCount++;
         <span class="kw">return</span> inner.<span class="fn">add</span>(e);
     }
-
-    <span class="kw">public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
+    <span class="kw">boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
         addCount += c.<span class="fn">size</span>();
-        <span class="kw">return</span> inner.<span class="fn">addAll</span>(c); <span class="cmt">// Calls inner directly; no double-counting</span>
+        <span class="kw">return</span> inner.<span class="fn">addAll</span>(c); <span class="cmt">// delegates straight to inner; NO self-call trap!</span>
     }
-
     <span class="kw">int</span> <span class="fn">getAddCount</span>() { <span class="kw">return</span> addCount; }
-}</code></pre>
+    <span class="kw">int</span> <span class="fn">size</span>() { <span class="kw">return</span> inner.<span class="fn">size</span>(); }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Broken InstrumentedHashSet addCount=6, size=3</span>
+<span class="cmt">// Fixed  InstrumentedSet     addCount=3, size=3</span></code></pre>
     </div>
 
-    <p>Calling <code>addAll(List.of("A", "B", "C"))</code> prints <code>InstrumentedHashSet count = 6</code> (buggy) vs. <code>InstrumentedSet count = 3</code> (correct). Composition also lets you swap the wrapped implementation (e.g., <code>HashSet</code> vs. <code>TreeSet</code>, see Ch 31) without inheriting fragile implementation details.</p>
+    <div class="box def">
+      <span class="box-title">Preserving Subtyping: Reusable <code>ForwardingSet&lt;E&gt;</code> (Effective Java Item 18)</span>
+      <p>The minimal <code>InstrumentedSet&lt;E&gt;</code> above does not implement <code>Set&lt;E&gt;</code>, so you cannot pass it to a method expecting <code>Set&lt;String&gt;</code>. The full <em>Effective Java</em> solution creates one reusable <strong>forwarding class</strong> implementing <code>Set&lt;E&gt;</code> that delegates every method to a private <code>Set&lt;E&gt; s</code>, then extends <code>ForwardingSet&lt;E&gt;</code> to add counting &mdash; keeping full <code>Set&lt;E&gt;</code> polymorphism across <code>HashSet</code>, <code>LinkedHashSet</code>, and <code>TreeSet</code>:</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter21ExtrasVerify.java &mdash; ForwardingSet&lt;E&gt; + InstrumentedForwardingSet&lt;E&gt; (JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">ForwardingSet</span>&lt;E&gt; <span class="kw">implements</span> <span class="cls">Set</span>&lt;E&gt; {
+    <span class="kw">private final</span> <span class="cls">Set</span>&lt;E&gt; s;
+    <span class="fn">ForwardingSet</span>(<span class="cls">Set</span>&lt;E&gt; s) { <span class="kw">this</span>.s = <span class="cls">Objects</span>.<span class="fn">requireNonNull</span>(s); }
+    <span class="ja">@Override</span> <span class="kw">public void</span> <span class="fn">clear</span>()                          { s.<span class="fn">clear</span>(); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">contains</span>(<span class="cls">Object</span> o)            { <span class="kw">return</span> s.<span class="fn">contains</span>(o); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">isEmpty</span>()                     { <span class="kw">return</span> s.<span class="fn">isEmpty</span>(); }
+    <span class="ja">@Override</span> <span class="kw">public int</span> <span class="fn">size</span>()                            { <span class="kw">return</span> s.<span class="fn">size</span>(); }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">Iterator</span>&lt;E&gt; <span class="fn">iterator</span>()                { <span class="kw">return</span> s.<span class="fn">iterator</span>(); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">add</span>(E e)                      { <span class="kw">return</span> s.<span class="fn">add</span>(e); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">remove</span>(<span class="cls">Object</span> o)              { <span class="kw">return</span> s.<span class="fn">remove</span>(o); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">containsAll</span>(<span class="cls">Collection</span>&lt;?&gt; c)  { <span class="kw">return</span> s.<span class="fn">containsAll</span>(c); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) { <span class="kw">return</span> s.<span class="fn">addAll</span>(c); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">removeAll</span>(<span class="cls">Collection</span>&lt;?&gt; c)    { <span class="kw">return</span> s.<span class="fn">removeAll</span>(c); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">retainAll</span>(<span class="cls">Collection</span>&lt;?&gt; c)    { <span class="kw">return</span> s.<span class="fn">retainAll</span>(c); }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">Object</span>[] <span class="fn">toArray</span>()                    { <span class="kw">return</span> s.<span class="fn">toArray</span>(); }
+    <span class="ja">@Override</span> <span class="kw">public</span> &lt;T&gt; T[] <span class="fn">toArray</span>(T[] a)                { <span class="kw">return</span> s.<span class="fn">toArray</span>(a); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">equals</span>(<span class="cls">Object</span> o)              { <span class="kw">return</span> s.<span class="fn">equals</span>(o); }
+    <span class="ja">@Override</span> <span class="kw">public int</span> <span class="fn">hashCode</span>()                        { <span class="kw">return</span> s.<span class="fn">hashCode</span>(); }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">toString</span>()                     { <span class="kw">return</span> s.<span class="fn">toString</span>(); }
+}
+<span class="kw">static class</span> <span class="cls">InstrumentedForwardingSet</span>&lt;E&gt; <span class="kw">extends</span> <span class="cls">ForwardingSet</span>&lt;E&gt; {
+    <span class="kw">private int</span> addCount = <span class="num">0</span>;
+    <span class="fn">InstrumentedForwardingSet</span>(<span class="cls">Set</span>&lt;E&gt; s) { <span class="kw">super</span>(s); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">add</span>(E e) { addCount++; <span class="kw">return super</span>.<span class="fn">add</span>(e); }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">addAll</span>(<span class="cls">Collection</span>&lt;? <span class="kw">extends</span> E&gt; c) {
+        addCount += c.<span class="fn">size</span>();
+        <span class="kw">return super</span>.<span class="fn">addAll</span>(c); <span class="cmt">// delegates straight to wrapped Set</span>
+    }
+    <span class="kw">int</span> <span class="fn">getAddCount</span>() { <span class="kw">return</span> addCount; }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// HashSet-backed addCount=3, size=3</span>
+<span class="cmt">// TreeSet-backed addCount=3, sorted=[Apple, Banana, Cherry]</span></code></pre>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">When Inheritance IS Appropriate (Effective Java Items 18 &amp; 19)</span>
+      <ul style="margin:0;">
+        <li>Use <code>extends</code> only when a <strong>genuine <code>IS-A</code> subtype</strong> relationship exists <em>and</em> the subclass obeys every superclass contract (LSP, Ch 22).</li>
+        <li>Both classes live under the <strong>same team / package control</strong>, <em>or</em> the superclass is <strong>explicitly designed and documented for extension</strong> (self-use documented in Javadoc, no overridable calls from constructors).</li>
+        <li><strong>When NOT to wrap with forwarding:</strong> If you need the wrapped object to pass <code>this</code> into a callback framework expecting the outer wrapper (the <em>SELF problem</em>), pure wrapper forwarding cannot intercept callbacks sent directly to <code>inner</code>.</li>
+      </ul>
+    </div>
+
+    <h3 id="sec-21-4-stack">Real JDK Mistake: Why <code>java.util.Stack extends Vector</code> Is Legacy</h3>
+    <p>A stack should obey strict LIFO (Last-In, First-Out). Because Java&rsquo;s legacy <code>Stack</code> mistakenly used <code>extends Vector</code> (instead of wrapping a private list), any caller can insert directly at index <code>0</code> and break LIFO invariants &mdash; verified below on JDK 21:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter21DeepVerify.java &mdash; Legacy Stack LIFO Violation (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">Stack</span>&lt;<span class="cls">String</span>&gt; legacy = <span class="kw">new</span> <span class="cls">Stack</span>&lt;&gt;();
+legacy.<span class="fn">push</span>(<span class="str">"First"</span>);
+legacy.<span class="fn">push</span>(<span class="str">"Second"</span>);
+legacy.<span class="fn">add</span>(<span class="num">0</span>, <span class="str">"INTRUDER"</span>); <span class="cmt">// inherited from Vector! Violates LIFO contract!</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Legacy Stack="</span> + legacy + <span class="str">", pop="</span> + legacy.<span class="fn">pop</span>());
+<span class="cmt">// Verified output: Legacy Stack=[INTRUDER, First, Second], pop=Second</span>
+<span class="cmt">// Modern replacement (Ch 30 &amp; Ch 32): Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();</span></code></pre>
+    </div>
   </section>
 
+  <!-- 21.5 -->
   <section class="chapter" id="sec-21-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>21.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Section 21.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the key difference between Aggregation and Composition in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Lifecycle ownership:</strong> in Aggregation, the child object can exist independently of the parent; in Composition, the parent creates and exclusively owns the child, so destroying the parent leaves the child unreachable and eligible for GC.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Aggregation receives existing objects via constructor/setter (e.g., <code>College(List&lt;Student&gt; s)</code>, defensively copying the list container via <code>List.copyOf(s)</code>); Composition instantiates the component internally (<code>this.engine = new Engine(hp);</code>). Examples: <code>Department</code> &amp; <code>Professor</code> (Aggregation); <code>Order</code> &amp; <code>OrderItem</code> (Composition).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking Java has different keywords for Aggregation and Composition &mdash; both use object reference fields; the difference is lifecycle design.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Ask whether the part can meaningfully outlive the whole: yes = Aggregation, no = Composition.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q1">
+      <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Differentiate Aggregation vs. Composition with code and lifecycle impact.</span></div>
+      <details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Both represent <code>HAS-A</code> relationships using reference fields, but they differ in <strong>lifecycle ownership</strong>. In <strong>Aggregation</strong> (weak), the child object is created externally and survives even if the parent disappears (<code>College</code> &amp; <code>Student</code>). In <strong>Composition</strong> (strong), the parent creates, keeps <code>private final</code>, and exclusively owns the child, so destroying the parent makes the child unreachable and eligible for GC (<code>Car</code> &amp; <code>Engine</code>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Code Proof</span><p>Aggregation: <code>College(List&lt;Student&gt; s) { this.students = List.copyOf(s); }</code>. Composition: <code>Car(int hp) { this.engine = new Engine(hp); }</code> with <em>no</em> public <code>getEngine()</code> getter.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Memory / GC Trace</span><p>Setting <code>college = null;</code> leaves caller-held <code>Student</code> references reachable on the Heap. Setting <code>car = null;</code> drops the sole reference to <code>Engine</code>, making both eligible for garbage collection (Ch 37).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Claiming Java has separate keywords for Aggregation and Composition, or adding <code>public Engine getEngine()</code> inside a composed <code>Car</code> (which breaks exclusive ownership).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Is <code>Order</code> &rarr; <code>OrderItem</code> Aggregation or Composition?"</em> &rarr; Composition (line items have no independent life without their order). <code>Order</code> &rarr; <code>Product</code> is Aggregation (products survive cancelled orders).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does Association relate to Aggregation, Composition, and Dependency?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Association</strong> is the general <code>HAS-A</code> relationship where one object keeps a reference to another. Aggregation and Composition are specialized forms of Association with weak vs. strong ownership, while <strong>Dependency</strong> (<code>USES-A</code>) is transient use without storing a field.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Association &sup; Aggregation &sup; Composition (stored references). Dependency is weaker than Association: for example, <code>Invoice.print(Printer p)</code> uses <code>Printer</code> only during the method call.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Treating Association as completely unrelated to Aggregation/Composition, or omitting Dependency.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Coupling strength from weakest to strongest: Dependency &lt; Association &lt; Aggregation &lt; Composition.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q2">
+      <div class="q-header"><span class="q-num">Q2</span><span class="q-title">Order all 5 OOP relationships from weakest to strongest coupling with real examples.</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Weakest to strongest: <strong>Dependency (<code>USES-A</code>) &lt; Association (<code>HAS-A</code>) &lt; Aggregation (weak <code>HAS-A</code>) &lt; Composition (strong <code>HAS-A</code>) &lt; Inheritance (<code>IS-A</code>)</strong>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Examples</span><p>Dependency: <code>completeOrder(..., ReceiptPrinter p)</code>. Association: <code>Citizen &rarr; Passport</code>. Aggregation: <code>College &rarr; Student</code>. Composition: <code>Car &rarr; Engine</code>. Inheritance: <code>SavingsAccount extends BankAccount</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Design Heuristic</span><p>Moving right increases change propagation: modifying a parent class can break every subclass, whereas changing a method-parameter dependency rarely affects callers outside that method.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Listing only 3 relationships and forgetting Dependency (<code>USES-A</code>) or Association cardinalities (1:1, 1:N, M:N).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"When should you prefer Dependency injection over <code>new</code> inside a class?"</em> &rarr; When you want testability (mocks) and swappable implementations (DIP in Ch 22).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why is <code>java.util.Stack extends Vector</code> considered a design flaw?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because a Stack is not a random-access list. Extending <code>Vector</code> (see Ch 30) leaks methods like <code>insertElementAt(0, x)</code> and <code>get(i)</code>, letting callers violate LIFO invariants.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Modern Java code should use <code>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();</code> (see Ch 24 &amp; Ch 32) or wrap a <code>List</code> privately using Composition and expose only <code>push</code>/<code>pop</code>/<code>peek</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Extending <code>ArrayList</code> when you only need a restricted collection.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Never use Inheritance just for code reuse when the <code>IS-A</code> contract is false.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q3">
+      <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Explain the Fragile Base Class problem with a real JDK output bug.</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A subclass becomes fragile when it relies on internal self-calls inside its superclass. Because <code>HashSet.addAll()</code> internally calls <code>this.add()</code>, subclassing <code>HashSet</code> and counting inside both <code>add()</code> and <code>addAll()</code> double-counts every element added via <code>addAll()</code>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (JDK 21)</span><p><code>broken.addAll(List.of("A", "B", "C"))</code> prints <strong><code>addCount=6, size=3</code></strong>. Wrapping a <code>private final Set&lt;E&gt;</code> in <code>InstrumentedSet</code> prints <strong><code>addCount=3, size=3</code></strong>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Why It Breaks Upgrades</span><p>Even if you fixed <code>InstrumentedHashSet</code> by omitting <code>addCount += c.size()</code>, a future JDK version could stop calling <code>add()</code> inside <code>addAll()</code>, silently breaking your subclass to count <code>0</code>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking inheritance saves typing without realizing it exposes every superclass method and internal self-call.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How can a library author prevent fragile subclassing?"</em> &rarr; Mark the class <code>final</code>, make internal helpers <code>private</code>/<code>final</code>, or explicitly document self-use patterns in Javadoc (<em>Effective Java</em> Item 19).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the Fragile Base Class problem?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When a subclass depends on internal implementation details of its superclass (such as whether <code>HashSet.addAll</code> calls <code>add</code>), an internal change in the superclass can break the subclass unexpectedly.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In <code>InstrumentedHashSet</code>, <code>addAll</code> adds <code>c.size()</code> and calls <code>super.addAll(c)</code>, which calls <code>add</code> for each element &mdash; counting 3 items as 6. Wrapping a <code>private final Set&lt;E&gt;</code> in <code>InstrumentedSet</code> eliminates the double-count.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming inheritance is always better than composition because it saves writing forwarding methods.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Design and document classes for inheritance, or prohibit it (<code>final</code>) and favor Composition + forwarding.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q4">
+      <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does marking <code>private final College college;</code> NOT make <code>Student</code> immutable?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>final</code> prevents reassigning the <strong>reference variable</strong>, not mutating the Heap object it points to. Without defensive copying in both the constructor and getter, callers can change <code>college.name</code> directly.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>LeakyStudent</code> vs. <code>SafeStudent</code>)</span><p><code>leaky.getCollege().name = "IIT B"</code> corrupts the internal object so the next call prints <code>IIT B</code>. Copying in both constructor and getter keeps <code>safe.getCollege().name</code> printing <code>IIT G</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Both Copies Are Required</span><p>Copying only in the constructor leaves the getter open to mutation; copying only in the getter lets the caller mutate the original object passed into the constructor.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming Java <code>record</code> deep-copies mutable fields automatically &mdash; it does NOT (records are shallowly immutable; see Ch 14 &amp; Ch 27).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Do you need to defensively copy <code>String</code> or <code>BigDecimal</code>?"</em> &rarr; No, because both are immutable (Ch 28).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">In Composition, what happens if <code>Car</code> exposes <code>public Engine getEngine()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>If a caller stores that returned <code>Engine</code> reference, the <code>Engine</code> can outlive the <code>Car</code> (breaking exclusive lifecycle ownership) and be mutated externally.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Keep <code>engine</code> <code>private final</code> and expose only behavior on <code>Car</code> (<code>car.drive()</code>), or return an immutable status snapshot (applying Defensive Encapsulation from Chapter 14).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Generating a public getter for a composed internal component.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Composition requires keeping internal component references encapsulated.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q5">
+      <div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why is <code>java.util.Stack extends Vector</code> widely considered a design mistake?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A stack is <em>not</em> a random-access indexed list. Extending <code>Vector</code> exposes arbitrary insertion/removal methods like <code>add(0, "INTRUDER")</code> and <code>get(i)</code>, letting callers shatter LIFO invariants.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>legacy.add(0, "INTRUDER")</code> produces <code>[INTRUDER, First, Second]</code> &mdash; mutating the bottom of the stack! Modern Java uses <code>Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();</code> (Ch 30 &amp; Ch 32).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Performance Bonus</span><p>Every <code>Vector</code> method is also <code>synchronized</code>, adding unnecessary lock overhead in single-threaded code.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>extends ArrayList</code> to build custom restricted containers instead of wrapping a private <code>List</code>.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Which SOLID principle does <code>Stack extends Vector</code> violate?"</em> &rarr; The Liskov Substitution Principle (LSP) &mdash; see Ch 22.</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Is a <code>Car</code> &rarr; <code>Wheel</code> relationship <code>IS-A</code> or <code>HAS-A</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>HAS-A</code></strong> (a <code>Car</code> has 4 <code>Wheel</code>s; it is not a <code>Wheel</code>). Conversely, <code>Sedan extends Car</code> is <code>IS-A</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Its cardinality is 1-to-Many (<code>Wheel[]</code> or <code>List&lt;Wheel&gt;</code>). Quick test: ask whether X is a specialized kind of Y (<code>IS-A</code>) or contains/uses Y (<code>HAS-A</code>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>extends Engine</code> on <code>Car</code> just to call <code>start()</code> without prefixing <code>engine.</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Reserve <code>extends</code> for genuine substitutable <code>IS-A</code> hierarchies; use fields for <code>HAS-A</code>.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q6">
+      <div class="q-header"><span class="q-num">Q6</span><span class="q-title">In a system-design interview, how do you decide between <code>IS-A</code> and <code>HAS-A</code>?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Apply two tests: (1) grammar test (<em>"Is B genuinely a specialized kind of A?"</em>), and (2) behavioral substitutability (LSP: can B safely replace A everywhere without breaking expectations or inheriting unwanted methods?). If either answer is &ldquo;no,&rdquo; use <strong><code>HAS-A</code> (composition)</strong>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Quick Domain Check</span><p><code>Car</code> <em>has an</em> <code>Engine</code> (<code>HAS-A</code>, not <code>extends Engine</code>). <code>ElectricCar</code> <em>is a</em> <code>Car</code> (<code>IS-A</code>). A <code>Duck</code> shouldn&rsquo;t inherit from <code>Flyable</code> concrete class &mdash; compose a <code>FlyStrategy</code> (Ch 23)!</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Runtime Flexibility</span><p>Composition lets you swap behavior at runtime (e.g., switching payment or discount strategy) whereas Java inheritance is fixed forever at compile time.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using inheritance just to avoid typing <code>engine.start()</code> instead of <code>start()</code>.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What pattern replaces rigid inheritance trees for swapping algorithms?"</em> &rarr; The <strong>Strategy Pattern</strong> (Chapter 23).</p></div>
+      </div></details>
+    </article>
   </section>
 
+  <!-- 21.6 -->
   <section class="chapter" id="sec-21-rev">
-    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>21.5 Quick Revision</h2></div>
-    <div class="box how">
-      <span class="box-title">Chapter 21 Key Takeaways</span>
+    <div class="chapter-header"><span class="chapter-num teal">Section 21.6</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip">
       <ul>
-        <li><strong>Four Relationships:</strong> Dependency (<code>USES-A</code>, transient param), Association (<code>HAS-A</code> field), Aggregation (weak ownership; child survives), Composition (strong ownership; parent creates and encapsulates child).</li>
-        <li><strong>Defensive Copy in Aggregation:</strong> Use <code>List.copyOf(students)</code> (Ch 14) so caller mutations to the list do not alter <code>College</code>, even though individual <code>Student</code> objects remain independent.</li>
-        <li><strong>Fragile Base Class:</strong> Subclassing concrete classes like <code>HashSet</code> can break due to internal self-calls (<code>addAll</code> calling <code>add</code>: count <code>6</code> instead of <code>3</code>). Prefer a forwarding wrapper (<code>InstrumentedSet</code>: count <code>3</code>).</li>
+        <li><strong>5 UML Relationships (weak &rarr; strong):</strong> Dependency (<code>USES-A</code>) &lt; Association (1:1/1:N/M:N) &lt; Aggregation (weak <code>HAS-A</code>, child survives) &lt; Composition (strong <code>HAS-A</code>, parent owns lifecycle) &lt; Inheritance (<code>IS-A</code>).</li>
+        <li><strong>Defensive Copy Rule:</strong> A <code>final</code> reference field does <em>not</em> freeze a mutable object &mdash; copy in <strong>both</strong> constructor and getter (<code>SafeStudent</code>) and use <code>List.copyOf(...)</code> for collections.</li>
+        <li><strong>Fragile Base Class:</strong> Extending <code>HashSet</code> double-counts <code>addAll</code> (<code>6</code> vs <code>3</code>); wrapping a <code>private final Set</code> fixes it cleanly.</li>
+        <li><strong>Legacy Mistake:</strong> <code>Stack extends Vector</code> breaks LIFO via <code>add(0, x)</code>; prefer <code>ArrayDeque</code> (Ch 30 &amp; Ch 32).</li>
+        <li><strong>UML Multiplicity &amp; Forwarding:</strong> Read labels <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>, <code>m..n</code> on Association ends; guard bidirectional sync with <code>if (courses.add(c))</code>; use <code>ForwardingSet&lt;E&gt;</code> (Item 18) to wrap any <code>Set</code> while preserving subtyping.</li>
       </ul>
     </div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -840,7 +1210,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -865,34 +1238,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -903,7 +1342,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

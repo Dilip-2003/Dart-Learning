@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 10: OOP Foundations — Classes, Objects &amp; References — Java &amp; OOP Mastery</title>
+<title>Chapter 10: OOP Foundations — Classes, Objects, Memory &amp; The 4 Pillars — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,334 +619,526 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 10 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 10</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 10 &middot; L12 &middot; OOP Foundations</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Classes, Objects, Memory &amp; OOP</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 10 sections...">
-  <div class="nav-group-label">Module 3 &middot; OOP Foundations</div>
-  <a href="#sec-10-1">10.1 Why OOP? &amp; Your First Class</a>
-  <a href="#sec-10-2">10.2 Class, Object &amp; Naming Rules</a>
-  <a href="#sec-10-3">10.3 Stack Ref, Heap &amp; Dot (.) Trace</a>
-  <a href="#sec-10-4">10.4 Anonymous Objects, GC &amp; NPE</a>
-  <a href="#sec-10-5">10.5 Why Java Is "Almost" Pure OOP</a>
-  <a href="#sec-10-qa">10.6 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-10-rev">10.7 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search class, object, heap, pure OOP..." aria-label="Search Chapter 10">
+  <div class="nav-group-label">First-Principles Flow</div>
+  <a href="#sec-10-1">10.1 Why OOP? Procedural vs. OOP</a>
+  <a href="#sec-10-2">10.2 What Is a Class? (Anatomy &amp; Rules)</a>
+  <a href="#sec-10-2-vars" class="sub">Instance vs. static vs. Local</a>
+  <a href="#sec-10-2-file" class="sub">.java File &amp; Naming Rules</a>
+  <a href="#sec-10-3">10.3 What Is an Object? (3 Properties)</a>
+  <a href="#sec-10-3-tbl" class="sub">Class vs. Object Matrix</a>
+  <a href="#sec-10-4">10.4 Stack, Heap, Aliasing &amp; GC</a>
+  <a href="#sec-10-5">10.5 Initializing &amp; Creating Objects</a>
+  <a href="#sec-10-6">10.6 Overview of the 4 OOP Pillars</a>
+  <a href="#sec-10-7">10.7 Why Java Is &ldquo;Almost&rdquo; Pure OOP</a>
+  <a href="#sec-10-qa">10.8 Interview Mastery (6 Deep Q&amp;As)</a>
+  <a href="#sec-10-rev">10.9 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 10 &middot; OOP Foundations</div>
-    <h1>Classes, Objects &amp; References</h1>
-    <p class="subtitle">Learn OOP from the ground up: why procedural variables fail, how instance variables and methods live inside a Class, how the dot operator (<code>.</code>) accesses Heap objects, how aliasing and Garbage Collection work, and why Java is "almost" pure OOP.</p>
+    <span class="kicker">Module 3 &bull; Chapter 10 &bull; Complete First-Principles Textbook Edition</span>
+    <h1>OOP Foundations: Classes, Objects, Memory, Creation Ways &amp; The 4 Pillars</h1>
+    <p class="subtitle">
+      Built from first principles (synthesizing Oracle&rsquo;s Java Tutorials, Baeldung, GeeksforGeeks, and <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course</a>): start with <strong>why OOP replaced procedural code</strong>, learn <strong>exactly what a Class is</strong> (complete anatomy, variable scopes, defaults, <code>.java</code> rules) and <strong>what an Object is</strong> (Identity, State, Behavior, 3 creation phases, Class vs. Object matrix, vocabulary), trace <strong>Stack vs. Heap, Aliasing, Island of Isolation &amp; Helpful NPE</strong>, explore <strong>all 5 ways to create objects</strong>, connect everything via a <strong>4-Pillars architecture map</strong>, audit the <strong>7-point Pure OOP test</strong>, and finish with <strong>6 deep 5-part interview Q&amp;As</strong>. Every runnable snippet verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">4 Procedural Problems</span>
-      <span class="hero-pill">Line-by-Line First Class</span>
-      <span class="hero-pill">Dot (.) Memory Access</span>
-      <span class="hero-pill">GC &amp; Island of Isolation</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">Class &amp; Object From Zero</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">Procedural vs. OOP Code</span>
+      <span class="hero-pill">BigDecimal Money Safe</span>
+      <span class="hero-pill">5 Ways to Create Objects</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
+  <!-- 10.1 -->
   <section class="chapter" id="sec-10-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Motivation &amp; First Class</span>
-      <h2>10.1 Why OOP? &amp; Anatomy of Your First Java Class</h2>
-    </div>
+    <div class="chapter-header"><span class="chapter-num">Section 10.1</span><h2>Why Are We Learning OOP? Procedural (POP) vs. Object-Oriented (OOP)</h2></div>
 
-    <p>In procedural code, storing data for multiple students means creating separate parallel arrays (<code>String[] names</code>, <code>int[] rolls</code>, <code>double[] cgpas</code>). This breaks down in four ways: (1) <strong>Data Fragmentation</strong> (sorting one array without the others corrupts records), (2) <strong>No Invariant Protection</strong> (any line can set <code>cgpa = -5.0</code>), (3) <strong>Bloated Parameters</strong> (passing 5+ variables to every helper), and (4) <strong>No State-Behavior Binding</strong> (data and functions live apart).</p>
-
-    <p>OOP solves this by grouping <strong>Variables (State)</strong> and <strong>Methods (Behavior)</strong> into one blueprint called a <code>class</code>. Compare a procedural <code>BankAccount</code> (loose data) with an OOP <code>BankAccount</code> (state + guarded behavior):</p>
-
-    <div class="grid-2">
-      <div class="code-wrap">
-        <div class="code-bar"><span>Procedural Fragment (Unguarded State)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-        <pre><code><span class="cmt">// Loose variables; any code can corrupt balance</span>
-<span class="cls">String</span> owner = <span class="str">"Asha"</span>;
-<span class="cls">BigDecimal</span> balance = <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1000.00"</span>);
-<span class="cmt">// Nothing stops balance = new BigDecimal("-500");</span></code></pre>
-      </div>
-      <div class="code-wrap">
-        <div class="code-bar"><span>BankAccountOop.java &mdash; OOP Class (State + Behavior)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-        <pre><code><span class="kw">import</span> java.math.BigDecimal;
-
-<span class="kw">public class</span> <span class="cls">BankAccountOop</span> {
-    <span class="kw">private</span> <span class="cls">BigDecimal</span> balance;
-
-    <span class="kw">public</span> <span class="cls">BankAccountOop</span>(<span class="cls">BigDecimal</span> initial) {
-        <span class="kw">if</span> (initial.<span class="fn">signum</span>() &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Negative balance"</span>);
-        <span class="kw">this</span>.balance = initial;
-    }
-
-    <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="cls">BigDecimal</span> amount) {
-        <span class="kw">if</span> (amount.<span class="fn">signum</span>() &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Amount must be positive"</span>);
-        balance = balance.<span class="fn">add</span>(amount);
-    }
-
-    <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">getBalance</span>() { <span class="kw">return</span> balance; }
-
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">BankAccountOop</span> acc = <span class="kw">new</span> <span class="cls">BankAccountOop</span>(<span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1000.00"</span>));
-        acc.<span class="fn">deposit</span>(<span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"250.50"</span>));
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Balance: "</span> + acc.<span class="fn">getBalance</span>()); <span class="cmt">// Balance: 1250.50</span>
-    }
-}</code></pre>
-      </div>
-    </div>
-
-    <p>Now let us examine a minimal <code>Student</code> class line by line (<code>BigDecimal</code> is introduced in Ch 02 for exact money; <code>private</code> and constructors follow in Ch 11 and Ch 14):</p>
+    <p>In a small 50-line script, loose variables and standalone functions work fine. At 50,000+ lines with 20 developers, <strong>Procedural-Oriented Programming (POP)</strong> breaks down in four concrete ways:</p>
+    <ol>
+      <li><strong>Data Fragmentation:</strong> Storing bank accounts in parallel arrays (<code>String[] accNos; BigDecimal[] balances;</code>) means sorting one array without sorting the other silently pairs one customer&rsquo;s account number with someone else&rsquo;s balance.</li>
+      <li><strong>Zero Data Protection:</strong> Any function anywhere can overwrite <code>balances[0] = new BigDecimal("-99999.00");</code> &mdash; there is no gatekeeper enforcing business rules.</li>
+      <li><strong>Bloated Parameter Lists:</strong> Every helper needs 5&ndash;8 separate arguments (<code>withdraw(accNos, balances, statuses, idx, amount)</code>).</li>
+      <li><strong>Fragile Extension:</strong> Adding a new payment mode (e.g., UPI alongside Card) forces editing <code>if / else if</code> ladders scattered across dozens of files.</li>
+    </ol>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>FirstClassDemo.java &mdash; Blueprint, Instance Variables &amp; Instance Method</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Student</span> {
-    <span class="cls">String</span> name;   <span class="cmt">// Instance variable #1 (each Student gets its own copy)</span>
-    <span class="kw">int</span> rollNo;    <span class="cmt">// Instance variable #2</span>
+      <div class="code-bar"><span>Chapter10FullVerify.java &mdash; Procedural vs. OOP BankAccount Side-by-Side (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// === PROCEDURAL STYLE: parallel arrays, zero invariant guard ===</span>
+<span class="kw">static void</span> <span class="fn">proceduralBankDemo</span>() {
+    <span class="cls">String</span>[] accNos = { <span class="str">"ACC-101"</span>, <span class="str">"ACC-102"</span> };
+    <span class="cls">BigDecimal</span>[] balances = { <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"500.00"</span>), <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1000.00"</span>) };
+    balances[<span class="num">0</span>] = <span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"-99999.00"</span>); <span class="cmt">// Silently corrupted! No gatekeeper!</span>
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Procedural corrupted: "</span> + accNos[<span class="num">0</span>] + <span class="str">" bal="</span> + balances[<span class="num">0</span>]);
+}
 
-    <span class="kw">void</span> <span class="fn">introduce</span>() {
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Hi, I am "</span> + name + <span class="str">" (Roll #"</span> + rollNo + <span class="str">")"</span>);
+<span class="cmt">// === OOP STYLE: data + validation rules bundled inside one cohesive class ===</span>
+<span class="kw">static class</span> <span class="cls">BankAccount</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> accountNo;
+    <span class="kw">private</span> <span class="cls">BigDecimal</span> balance; <span class="cmt">// exact base-10 money (Ch 02)</span>
+
+    <span class="fn">BankAccount</span>(<span class="cls">String</span> accountNo, <span class="cls">BigDecimal</span> initialBalance) {
+        <span class="kw">if</span> (initialBalance == <span class="kw">null</span> || initialBalance.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt; <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Initial balance cannot be negative"</span>);
+        }
+        <span class="kw">this</span>.accountNo = accountNo;
+        <span class="kw">this</span>.balance = initialBalance.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP);
     }
-}</code></pre>
-    </div>
 
-    <div class="box how">
-      <span class="box-title">Line-by-Line Explanation of <code>class Student</code></span>
-      <ul>
-        <li><strong><code>class Student { ... }</code>:</strong> Defines a new data type named <code>Student</code>. At this moment, <strong>zero objects exist in memory</strong> &mdash; it is only a blueprint telling the JVM what every <code>Student</code> will contain.</li>
-        <li><strong><code>String name;</code> and <code>int rollNo;</code> (Instance Variables):</strong> Because these are declared inside the class body (outside any method), they are <em>instance variables</em> (also called <em>fields</em>). Every time you create a <code>Student</code> object, that object gets its own separate <code>name</code> and <code>rollNo</code> slots on the Heap.</li>
-        <li><strong><code>void introduce() { ... }</code> (Instance Method):</strong> Notice there is no <code>static</code> keyword here! That means <code>introduce()</code> belongs to each <code>Student</code> object. When you call <code>s1.introduce()</code>, Java automatically reads <code>s1</code>'s own <code>name</code> and <code>rollNo</code>. When you call <code>s2.introduce()</code>, it reads <code>s2</code>'s own <code>name</code> and <code>rollNo</code>.</li>
-      </ul>
-    </div>
-  </section>
+    <span class="kw">void</span> <span class="fn">deposit</span>(<span class="cls">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Deposit must be positive"</span>);
+        }
+        balance = balance.<span class="fn">add</span>(amount.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP));
+    }
 
-  <section class="chapter" id="sec-10-2">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part A &middot; Blueprint vs. Instance</span>
-      <h2>10.2 Object Pillars (Identity, State, Behavior) &amp; Naming Rules</h2>
-    </div>
+    <span class="kw">void</span> <span class="fn">withdraw</span>(<span class="cls">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Withdrawal must be positive"</span>);
+        }
+        <span class="kw">if</span> (amount.<span class="fn">compareTo</span>(balance) &gt; <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"Insufficient funds"</span>);
+        }
+        balance = balance.<span class="fn">subtract</span>(amount.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP));
+    }
 
-    <p>Every runtime <strong>Object</strong> created from a class has three defining properties:</p>
-    <ul>
-      <li><strong>Identity:</strong> Its unique Heap identity (which is why <code>s1 == s2</code> is <code>false</code> for two separate objects even if both have <code>name = "Aarav"</code>; see Ch 26 for <code>==</code> vs. <code>.equals()</code>).</li>
-      <li><strong>State:</strong> The current values stored in its instance variables (<code>name = "Aarav", rollNo = 101</code>).</li>
-      <li><strong>Behavior:</strong> The instance methods defined on its class (<code>introduce()</code>).</li>
-    </ul>
+    <span class="cls">BigDecimal</span> <span class="fn">getBalance</span>() { <span class="kw">return</span> balance; }
+    <span class="cls">String</span> <span class="fn">getAccountNo</span>() { <span class="kw">return</span> accountNo; }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Procedural corrupted: ACC-101 bal=-99999.00</span>
+<span class="cmt">// OOP safe: ACC-101 bal=300.00</span></code></pre>
+    </div>
 
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>Element</th><th>Convention</th><th>Valid Example</th><th>Compiler / File Rule</th></tr>
-        </thead>
+        <thead><tr><th>Feature</th><th>Procedural Programming (POP &mdash; e.g., C)</th><th>Object-Oriented Programming (OOP &mdash; e.g., Java)</th></tr></thead>
         <tbody>
-          <tr><td>Class / Interface</td><td><code>PascalCase</code> (noun)</td><td><code>StudentAccount</code></td><td>At most one top-level <code>public</code> class per file; must match <code>.java</code> filename</td></tr>
-          <tr><td>Field / Local Variable</td><td><code>camelCase</code> (noun)</td><td><code>rollNo</code>, <code>totalMarks</code></td><td>Cannot start with a digit; case-sensitive</td></tr>
-          <tr><td>Method</td><td><code>camelCase</code> (verb)</td><td><code>calculateCgpa()</code></td><td>Describes an action on the object's state</td></tr>
-          <tr><td>Constant (<code>static final</code>)</td><td><code>UPPER_SNAKE_CASE</code></td><td><code>MAX_CREDITS</code></td><td>Shared immutable constant across all instances</td></tr>
-          <tr><td>Package</td><td><code>lowercase</code> dot-separated</td><td><code>com.college.portal</code></td><td>Maps directly to directory folders on disk</td></tr>
+          <tr><td><strong>Primary Unit</strong></td><td>Functions / step-by-step procedures</td><td>Objects (data + behavior grouped together)</td></tr>
+          <tr><td><strong>Design Direction</strong></td><td>Top-down (decompose big task into functions)</td><td>Bottom-up (model domain entities, then compose them)</td></tr>
+          <tr><td><strong>Data Protection</strong></td><td>Weak &mdash; global/shared arrays easily corrupted</td><td>Strong &mdash; <code>private</code> state guarded by domain methods</td></tr>
+          <tr><td><strong>Code Reuse</strong></td><td>Calling helper functions</td><td>Composition, Inheritance, Interfaces, Polymorphism</td></tr>
+          <tr><td><strong>Change Blast Radius</strong></td><td>High (shared data structures impact many functions)</td><td>Low (internal edits stay inside one class)</td></tr>
+          <tr><td><strong>Best Fit</strong></td><td>Small CLI tools, embedded firmware, OS kernels</td><td>Large apps: Banking, E-commerce, Spring Boot, Android, Games</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <section class="chapter" id="sec-10-3">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part B &middot; Memory &amp; Dot Operator</span>
-      <h2>10.3 <code>Student s1 = new Student()</code>, Dot (<code>.</code>) Access &amp; Aliasing</h2>
-    </div>
+  <!-- 10.2 -->
+  <section class="chapter" id="sec-10-2">
+    <div class="chapter-header"><span class="chapter-num blue">Section 10.2</span><h2>What Is a Class? (Complete Anatomy, Variable Types &amp; File Rules)</h2></div>
 
-    <p>How do we actually create objects from the <code>Student</code> blueprint and read or modify their variables? Using the <code>new</code> keyword and the <strong>dot operator (<code>.</code>)</strong>:</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>ObjectAccessDemo.java &mdash; Creating Objects, Dot (.) Operator &amp; Aliasing</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">public class</span> <span class="cls">ObjectAccessDemo</span> {
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">Student</span> s1 = <span class="kw">new</span> <span class="cls">Student</span>();   <span class="cmt">// Line 1: Create Object #1 on Heap (@1000)</span>
-        s1.name = <span class="str">"Aarav"</span>;            <span class="cmt">// Line 2: Dot (.) writes into @1000.name</span>
-        s1.rollNo = <span class="num">101</span>;              <span class="cmt">// Line 3: Dot (.) writes into @1000.rollNo</span>
-
-        <span class="cls">Student</span> s2 = <span class="kw">new</span> <span class="cls">Student</span>();   <span class="cmt">// Line 4: Create Object #2 on Heap (@2048)</span>
-        s2.name = <span class="str">"Diya"</span>;             <span class="cmt">// Line 5: Writes into @2048.name (s1 untouched!)</span>
-        s2.rollNo = <span class="num">102</span>;
-
-        <span class="cls">Student</span> s3 = s1;              <span class="cmt">// Line 6: Copies @1000 into s3 (NO new object!)</span>
-        s3.rollNo = <span class="num">999</span>;              <span class="cmt">// Line 7: Mutates @1000.rollNo via s3</span>
-
-        s1.<span class="fn">introduce</span>();               <span class="cmt">// Prints: Hi, I am Aarav (Roll #999)</span>
-        s2.<span class="fn">introduce</span>();               <span class="cmt">// Prints: Hi, I am Diya (Roll #102)</span>
-    }
-}</code></pre>
-    </div>
-
-    <div class="box how">
-      <span class="box-title">Step-by-Step Memory Walkthrough (What Every Line Does)</span>
-      <ol>
-        <li><strong>Line 1 (<code>Student s1 = new Student();</code>):</strong> The left side <code>Student s1</code> declares a <strong>reference variable</strong> on <code>main</code>'s Stack Frame. The right side <code>new Student()</code> allocates a fresh object on the <strong>Heap</strong> (say at address <code>@1000</code>), zeroes its fields (<code>name = null</code>, <code>rollNo = 0</code>), runs the constructor, and stores <code>@1000</code> inside <code>s1</code>.</li>
-        <li><strong>Lines 2–3 (<code>s1.name = "Aarav";</code>):</strong> The <strong>dot operator (<code>.</code>)</strong> tells the JVM: <em>"Read the Heap address stored in <code>s1</code> (<code>@1000</code>), go to that object on the Heap, and write <code>"Aarav"</code> into its <code>name</code> slot."</em></li>
-        <li><strong>Lines 4–5 (<code>Student s2 = new Student();</code>):</strong> Because <code>new</code> runs a second time, the JVM allocates a <strong>completely separate</strong> Heap object at <code>@2048</code>. Changing <code>s2.name</code> never affects <code>s1.name</code>.</li>
-        <li><strong>Lines 6–7 (<code>Student s3 = s1; s3.rollNo = 999;</code>):</strong> Notice there is <strong>no <code>new</code> keyword</strong>! <code>s3</code> simply receives a copy of the address <code>@1000</code>. Both <code>s1</code> and <code>s3</code> now point to the exact same object, so <code>s3.rollNo = 999</code> changes what <code>s1.introduce()</code> prints!</li>
-      </ol>
-    </div>
+    <p>A <strong>class</strong> is a <strong>user-defined blueprint (template)</strong> that declares what data (<em>fields</em>) and what actions (<em>methods</em>) objects created from it will have. Writing a class does <strong>not</strong> allocate any instance memory on the Heap &mdash; just like drawing an architectural house blueprint does not consume bricks or land. When the JVM loads a class, it stores the class&rsquo;s bytecode and metadata in <strong>Metaspace</strong> (Ch 37); actual object memory is allocated only when you instantiate the class with <code>new</code>.</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 230" width="840" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stack References s1 s2 s3 pointing to Heap Student Objects">
-        <rect x="20" y="18" width="230" height="194" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-        <text x="135" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">STACK (main Frame)</text>
-        <rect x="42" y="58" width="186" height="40" rx="7" fill="#0f172a"/><text x="135" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#fbbf24">s1 = @1000</text>
-        <rect x="42" y="108" width="186" height="40" rx="7" fill="#0f172a"/><text x="135" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#38bdf8">s3 = @1000 (alias)</text>
-        <rect x="42" y="158" width="186" height="40" rx="7" fill="#0f172a"/><text x="135" y="183" text-anchor="middle" font-size="12" font-weight="700" fill="#86efac">s2 = @2048</text>
+      <svg viewBox="0 0 860 172" width="860" height="172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One Car class blueprint in Metaspace producing two independent Heap objects c1 and c2 with separate field values">
+        <rect x="12" y="10" width="836" height="152" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <rect x="28" y="30" width="268" height="114" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="162" y="52" text-anchor="middle" font-size="11.2" font-weight="800" fill="#1e3a8a">CLASS BLUEPRINT: Car</text>
+        <text x="162" y="68" text-anchor="middle" font-size="8.9" fill="#475569">(Logical template &mdash; metadata in Metaspace)</text>
+        <line x1="44" y1="76" x2="280" y2="76" stroke="#93c5fd"/>
+        <text x="46" y="94" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#0f172a">fields: brand, color, speed</text>
+        <text x="46" y="111" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#0f172a">static: totalCarsCreated</text>
+        <text x="46" y="128" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#0f172a">methods: accelerate(), summary()</text>
 
-        <line x1="228" y1="78" x2="320" y2="66" stroke="#ea580c" stroke-width="2.2"/><polygon points="320,66 310,63 313,72" fill="#ea580c"/>
-        <line x1="228" y1="128" x2="320" y2="90" stroke="#0284c7" stroke-width="2.2"/><polygon points="320,90 310,89 314,98" fill="#0284c7"/>
-        <line x1="228" y1="178" x2="320" y2="165" stroke="#15803d" stroke-width="2.2"/><polygon points="320,165 310,162 312,171" fill="#15803d"/>
+        <line x1="296" y1="68" x2="366" y2="54" stroke="#0d9488" stroke-width="2"/><polygon points="366,54 358,52 360,59" fill="#0d9488"/>
+        <text x="331" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f766e">new Car()</text>
+        <line x1="296" y1="104" x2="366" y2="118" stroke="#0d9488" stroke-width="2"/><polygon points="366,118 360,113 358,120" fill="#0d9488"/>
+        <text x="331" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f766e">new Car()</text>
 
-        <rect x="304" y="18" width="516" height="194" rx="12" fill="#f0fdf4" stroke="#0d9488" stroke-width="2"/>
-        <text x="562" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">HEAP MEMORY (Independent Object Instances)</text>
-        <rect x="322" y="54" width="478" height="62" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
-        <text x="340" y="76" font-size="12" font-weight="800" fill="#9a3412">@1000 &bull; Student Instance #1 (referenced by s1 AND s3)</text>
-        <text x="340" y="99" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f172a">name = "Aarav" | rollNo = 999</text>
+        <rect x="368" y="24" width="224" height="62" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+        <text x="480" y="43" text-anchor="middle" font-size="10.4" font-weight="800" fill="#166534">Object c1 (Heap @1000)</text>
+        <text x="480" y="61" text-anchor="middle" font-size="9.4" font-family="JetBrains Mono, monospace" fill="#0f172a">Tata | White | speed=40</text>
+        <text x="480" y="77" text-anchor="middle" font-size="8.6" fill="#475569">Own copy of instance fields</text>
 
-        <rect x="322" y="132" width="478" height="62" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
-        <text x="340" y="154" font-size="12" font-weight="800" fill="#15803d">@2048 &bull; Student Instance #2 (referenced by s2)</text>
-        <text x="340" y="177" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f172a">name = "Diya"  | rollNo = 102</text>
+        <rect x="368" y="96" width="224" height="62" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+        <text x="480" y="115" text-anchor="middle" font-size="10.4" font-weight="800" fill="#92400e">Object c2 (Heap @2048)</text>
+        <text x="480" y="133" text-anchor="middle" font-size="9.4" font-family="JetBrains Mono, monospace" fill="#0f172a">Tata | White | speed=0</text>
+        <text x="480" y="149" text-anchor="middle" font-size="8.6" fill="#475569">Distinct identity (c1 != c2)</text>
+
+        <rect x="614" y="44" width="218" height="86" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="723" y="66" text-anchor="middle" font-size="10.2" font-weight="800" fill="#9a3412">Heap: Class&lt;Car&gt; Object</text>
+        <text x="723" y="88" text-anchor="middle" font-size="9.6" font-family="JetBrains Mono, monospace" fill="#0f172a">totalCarsCreated = 2</text>
+        <text x="723" y="109" text-anchor="middle" font-size="8.8" fill="#475569">ONE shared static slot</text>
+        <text x="723" y="122" text-anchor="middle" font-size="8.6" fill="#475569">across all Car instances</text>
       </svg>
-      <div class="diagram-caption">Figure 10.1: s1 and s3 share @1000, while s2 owns a completely independent Heap object @2048.</div>
-    </div>
-  </section>
-
-  <section class="chapter" id="sec-10-4">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Lifecycle &amp; Traps</span>
-      <h2>10.4 Anonymous Objects, Garbage Collection &amp; Helpful NPE</h2>
+      <div class="diagram-caption">Figure 10.1: One <code>Car</code> class blueprint can manufacture hundreds of independent Heap objects. Even when <code>c1</code> and <code>c2</code> start with identical fields, they occupy separate memory locations (<code>c1 == c2</code> is <code>false</code>).</div>
     </div>
 
-    <div class="grid-2">
-      <div class="mini-card">
-        <h4>1. Anonymous Object</h4>
-        <p>Writing <code>new Student().introduce();</code> allocates a Heap object, calls <code>introduce()</code> once, and stores <em>no</em> Stack reference. After that line finishes, the object has zero incoming references and is immediately eligible for Garbage Collection.</p>
-      </div>
-      <div class="mini-card">
-        <h4>2. Helpful <code>NullPointerException</code> (<a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener">JEP 358</a>)</h4>
-        <p>If you write <code>Student s = null; s.introduce();</code>, there is no Heap address to follow. Introduced as opt-in in <strong>Java 14</strong> (<code>-XX:+ShowCodeDetailsInExceptionMessages</code>) and enabled <strong>by default from Java 15</strong>, the JVM prints the exact cause: <code>Cannot invoke "Student.introduce()" because "s" is null</code>.</p>
-      </div>
-    </div>
+    <h3>Complete Anatomy of a Java Class (Every Building Block Annotated)</h3>
+    <p>A real-world Java class can contain up to <strong>6 kinds of members/elements</strong>: (1) <strong>fields</strong> (instance &amp; <code>static</code> variables), (2) <strong>constructors</strong> (covered deeply in Ch 11), (3) <strong>methods</strong> (behavior), (4) <strong>initializer blocks</strong> (instance <code>{ }</code> and <code>static { }</code>, Ch 11 &amp; Ch 13), (5) <strong>nested classes/interfaces/enums</strong> (Ch 25), and (6) <strong>class-level modifiers &amp; inheritance headers</strong> (<code>public</code>, <code>final</code>, <code>abstract</code>, <code>extends</code>, <code>implements</code>):</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>IslandOfIsolation.java &mdash; Cyclic References Collected by JVM Tracing GC</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">public class</span> <span class="cls">IslandOfIsolation</span> {
-    <span class="kw">static class</span> <span class="cls">Node</span> {
-        <span class="cls">Node</span> partner;
+      <div class="code-bar"><span>Chapter10FullVerify.java &mdash; Anatomy of class Car (Compiled &amp; Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">Car</span> {
+    <span class="cmt">// 1. Static variable: shared by ALL Car objects (Heap Class&lt;Car&gt; mirror)</span>
+    <span class="kw">static int</span> totalCarsCreated = <span class="num">0</span>;
+
+    <span class="cmt">// 2. Instance variables (State): unique copy inside EACH Car object</span>
+    <span class="kw">private</span> <span class="cls">String</span> brand;
+    <span class="kw">private</span> <span class="cls">String</span> color;
+    <span class="kw">private int</span> speed; <span class="cmt">// auto-initialized to 0 by JVM on Heap allocation</span>
+
+    <span class="cmt">// 3. Instance initializer block: runs on every 'new Car(...)' before ctor body</span>
+    {
+        totalCarsCreated++;
     }
 
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">Node</span> n1 = <span class="kw">new</span> <span class="cls">Node</span>();
-        <span class="cls">Node</span> n2 = <span class="kw">new</span> <span class="cls">Node</span>();
-        n1.partner = n2;  <span class="cmt">// n1 points to n2</span>
-        n2.partner = n1;  <span class="cmt">// n2 points back to n1</span>
-        n1 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer points to n1</span>
-        n2 = <span class="kw">null</span>;        <span class="cmt">// Stack no longer points to n2 -&gt; Island of Isolation</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Both nodes now unreachable from GC Roots"</span>);
+    <span class="cmt">// 4. Constructor: guarantees required state is set when Car is born (Ch 11)</span>
+    <span class="fn">Car</span>(<span class="cls">String</span> brand, <span class="cls">String</span> color) {
+        <span class="kw">this</span>.brand = brand;
+        <span class="kw">this</span>.color = color;
     }
-}</code></pre>
-    </div>
-    <p><strong>Why Both Objects Still Get Garbage Collected:</strong> Even though <code>n1</code> and <code>n2</code> still point to each other, <em>neither</em> can be reached from any live GC Root (Stack variables or <code>static</code> fields). Because the JVM uses <strong>Tracing Garbage Collection</strong> (starting from GC Roots) rather than naive reference counting, the entire unreachable cycle is reclaimed cleanly.</p>
-  </section>
 
-  <section class="chapter" id="sec-10-5">
-    <div class="chapter-header">
-      <span class="chapter-num purple">Part B &middot; Architecture</span>
-      <h2>10.5 Why Java Is "Almost" Pure OOP</h2>
+    <span class="cmt">// 5. Instance method (Behavior): uses a LOCAL variable 'newSpeed' on the Stack</span>
+    <span class="kw">void</span> <span class="fn">accelerate</span>(<span class="kw">int</span> increment) {
+        <span class="kw">int</span> newSpeed = <span class="kw">this</span>.speed + increment; <span class="cmt">// local variable: NO default value!</span>
+        <span class="kw">if</span> (newSpeed &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Speed cannot be negative"</span>);
+        <span class="kw">this</span>.speed = newSpeed;
+    }
+
+    <span class="cls">String</span> <span class="fn">summary</span>() {
+        <span class="kw">return</span> brand + <span class="str">" ("</span> + color + <span class="str">") @ "</span> + speed + <span class="str">" km/h"</span>;
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// c1: Tata (White) @ 40 km/h</span>
+<span class="cmt">// c2: Tata (White) @ 0 km/h</span>
+<span class="cmt">// c1 == c2 (same identity)? false, totalCars=2</span></code></pre>
     </div>
 
-    <p>A classic TCS and product-company interview question asks: <em>"Is Java a 100% pure Object-Oriented language?"</em> In a 100% pure OOP language (like Smalltalk), every single data item &mdash; even an integer or boolean &mdash; is an object, and every operation is a method call. Java is <strong>almost pure OOP</strong> for three deliberate engineering reasons:</p>
+    <h3 id="sec-10-2-vars">The 3 Types of Variables Inside a Java Class</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Variable Kind</th><th>Where Declared</th><th>Where Stored (HotSpot JDK 8+)</th><th>Default Value?</th><th>Lifetime</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Instance variable</strong></td><td>Inside class, outside methods (no <code>static</code>)</td><td>Heap (inside each object)</td><td class="ok-cell">Yes (<code>0</code>, <code>0.0</code>, <code>false</code>, <code>null</code>, <code>'\u0000'</code>)</td><td>Created on <code>new</code>; reclaimed when object is GC&rsquo;d</td></tr>
+          <tr><td><strong><code>static</code> (class) variable</strong></td><td>Inside class with <code>static</code> keyword</td><td>Heap (inside <code>java.lang.Class</code> object)</td><td class="ok-cell">Yes (same defaults)</td><td>Created at class init; lives until <code>ClassLoader</code> unloads</td></tr>
+          <tr><td><strong>Local variable</strong></td><td>Inside method, constructor, or block</td><td>Thread&rsquo;s private Stack frame</td><td class="drop-cell"><strong>No!</strong> Compile error if read unassigned</td><td>Created on block/method entry; popped on exit</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="sec-10-2-file"><code>.java</code> Source File &amp; Naming Rules</h3>
     <ul>
-      <li><strong>1. Eight Primitive Types:</strong> <code>byte, short, int, long, float, double, char, boolean</code> are raw values, not objects. They have no methods, do not inherit from <code>java.lang.Object</code>, and exist for raw CPU speed and compact memory (no 12-byte object header).</li>
-      <li><strong>2. <code>static</code> Members Without Objects:</strong> Static fields and methods (see Ch 13) belong to the class itself rather than any object instance (for example, <code>Math.sqrt(16)</code> or <code>main(String[] args)</code>).</li>
-      <li><strong>3. Primitive Bytecode Operators:</strong> Arithmetic and bitwise operators (<code>a + b</code>, <code>x &amp; 1</code>) execute as direct JVM primitive instructions (<code>iadd</code>, <code>iand</code>) rather than method dispatches. Wrapper classes (<code>Integer</code>, <code>Double</code> — see Ch 24) bridge primitives when objects are required (e.g., <code>ArrayList&lt;Integer&gt;</code> — see Ch 30).</li>
+      <li><strong>Filename Rule:</strong> A <code>public</code> top-level class <code>Car</code> <em>must</em> live in a file named <code>Car.java</code> (case-sensitive). One <code>.java</code> file can contain multiple non-public classes &mdash; compiling with <code>javac</code> generates one separate <code>.class</code> bytecode file per class (e.g., <code>Car.class</code>, <code>Engine.class</code>).</li>
+      <li><strong>Top-Level Modifiers:</strong> A top-level class may only be <code>public</code> or package-private (never <code>private</code> or <code>protected</code>; see Ch 15).</li>
+      <li><strong>Java Naming Conventions:</strong> Classes/Interfaces use <code>PascalCase</code> (<code>BankAccount</code>); methods/variables use <code>camelCase</code> (<code>getBalance()</code>); constants use <code>UPPER_SNAKE_CASE</code> (<code>MAX_LIMIT</code>); packages use lowercase reversed domains (<code>com.company.bank</code>).</li>
     </ul>
   </section>
 
-  <section class="chapter" id="sec-10-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>10.6 TCS &amp; Interview Questions (6 Solved)</h2></div>
+  <!-- 10.3 -->
+  <section class="chapter" id="sec-10-3">
+    <div class="chapter-header"><span class="chapter-num teal">Section 10.3</span><h2>What Is an Object? (3 Properties, 3 Creation Phases &amp; Class vs. Object)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the difference between a Class and an Object in terms of memory allocation?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A Class's metadata (bytecode, field descriptors, constant pool metadata) is loaded into <strong>Metaspace</strong> once per classloader; <strong>objects and <code>static</code> fields live on the Heap</strong> (in HotSpot, static fields are stored with the <code>java.lang.Class</code> object on the Heap since JDK 8).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Each <code>new Student()</code> call allocates a fresh Heap block for that object's own instance fields (see Ch 12 &amp; Ch 13). Metaspace holds class metadata, not <code>static</code> field values or object instances.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>Creating 1,000 <code>Student</code> objects creates 1,000 separate <code>name/rollNo</code> blocks on the Heap, all sharing the same class methods.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>Student s1;</code> creates an object &mdash; it only declares a Stack reference variable; no Heap object exists until <code>new Student()</code> runs.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What happens in memory when you write <code>Student s1 = new Student(); Student s2 = s1; s1 = null;</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The Heap object stays alive because <code>s2</code> still holds its address; only <code>s1</code> becomes <code>null</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace</span><p><code>s1</code> gets <code>@1000</code>. <code>s2 = s1</code> copies <code>@1000</code> into <code>s2</code>. Setting <code>s1 = null</code> clears only <code>s1</code>'s Stack slot. The Garbage Collector cannot reclaim <code>@1000</code> until <code>s2</code> also stops referencing it.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Runtime Trap</span><p>Calling <code>s1.introduce()</code> now throws <code>NullPointerException</code>, while <code>s2.introduce()</code> still works normally.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>s1 = null;</code> immediately deletes the Heap object or turns <code>s2</code> into <code>null</code> too.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>Student s; System.out.println(s.name);</code> fail to compile, whereas <code>Student s = new Student(); System.out.println(s.name);</code> prints <code>null</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Local variables (including local references like <code>s</code>) are <strong>never</strong> auto-initialized by Java, whereas Heap object fields (like <code>s.name</code>) are always zero-initialized.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Compiler vs. JVM</span><p><code>javac</code> enforces definite assignment on local variables, so reading uninitialized <code>s</code> fails to compile ("variable s might not have been initialized"). Once <code>new Student()</code> runs, the JVM zeroes the Heap block, setting <code>s.name</code> to <code>null</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Contrast</span><p><code>Student s = null; System.out.println(s.name);</code> compiles cleanly and throws <code>NullPointerException</code> at runtime.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming local variables get default values like <code>0</code> or <code>null</code> just like class instance fields.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is an "Island of Isolation" in Java Garbage Collection?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A group of objects that reference each other (e.g., <code>n1 &harr; n2</code>) but have <strong>zero references from any live GC Root</strong> (Stack, static fields, JNI). The JVM Garbage Collector reclaims all of them.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why Tracing GC Beats Reference Counting</span><p>Simple reference-counting systems leak cyclic islands because each object's ref-count stays at <code>1</code>. The JVM marks from GC Roots outward, so unreachable cycles are never marked and get swept away.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>Doubly-linked list nodes pointing to each other after <code>head = null; tail = null;</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Believing you must manually break cyclic references (<code>n1.partner = null</code>) in Java to avoid memory leaks.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Is Java a 100% pure Object-Oriented language?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; Java is almost pure OOP, primarily because of its 8 primitive types, <code>static</code> class-level members, and primitive operators.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Design Trade-off</span><p>Pure OOP languages like Smalltalk wrap even integers as full Heap objects, adding header and pointer overhead. Java kept <code>int</code>, <code>double</code>, etc. as raw values for C-like speed and compact memory.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Bridge</span><p>Wrapper classes (<code>Integer</code>, <code>Double</code> — see Ch 24) allow primitives to participate in object-only APIs such as <code>ArrayList&lt;Integer&gt;</code> (see Ch 30).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Answering "Yes, because everything is inside a class" without mentioning primitives and <code>static</code> methods.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What happens if you put a <code>public class Foo</code> inside a file named <code>Bar.java</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> refuses to compile it ("class Foo is public, should be declared in a file named Foo.java").</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>At most one top-level <code>public</code> class is allowed per <code>.java</code> source file, and its exact name must match the filename so the compiler and ClassLoader can locate it deterministically.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Non-Public Classes</span><p>A file can contain multiple package-private (non-<code>public</code>) top-level classes, each compiling into its own <code>.class</code> bytecode file.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing two <code>public class</code> declarations in one <code>.java</code> file &mdash; Java allows at most one top-level <code>public</code> class per file.</p></div>
-    </div></details></div>
-  </section>
-
-  <section class="chapter" id="sec-10-rev">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Quick Revision</span>
-      <h2>10.7 Quick Revision</h2>
+    <p>An <strong>object</strong> is a concrete <strong>runtime instance of a class</strong> allocated on the Heap. Every Java object has exactly <strong>three defining properties</strong>:</p>
+    <div class="grid-3">
+      <div class="mini-card"><h4>1. Identity</h4><p>A unique identity distinguishing one object from every other object on the Heap, even if all their fields match (tested via <code>==</code> or <code>System.identityHashCode(obj)</code>). Above, <code>c1 == c2</code> is <strong><code>false</code></strong>.</p></div>
+      <div class="mini-card"><h4>2. State</h4><p>The current data values stored in the object&rsquo;s instance fields (e.g., <code>c1.brand="Tata"</code>, <code>c1.color="White"</code>, <code>c1.speed=40</code>).</p></div>
+      <div class="mini-card"><h4>3. Behavior</h4><p>The actions the object can perform via its methods (e.g., <code>c1.accelerate(40)</code>, <code>c1.summary()</code>). Behavior reads and safely updates state.</p></div>
     </div>
-    <div class="box tip">
-      <span class="box-title">Quick Revision Checklist</span>
-      <ul>
-        <li><strong>Memory Split (HotSpot JDK 8+):</strong> Class metadata lives in <strong>Metaspace</strong>; objects and <strong><code>static</code> fields</strong> live on the <strong>Heap</strong> (consistent with Ch 13).</li>
-        <li><strong>Aliasing:</strong> <code>Student s3 = s1;</code> copies the reference, not the object; check Ch 26 for <code>==</code> vs. <code>.equals()</code>.</li>
-        <li><strong>GC &amp; NPE:</strong> Tracing GC collects cyclic Islands of Isolation unreachable from GC Roots (see Ch 37). Helpful NPE messages (JEP 358): opt-in in Java 14, default from Java 15.</li>
-        <li><strong>Almost Pure OOP:</strong> 8 primitives, <code>static</code> members, and primitive operators keep Java fast and compact.</li>
+
+    <h3>The 3 Phases of <code>Car c1 = new Car("Tata", "White");</code></h3>
+    <ol>
+      <li><strong>Declaration (<code>Car c1;</code>):</strong> Reserves a reference variable slot named <code>c1</code> on the current Stack frame. <em>No object exists yet!</em> (For a local variable, reading <code>c1</code> before assigning causes a compile error.)</li>
+      <li><strong>Instantiation (<code>new Car(...)</code>):</strong> The <code>new</code> operator instructs the JVM to allocate zeroed memory on the Heap (object header + instance fields).</li>
+      <li><strong>Initialization (constructor <code>Car("Tata", "White")</code>):</strong> Sets valid initial field values and returns the new Heap object&rsquo;s reference, which is stored in <code>c1</code>.</li>
+    </ol>
+    <p>Once created, the <strong>dot (<code>.</code>) operator</strong> (<code>c1.accelerate(40)</code>) follows the reference from <code>c1</code> to the Heap object and invokes its method or accesses an accessible field.</p>
+
+    <h3 id="sec-10-3-tbl">Master Comparison: Class vs. Object</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Dimension</th><th>Class</th><th>Object</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Definition</strong></td><td>Logical blueprint / user-defined type</td><td>Physical runtime instance of a class</td></tr>
+          <tr><td><strong>Real-World Analogy</strong></td><td>Architectural house blueprint / cookie cutter</td><td>Actual houses built from it / individual cookies</td></tr>
+          <tr><td><strong>Memory Allocated?</strong></td><td>Class metadata loaded once in Metaspace</td><td>Heap memory allocated per <code>new</code> call</td></tr>
+          <tr><td><strong>How Many?</strong></td><td>Defined once per program</td><td>0, 1, or millions of instances</td></tr>
+          <tr><td><strong>Keyword</strong></td><td>Declared with <code>class</code></td><td>Created with <code>new</code> (or factory/reflection/clone/deser)</td></tr>
+          <tr><td><strong>Lifespan</strong></td><td>Loaded until <code>ClassLoader</code> unloads</td><td>Created at runtime; collected by GC when unreachable</td></tr>
+          <tr><td><strong>Holds Live State?</strong></td><td>Only <code>static</code> fields (shared)</td><td>Instance fields (unique per object)</td></tr>
+          <tr><td><strong>Example</strong></td><td><code>class Car { ... }</code></td><td><code>Car c1 = new Car("Tata", "White");</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box def">
+      <span class="box-title">Quick Industry Vocabulary You&rsquo;ll Hear in Projects &amp; Interviews</span>
+      <ul style="margin-bottom:0;">
+        <li><strong>Anonymous Object:</strong> Created without storing a reference variable (<code>new Token("ONE-SHOT").code</code>) &mdash; used once and immediately eligible for GC.</li>
+        <li><strong>POJO (Plain Old Java Object):</strong> A normal Java class not tied to special framework base classes or interfaces.</li>
+        <li><strong>DTO (Data Transfer Object):</strong> Lightweight object (often an immutable <code>record</code>, Ch 14) carrying data across API/service layers.</li>
+        <li><strong>Entity:</strong> Domain object with continuous identity (e.g., <code>BankAccount</code>, <code>Order</code>) whose state evolves over time.</li>
+        <li><strong>Value Object:</strong> Immutable object defined purely by its field values (e.g., <code>BigDecimal</code>, <code>LocalDate</code>).</li>
       </ul>
     </div>
   </section>
 
+  <!-- 10.4 -->
+  <section class="chapter" id="sec-10-4">
+    <div class="chapter-header"><span class="chapter-num">Section 10.4</span><h2>Stack References, Heap Objects, Aliasing, Island of Isolation &amp; Helpful NPE</h2></div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 156" width="860" height="156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stack references acc and alias pointing to same Heap BankAccount object, while unreachable Node cycle N1 and N2 forms an Island of Isolation eligible for GC">
+        <rect x="12" y="10" width="836" height="136" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <rect x="28" y="26" width="210" height="104" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="133" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Stack Frame (main)</text>
+        <rect x="46" y="60" width="174" height="24" rx="5" fill="#ffffff" stroke="#1d4ed8"/><text x="133" y="76" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">acc = @1000</text>
+        <rect x="46" y="92" width="174" height="24" rx="5" fill="#ffffff" stroke="#1d4ed8"/><text x="133" y="108" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">alias = @1000</text>
+        <line x1="220" y1="72" x2="296" y2="72" stroke="#15803d" stroke-width="2"/><polygon points="296,72 289,68 289,76" fill="#15803d"/>
+        <line x1="220" y1="104" x2="296" y2="86" stroke="#15803d" stroke-width="2"/><polygon points="296,86 289,83 291,91" fill="#15803d"/>
+        <rect x="298" y="34" width="210" height="88" rx="8" fill="#dcfce7" stroke="#15803d"/>
+        <text x="403" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">LIVE Heap Object @1000</text>
+        <text x="403" y="76" text-anchor="middle" font-size="9.8" fill="#334155">BankAccount (ACC-101)</text>
+        <text x="403" y="94" text-anchor="middle" font-size="9.8" font-weight="700" fill="#166534">balance = 500.00 (via alias!)</text>
+        <rect x="540" y="26" width="292" height="104" rx="8" fill="#fff1f2" stroke="#be123c" stroke-dasharray="5 3"/>
+        <text x="686" y="48" text-anchor="middle" font-size="10.8" font-weight="800" fill="#9f1239">Island of Isolation (GC-Eligible!)</text>
+        <rect x="562" y="64" width="90" height="44" rx="6" fill="#ffffff" stroke="#be123c"/><text x="607" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239">LinkNode 1</text>
+        <rect x="720" y="64" width="90" height="44" rx="6" fill="#ffffff" stroke="#be123c"/><text x="765" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239">LinkNode 2</text>
+        <line x1="652" y1="78" x2="720" y2="78" stroke="#be123c" stroke-width="1.6"/><polygon points="720,78 713,74 713,82" fill="#be123c"/>
+        <line x1="720" y1="94" x2="652" y2="94" stroke="#be123c" stroke-width="1.6"/><polygon points="652,94 659,90 659,98" fill="#be123c"/>
+        <text x="686" y="122" text-anchor="middle" font-size="8.8" fill="#9f1239">No arrow from GC Roots &rarr; reclaimed by tracing GC</text>
+      </svg>
+      <div class="diagram-caption">Figure 10.2: Assigning <code>BankAccount alias = acc;</code> copies the <em>reference</em> (not the object). Calling <code>alias.deposit(200)</code> updates <code>acc.getBalance()</code> to <code>500.00</code> (<code>acc == alias</code> is <code>true</code>).</div>
+    </div>
+
+    <ul>
+      <li><strong><code>null</code> &amp; Helpful <code>NullPointerException</code>:</strong> Calling an instance method on a <code>null</code> reference throws <code>NullPointerException</code>. Opt-in in <strong>Java 14</strong> (<a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener">JEP 358</a>) and <strong>default since Java 15</strong>, the message pinpoints the exact <code>null</code> sub-expression (e.g., <code>Cannot invoke "BankAccount.getBalance()" because "acc" is null</code>).</li>
+      <li><strong>Island of Isolation:</strong> Setting <code>n1.partner = n2; n2.partner = n1; n1 = null; n2 = null;</code> leaves two objects pointing only to each other. Because HotSpot uses reachability tracing from GC Roots (not reference counting), both are eligible for collection (timing is up to GC, Ch 37).</li>
+      <li><strong><code>==</code> vs. <code>.equals()</code> Preview:</strong> On object references, <code>==</code> compares <em>identity</em> (same Heap object); <code>.equals()</code> compares logical content when overridden (see <a href="chapter_26_io_object_class_equals_hashcode_clone.html">Ch 26</a>).</li>
+    </ul>
+  </section>
+
+  <!-- 10.5 -->
+  <section class="chapter" id="sec-10-5">
+    <div class="chapter-header"><span class="chapter-num purple">Section 10.5</span><h2>3 Ways to Initialize Fields &amp; 5 Ways to Create Objects in Java</h2></div>
+    <p><strong>Initializing fields</strong> inside an object commonly happens in 3 ways: (1) <strong>via constructor</strong> (preferred &mdash; enforces required state immediately, Ch 11), (2) <strong>via reference variable / setter method</strong> (flexible for optional fields, requires validation, Ch 14), or (3) <strong>via instance initializer block</strong> (shared setup across constructors, Ch 11). And beyond <code>new</code>, Java supports <strong>5 distinct ways to create an object instance</strong>:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter10FullVerify.java &mdash; All 5 Ways to Create Objects (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// 1. 'new' keyword (runs constructor)</span>
+<span class="cls">Token</span> t1 = <span class="kw">new</span> <span class="cls">Token</span>(<span class="str">"NEW-1"</span>);
+<span class="cmt">// 2. Static Factory Method (runs constructor internally; can cache or return subtypes!)</span>
+<span class="cls">Token</span> t2 = <span class="cls">Token</span>.<span class="fn">of</span>(<span class="str">"2"</span>);
+<span class="cmt">// 3. Reflection (runs constructor; replaces deprecated Class.newInstance() from Java 9)</span>
+<span class="cls">Token</span> t3 = <span class="cls">Token</span>.<span class="kw">class</span>.<span class="fn">getDeclaredConstructor</span>().<span class="fn">newInstance</span>();
+<span class="cmt">// 4. Object.clone() (requires Cloneable; SKIPS constructor!)</span>
+<span class="cls">Token</span> t4 = t1.<span class="fn">clone</span>();
+<span class="cmt">// 5. Deserialization (requires Serializable; SKIPS constructor!)</span>
+<span class="cls">Token</span> t5 = (<span class="cls">Token</span>) ois.<span class="fn">readObject</span>();
+
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// 1(new)=NEW-1, 2(factory)=FACTORY-2, 3(reflect)=REFLECT-DEFAULT</span>
+<span class="cmt">// 4(clone)=NEW-1 sameRef=false</span>
+<span class="cmt">// 5(deser)=NEW-1 sameRef=false</span></code></pre>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Why it matters:</strong> Ways <strong>4 (<code>clone()</code>)</strong> and <strong>5 (Deserialization)</strong> bypass your constructor &mdash; which is why both can break naive Singletons (Ch 23).</p>
+  </section>
+
+  <!-- 10.6 -->
+  <section class="chapter" id="sec-10-6">
+    <div class="chapter-header"><span class="chapter-num teal">Section 10.6</span><h2>Big-Picture Map: The 4 Pillars of OOP (With One <code>BigDecimal</code> Example)</h2></div>
+    <p>Now that you understand Classes, Objects, Fields, Methods, References, and Memory, here is how the remaining chapters of Module 3 build the <strong>4 Pillars of OOP</strong> on top of those foundations &mdash; plus real-world production domains using them:</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 120" width="860" height="120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four Pillars of OOP roadmap connecting Encapsulation Ch 14, Inheritance Ch 16, Polymorphism Ch 17-18, and Abstraction Ch 19-20">
+        <rect x="10" y="10" width="840" height="100" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+        <rect x="24" y="24" width="194" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="121" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">1. Encapsulation</text><text x="121" y="66" text-anchor="middle" font-size="9.2" fill="#334155">Protect private invariants</text><text x="121" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1d4ed8">Deep dive: Ch 14</text>
+        <rect x="232" y="24" width="194" height="72" rx="8" fill="#ccfbf1" stroke="#0d9488"/><text x="329" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#115e59">2. Inheritance</text><text x="329" y="66" text-anchor="middle" font-size="9.2" fill="#334155">Reuse &amp; specialize IS-A</text><text x="329" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f766e">Deep dive: Ch 16</text>
+        <rect x="440" y="24" width="194" height="72" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="537" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">3. Polymorphism</text><text x="537" y="66" text-anchor="middle" font-size="9.2" fill="#334155">One call, many behaviors</text><text x="537" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b45309">Deep dive: Ch 17 &amp; Ch 18</text>
+        <rect x="648" y="24" width="188" height="72" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="742" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">4. Abstraction</text><text x="742" y="66" text-anchor="middle" font-size="9.2" fill="#334155">Expose WHAT, hide HOW</text><text x="742" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#c2410c">Deep dive: Ch 19 &amp; Ch 20</text>
+      </svg>
+      <div class="diagram-caption">Figure 10.3: Every pillar solves a real engineering problem across Banking (UPI/Card), E-commerce (discounts/shipping), Spring Boot (DI), Android UI (<code>View.onDraw</code>), and Games (<code>update/render</code>).</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter10FullVerify.java &mdash; All 4 Pillars Working Together (BigDecimal, Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">abstract static class</span> <span class="cls">Payment</span> {                           <span class="cmt">// Abstraction</span>
+    <span class="kw">private final</span> <span class="cls">BigDecimal</span> amount;                      <span class="cmt">// Encapsulation</span>
+    <span class="fn">Payment</span>(<span class="cls">BigDecimal</span> amount) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Amount must be &gt; 0"</span>);
+        <span class="kw">this</span>.amount = amount.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP);
+    }
+    <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">getAmount</span>() { <span class="kw">return</span> amount; }
+    <span class="kw">public abstract</span> <span class="cls">String</span> <span class="fn">pay</span>();
+}
+<span class="kw">static class</span> <span class="cls">UpiPayment extends Payment</span> {                 <span class="cmt">// Inheritance</span>
+    <span class="kw">private final</span> <span class="cls">String</span> vpa;
+    <span class="fn">UpiPayment</span>(<span class="cls">BigDecimal</span> amount, <span class="cls">String</span> vpa) { <span class="kw">super</span>(amount); <span class="kw">this</span>.vpa = vpa; }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">pay</span>() { <span class="kw">return</span> <span class="str">"Paid INR "</span> + <span class="fn">getAmount</span>() + <span class="str">" via UPI ("</span> + vpa + <span class="str">")"</span>; }
+}
+<span class="kw">static class</span> <span class="cls">CardPayment extends Payment</span> {                <span class="cmt">// Polymorphism</span>
+    <span class="kw">private final</span> <span class="cls">String</span> last4;
+    <span class="fn">CardPayment</span>(<span class="cls">BigDecimal</span> amount, <span class="cls">String</span> last4) { <span class="kw">super</span>(amount); <span class="kw">this</span>.last4 = last4; }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">pay</span>() { <span class="kw">return</span> <span class="str">"Paid INR "</span> + <span class="fn">getAmount</span>() + <span class="str">" via Card (****"</span> + last4 + <span class="str">")"</span>; }
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// Paid INR 500.00 via UPI (aarav@upi)</span>
+<span class="cmt">// Paid INR 1200.00 via Card (****4242)</span></code></pre>
+    </div>
+  </section>
+
+  <!-- 10.7 -->
+  <section class="chapter" id="sec-10-7">
+    <div class="chapter-header"><span class="chapter-num purple">Section 10.7</span><h2>Why Java Is &ldquo;Almost&rdquo; Pure OOP &mdash; 7-Point Textbook Audit</h2></div>
+    <p>In a 100% pure OOP language (like <strong>Smalltalk</strong> or <strong>Ruby</strong>), even <code>5</code> and <code>true</code> are objects. Java deliberately trades strict purity for speed and compact memory:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>Pure OOP Criterion</th><th>Java?</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Encapsulation</td><td class="ok-cell">Yes</td><td><code>private</code>, package-private, <code>protected</code>, <code>public</code>.</td></tr>
+          <tr><td>2</td><td>Inheritance</td><td class="ok-cell">Yes</td><td><code>extends</code> (classes) &amp; <code>implements</code> (interfaces).</td></tr>
+          <tr><td>3</td><td>Polymorphism</td><td class="ok-cell">Yes</td><td>Overloading (compile-time) + overriding (runtime).</td></tr>
+          <tr><td>4</td><td>Abstraction</td><td class="ok-cell">Yes</td><td><code>abstract</code> classes &amp; <code>interface</code>s.</td></tr>
+          <tr><td>5</td><td>All predefined types are objects</td><td class="drop-cell">No</td><td><strong>8 primitives</strong> (<code>byte, short, int, long, float, double, char, boolean</code>) are raw values with no object header.</td></tr>
+          <tr><td>6</td><td>All user types are objects</td><td class="ok-cell">Yes</td><td>Every class, enum, record, and array inherits from <code>Object</code> (interfaces have no <code>Object</code> superclass yet expose <code>Object</code>&rsquo;s public methods).</td></tr>
+          <tr><td>7</td><td>All operations happen via objects</td><td class="drop-cell">No</td><td><strong><code>static</code> members</strong> run without any object (<code>Math.sqrt(16)</code>), and operators like <code>a + b</code> compile to primitive bytecode (<code>iadd</code>). Wrapper classes (Ch 24) only partially bridge this.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10.8 -->
+  <section class="chapter" id="sec-10-qa">
+    <div class="chapter-header"><span class="chapter-num">Section 10.8</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the difference between a Class and an Object in Java?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A <strong>class</strong> is a logical blueprint stored once as metadata in Metaspace, defining fields and methods. An <strong>object</strong> is a concrete runtime instance created on the Heap with its own <strong>Identity</strong> (distinct address), <strong>State</strong> (field values), and <strong>Behavior</strong> (methods).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p>In Section 10.2, <code>Car c1 = new Car("Tata", "White"); Car c2 = new Car("Tata", "White");</code> creates two separate Heap objects: <code>c1 == c2</code> prints <code>false</code>, while <code>Car.totalCarsCreated</code> prints <code>2</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Memory Location</span><p>Metadata sits in Metaspace; <code>static</code> fields sit on the Heap in <code>Class&lt;Car&gt;</code>; instance fields sit inside each Heap object; reference variable <code>c1</code> sits on the Stack.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying &ldquo;writing a class allocates memory on the Heap&rdquo; or confusing reference variable <code>c1</code> with the object itself.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What are the 3 phases of <code>Car c1 = new Car(...);</code>?&rdquo;</em> &rarr; Declaration, Instantiation (<code>new</code>), Initialization (constructor).</p></div>
+    </div></details></article>
+
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Explain the 4 pillars of OOP and write Java code demonstrating them on paper.</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Encapsulation guards private state, Abstraction hides implementation behind a contract, Inheritance reuses shared structure via <code>IS-A</code>, and Polymorphism dispatches one parent call to subclass behavior at runtime.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Code</span><p>Write the <code>abstract class Payment</code> &rarr; <code>UpiPayment</code> / <code>CardPayment</code> hierarchy from Section 10.6 (verified output: <code>Paid INR 500.00 via UPI</code> / <code>Paid INR 1200.00 via Card</code>).</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Production Benefit</span><p>Adding <code>NetBankingPayment</code> requires only one new class without editing the caller&rsquo;s loop (OCP, Ch 22).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting validation (no Encapsulation) or forgetting to call <code>p.pay()</code> through a <code>Payment</code> reference (misses Polymorphism).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Difference between Encapsulation and Abstraction?&rdquo;</em> &rarr; Encapsulation protects data inside; Abstraction simplifies the contract outside (Ch 14 &amp; Ch 19).</p></div>
+    </div></details></article>
+
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Is Java a 100% pure Object-Oriented language?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>No &mdash; Java is &ldquo;almost&rdquo; pure OOP because of its <strong>8 primitive types</strong>, <strong><code>static</code> members usable without objects</strong>, and <strong>primitive bytecode operators</strong> (<code>+</code>, <code>&amp;</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Performance Reason</span><p>Keeping primitives raw avoids allocating 12&ndash;16 byte object headers for every integer or boolean.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Wrapper Caveat</span><p><code>Integer</code>/<code>Double</code> still unbox back to primitives during arithmetic (Ch 24).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Answering &ldquo;Yes, everything lives inside a class.&rdquo;</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Name a pure OOP language.&rdquo;</em> &rarr; Smalltalk or Ruby.</p></div>
+    </div></details></article>
+
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">List 5 ways to create an object in Java and state which ones skip the constructor.</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>new</code>, static factory method, reflection (<code>getDeclaredConstructor().newInstance()</code>), <code>Object.clone()</code>, and deserialization (<code>readObject()</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Constructor Rule</span><p><code>clone()</code> and deserialization allocate Heap memory <strong>without running the constructor</strong>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Modern Reflection</span><p>Prefer <code>getDeclaredConstructor().newInstance()</code> over deprecated <code>Class.newInstance()</code> (Java 9+).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting how <code>clone()</code>/deserialization break naive Singletons (Ch 23).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Why prefer a static factory method over <code>new</code>?&rdquo;</em> &rarr; Named intent, caching (<code>Integer.valueOf</code>), and returning subtypes.</p></div>
+    </div></details></article>
+
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is Aliasing &mdash; and does <code>BankAccount alias = acc;</code> copy the object?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>No &mdash; it copies the <strong>reference</strong>, creating a second pointer to the exact same Heap object. Mutations via <code>alias</code> appear immediately through <code>acc</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>alias.deposit(200)</code> raises <code>acc.getBalance()</code> from <code>300.00</code> to <code>500.00</code>, and <code>acc == alias</code> is <code>true</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. True Copy Fix</span><p>Use a copy constructor (Ch 11 &amp; Ch 12).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>=</code> clones an object like a primitive value.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;If <code>acc = null;</code>, is the object garbage collected?&rdquo;</em> &rarr; No, because <code>alias</code> still roots it.</p></div>
+    </div></details></article>
+
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Explain Island of Isolation and Java 14/15 Helpful <code>NullPointerException</code> (JEP 358).</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>An Island of Isolation is a group of unreachable objects referencing only each other; HotSpot&rsquo;s tracing GC collects them because no GC Root reaches them. JEP 358 (opt-in Java 14, default Java 15+) pinpoints the exact <code>null</code> sub-expression inside NPE messages.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Why Reference Counting Fails</span><p>Each node in a 2-node cycle keeps ref-count <code>1</code> even after unrooting; tracing GC ignores unreachable cycles cleanly.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Static Surprise</span><p>Calling a <code>static</code> method on a <code>null</code> variable does not throw NPE (bound to class, not object).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying <code>System.gc()</code> forces immediate garbage collection (it is only a hint).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Name 3 GC Roots.&rdquo;</em> &rarr; Active Stack locals, <code>static</code> fields, active threads/JNI globals (Ch 37).</p></div>
+    </div></details></article>
+  </section>
+
+  <!-- 10.9 -->
+  <section class="chapter" id="sec-10-rev">
+    <div class="chapter-header"><span class="chapter-num teal">Section 10.9</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip"><ul>
+      <li><strong>Class vs. Object:</strong> Blueprint (Metaspace metadata) vs. Heap instance (Identity + State + Behavior).</li>
+      <li><strong>3 Variable Scopes:</strong> Instance (Heap, defaults), <code>static</code> (Heap in <code>Class</code>, defaults), Local (Stack, NO defaults).</li>
+      <li><strong>3 Phases:</strong> Declaration &rarr; Instantiation (<code>new</code>) &rarr; Initialization (constructor).</li>
+      <li><strong>5 Creation Ways:</strong> <code>new</code>, static factory, reflection, <code>clone()</code> (skips ctor), deserialization (skips ctor).</li>
+      <li><strong>Almost Pure OOP:</strong> 8 primitives, <code>static</code> members, primitive bytecode operators.</li>
+    </ul></div>
+  </section>
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -937,7 +1147,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -962,34 +1175,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -1000,7 +1279,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

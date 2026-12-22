@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 11: Constructors, this Keyword &amp; Chaining — Java &amp; OOP Mastery</title>
+<title>Chapter 11: Constructors, this Keyword, Overloading &amp; Chaining — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,7 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,332 +618,892 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 11 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 11</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 11 &middot; L13 &middot; Constructors &amp; this</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Constructors, <code>this</code> &amp; Chaining (Deep Guide)</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 11 sections...">
-  <div class="nav-group-label">Module 3 &middot; Constructors &amp; this</div>
-  <a href="#sec-11-1">11.1 Constructor Rules &amp; javac Synthesis</a>
-  <a href="#sec-11-2">11.2 Default Trap &amp; private Constructors</a>
-  <a href="#sec-11-3">11.3 All 4 Uses of this (Step-by-Step)</a>
-  <a href="#sec-11-qa">11.4 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-11-4">11.5 Appendix: OOM vs StackOverflow</a>
-  <a href="#sec-11-rev">11.6 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search constructors, copy, varargs..." aria-label="Search Chapter 11">
+  <div class="nav-group-label">Core Foundations</div>
+  <a href="#sec-11-1">11.1 Lifecycle, Defaults &amp; JLS &sect;8.8</a>
+  <a href="#sec-11-2">11.2 All Types of Constructors</a>
+  <a href="#sec-11-2-tbl" class="sub">Master Taxonomy Table</a>
+  <a href="#sec-11-2-copy" class="sub">Copy Ctor: Shallow vs Deep</a>
+  <a href="#sec-11-2-access" class="sub">private / protected / varargs</a>
+  <a href="#sec-11-3">11.3 javac Internals &amp; 5-Level Chain</a>
+  <a href="#sec-11-4">11.4 Can We Call a Ctor Directly?</a>
+  <a href="#sec-11-5">11.5 All 6 Uses of <code>this</code></a>
+  <a href="#sec-11-6">11.6 All 4 Chaining Patterns</a>
+  <a href="#sec-11-7">11.7 Java 25: JEP 513</a>
+  <a href="#sec-11-8">11.8 OOM vs StackOverflowError</a>
+  <a href="#sec-11-qa">11.9 Interview Mastery (7 Deep Q&amp;As)</a>
+  <a href="#sec-11-rev">11.10 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 11 &middot; Initialization</div>
-    <h1>Constructors, <code>this</code> Keyword &amp; Chaining</h1>
-    <p class="subtitle">Learn constructors step by step: the 5 strict rules, what <code>javac</code> injects inside every constructor, the disappearing default constructor trap, <code>private</code> constructors, and each of the 4 uses of <code>this</code> with focused, line-by-line code walkthroughs.</p>
+    <span class="kicker">Module 3 &bull; Chapter 11 &bull; Full-Depth Reference Edition</span>
+    <h1>Constructors, <code>this</code> Keyword, Overloading &amp; Chaining in Java</h1>
+    <p class="subtitle">
+      A complete, first-principles guide aligned with the <strong>Java Language Specification (JLS &sect;8.8)</strong> and <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course</a>: instance vs. local variable defaults, every constructor type in Java (<strong>Default, Explicit No-Arg, Parameterized, Overloaded, Copy [Shallow vs. Deep], <code>private</code>, <code>protected</code>/Package-Private, Varargs</strong>, plus cross-links to Abstract, Enum &amp; Record constructors), 5-level telescoping chaining, <strong>direct constructor call rules + Reflection</strong>, <strong>all 6 legal uses of <code>this</code></strong> (plus illegal <code>static</code> proof &amp; <code>this</code>-leak trap), <strong>all 4 chaining patterns</strong>, <strong>3 custom SVG diagrams</strong>, <strong>Java 25 Flexible Constructor Bodies (JEP 513)</strong>, and <strong>7 deep 5-part interview Q&amp;As</strong>. Every runnable snippet is compiled and verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">5 Constructor Rules</span>
-      <span class="hero-pill">Default Constructor Trap</span>
-      <span class="hero-pill">this.field &amp; Shadowing</span>
-      <span class="hero-pill">this(...) Reverse Trace</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">All 9+ Constructor Types</span>
+      <span class="hero-pill">Direct Ctor Call Proof</span>
+      <span class="hero-pill">All 6 Uses of <code>this</code></span>
+      <span class="hero-pill">All 4 Chaining Patterns</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">7 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
+  <!-- 11.1 -->
   <section class="chapter" id="sec-11-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Rules &amp; Compiler Internals</span>
-      <h2>11.1 What Is a Constructor, 5 Strict Rules &amp; What <code>javac</code> Injects</h2>
+    <div class="chapter-header"><span class="chapter-num">Section 11.1</span><h2>What Is a Constructor? Object Creation Lifecycle &amp; 5 JLS &sect;8.8 Rules</h2></div>
+
+    <p>When you instantiate a class with <code>Student s = new Student(101, "Aarav");</code>, setting fields manually line-by-line afterwards is error-prone: a caller can forget a required field and leave the object in an invalid, half-initialized state (for example, <code>name == null</code> or negative balance). A <strong>constructor</strong> is a special initialization block defined inside a class that the JVM executes automatically as part of every <code>new</code> expression so an object begins its life in a valid state.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 156" width="860" height="156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-step execution sequence of new Student(101, Aarav): class load, Heap zero allocation, super(), field initializers and instance blocks, constructor body, reference returned to Stack">
+        <rect x="12" y="10" width="836" height="136" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Exact Lifecycle of: Student s = new Student(101, "Aarav");</text>
+        <rect x="26" y="48" width="122" height="66" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="87" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">1. Class Load</text><text x="87" y="84" text-anchor="middle" font-size="9" fill="#334155">If not loaded yet:</text><text x="87" y="98" text-anchor="middle" font-size="9" fill="#334155">static blocks (once)</text>
+        <line x1="148" y1="81" x2="164" y2="81" stroke="#475569" stroke-width="1.8"/><polygon points="164,81 158,77 158,85" fill="#475569"/>
+        <rect x="166" y="48" width="122" height="66" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="227" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">2. Heap Alloc</text><text x="227" y="84" text-anchor="middle" font-size="9" fill="#334155">Zeroed defaults:</text><text x="227" y="98" text-anchor="middle" font-size="9" fill="#334155">id=0, name=null</text>
+        <line x1="288" y1="81" x2="304" y2="81" stroke="#475569" stroke-width="1.8"/><polygon points="304,81 298,77 298,85" fill="#475569"/>
+        <rect x="306" y="48" width="122" height="66" rx="8" fill="#ccfbf1" stroke="#0d9488"/><text x="367" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#115e59">3. super(...)</text><text x="367" y="84" text-anchor="middle" font-size="9" fill="#334155">Object / Parent</text><text x="367" y="98" text-anchor="middle" font-size="9" fill="#334155">runs top-down</text>
+        <line x1="428" y1="81" x2="444" y2="81" stroke="#475569" stroke-width="1.8"/><polygon points="444,81 438,77 438,85" fill="#475569"/>
+        <rect x="446" y="48" width="126" height="66" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="509" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">4. Field Inits</text><text x="509" y="84" text-anchor="middle" font-size="9" fill="#334155">Inline inits &amp; { }</text><text x="509" y="98" text-anchor="middle" font-size="9" fill="#334155">top-to-bottom</text>
+        <line x1="572" y1="81" x2="588" y2="81" stroke="#475569" stroke-width="1.8"/><polygon points="588,81 582,77 582,85" fill="#475569"/>
+        <rect x="590" y="48" width="120" height="66" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="650" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#9a3412">5. Ctor Body</text><text x="650" y="84" text-anchor="middle" font-size="9" fill="#334155">this.id = 101;</text><text x="650" y="98" text-anchor="middle" font-size="9" fill="#334155">this.name = "Aarav"</text>
+        <line x1="710" y1="81" x2="726" y2="81" stroke="#475569" stroke-width="1.8"/><polygon points="726,81 720,77 720,85" fill="#475569"/>
+        <rect x="728" y="48" width="106" height="66" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="781" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">6. Return Ref</text><text x="781" y="84" text-anchor="middle" font-size="9" fill="#334155">Stack var s</text><text x="781" y="98" text-anchor="middle" font-size="9" fill="#334155">points to Heap</text>
+        <text x="430" y="134" text-anchor="middle" font-size="9.8" fill="#475569" font-style="italic">Notice: constructors do NOT allocate memory — the JVM allocates memory in step 2, then invokes &lt;init&gt; to initialize it.</text>
+      </svg>
+      <div class="diagram-caption">Figure 11.1: The <code>new</code> operator allocates zeroed Heap memory first; the constructor (bytecode name <code>&lt;init&gt;</code>) only initializes that memory.</div>
     </div>
 
-    <p>In Chapter 10, we wrote <code>Student s1 = new Student();</code> and then manually set <code>s1.name = "Aarav";</code> and <code>s1.rollNo = 101;</code> on separate lines. If you forget one of those lines, the object stays half-initialized. A <strong>Constructor</strong> solves this by running automatically at the moment <code>new</code> creates the object:</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>BasicConstructor.java &mdash; Guaranteed Initialization at Object Creation</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Student</span> {
-    <span class="cls">String</span> name;
-    <span class="kw">int</span> rollNo;
-
-    <span class="fn">Student</span>(<span class="cls">String</span> n, <span class="kw">int</span> r) { <span class="cmt">// Constructor: exact class name, NO return type</span>
-        name = n;
-        rollNo = r;
-    }
-
-    <span class="kw">void</span> <span class="fn">Student</span>() {           <span class="cmt">// Trap! Has 'void' -&gt; regular method, NOT constructor</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"I am just a method"</span>);
-    }
-}</code></pre>
-    </div>
-
-    <div class="box how">
-      <span class="box-title">Line-by-Line Explanation</span>
-      <ul>
-        <li><strong><code>Student(String n, int r)</code>:</strong> Matches the class name <code>Student</code> and has <strong>no return type</strong> (not even <code>void</code>). When you write <code>new Student("Aarav", 101)</code>, the JVM allocates the Heap object and immediately runs this constructor with <code>n = "Aarav"</code> and <code>r = 101</code>.</li>
-        <li><strong><code>void Student()</code>:</strong> Because <code>void</code> is present, <code>javac</code> treats it as an ordinary method that happens to share the class name. It will <em>never</em> run during <code>new Student(...)</code>.</li>
-      </ul>
+    <div class="box def">
+      <span class="box-title">Key Distinction: Constructor vs. Method</span>
+      <p style="margin-bottom:0;">In JVM bytecode, constructors are stored under the special method name <code>&lt;init&gt;</code> with return descriptor <code>V</code> (void at bytecode level), yet in Java source code a constructor <strong>cannot declare any return type &mdash; not even <code>void</code></strong>. Writing <code>void Student()</code> compiles silently as an ordinary method that will <em>not</em> execute during <code>new Student()</code>.</p>
     </div>
 
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>#</th><th>Constructor Rule</th><th>What Happens If Violated</th></tr>
-        </thead>
+        <thead><tr><th>#</th><th>Strict JLS &sect;8.8 Rule</th><th>Why It Exists / What Fails</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Name must <strong>exactly match</strong> the class name (case-sensitive).</td><td><code>javac</code> treats it as a regular method (requiring a return type) or throws a compile error.</td></tr>
-          <tr><td>2</td><td><strong>No return type &mdash; not even <code>void</code></strong></td><td>Writing <code>void Student()</code> compiles as a <em>regular method</em>, not a constructor.</td></tr>
-          <tr><td>3</td><td>Cannot be <code>abstract</code>, <code>static</code>, <code>final</code>, or <code>synchronized</code>.</td><td>Compile-time error ("modifier not allowed here").</td></tr>
-          <tr><td>4</td><td>Can use any access modifier: <code>public</code>, <code>protected</code>, package-private, or <code>private</code>.</td><td>A <code>private</code> constructor prevents external <code>new</code> calls (used in Utility &amp; Singleton classes).</td></tr>
-          <tr><td>5</td><td>Executes <strong>once per <code>new</code></strong>; cannot be invoked via <code>obj.Student()</code>.</td><td>Compile error unless you accidentally wrote a method with the same name.</td></tr>
+          <tr><td>1</td><td>Name must <strong>exactly match</strong> the enclosing class name (case-sensitive).</td><td>Otherwise <code>javac</code> treats it as a method missing a return type &rarr; compile error.</td></tr>
+          <tr><td>2</td><td><strong>No return type</strong> (not even <code>void</code>).</td><td>Adding <code>void</code> silently creates a regular method — never runs on <code>new</code>.</td></tr>
+          <tr><td>3</td><td>Cannot be <code>abstract</code>, <code>static</code>, <code>final</code>, <code>native</code>, or <code>synchronized</code>.</td><td>Constructors are never inherited (so <code>final</code>/<code>abstract</code> make no sense) and always initialize a fresh single instance (so <code>static</code>/<code>synchronized</code> are disallowed).</td></tr>
+          <tr><td>4</td><td>May use <strong>any access modifier</strong>: <code>public</code>, <code>protected</code>, package-private, or <code>private</code>.</td><td>Controls <em>who</em> can instantiate the class (or subclass it via <code>super(...)</code>).</td></tr>
+          <tr><td>5</td><td>Cannot be invoked via <code>obj.Student()</code>; only via <code>new</code>, <code>this(...)</code>, or <code>super(...)</code> (or reflectively via <code>Constructor.newInstance()</code> &mdash; see Section 11.4).</td><td>Constructors are not members of a class (JLS &sect;8.2) and cannot be overridden.</td></tr>
         </tbody>
       </table>
     </div>
 
+    <h3>Instance Field Defaults vs. Local Variable Rule (No Defaults!)</h3>
+    <p>When Step 2 allocates Heap memory for an object, the JVM automatically zeroes every <strong>instance field</strong> (and array element) to its type&rsquo;s default value. By contrast, a <strong>local variable</strong> declared inside a method or constructor lives on the Stack and receives <strong>no default value</strong> &mdash; <code>javac</code> refuses to compile if you read it before definitely assigning a value.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11ExtrasVerify.java &mdash; All 8 Primitive + Reference Instance Defaults (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">DefaultsDemo</span> {
+    <span class="kw">byte</span> b; <span class="kw">short</span> s; <span class="kw">int</span> i; <span class="kw">long</span> l;
+    <span class="kw">float</span> f; <span class="kw">double</span> d;
+    <span class="kw">char</span> c;        <span class="cmt">// Unicode null char '\u0000' (numeric code 0)</span>
+    <span class="kw">boolean</span> bool;  <span class="cmt">// false</span>
+    <span class="cls">String</span> name;   <span class="cmt">// null (any reference type)</span>
+}
+<span class="cls">DefaultsDemo</span> d = <span class="kw">new</span> <span class="cls">DefaultsDemo</span>();
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"byte="</span> + d.b + <span class="str">", short="</span> + d.s + <span class="str">", int="</span> + d.i + <span class="str">", long="</span> + d.l);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"float="</span> + d.f + <span class="str">", double="</span> + d.d + <span class="str">", charCode="</span> + (<span class="kw">int</span>) d.c + <span class="str">", boolean="</span> + d.bool + <span class="str">", String="</span> + d.name);
+<span class="cmt">// Verified output:</span>
+<span class="cmt">// byte=0, short=0, int=0, long=0</span>
+<span class="cmt">// float=0.0, double=0.0, charCode=0, boolean=false, String=null</span></code></pre>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Uninitialized Local Variable &mdash; Exact <code>javac 21</code> Error</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>// int x; System.out.println(x); inside main()
+LocalDefaultErr.java:4: error: variable x might not have been initialized
+        System.out.println(x); // Illegal: local variables get NO default value
+                           ^
+1 error</code></pre>
+      <p style="margin-top:8px; margin-bottom:0;"><strong>Why the asymmetry?</strong> Zeroing an entire Heap object once prevents leaking stale memory from other objects and is required by JVM type safety (JLS &sect;4.12.5). For local variables, <code>javac</code> runs definite-assignment analysis instead so uninitialized Stack reads are caught immediately at compile time.</p>
+    </div>
+  </section>
+
+  <!-- 11.2 -->
+  <section class="chapter" id="sec-11-2">
+    <div class="chapter-header"><span class="chapter-num teal">Section 11.2</span><h2>Complete Taxonomy: All Types of Constructors in Java</h2></div>
+
+    <p>Interviewers frequently ask <em>"What are all the types of constructors in Java?"</em> and expect you to name each type accurately, distinguish <strong>default</strong> from <strong>explicit no-arg</strong>, write a <strong>parameterized</strong>, <strong>overloaded</strong>, and <strong>copy</strong> constructor cleanly, and know where access modifiers (<code>private</code>, <code>protected</code>) and <strong>varargs</strong> apply.</p>
+
+    <h3 id="sec-11-2-tbl">Master Taxonomy Table (Every Constructor Kind in Java)</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Constructor Type</th><th>Who Writes It?</th><th>Syntax Example</th><th>Primary Purpose</th><th>Where Covered</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Default Constructor</strong></td><td><code>javac</code> (only if 0 ctors declared)</td><td><code>EmptyBox() { super(); }</code></td><td>Allows <code>new EmptyBox()</code>; inherits class access modifier (JLS &sect;8.8.9).</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>2. Explicit No-Arg Constructor</strong></td><td>Programmer</td><td><code>Student() { this(0, "Unknown", "General"); }</code></td><td>Sets custom defaults or keeps <code>new Student()</code> working after adding parameterized ctors.</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>3. Parameterized Constructor</strong></td><td>Programmer</td><td><code>Student(int id, String name)</code></td><td>Accepts arguments to guarantee required state &amp; enforce validation immediately.</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>4. Overloaded Constructors</strong></td><td>Programmer</td><td>Multiple ctors w/ different count, type, or order</td><td>Gives callers flexible ways to build the same class cleanly.</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>5. Copy Constructor</strong></td><td>Programmer (Java has no built-in one)</td><td><code>Profile(Profile other, boolean deep)</code></td><td>Creates a new object initialized from an existing one (replaces <code>clone()</code>).</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>6. <code>private</code> Constructor</strong></td><td>Programmer</td><td><code>private MathHelper() {}</code></td><td>Blocks external <code>new</code> (Utility classes, Singletons, static factories).</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>7. <code>protected</code> / Package-Private</strong></td><td>Programmer</td><td><code>protected BaseReport(String title)</code></td><td>Allows instantiation only by subclasses or same-package callers.</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>8. Varargs Constructor</strong></td><td>Programmer</td><td><code>Batch(String... students)</code></td><td>Accepts 0, 1, or N arguments packed into an array automatically by <code>javac</code>.</td><td>Below (11.2)</td></tr>
+          <tr><td><strong>9. Specialized Language Ctors</strong></td><td>Programmer / <code>javac</code></td><td><code>super(...)</code>, Abstract, Enum, Record Canonical/Compact</td><td>Subclass chaining, base init, closed enum instances, validated data carriers.</td><td>Ch 14, 16, 19, 23, 27</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Type 1: Default Constructor (Compiler-Synthesized, JLS &sect;8.8.9) &amp; the Disappearing Trap</h3>
+    <p>When a class declares <strong>zero constructors</strong>, <code>javac</code> implicitly synthesizes a <strong>default constructor</strong>. Per JLS &sect;8.8.9, it has <strong>no parameters</strong>, its access modifier matches the enclosing class (if the class is <code>public</code>, the default constructor is <code>public</code>; if package-private, it is package-private; for an <code>enum</code>, it is <code>private</code>), and its body is simply <code>super();</code> (empty for <code>java.lang.Object</code>). Note: field values are still Java defaults (<code>0</code>, <code>false</code>, <code>null</code>).</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11DeepVerify.java &mdash; Type 1: Default Constructor (Compiled &amp; Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">EmptyBox</span> {
+    <span class="cls">String</span> label;   <span class="cmt">// default: null</span>
+    <span class="kw">int</span> count;      <span class="cmt">// default: 0</span>
+    <span class="cmt">// javac synthesizes: EmptyBox() { super(); }</span>
+}
+<span class="cls">EmptyBox</span> eb = <span class="kw">new</span> <span class="cls">EmptyBox</span>();
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"DefaultCtor: label="</span> + eb.label + <span class="str">", count="</span> + eb.count);
+<span class="cmt">// Verified output: DefaultCtor: label=null, count=0</span></code></pre>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Disappearing Default Constructor &mdash; Exact <code>javac 21</code> Error Output</span>
+      <p>As soon as you declare <strong>any</strong> explicit constructor (even one with parameters), <code>javac</code> <strong>stops generating</strong> the default constructor. Compiling <code>new NoDefault();</code> when only <code>NoDefault(int x)</code> exists produces this exact error:</p>
+      <pre style="margin-top:8px; border-radius:6px;"><code>DisappearDefaultErr.java:6: error: constructor NoDefault in class NoDefault cannot be applied to given types;
+        new NoDefault();
+        ^
+  required: int
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+1 error</code></pre>
+      <p style="margin-top:8px; margin-bottom:0;"><strong>Fix:</strong> If frameworks (like Jackson, Hibernate/JPA, or Spring) require a no-arg constructor alongside your parameterized one, declare an <strong>Explicit No-Arg Constructor</strong> yourself.</p>
+    </div>
+
+    <h3>Types 2, 3 &amp; 4: Explicit No-Arg, Parameterized &amp; Overloaded Constructors</h3>
+    <p><strong>Constructor Overloading</strong> lets one class define multiple constructors whose parameter lists differ in <strong>(a) number of parameters</strong>, <strong>(b) parameter types</strong>, or <strong>(c) parameter order</strong>. Notice below how the simpler constructors <em>delegate</em> via <code>this(...)</code> to the single master 3-argument parameterized constructor so validation lives in <strong>one place</strong> (no duplicate <code>if</code> checks!).</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11DeepVerify.java &mdash; Types 2, 3 &amp; 4: No-Arg, Parameterized &amp; Overloaded (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">Student</span> {
+    <span class="kw">final int</span> id;
+    <span class="kw">final</span> <span class="cls">String</span> name;
+    <span class="kw">final</span> <span class="cls">String</span> branch;
+
+    <span class="cmt">// Type 2: Explicit No-Arg Constructor (sets custom defaults via chaining)</span>
+    <span class="fn">Student</span>() {
+        <span class="kw">this</span>(<span class="num">0</span>, <span class="str">"Unknown"</span>, <span class="str">"General"</span>);
+    }
+
+    <span class="cmt">// Type 3 &amp; 4: Parameterized (2 arguments)</span>
+    <span class="fn">Student</span>(<span class="kw">int</span> id, <span class="cls">String</span> name) {
+        <span class="kw">this</span>(id, name, <span class="str">"CSE"</span>);
+    }
+
+    <span class="cmt">// Type 3 (Master): Parameterized (3 arguments) — single validation point</span>
+    <span class="fn">Student</span>(<span class="kw">int</span> id, <span class="cls">String</span> name, <span class="cls">String</span> branch) {
+        <span class="kw">if</span> (id &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"id must be &gt;= 0"</span>);
+        <span class="kw">this</span>.id = id;
+        <span class="kw">this</span>.name = (name == <span class="kw">null</span> || name.<span class="fn">isBlank</span>()) ? <span class="str">"Unknown"</span> : name;
+        <span class="kw">this</span>.branch = (branch == <span class="kw">null</span> || branch.<span class="fn">isBlank</span>()) ? <span class="str">"General"</span> : branch;
+    }
+
+    <span class="cmt">// Type 4: Overloaded by PARAMETER ORDER: (String, int) != (int, String)</span>
+    <span class="fn">Student</span>(<span class="cls">String</span> name, <span class="kw">int</span> id) {
+        <span class="kw">this</span>(id, name, <span class="str">"ECE"</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> <span class="str">"Student{id="</span> + id + <span class="str">", name='"</span> + name + <span class="str">"', branch='"</span> + branch + <span class="str">"'}"</span>;
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// NoArg:     Student{id=0, name='Unknown', branch='General'}</span>
+<span class="cmt">// Param2:    Student{id=101, name='Aarav', branch='CSE'}</span>
+<span class="cmt">// Param3:    Student{id=102, name='Meera', branch='IT'}</span>
+<span class="cmt">// OrderSwap: Student{id=103, name='Rohan', branch='ECE'}</span></code></pre>
+    </div>
+
     <div class="box how">
-      <span class="box-title">Under the Hood: What <code>javac</code> Actually Emits Inside Every Constructor</span>
-      <p>The exact sequence depends on whether the constructor delegates with <code>this(...)</code> or calls <code>super(...)</code> (see Ch 16):</p>
+      <span class="box-title">Line-by-Line Understanding</span>
       <ul>
-        <li><strong>If the constructor calls <code>this(...)</code>:</strong> <code>javac</code> invokes the target constructor in the same class and then executes this constructor's body. It does <strong>not</strong> run inline field initializers or instance initializer blocks here (otherwise they would run twice).</li>
-        <li><strong>If the constructor calls <code>super(...)</code> (explicitly or implicitly):</strong>
-          <ol>
-            <li>Call <code>super(...)</code>.</li>
-            <li>Run inline instance field initializers (e.g., <code>int credits = 18;</code>) and instance initializer blocks (<code>{ ... }</code>) in top-to-bottom source order.</li>
-            <li>Execute this constructor's body statements.</li>
-          </ol>
-        </li>
+        <li><strong><code>final</code> fields work cleanly</strong> because every execution path reaches the master 3-arg constructor exactly once (Java verifies <em>definite assignment</em> of every blank <code>final</code> field).</li>
+        <li><strong>Default vs. Explicit No-Arg:</strong> Both take 0 arguments, but the <em>Default</em> constructor is generated by <code>javac</code> only when you write zero constructors (leaving fields at <code>0</code>/<code>null</code>), whereas an <em>Explicit No-Arg</em> constructor is written by you (can set custom defaults, log, or validate).</li>
+        <li><strong><code>Student(String, int)</code> vs. <code>Student(int, String)</code>:</strong> Swapping parameter types produces a distinct compile-time signature — valid overloading, though use thoughtfully so callers do not accidentally swap arguments.</li>
       </ul>
     </div>
-  </section>
 
-  <section class="chapter" id="sec-11-2">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part A &middot; Compiler Traps &amp; Patterns</span>
-      <h2>11.2 Disappearing Default Constructor &amp; <code>private</code> Constructors</h2>
+    <h3>Constructor Overloading vs. Constructor Overriding (Interview Favorite)</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Question</th><th>Constructor Overloading</th><th>Constructor Overriding</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Allowed in Java?</strong></td><td class="ok-cell">Yes (multiple ctors in same class w/ different count/type/order)</td><td class="drop-cell">No (compile-time error)</td></tr>
+          <tr><td><strong>Why?</strong></td><td>Gives callers flexible ways to initialize the same class (see <code>Student</code> above).</td><td>Constructors are <strong>not inherited</strong> (JLS &sect;8.2) and must match their <em>own</em> class name; writing a parent's constructor name inside a child looks like a method missing a return type.</td></tr>
+          <tr><td><strong>What if a child needs custom init?</strong></td><td>Chain within the child with <code>this(...)</code>.</td><td>Define a child constructor that calls <code>super(...)</code> (see Ch 16) — that is <em>chaining</em>, not overriding.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box danger">
+      <span class="box-title">Exact <code>javac 21</code> Error When Trying to Override a Parent Constructor</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>// class CtorOverrideChild extends CtorOverrideBase { @Override CtorOverrideBase() {} }
+CtorOverrideErr.java:6: error: invalid method declaration; return type required
+    CtorOverrideBase() {} // Illegal: cannot override constructor (and wrong name -&gt; method missing return type)
+    ^
+1 error</code></pre>
     </div>
 
-    <div class="grid-2">
-      <div class="mini-card">
-        <h4>Trap: Disappearing Default Constructor</h4>
-        <ul>
-          <li>If your class declares <strong>zero</strong> constructors, <code>javac</code> automatically synthesizes a no-arg default constructor: <code>Student() { super(); }</code>.</li>
-          <li>The moment you add <strong>any</strong> custom constructor (like <code>Student(String n, int r)</code>), <code>javac</code> <strong>stops</strong> generating the no-arg constructor!</li>
-          <li>Calling <code>new Student()</code> now fails to compile unless you explicitly write <code>Student() {}</code> yourself.</li>
-        </ul>
-      </div>
-      <div class="mini-card">
-        <h4>Pattern: <code>private</code> Constructor</h4>
-        <ul>
-          <li>Making a constructor <code>private</code> forbids any outside class from calling <code>new</code>.</li>
-          <li><strong>1. Utility Classes</strong> (like <code>java.lang.Math</code>) hold only <code>static</code> methods &mdash; a <code>private</code> constructor prevents pointless object creation.</li>
-          <li><strong>2. Singleton Pattern</strong> (Chapter 23): ensures only one instance ever exists.</li>
-        </ul>
-      </div>
-    </div>
+    <h3 id="sec-11-2-copy">Type 5: Copy Constructor (Shallow Copy vs. Deep Copy)</h3>
+    <p>Unlike C++, Java does <strong>not</strong> auto-generate a copy constructor. You write one manually taking a parameter of the same class type: <code>Profile(Profile other)</code>. Copy constructors are strongly preferred over <code>Object.clone()</code> (see Ch 26) because they require no <code>Cloneable</code> marker interface, throw no checked <code>CloneNotSupportedException</code>, support <code>final</code> fields, and clearly control <strong>shallow vs. deep copying</strong> of nested mutable objects.</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>MathHelper.java &mdash; Utility Class with private Constructor</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">final class</span> <span class="cls">MathHelper</span> {
-    <span class="kw">private</span> <span class="fn">MathHelper</span>() { }                <span class="cmt">// Blocks 'new MathHelper()' outside</span>
-    <span class="kw">static int</span> <span class="fn">square</span>(<span class="kw">int</span> x) { <span class="kw">return</span> x * x; }
+      <div class="code-bar"><span>Chapter11DeepVerify.java &mdash; Type 5: Copy Constructor (Shallow Leak vs. Deep Isolation)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">Address</span> {
+    <span class="cls">String</span> city;
+    <span class="fn">Address</span>(<span class="cls">String</span> city) { <span class="kw">this</span>.city = city; }
+    <span class="fn">Address</span>(<span class="cls">Address</span> other) { <span class="kw">this</span>.city = other.city; } <span class="cmt">// helper copy ctor</span>
 }
-<span class="cmt">// Usage: MathHelper.square(7) -&gt; 49</span></code></pre>
-    </div>
-  </section>
 
-  <section class="chapter" id="sec-11-3">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part B &middot; this &amp; Chaining</span>
-      <h2>11.3 All 4 Uses of <code>this</code> &amp; <code>this(...)</code> Reverse Chaining</h2>
-    </div>
-
-    <p>Inside every non-<code>static</code> method or constructor, the JVM passes an implicit hidden reference named <strong><code>this</code></strong> pointing to the <strong>current Heap object</strong>. Let us examine each of its four uses with its own small, focused snippet:</p>
-
-    <h3>Use 1: Resolving Variable Shadowing (<code>this.field</code>)</h3>
-    <div class="code-wrap">
-      <div class="code-bar"><span>ShadowingFix.java &mdash; Why 'name = name' Fails vs. 'this.name = name'</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Student</span> {
+<span class="kw">static class</span> <span class="cls">Profile</span> {
     <span class="cls">String</span> name;
-    <span class="fn">Student</span>(<span class="cls">String</span> name) {
-        <span class="kw">this</span>.name = name; <span class="cmt">// Left: Heap field (@1000.name) | Right: local parameter</span>
-    }
-}</code></pre>
-    </div>
-    <p><strong>Why:</strong> Because the parameter is also named <code>name</code>, it hides (shadows) the instance field. Writing <code>name = name;</code> simply assigns the local parameter to itself, leaving the Heap field <code>null</code>. Prefixing <code>this.name</code> explicitly targets the Heap object.</p>
+    <span class="cls">Address</span> address;
+    <span class="kw">int</span>[] scores;
 
-    <h3>Use 2: Constructor Chaining (<code>this(...)</code>) &amp; Reverse Print Order</h3>
-    <div class="code-wrap">
-      <div class="code-bar"><span>ConstructorChaining.java &mdash; Delegating Overloaded Constructors</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Student</span> {
-    <span class="cls">String</span> name;
-    <span class="kw">int</span> rollNo;
-
-    <span class="fn">Student</span>() {
-        <span class="kw">this</span>(<span class="str">"Unnamed"</span>, <span class="num">0</span>);              <span class="cmt">// Must be the VERY FIRST statement</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2. No-arg finished"</span>);
-    }
-
-    <span class="fn">Student</span>(<span class="cls">String</span> name, <span class="kw">int</span> rollNo) {
+    <span class="fn">Profile</span>(<span class="cls">String</span> name, <span class="cls">Address</span> address, <span class="kw">int</span>[] scores) {
         <span class="kw">this</span>.name = name;
-        <span class="kw">this</span>.rollNo = rollNo;
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"1. 2-arg finished"</span>);
-    }
-}</code></pre>
-    </div>
-    <p><strong>How It Executes:</strong> Calling <code>new Student()</code> pushes <code>Student()</code> onto the Call Stack, which immediately pauses on line 1 to call <code>Student("Unnamed", 0)</code>. The 2-arg constructor sets both fields, prints <code>"1. 2-arg finished"</code>, and pops. Then <code>Student()</code> resumes and prints <code>"2. No-arg finished"</code>.</p>
-
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 190" width="840" height="190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="this(...) Constructor Chaining Call Stack and Reverse Unwind Output">
-        <rect x="16" y="16" width="808" height="158" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">new Student() &rarr; Chaining via this(...) &rarr; Unwinds in Reverse Print Order</text>
-        <rect x="36" y="54" width="230" height="96" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="151" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">1. Student() pushed</text>
-        <text x="151" y="96" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">this("Unnamed", 0);</text>
-        <text x="151" y="116" text-anchor="middle" font-size="11" fill="#475569">(pauses &amp; waits)</text>
-        <text x="151" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Prints 2nd on return</text>
-
-        <line x1="266" y1="92" x2="300" y2="92" stroke="#475569" stroke-width="2"/><polygon points="300,92 293,87 293,97" fill="#475569"/>
-
-        <rect x="302" y="54" width="236" height="96" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-        <text x="420" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">2. Student(name, rollNo)</text>
-        <text x="420" y="96" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">this.name = name;</text>
-        <text x="420" y="116" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">this.rollNo = rollNo;</text>
-        <text x="420" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Prints 1st! Then pops</text>
-
-        <line x1="538" y1="92" x2="572" y2="92" stroke="#475569" stroke-width="2"/><polygon points="572,92 565,87 565,97" fill="#475569"/>
-
-        <rect x="574" y="54" width="230" height="96" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
-        <text x="689" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">Unwind Back to Student()</text>
-        <text x="689" y="98" text-anchor="middle" font-size="11" fill="#0f172a">Innermost constructor</text>
-        <text x="689" y="116" text-anchor="middle" font-size="11" fill="#0f172a">finishes first, then</text>
-        <text x="689" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#ea580c">outer prints last!</text>
-      </svg>
-      <div class="diagram-caption">Figure 11.1: Because this(...) must be the first statement, print lines after it execute in LIFO reverse order.</div>
-    </div>
-
-    <h3>Use 3 &amp; 4: Returning <code>this</code> (Fluent Chaining) &amp; Passing <code>this</code></h3>
-    <div class="code-wrap">
-      <div class="code-bar"><span>FluentAndPassThis.java &mdash; Returning &amp; Passing the Current Reference</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Student</span> {
-    <span class="cls">String</span> name;
-    <span class="kw">int</span> rollNo;
-
-    <span class="cls">Student</span> <span class="fn">setName</span>(<span class="cls">String</span> name) {
-        <span class="kw">this</span>.name = name;
-        <span class="kw">return this</span>; <span class="cmt">// Returns the SAME Heap address (@1000) to caller</span>
+        <span class="kw">this</span>.address = <span class="kw">new</span> <span class="cls">Address</span>(address); <span class="cmt">// defensive copy on input</span>
+        <span class="kw">this</span>.scores = scores.<span class="fn">clone</span>();        <span class="cmt">// int[] clone copies primitive elements</span>
     }
 
-    <span class="cls">Student</span> <span class="fn">setRoll</span>(<span class="kw">int</span> rollNo) {
-        <span class="kw">this</span>.rollNo = rollNo;
-        <span class="kw">return this</span>;
-    }
-
-    <span class="kw">void</span> <span class="fn">register</span>() {
-        <span class="cls">Portal</span>.<span class="fn">enroll</span>(<span class="kw">this</span>); <span class="cmt">// Hands @1000 directly to Portal.enroll(...)</span>
+    <span class="fn">Profile</span>(<span class="cls">Profile</span> other, <span class="kw">boolean</span> deep) {
+        <span class="kw">this</span>.name = other.name;              <span class="cmt">// String is immutable -&gt; safe to share</span>
+        <span class="kw">if</span> (deep) {
+            <span class="kw">this</span>.address = <span class="kw">new</span> <span class="cls">Address</span>(other.address); <span class="cmt">// new Address object on Heap</span>
+            <span class="kw">this</span>.scores = other.scores.<span class="fn">clone</span>();        <span class="cmt">// new int[] array on Heap</span>
+        } <span class="kw">else</span> {
+            <span class="kw">this</span>.address = other.address;              <span class="cmt">// SHARING reference! (bug risk)</span>
+            <span class="kw">this</span>.scores = other.scores;                <span class="cmt">// SHARING array! (bug risk)</span>
+        }
     }
 }
-<span class="cmt">// Caller: new Student().setName("Aarav").setRoll(101).register();</span></code></pre>
+<span class="cmt">// Editing shallow.address.city = "Pune" and shallow.scores[0] = 0:</span>
+<span class="cmt">// Verified: After shallow edit -&gt; orig.city=Pune, orig.scores=[0, 95]</span>
+<span class="cmt">// Verified: Deep copy intact   -&gt; deep.city=Kolkata, deep.scores=[90, 95]</span></code></pre>
     </div>
-    <p><strong>Line-by-Line Explanation:</strong> Normally a setter returns <code>void</code>, so you cannot chain another method after it. Here, <code>setName("Aarav")</code> has return type <code>Student</code> and ends with <code>return this;</code> &mdash; meaning it returns the exact same Heap address (<code>@1000</code>). That lets <code>.setRoll(101)</code> run on <code>@1000</code> immediately, and <code>.register()</code> passes <code>this</code> (<code>@1000</code>) to <code>Portal.enroll(s)</code>.</p>
 
     <div class="box warn">
-      <span class="box-title">Two More Constructor Patterns &amp; Traps to Know</span>
-      <ul>
-        <li><strong>Copy Constructor (Preview — full deep-copy details in Ch 12):</strong> Java has no built-in C++-style copy constructor, so you write one yourself: <code>Student(Student other) { this(other.name, other.rollNo); }</code>. Note that copying mutable object fields requires copying them recursively (deep copy).</li>
-        <li><strong>Trap — Calling an Overridable Method From a Constructor (see Ch 16 &amp; Ch 18):</strong> If <code>Parent()</code> calls an overridden method <code>greet()</code>, dynamic dispatch invokes <code>Child.greet()</code> <em>before</em> <code>Child</code>'s field initializers (like <code>String msg = "Hello";</code>) have run, printing <code>Child msg = null</code>.</li>
-      </ul>
+      <span class="box-title">Why You Don't Need to Copy <code>String</code> or Primitives</span>
+      <p style="margin-bottom:0;">Primitives (<code>int</code>, <code>double</code>, <code>boolean</code>) are copied by value automatically. Immutable objects like <code>String</code> (see Ch 28) or <code>BigDecimal</code> can safely share references because nothing can mutate their internal state. You only need to deep-copy <strong>mutable objects, arrays, and collections</strong> (<code>Address</code>, <code>int[]</code>, <code>ArrayList</code>).</p>
     </div>
-  </section>
 
-  <section class="chapter" id="sec-11-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>11.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+    <h3 id="sec-11-2-access">Types 6, 7 &amp; 8: <code>private</code>, <code>protected</code>/Package-Private &amp; Varargs Constructors</h3>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What happens if you write <code>public void Student() { ... }</code> inside class <code>Student</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It compiles cleanly as a <strong>regular method</strong> named <code>Student()</code>, NOT a constructor, so <code>new Student()</code> will NOT run it.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>A constructor must have zero return type &mdash; not even <code>void</code>. Adding <code>void</code> tells <code>javac</code> you are declaring an ordinary instance method.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. How to Call It</span><p><code>s1.Student();</code> invokes the regular method, whereas <code>new Student()</code> invokes the synthesized default constructor.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>void Student()</code> is a constructor and wondering why initialization code inside it never ran during <code>new Student()</code>.</p></div>
-    </div></details></div>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11DeepVerify.java &mdash; private, protected &amp; Varargs Constructors (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// Type 6: private constructor — Utility class (blocks 'new MathHelper()' outside)</span>
+<span class="kw">static final class</span> <span class="cls">MathHelper</span> {
+    <span class="kw">private</span> <span class="fn">MathHelper</span>() {
+        <span class="kw">throw new</span> <span class="cls">AssertionError</span>(<span class="str">"Utility class cannot be instantiated"</span>); <span class="cmt">// blocks reflection too</span>
+    }
+    <span class="kw">static int</span> <span class="fn">square</span>(<span class="kw">int</span> x) { <span class="kw">return</span> x * x; }
+}
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why does <code>new Student()</code> fail to compile after you add <code>Student(String name)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>javac</code> only synthesizes the no-argument default constructor when a class has <strong>zero</strong> explicit constructors.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>Once you declare <code>Student(String name)</code>, <code>javac</code> assumes you want full control over object construction and omits the no-arg constructor.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>Explicitly add <code>Student() {}</code> alongside <code>Student(String name)</code> if callers still need no-arg construction.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming Java always provides a free no-arg constructor regardless of what parameterized constructors you write.</p></div>
-    </div></details></div>
+<span class="cmt">// Type 7: protected constructor — intended for subclass super(...) calls (and same pkg)</span>
+<span class="kw">static abstract class</span> <span class="cls">BaseReport</span> {
+    <span class="kw">protected final</span> <span class="cls">String</span> title;
+    <span class="kw">protected</span> <span class="fn">BaseReport</span>(<span class="cls">String</span> title) { <span class="kw">this</span>.title = title; }
+    <span class="kw">abstract</span> <span class="cls">String</span> <span class="fn">render</span>();
+}
+<span class="kw">static class</span> <span class="cls">PdfReport</span> <span class="kw">extends</span> <span class="cls">BaseReport</span> {
+    <span class="fn">PdfReport</span>(<span class="cls">String</span> title) { <span class="kw">super</span>(title); }
+    <span class="kw">@Override</span> <span class="cls">String</span> <span class="fn">render</span>() { <span class="kw">return</span> <span class="str">"PDF:"</span> + title; }
+}
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is variable shadowing, and what happens if you write <code>name = name;</code> inside a constructor?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>The parameter <code>name</code> hides (shadows) the instance field <code>name</code>, so <code>name = name;</code> assigns the parameter to itself and leaves <code>this.name</code> as <code>null</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Scope Rule</span><p>In Java, the innermost scope wins. Inside <code>Student(String name)</code>, bare <code>name</code> refers to the local parameter on the Stack, not the Heap field.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>Write <code>this.name = name;</code> so the left side targets the current Heap object's field.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting <code>this.</code> and getting <code>NullPointerException</code> later when reading <code>s1.name.length()</code>.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why must <code>this(...)</code> be the first statement in a constructor, and can a constructor call both <code>this(...)</code> and <code>super(...)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In Java 21 LTS (without preview flags), <code>this(...)</code> or <code>super(...)</code> must be the first statement so superclass and delegated state are initialized before the constructor body can access <code>this</code>. And <strong>no</strong>, a constructor cannot call both <code>this(...)</code> and <code>super(...)</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>A constructor either delegates to another constructor in the same class (<code>this(...)</code>) or invokes a superclass constructor (<code>super(...)</code>). At the end of a <code>this(...)</code> chain, the final constructor calls <code>super(...)</code> once, and field/instance initializers run only there.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Java 25 Update (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>)</span><p>Flexible Constructor Bodies (finalized in <strong>Java 25</strong>, JEP 513) allow a prologue of statements (e.g., argument validation and safe computations) <em>before</em> <code>this(...)</code> or <code>super(...)</code>, provided the prologue does not reference the instance under construction (<code>this</code>). <em>(Not runtime-verified on installed JDK 21.)</em></p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Putting <code>System.out.println(...)</code> before <code>this(...)</code> on Java 21, or claiming a constructor runs field initializers before calling <code>this(...)</code>.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">If <code>A()</code> calls <code>this(5);</code> and then prints <code>"A1"</code>, while <code>A(int x)</code> prints <code>"A2"</code>, what is the output?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>A2</code> prints first, followed by <code>A1</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Call Stack Trace</span><p><code>A()</code> delegates to <code>A(5)</code> before reaching its own <code>println("A1")</code>. <code>A(5)</code> prints <code>"A2"</code> and returns, then <code>A()</code> resumes and prints <code>"A1"</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Rule</span><p>In a chain of <code>k</code> constructors via <code>this(...)</code>, post-delegation print statements execute in reverse (LIFO) order.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Tracing constructor chains top-down and guessing <code>A1</code> prints before <code>A2</code>.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Compare <code>StackOverflowError</code> vs. <code>OutOfMemoryError</code> in Java.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>StackOverflowError</code> occurs when a thread's Call Stack runs out of frame space (infinite recursion); <code>OutOfMemoryError</code> occurs when the Heap runs out of space for live objects.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Memory Regions</span><p>Each thread has a private Stack (~1 MB), whereas all threads share one Heap (<code>-Xmx</code>). Both errors extend <code>java.lang.VirtualMachineError</code> (subclass of <code>Error</code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Typical Causes</span><p>Missing base case in recursion &rarr; <code>StackOverflowError</code>; unbounded <code>List</code>/cache growth or memory leak &rarr; <code>OutOfMemoryError</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking creating unreferenced objects in a loop always causes <code>OutOfMemoryError</code> &mdash; GC (see Ch 37) reclaims unreachable objects automatically.</p></div>
-    </div></details></div>
-  </section>
-
-  <section class="chapter" id="sec-11-4">
-    <div class="chapter-header">
-      <span class="chapter-num purple">Appendix &middot; Memory Exhaustion</span>
-      <h2>11.5 Heap <code>OutOfMemoryError</code> vs. <code>StackOverflowError</code></h2>
+<span class="cmt">// Type 8: Varargs constructor — accepts 0, 1, or N arguments (must be LAST parameter!)</span>
+<span class="kw">static class</span> <span class="cls">Batch</span> {
+    <span class="kw">private final</span> <span class="cls">String</span>[] students;
+    <span class="fn">Batch</span>(<span class="cls">String</span>... students) {
+        <span class="kw">this</span>.students = (students == <span class="kw">null</span>) ? <span class="kw">new</span> <span class="cls">String</span>[<span class="num">0</span>] : students.<span class="fn">clone</span>();
+    }
+    <span class="kw">@Override public</span> <span class="cls">String</span> <span class="fn">toString</span>() { <span class="kw">return</span> <span class="cls">Arrays</span>.<span class="fn">toString</span>(students); }
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// MathHelper.square(7) = 49</span>
+<span class="cmt">// ProtectedCtor = PDF:Q4</span>
+<span class="cmt">// Varargs0=[], Varargs2=[Aarav, Meera]</span></code></pre>
     </div>
-    <p>Moved to the end as a reference companion: every <code>new</code> allocation consumes space on the shared <strong>Heap</strong>, whereas every method/constructor invocation pushes a frame onto the thread's private <strong>Call Stack</strong>:</p>
-    <ul>
-      <li><strong>Heap <code>OutOfMemoryError: Java heap space</code>:</strong> Occurs if objects are created in a loop <em>and retained</em> (for example, added to an ever-growing <code>List</code> — see Ch 30 — or array), preventing the Garbage Collector (see Ch 37) from reclaiming them until <code>-Xmx</code> is exhausted.</li>
-      <li><strong>Call Stack <code>StackOverflowError</code>:</strong> Occurs when unbounded recursion fills the thread's fixed ~1 MB Call Stack. Both extend <code>VirtualMachineError</code> (a subclass of <code>Error</code>, not <code>Exception</code> — see Ch 36).</li>
-    </ul>
-  </section>
 
-  <section class="chapter" id="sec-11-rev">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Quick Revision</span>
-      <h2>11.6 Quick Revision</h2>
-    </div>
     <div class="box tip">
-      <span class="box-title">Quick Revision Checklist</span>
+      <span class="box-title">Specialized Constructors Across the Rest of This Course</span>
       <ul>
-        <li><strong>Rules:</strong> Exact class name, no return type (not even <code>void</code>), cannot be <code>static</code>/<code>final</code>/<code>abstract</code>/<code>synchronized</code>; default no-arg constructor disappears once you define any explicit constructor.</li>
-        <li><strong>Init Order:</strong> Field initializers and instance blocks run only in constructors that call <code>super(...)</code> (not in those delegating via <code>this(...)</code>).</li>
-        <li><strong><code>this</code>:</strong> Resolves shadowing (<code>this.field</code>), chains constructors (<code>this(...)</code> — reverse/LIFO print order), enables fluent chaining (<code>return this;</code>), and passes current instance.</li>
-        <li><strong>Java 25 Update:</strong> Flexible Constructor Bodies finalized in Java 25 (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>). Avoid calling overridable methods from constructors (see Ch 16 &amp; Ch 18).</li>
+        <li><strong><code>super(...)</code> Constructor Chaining:</strong> Subclass invoking a parent constructor &mdash; see <a href="chapter_16_inheritance_and_super_keyword.html">Chapter 16</a>.</li>
+        <li><strong>Abstract Class Constructors:</strong> Cannot run <code>new Base()</code> directly, yet initialize shared fields for concrete subclasses &mdash; see <a href="chapter_19_abstraction_and_abstract_classes.html">Chapter 19</a>.</li>
+        <li><strong>Enum Constructors (implicitly <code>private</code>):</strong> Runs once per enum constant during class initialization &mdash; see <a href="chapter_23_design_patterns_singleton_factory_builder_strategy.html">Chapter 23</a> &amp; <a href="chapter_27_immutable_classes_and_enums.html">Chapter 27</a>.</li>
+        <li><strong>Record Canonical &amp; Compact Constructors:</strong> No default no-arg ctor generated; compact ctor validates/defensively copies components cleanly &mdash; see <a href="chapter_14_encapsulation_data_hiding_and_invariants.html">Chapter 14</a> &amp; <a href="chapter_27_immutable_classes_and_enums.html">Chapter 27</a>.</li>
+        <li><strong>Qualified Inner-Class <code>outer.super(...)</code>:</strong> Needed when subclassing a non-static inner class &mdash; see <a href="chapter_25_nested_and_inner_classes.html">Chapter 25</a>.</li>
       </ul>
     </div>
   </section>
 
+  <!-- 11.3 -->
+  <section class="chapter" id="sec-11-3">
+    <div class="chapter-header"><span class="chapter-num blue">Section 11.3</span><h2>What <code>javac</code> Actually Emits: <code>this(...)</code> vs. <code>super(...)</code>, Cycles &amp; Override Trap</h2></div>
+
+    <p>A subtle mistake even experienced engineers make is claiming <em>"instance initializer blocks run at the start of every constructor."</em> They do <strong>not</strong>. If a constructor delegates via <code>this(...)</code>, running instance initializers there would execute them twice! <code>javac</code> emits field initializers and <code>{ ... }</code> blocks <strong>only</strong> in constructors that invoke <code>super(...)</code> (explicitly or implicitly).</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 156" width="860" height="156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flowchart comparing javac emitted bytecode for constructors calling this(...) versus super(...)">
+        <rect x="12" y="10" width="836" height="136" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Two Paths javac Emits Inside a Constructor Body</text>
+        <rect x="34" y="50" width="160" height="36" rx="7" fill="#eff6ff" stroke="#1d4ed8"/><text x="114" y="72" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e3a8a">Calls this(...)?</text>
+        <line x1="194" y1="68" x2="238" y2="68" stroke="#1d4ed8" stroke-width="1.8"/><polygon points="238,68 231,64 231,72" fill="#1d4ed8"/>
+        <rect x="240" y="50" width="220" height="36" rx="7" fill="#dbeafe" stroke="#1d4ed8"/><text x="350" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Invoke target ctor (NO field inits here!)</text>
+        <line x1="460" y1="68" x2="504" y2="68" stroke="#1d4ed8" stroke-width="1.8"/><polygon points="504,68 497,64 497,72" fill="#1d4ed8"/>
+        <rect x="506" y="50" width="318" height="36" rx="7" fill="#dcfce7" stroke="#15803d"/><text x="665" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Run remaining body statements (CTOR1, CTOR0)</text>
+
+        <rect x="34" y="98" width="160" height="36" rx="7" fill="#fff7ed" stroke="#ea580c"/><text x="114" y="120" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9a3412">Calls super(...)?</text>
+        <line x1="194" y1="116" x2="238" y2="116" stroke="#ea580c" stroke-width="1.8"/><polygon points="238,116 231,112 231,120" fill="#ea580c"/>
+        <rect x="240" y="98" width="165" height="36" rx="7" fill="#fef3c7" stroke="#d97706"/><text x="322" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">1. Invoke super(...)</text>
+        <line x1="405" y1="116" x2="429" y2="116" stroke="#ea580c" stroke-width="1.8"/><polygon points="429,116 422,112 422,120" fill="#ea580c"/>
+        <rect x="431" y="98" width="210" height="36" rx="7" fill="#fef3c7" stroke="#d97706"/><text x="536" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">2. Inline fields + { } (ONCE!)</text>
+        <line x1="641" y1="116" x2="665" y2="116" stroke="#ea580c" stroke-width="1.8"/><polygon points="665,116 658,112 658,120" fill="#ea580c"/>
+        <rect x="667" y="98" width="157" height="36" rx="7" fill="#dcfce7" stroke="#15803d"/><text x="745" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">3. Body (CTOR2)</text>
+      </svg>
+      <div class="diagram-caption">Figure 11.2: Field initializers and instance blocks run strictly ONCE — right after <code>super(...)</code> finishes, never inside delegating <code>this(...)</code> constructors.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11DeepVerify.java &mdash; Proof That Field Inits Run ONCE + Override Trap (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">ChainInit</span> {
+    <span class="kw">int</span> val = <span class="fn">logField</span>();
+    { <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"INIT "</span>); }
+    <span class="kw">int</span> <span class="fn">logField</span>() { <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"FIELD "</span>); <span class="kw">return</span> <span class="num">42</span>; }
+
+    <span class="fn">ChainInit</span>()             { <span class="kw">this</span>(<span class="num">10</span>);    <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"CTOR0 "</span>); }
+    <span class="fn">ChainInit</span>(<span class="kw">int</span> x)        { <span class="kw">this</span>(x, <span class="num">20</span>); <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"CTOR1 "</span>); }
+    <span class="fn">ChainInit</span>(<span class="kw">int</span> x, <span class="kw">int</span> y) { <span class="cmt">/* implicit super() */</span> <span class="cls">System</span>.out.<span class="fn">print</span>(<span class="str">"CTOR2 "</span>); }
+}
+<span class="cmt">// Verified output: ChainInit=FIELD INIT CTOR2 CTOR1 CTOR0</span>
+
+<span class="cmt">// TRAP: Calling an overridable method from a constructor!</span>
+<span class="kw">static class</span> <span class="cls">TrapParent</span> {
+    <span class="fn">TrapParent</span>() { <span class="fn">describe</span>(); } <span class="cmt">// dispatches to TrapChild BEFORE TrapChild fields init!</span>
+    <span class="kw">void</span> <span class="fn">describe</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Parent"</span>); }
+}
+<span class="kw">static class</span> <span class="cls">TrapChild extends TrapParent</span> {
+    <span class="cls">String</span> role = <span class="str">"Admin"</span>;
+    <span class="kw">@Override void</span> <span class="fn">describe</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"TrapChild role="</span> + role); }
+}
+<span class="cmt">// Verified output: TrapChild role=null</span></code></pre>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Recursive Constructor Cycle &mdash; Exact <code>javac 21</code> Error</span>
+      <p style="margin-bottom:4px;">If <code>CycleCtorErr()</code> calls <code>this(1);</code> and <code>CycleCtorErr(int x)</code> calls <code>this();</code>, <code>javac</code> rejects the cycle at compile time (unlike infinite method recursion, which fails at runtime with <code>StackOverflowError</code>):</p>
+      <pre style="border-radius:6px;"><code>CycleCtorErr.java:3: error: recursive constructor invocation
+    CycleCtorErr(int x) { this(); }
+                          ^
+1 error</code></pre>
+    </div>
+
+    <h3>5-Level Telescoping Constructor Chaining (Complete Unwind Trace)</h3>
+    <p>When a class has many optional fields (like <code>name</code>, <code>age</code>, <code>rollNumber</code>, <code>college</code>), constructors often telescope step-by-step from the fewest parameters down to the full master constructor. Notice that calling <code>new TelescopingStudent()</code> enters the 1st constructor first, yet <strong>prints from fifth back to first</strong> because every constructor pauses on its <code>this(...)</code> line until the deeper constructor finishes:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11ExtrasVerify.java &mdash; 5-Level Telescoping Chaining (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">TelescopingStudent</span> {
+    <span class="cls">String</span> name;
+    <span class="kw">int</span> age;
+    <span class="kw">int</span> rollNumber;
+    <span class="cls">String</span> college;
+
+    <span class="fn">TelescopingStudent</span>() {
+        <span class="kw">this</span>(<span class="str">"Unknown"</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"I am in first constructor"</span>);
+    }
+    <span class="fn">TelescopingStudent</span>(<span class="cls">String</span> name) {
+        <span class="kw">this</span>(name, <span class="num">0</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"I am in second constructor"</span>);
+    }
+    <span class="fn">TelescopingStudent</span>(<span class="cls">String</span> name, <span class="kw">int</span> age) {
+        <span class="kw">this</span>(name, age, <span class="num">0</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"I am in third constructor"</span>);
+    }
+    <span class="fn">TelescopingStudent</span>(<span class="cls">String</span> name, <span class="kw">int</span> age, <span class="kw">int</span> rollNumber) {
+        <span class="kw">this</span>(name, age, rollNumber, <span class="str">"Unknown"</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"I am in fourth constructor"</span>);
+    }
+    <span class="fn">TelescopingStudent</span>(<span class="cls">String</span> name, <span class="kw">int</span> age, <span class="kw">int</span> rollNumber, <span class="cls">String</span> college) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.age = age;
+        <span class="kw">this</span>.rollNumber = rollNumber;
+        <span class="kw">this</span>.college = college;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"I am in fifth constructor"</span>);
+    }
+}
+<span class="cmt">// Verified output for new TelescopingStudent():</span>
+<span class="cmt">// I am in fifth constructor</span>
+<span class="cmt">// I am in fourth constructor</span>
+<span class="cmt">// I am in third constructor</span>
+<span class="cmt">// I am in second constructor</span>
+<span class="cmt">// I am in first constructor</span>
+<span class="cmt">// TelescopingStudent{name='Unknown', age=0, rollNumber=0, college='Unknown'}</span></code></pre>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">Why Engineers Eventually Switch From Telescoping to Builder</span>
+      <p style="margin-bottom:0;">Telescoping constructors work well for 2&ndash;4 fields, but at 6+ optional parameters (especially of the same type like <code>String</code> or <code>int</code>), callers easily mix up argument order. That is the exact problem the <strong>Builder Pattern</strong> (Section 11.6 and <a href="chapter_23_design_patterns_singleton_factory_builder_strategy.html">Chapter 23</a>) solves.</p>
+    </div>
+  </section>
+
+  <!-- 11.4 -->
+  <section class="chapter" id="sec-11-4">
+    <div class="chapter-header"><span class="chapter-num purple">Section 11.4</span><h2>Can We Call a Constructor Directly in Java?</h2></div>
+
+    <p><strong>Short Answer: No</strong> &mdash; you can <em>never</em> call a constructor directly on an existing object like a normal method (<code>obj.Student()</code>) or standalone like a function (<code>Student()</code>). Under <strong>JLS &sect;8.2</strong>, constructors are <em>not</em> class members; their bytecode name is <code>&lt;init&gt;</code>, and the JVM&rsquo;s <code>invokespecial</code> verifier allows <code>&lt;init&gt;</code> to run only on a freshly allocated uninitialized object reference &mdash; never to &ldquo;re-initialize&rdquo; an already constructed object.</p>
+
+    <div class="box danger">
+      <span class="box-title">Direct Call <code>obj.DirectCtorCallErr()</code> &mdash; Exact <code>javac 21</code> Error</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>DirectCtorCallErr.java:5: error: cannot find symbol
+        obj.DirectCtorCallErr(); // Illegal: cannot call constructor directly on an existing object
+           ^
+  symbol:   method DirectCtorCallErr()
+  location: variable obj of type DirectCtorCallErr
+1 error</code></pre>
+      <p style="margin-top:8px; margin-bottom:0;">Notice the wording: <code>javac</code> searches for a <em>method</em> named <code>DirectCtorCallErr()</code> and fails because constructors are not stored in the method lookup table. (If you want to reset an existing object&rsquo;s fields, write a normal helper method such as <code>reset()</code>.)</p>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Invocation Form</th><th>Example</th><th>Allowed?</th><th>Where &amp; How It Works</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Via <code>new</code> operator</strong></td><td><code>new Student("Aarav")</code></td><td class="ok-cell">Yes (compile-time)</td><td>From anywhere the access modifier permits; allocates new Heap memory first.</td></tr>
+          <tr><td><strong>2. Via <code>this(...)</code></strong></td><td><code>this("Unknown", 0);</code></td><td class="ok-cell">Yes (compile-time)</td><td>Only inside another constructor of the <strong>same class</strong>; initializes the same Heap object.</td></tr>
+          <tr><td><strong>3. Via <code>super(...)</code></strong></td><td><code>super(name);</code></td><td class="ok-cell">Yes (compile-time)</td><td>Only inside a <strong>subclass constructor</strong>; initializes the parent slice of the same object.</td></tr>
+          <tr><td><strong>4. Via Reflection API</strong></td><td><code>ctor.newInstance("Box")</code></td><td class="ok-cell">Yes (runtime)</td><td>Creates a <em>new</em> instance dynamically (used by Spring, Jackson, JUnit). Still cannot re-run on an existing object.</td></tr>
+          <tr><td><strong>5. On an existing object</strong></td><td><code>obj.Student();</code></td><td class="drop-cell">No (compile error)</td><td>Fails with <code>cannot find symbol</code> unless a confusing <code>void Student()</code> method exists.</td></tr>
+          <tr><td><strong>6. Standalone call</strong></td><td><code>Student();</code></td><td class="drop-cell">No (compile error)</td><td>Same reason &mdash; Java requires <code>new</code> to allocate memory first.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11ExtrasVerify.java &mdash; Legal Runtime Call via Reflection (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">ReflectiveBox</span> {
+    <span class="kw">final</span> <span class="cls">String</span> label;
+    <span class="fn">ReflectiveBox</span>(<span class="cls">String</span> label) { <span class="kw">this</span>.label = label; }
+}
+<span class="cls">Constructor</span>&lt;<span class="cls">ReflectiveBox</span>&gt; ctor = <span class="cls">ReflectiveBox</span>.<span class="kw">class</span>.<span class="fn">getDeclaredConstructor</span>(<span class="cls">String</span>.<span class="kw">class</span>);
+<span class="cls">ReflectiveBox</span> rb = ctor.<span class="fn">newInstance</span>(<span class="str">"Created via Reflection"</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"ReflectiveBox.label="</span> + rb.label);
+<span class="cmt">// Verified output: ReflectiveBox.label=Created via Reflection</span></code></pre>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Note on checked exceptions:</strong> <code>getDeclaredConstructor</code> and <code>newInstance</code> declare checked exceptions (<code>NoSuchMethodException</code>, <code>InstantiationException</code>, <code>IllegalAccessException</code>, <code>InvocationTargetException</code>), covered in <a href="chapter_36_exception_handling_and_try_with_resources.html">Chapter 36</a>.</p>
+  </section>
+
+  <!-- 11.5 -->
+  <section class="chapter" id="sec-11-5">
+    <div class="chapter-header"><span class="chapter-num">Section 11.5</span><h2>All 6 Legal Uses of <code>this</code>, Static Error &amp; Reverse Call Stack</h2></div>
+
+    <p>Inside every non-<code>static</code> method or constructor, the JVM passes a hidden reference parameter named <strong><code>this</code></strong> pointing to the current Heap object being constructed or operated on. Below is the complete LIFO unwind diagram plus <strong>every single legal use of <code>this</code></strong> with its own standalone verified code.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 154" width="860" height="154" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LIFO call stack for ChainInit() calling ChainInit(10) calling ChainInit(10, 20), unwinding in reverse print order CTOR2, CTOR1, CTOR0">
+        <rect x="12" y="10" width="836" height="134" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">LIFO Call Stack Unwind: Why new ChainInit() Prints CTOR2 &rarr; CTOR1 &rarr; CTOR0</text>
+        <rect x="44" y="46" width="220" height="82" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+        <text x="154" y="66" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">Stack Frame 1 (Bottom)</text>
+        <text x="154" y="84" text-anchor="middle" font-size="9.8" fill="#334155">ChainInit()</text>
+        <text x="154" y="100" text-anchor="middle" font-size="9.5" fill="#475569">paused at line 1: this(10)</text>
+        <text x="154" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">prints "CTOR0" LAST (3rd)</text>
+        <line x1="264" y1="87" x2="318" y2="87" stroke="#1d4ed8" stroke-width="2"/><polygon points="318,87 311,83 311,91" fill="#1d4ed8"/>
+        <rect x="320" y="46" width="220" height="82" rx="8" fill="#ccfbf1" stroke="#0d9488"/>
+        <text x="430" y="66" text-anchor="middle" font-size="10.5" font-weight="800" fill="#115e59">Stack Frame 2 (Middle)</text>
+        <text x="430" y="84" text-anchor="middle" font-size="9.8" fill="#334155">ChainInit(10)</text>
+        <text x="430" y="100" text-anchor="middle" font-size="9.5" fill="#475569">paused at line 1: this(10, 20)</text>
+        <text x="430" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">prints "CTOR1" (2nd)</text>
+        <line x1="540" y1="87" x2="594" y2="87" stroke="#0d9488" stroke-width="2"/><polygon points="594,87 587,83 587,91" fill="#0d9488"/>
+        <rect x="596" y="46" width="220" height="82" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+        <text x="706" y="66" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9a3412">Stack Frame 3 (Top)</text>
+        <text x="706" y="84" text-anchor="middle" font-size="9.8" fill="#334155">ChainInit(10, 20)</text>
+        <text x="706" y="100" text-anchor="middle" font-size="9.5" fill="#475569">runs super() + FIELD + INIT</text>
+        <text x="706" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">prints "CTOR2" FIRST (1st)</text>
+      </svg>
+      <div class="diagram-caption">Figure 11.3: Every <code>this(...)</code> pushes a new frame onto the Call Stack before executing the caller's remaining lines, so prints unwind LIFO.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11ExtrasVerify.java &mdash; All 6 Legal Uses of <code>this</code> (Compiled &amp; Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// Use 1: this.field — resolves shadowing when parameter and field share the same name</span>
+<span class="kw">static class</span> <span class="cls">ShadowDemo</span> {
+    <span class="kw">private int</span> count;
+    <span class="fn">ShadowDemo</span>(<span class="kw">int</span> count) { <span class="kw">this</span>.count = count; }
+    <span class="kw">int</span> <span class="fn">getCount</span>() { <span class="kw">return this</span>.count; }
+}
+<span class="cmt">// Verified output: Use1 shadow count=42</span>
+
+<span class="cmt">// Use 2: this.method() — explicitly invokes another instance method on the current object</span>
+<span class="kw">static class</span> <span class="cls">InvoicePrinter</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> id;
+    <span class="fn">InvoicePrinter</span>(<span class="cls">String</span> id) { <span class="kw">this</span>.id = id; }
+    <span class="kw">void</span> <span class="fn">validate</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Validated invoice "</span> + id); }
+    <span class="kw">void</span> <span class="fn">print</span>() {
+        <span class="kw">this</span>.<span class="fn">validate</span>(); <span class="cmt">// equivalent to validate(), makes receiver explicit</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Printed invoice "</span> + id);
+    }
+}
+<span class="cmt">// Verified output:</span>
+<span class="cmt">// Validated invoice INV-901</span>
+<span class="cmt">// Printed invoice INV-901</span>
+
+<span class="cmt">// Use 3: this(...) — delegates to another constructor in the same class</span>
+<span class="kw">static class</span> <span class="cls">Config</span> {
+    <span class="kw">final</span> <span class="cls">String</span> env;
+    <span class="kw">final int</span> timeoutSec;
+    <span class="fn">Config</span>() { <span class="kw">this</span>(<span class="str">"PROD"</span>, <span class="num">30</span>); }
+    <span class="fn">Config</span>(<span class="cls">String</span> env, <span class="kw">int</span> timeoutSec) { <span class="kw">this</span>.env = env; <span class="kw">this</span>.timeoutSec = timeoutSec; }
+}
+<span class="cmt">// Verified output: Use3 config=PROD:30</span>
+
+<span class="cmt">// Use 4: return this; — returns current object reference for fluent method chaining</span>
+<span class="kw">static class</span> <span class="cls">QueryBuilder</span> {
+    <span class="kw">private</span> <span class="cls">String</span> table = <span class="str">""</span>, where = <span class="str">""</span>;
+    <span class="kw">private int</span> limit = <span class="num">0</span>;
+    <span class="cls">QueryBuilder</span> <span class="fn">from</span>(<span class="cls">String</span> table)  { <span class="kw">this</span>.table = table; <span class="kw">return this</span>; }
+    <span class="cls">QueryBuilder</span> <span class="fn">where</span>(<span class="cls">String</span> where) { <span class="kw">this</span>.where = where; <span class="kw">return this</span>; }
+    <span class="cls">QueryBuilder</span> <span class="fn">limit</span>(<span class="kw">int</span> limit)    { <span class="kw">this</span>.limit = limit; <span class="kw">return this</span>; }
+    <span class="cls">String</span> <span class="fn">build</span>() {
+        <span class="kw">return</span> <span class="str">"SELECT * FROM "</span> + table
+                + (where.<span class="fn">isEmpty</span>() ? <span class="str">""</span> : <span class="str">" WHERE "</span> + where)
+                + (limit &gt; <span class="num">0</span> ? <span class="str">" LIMIT "</span> + limit : <span class="str">""</span>);
+    }
+}
+<span class="cmt">// Verified output: Use4 query=SELECT * FROM orders WHERE total &gt; 500 LIMIT 10</span>
+
+<span class="cmt">// Use 5: Passing 'this' as an argument to another method (listeners / registries)</span>
+<span class="kw">static class</span> <span class="cls">Registry</span> {
+    <span class="cls">String</span> lastRegistered = <span class="str">""</span>;
+    <span class="kw">void</span> <span class="fn">register</span>(<span class="cls">Button</span> b) { <span class="kw">this</span>.lastRegistered = b.label; }
+}
+<span class="kw">static class</span> <span class="cls">Button</span> {
+    <span class="kw">final</span> <span class="cls">String</span> label;
+    <span class="fn">Button</span>(<span class="cls">String</span> label) { <span class="kw">this</span>.label = label; }
+    <span class="kw">void</span> <span class="fn">attachTo</span>(<span class="cls">Registry</span> r) { r.<span class="fn">register</span>(<span class="kw">this</span>); }
+}
+<span class="cmt">// Verified output: Use5 registry=Pay Now</span>
+
+<span class="cmt">// Use 6: Passing 'this' as an argument to another class's constructor</span>
+<span class="kw">static class</span> <span class="cls">AuditRecord</span> {
+    <span class="kw">final</span> <span class="cls">String</span> ownerSummary;
+    <span class="fn">AuditRecord</span>(<span class="cls">BankAccount</span> account) {
+        <span class="kw">this</span>.ownerSummary = <span class="str">"Audit["</span> + account.holder + <span class="str">", bal="</span> + account.balance + <span class="str">"]"</span>;
+    }
+}
+<span class="kw">static class</span> <span class="cls">BankAccount</span> {
+    <span class="kw">final</span> <span class="cls">String</span> holder;
+    <span class="kw">final</span> <span class="cls">BigDecimal</span> balance;
+    <span class="kw">final</span> <span class="cls">AuditRecord</span> creationAudit;
+    <span class="fn">BankAccount</span>(<span class="cls">String</span> holder, <span class="cls">BigDecimal</span> balance) {
+        <span class="kw">this</span>.holder = holder;
+        <span class="kw">this</span>.balance = balance;
+        <span class="cmt">// Assign all fields FIRST before passing 'this' out!</span>
+        <span class="kw">this</span>.creationAudit = <span class="kw">new</span> <span class="cls">AuditRecord</span>(<span class="kw">this</span>);
+    }
+}
+<span class="cmt">// Verified output: Use6 audit=Audit[Meera, bal=1500.50]</span></code></pre>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Using <code>this</code> Inside a <code>static</code> Method &mdash; Exact <code>javac 21</code> Error</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>ThisInStaticErr.java:4: error: non-static variable this cannot be referenced from a static context
+        System.out.println(this.id); // Illegal: no current object exists inside a static method
+                           ^
+1 error</code></pre>
+      <p style="margin-top:8px; margin-bottom:0;"><strong>Two more <code>this</code> forms you&rsquo;ll meet later:</strong> qualified <code>Outer.this</code> inside a non-static inner class (see <a href="chapter_25_nested_and_inner_classes.html">Chapter 25</a>), and lexical <code>this</code> inside a lambda vs. anonymous inner class (see <a href="chapter_34_functional_interfaces_lambdas_method_references.html">Chapter 34</a>).</p>
+    </div>
+
+    <div class="box warn">
+      <span class="box-title">Advanced Pitfall: Never Let <code>this</code> &ldquo;Escape&rdquo; Too Early From a Constructor</span>
+      <p style="margin-bottom:0;">In Use 6 above, <code>holder</code> and <code>balance</code> were assigned <em>before</em> calling <code>new AuditRecord(this)</code>. If you register <code>this</code> with an external thread, listener, or global map <em>before</em> all fields are initialized, another thread can observe a half-constructed object (even violating <code>final</code> field visibility guarantees in the Java Memory Model, see Ch 39).</p>
+    </div>
+  </section>
+
+  <!-- 11.6 -->
+  <section class="chapter" id="sec-11-6">
+    <div class="chapter-header"><span class="chapter-num teal">Section 11.6</span><h2>All 4 Chaining Patterns in Java (Comparison &amp; Runnable Code)</h2></div>
+
+    <p>In interviews, saying &ldquo;chaining&rdquo; can mean <strong>four distinct Java patterns</strong>. Mixing up constructor chaining (<code>this(...)</code> / <code>super(...)</code>) with method chaining (<code>return this;</code>) or Builder chaining is a classic error. Compare all four side-by-side:</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Pattern</th><th>Syntax / Mechanism</th><th>Where Used</th><th>Returns</th><th>Heap Objects Created</th><th>Real-World Use</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Same-Class Constructor Chaining</strong></td><td><code>this(args);</code></td><td>1st stmt of constructor (Java 21)</td><td>None (ctor)</td><td><strong>1</strong> shared object</td><td>Eliminating duplicated validation in overloaded ctors (<code>TelescopingStudent</code>).</td></tr>
+          <tr><td><strong>2. Cross-Class Constructor Chaining</strong></td><td><code>super(args);</code></td><td>1st stmt of subclass ctor (Java 21)</td><td>None (ctor)</td><td><strong>1</strong> object (parent slice + child slice)</td><td>Initializing superclass fields before child fields (<code>Employee extends Person</code>).</td></tr>
+          <tr><td><strong>3. Fluent Method Chaining</strong></td><td><code>return this;</code></td><td>Ordinary instance methods</td><td>Same object ref</td><td><strong>1</strong> mutated object</td><td><code>StringBuilder.append().append()</code>, <code>QueryBuilder</code>.</td></tr>
+          <tr><td><strong>4. Builder Pattern Chaining</strong></td><td>Fluent <code>Builder</code> + terminal <code>.build()</code></td><td>Static nested <code>Builder</code> class</td><td>Immutable target on <code>.build()</code></td><td><strong>2</strong> (temp <code>Builder</code> + final object)</td><td><code>Order.Builder</code>, HTTP requests, immutable DTOs with many optional fields (Ch 23).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter11ExtrasVerify.java &mdash; Pattern 2 (<code>super(...)</code>) &amp; Pattern 4 (Builder Chaining)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// Pattern 2: Cross-class constructor chaining via super(...)</span>
+<span class="kw">static class</span> <span class="cls">Person</span> {
+    <span class="kw">final</span> <span class="cls">String</span> name;
+    <span class="fn">Person</span>(<span class="cls">String</span> name) {
+        <span class="kw">this</span>.name = name;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Person ctor: "</span> + name);
+    }
+}
+<span class="kw">static class</span> <span class="cls">Employee extends Person</span> {
+    <span class="kw">final int</span> empId;
+    <span class="fn">Employee</span>(<span class="cls">String</span> name, <span class="kw">int</span> empId) {
+        <span class="kw">super</span>(name); <span class="cmt">// chains up to Person(String) BEFORE Employee body runs</span>
+        <span class="kw">this</span>.empId = empId;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Employee ctor: "</span> + empId);
+    }
+}
+<span class="cmt">// Verified output:</span>
+<span class="cmt">// Person ctor: Aarav</span>
+<span class="cmt">// Employee ctor: 204</span>
+<span class="cmt">// Employee=Aarav#204</span>
+
+<span class="cmt">// Pattern 4: Builder chaining (BigDecimal for exact currency, private outer ctor!)</span>
+<span class="kw">static final class</span> <span class="cls">Order</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> customer;
+    <span class="kw">private final</span> <span class="cls">BigDecimal</span> amount;
+    <span class="kw">private final</span> <span class="cls">String</span> coupon;
+
+    <span class="kw">private</span> <span class="fn">Order</span>(<span class="cls">Builder</span> b) {
+        <span class="kw">this</span>.customer = b.customer;
+        <span class="kw">this</span>.amount = b.amount;
+        <span class="kw">this</span>.coupon = b.coupon;
+    }
+
+    <span class="kw">static class</span> <span class="cls">Builder</span> {
+        <span class="kw">private</span> <span class="cls">String</span> customer;
+        <span class="kw">private</span> <span class="cls">BigDecimal</span> amount = <span class="cls">BigDecimal</span>.ZERO;
+        <span class="kw">private</span> <span class="cls">String</span> coupon = <span class="str">"NONE"</span>;
+
+        <span class="cls">Builder</span> <span class="fn">customer</span>(<span class="cls">String</span> customer) { <span class="kw">this</span>.customer = customer; <span class="kw">return this</span>; }
+        <span class="cls">Builder</span> <span class="fn">amount</span>(<span class="cls">BigDecimal</span> amount) { <span class="kw">this</span>.amount = amount; <span class="kw">return this</span>; }
+        <span class="cls">Builder</span> <span class="fn">coupon</span>(<span class="cls">String</span> coupon)     { <span class="kw">this</span>.coupon = coupon; <span class="kw">return this</span>; }
+
+        <span class="cls">Order</span> <span class="fn">build</span>() {
+            <span class="kw">if</span> (customer == <span class="kw">null</span> || customer.<span class="fn">isBlank</span>()) {
+                <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"customer is required"</span>);
+            }
+            <span class="kw">if</span> (amount.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt; <span class="num">0</span>) {
+                <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"amount cannot be negative"</span>);
+            }
+            <span class="kw">return new</span> <span class="cls">Order</span>(<span class="kw">this</span>);
+        }
+    }
+
+    <span class="kw">@Override public</span> <span class="cls">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> <span class="str">"Order{customer='"</span> + customer + <span class="str">"', amount="</span> + amount + <span class="str">", coupon='"</span> + coupon + <span class="str">"'}"</span>;
+    }
+}
+<span class="cmt">// Verified output:</span>
+<span class="cmt">// Order{customer='Rohan', amount=2499.00, coupon='FESTIVE10'}</span></code></pre>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Why <code>Order(Builder)</code> is <code>private</code>:</strong> external callers cannot bypass <code>Builder.build()</code> validation, ensuring every constructed <code>Order</code> satisfies its invariants from birth (see <a href="chapter_14_encapsulation_data_hiding_and_invariants.html">Ch 14</a> and <a href="chapter_23_design_patterns_singleton_factory_builder_strategy.html">Ch 23</a>). Notice Pattern 1 (<code>this(...)</code>) and Pattern 2 (<code>super(...)</code>) are mutually exclusive as the first statement of any single constructor, and we cover <code>super(...)</code> deeply with inheritance trees in <a href="chapter_16_inheritance_and_super_keyword.html">Chapter 16</a>.</p>
+  </section>
+
+  <!-- 11.7 -->
+  <section class="chapter" id="sec-11-7">
+    <div class="chapter-header"><span class="chapter-num purple">Section 11.7</span><h2>Modern Java Update: Flexible Constructor Bodies (Java 25, JEP 513)</h2></div>
+    <p>Up through <strong>Java 21 LTS</strong>, JLS &sect;8.8.7 required <code>super(...)</code> or <code>this(...)</code> to be the <strong>very first statement</strong> of a constructor, forcing awkward static helper methods just to validate arguments before calling a superclass constructor. <strong>Java 25</strong> finalized <strong>Flexible Constructor Bodies</strong> (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>, <em>not runtime-verified on our JDK 21 environment</em>), permitting statements before <code>super(...)</code>/<code>this(...)</code> inside an <em>early construction context</em> where referencing <code>this</code> or calling instance methods is still forbidden.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Java 25 Only (JEP 513 &mdash; Not Runnable on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">public class</span> <span class="cls">PositiveBigInteger</span> <span class="kw">extends</span> <span class="cls">BigInteger</span> {
+    <span class="kw">public</span> <span class="fn">PositiveBigInteger</span>(<span class="kw">long</span> value) {
+        <span class="kw">if</span> (value &lt;= <span class="num">0</span>) {  <span class="cmt">// Validation BEFORE super()! (Early construction context)</span>
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"value must be positive"</span>);
+        }
+        <span class="kw">super</span>(<span class="cls">Long</span>.<span class="fn">toString</span>(value));
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- 11.8 -->
+  <section class="chapter" id="sec-11-8">
+    <div class="chapter-header"><span class="chapter-num">Appendix 11.8</span><h2>Heap <code>OutOfMemoryError</code> vs. Call Stack <code>StackOverflowError</code></h2></div>
+    <p>Every <code>new</code> allocation consumes space on the shared <strong>Heap</strong> (reclaimed by GC once unreachable, see Ch 37), whereas every method or constructor call pushes a frame onto the thread's private <strong>Call Stack</strong>. Holding references to an unbounded number of newly constructed objects exhausts <code>-Xmx</code> &rarr; <strong><code>OutOfMemoryError: Java heap space</code></strong>. Infinite method recursion exhausts stack frames &rarr; <strong><code>StackOverflowError</code></strong>. Both extend <code>VirtualMachineError</code> (a subclass of <code>Error</code>, see Ch 36).</p>
+  </section>
+
+  <!-- 11.9 -->
+  <section class="chapter" id="sec-11-qa">
+    <div class="chapter-header"><span class="chapter-num">Section 11.9</span><h2>TCS &amp; Product Interview Mastery Check (7 Deep 5-Part Q&amp;As)</h2></div>
+
+    <article class="q-card" id="q1">
+      <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Explain all types of constructors in Java and contrast Default vs. Explicit No-Arg constructors.</span></div>
+      <details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Java supports: (1) <strong>Default constructor</strong> (synthesized by <code>javac</code> only when zero constructors exist), (2) <strong>Explicit No-Arg</strong> (written by you for custom defaults), (3) <strong>Parameterized</strong> (accepts args to establish valid state immediately), (4) <strong>Overloaded</strong> (multiple ctors differing in count, type, or order), (5) <strong>Copy constructor</strong> (initializes from another instance — shallow or deep), (6) <strong><code>private</code> / <code>protected</code> / package-private</strong> (access control), and (7) <strong>Varargs</strong> (<code>Type...</code>). Specialized forms include <code>super(...)</code>, Abstract class, Enum (implicitly <code>private</code>), and Record canonical/compact constructors.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p>See <code>EmptyBox</code> (default: <code>label=null, count=0</code>), <code>Student</code> (explicit no-arg, 2-arg, 3-arg, order-swapped), and <code>Profile</code> (shallow vs. deep copy) in Section 11.2 above.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Compiler / Memory Trace (JLS &sect;8.8.9)</span><p><code>javac</code> gives the synthesized default constructor the <em>exact same access level</em> as the class (e.g., <code>public</code> for a <code>public</code> class, <code>private</code> for an <code>enum</code>) with body <code>super();</code>. Once you declare <em>any</em> constructor, <code>javac</code> stops synthesizing it.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "Java has a built-in copy constructor like C++" (false — you write it manually) or calling an explicit <code>Student() {}</code> "the default constructor."</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can you have a constructor in a <code>record</code>?"</em> &rarr; Yes: a canonical constructor (auto-generated) or a compact constructor for validation/defensive copying, never a compiler-generated no-arg default constructor.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="q2">
+      <div class="q-header"><span class="q-num">Q2</span><span class="q-title">What happens if you write <code>public void Student()</code> inside class <code>Student</code>?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>It <strong>compiles without error</strong>, because Java allows a regular method to share the class name — but adding <code>void</code> makes it an <strong>ordinary method, NOT a constructor</strong>. It will never run when <code>new Student()</code> is called.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p><code>Student s = new Student();</code> calls the compiler-synthesized default constructor (since no real constructor was declared), printing nothing. Only calling <code>s.Student();</code> invokes the <code>void</code> method.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Compiler / Memory Trace</span><p>In bytecode, constructors are named <code>&lt;init&gt;</code>; <code>void Student()</code> is emitted as a normal method named <code>Student</code> with descriptor <code>()V</code>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Guessing "compile error: constructors cannot have return types" — <code>javac</code> actually compiles it cleanly as a method (though IDEs/linters warn).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can a constructor have a <code>return;</code> statement (with no value)?"</em> &rarr; Yes! Bare <code>return;</code> exits the constructor early, though <code>return 5;</code> fails to compile.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="q3">
+      <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>new NoDefault()</code> fail after you add <code>NoDefault(int x)</code> — and how do frameworks like Jackson react?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>javac</code> synthesizes a no-arg default constructor <em>only</em> if a class declares zero constructors. Adding <code>NoDefault(int x)</code> stops synthesis, so <code>new NoDefault()</code> fails at compile time (exact error shown in Section 11.2).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Real-World Framework Impact</span><p>JPA/Hibernate entities and older Jackson configurations reflectively call the no-arg constructor to instantiate objects before populating fields — forgetting an explicit no-arg constructor causes runtime <code>InstantiationException</code> or deserialization failures.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Subclass Domino Effect</span><p>If <code>Child extends NoDefault</code> without writing an explicit <code>super(10);</code>, <code>javac</code> inserts implicit <code>super();</code> and <strong><code>Child</code> also fails to compile</strong> because <code>NoDefault()</code> does not exist.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming Java keeps generating a free no-arg constructor alongside custom constructors.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Does a <code>private</code> no-arg constructor stop Hibernate?"</em> &rarr; Hibernate can use a <code>protected</code> or package-private no-arg constructor (needed for proxy subclasses in lazy loading).</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="q4">
+      <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Trace <code>ChainInit</code> with field initializer, instance block, and 3 chained <code>this(...)</code> constructors.</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Verified output is <strong><code>FIELD INIT CTOR2 CTOR1 CTOR0</code></strong>. Field initializers and instance blocks run <strong>only once</strong> — inside <code>ChainInit(int, int)</code> right after its implicit <code>super()</code> — and then the bodies unwind LIFO back through <code>CTOR1</code> and <code>CTOR0</code>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Stack Trace</span><p><code>ChainInit()</code> pauses on <code>this(10)</code> &rarr; <code>ChainInit(10)</code> pauses on <code>this(10, 20)</code> &rarr; <code>ChainInit(10, 20)</code> executes <code>super()</code> &rarr; <code>FIELD</code> &rarr; <code>INIT</code> &rarr; prints <code>CTOR2</code> &rarr; returns to print <code>CTOR1</code> &rarr; returns to print <code>CTOR0</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Why Not Run <code>INIT</code> Three Times?</span><p>If <code>javac</code> copied instance blocks into every constructor blindly, objects created via chained constructors would run side-effect blocks multiple times and waste CPU.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Predicting <code>FIELD INIT CTOR0 CTOR1 CTOR2</code> or predicting <code>INIT</code> printed 3 times.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What if <code>this(1)</code> and <code>this()</code> call each other?"</em> &rarr; Compile-time error: <code>recursive constructor invocation</code> (Section 11.3).</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="q5">
+      <div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why can't a constructor call both <code>this(...)</code> and <code>super(...)</code> &mdash; and what changed in Java 25 (JEP 513)?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Because the superclass constructor must execute <strong>exactly once</strong> per object allocation. If a constructor calls <code>this(...)</code>, the delegated constructor eventually calls <code>super(...)</code>; calling both directly would initialize the parent twice. Through Java 21, whichever one you call must be the <strong>first statement</strong>; Java 25 (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>) lets safe validation/computation statements run <em>before</em> it without accessing <code>this</code>.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Early vs. Late Construction Context</span><p>Code before <code>super(...)</code>/<code>this(...)</code> in Java 25 runs in an <em>early construction context</em>: you can validate parameters and throw immediately, avoiding allocating superclass resources for bad input — while still preventing premature access to uninitialized instance state.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Honest Environment Note</span><p>JEP 513 is finalized in Java 25 (verified via <code>openjdk.org/jeps/513</code>) and <strong>not runtime-verified on JDK 21</strong>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "Java 25 lets you read <code>this.field</code> before calling <code>super()</code>" (false — early context forbids referencing the instance under construction!).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How did developers validate before <code>super(...)</code> in Java 21?"</em> &rarr; By calling a <code>private static</code> helper inside the argument: <code>super(validate(x));</code>.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="q6">
+      <div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is calling an overridable method from a constructor dangerous? (Live Output Puzzle)</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>During superclass construction, dynamic dispatch still invokes the <strong>subclass's overridden method</strong> — <em>before</em> the subclass's field initializers or constructor body have executed! Non-constant subclass fields still hold zeroed defaults (<code>null</code>, <code>0</code>, <code>false</code>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>TrapChild</code>, JDK 21)</span><p><code>new TrapChild();</code> executes <code>TrapParent()</code> &rarr; calls <code>describe()</code> &rarr; dispatches to <code>TrapChild.describe()</code> while <code>role</code> is still <code>null</code> &rarr; prints <strong><code>TrapChild role=null</code></strong> (even though the source says <code>String role = "Admin";</code>!).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Compile-Time Constant Exception</span><p>If <code>role</code> were declared <code>final String role = "Admin";</code>, <code>javac</code> would inline the string literal directly into bytecode so it prints <code>Admin</code> — which surprises developers even more!</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Calling non-<code>final</code>, non-<code>private</code>, non-<code>static</code> helper methods inside constructors of inheritable classes.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Which methods are safe to call from a constructor?"</em> &rarr; <code>private</code>, <code>static</code>, or <code>final</code> methods (or mark the entire class <code>final</code>) so no subclass can intercept them.</p></div>
+      </div></details>
+    </article>
+
+    <article class="q-card" id="q7">
+      <div class="q-header"><span class="q-num">Q7</span><span class="q-title">Can we call a constructor directly on an existing object (<code>obj.Student()</code>)? Explain all legal alternatives.</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>No. Java forbids calling a constructor directly on an existing object or as a standalone function because constructors are <strong>not class members</strong> (JLS &sect;8.2) and cannot re-initialize an already constructed instance. They can only be invoked via <code>new</code>, <code>this(...)</code> (same class), <code>super(...)</code> (subclass), or reflectively via <code>Constructor.newInstance()</code> (which still allocates a fresh object).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Code &amp; Verified Error</span><p>Writing <code>obj.DirectCtorCallErr();</code> fails on JDK 21 with <code>error: cannot find symbol — method DirectCtorCallErr()</code>. For dynamic creation, use <code>ReflectiveBox.class.getDeclaredConstructor(String.class).newInstance("Created via Reflection")</code> (see Section 11.4).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Compiler / Bytecode Trace</span><p>Constructors compile to special bytecode method <code>&lt;init&gt;</code>. The JVM bytecode verifier ensures <code>invokespecial &lt;init&gt;</code> runs only on a brand-new uninitialized reference produced by <code>new</code> (or inside another <code>&lt;init&gt;</code> via <code>this(...)</code>/<code>super(...)</code>).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing a <code>void reset()</code> method named <code>void Student()</code> thinking it is a constructor, or claiming reflection lets you re-run a constructor on an existing object (it always creates a new object).</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How do you safely re-initialize an existing object's fields?"</em> &rarr; Extract a shared helper method (e.g., <code>private void initDefaults(...)</code> or a public <code>reset()</code>) and call it from both the constructor (only if <code>final</code>/<code>private</code>) and your reset flow.</p></div>
+      </div></details>
+    </article>
+  </section>
+
+  <!-- 11.10 -->
+  <section class="chapter" id="sec-11-rev">
+    <div class="chapter-header"><span class="chapter-num teal">Section 11.10</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip">
+      <ul>
+        <li><strong>Instance vs. Local Defaults:</strong> Heap instance fields auto-zero (<code>0</code>, <code>0.0</code>, <code>'\u0000'</code>, <code>false</code>, <code>null</code>); Stack local variables have <strong>no default</strong> &rarr; <code>variable x might not have been initialized</code>.</li>
+        <li><strong>All 9+ Constructor Types:</strong> Default (<code>javac</code>), Explicit No-Arg, Parameterized, Overloaded (count/type/order), Copy (shallow vs. deep), <code>private</code>, <code>protected</code>/package-private, Varargs, plus <code>super(...)</code> / Abstract / Enum / Record canonical &amp; compact constructors.</li>
+        <li><strong>Direct Call Rule:</strong> <code>obj.ClassName()</code> fails (<code>cannot find symbol</code>). Legal forms: <code>new</code>, <code>this(...)</code>, <code>super(...)</code>, and Reflection <code>Constructor.newInstance()</code> (still allocates a new object).</li>
+        <li><strong>Init Order &amp; 5-Level Chain:</strong> <code>FIELD</code> &amp; <code>{ }</code> run <strong>once</strong> right after <code>super(...)</code> &mdash; never inside delegating <code>this(...)</code> constructors. Deepest constructor body prints first (LIFO unwind).</li>
+        <li><strong>All 6 Uses of <code>this</code>:</strong> <code>this.field</code>, <code>this.method()</code>, <code>this(...)</code>, <code>return this;</code>, pass <code>this</code> to method, pass <code>this</code> to ctor. Illegal in <code>static</code> context; never leak <code>this</code> before fields finish initializing.</li>
+        <li><strong>All 4 Chaining Patterns:</strong> <code>this(...)</code> (same class), <code>super(...)</code> (parent class), fluent <code>return this;</code> (mutates 1 object), Builder chaining (temp builder &rarr; validated immutable object).</li>
+        <li><strong>Java 25 (JEP 513):</strong> Flexible Constructor Bodies allow safe validation before <code>super(...)</code>/<code>this(...)</code> without accessing <code>this</code> (not runtime-verified on JDK 21).</li>
+      </ul>
+    </div>
+  </section>
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -935,7 +1512,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -960,34 +1540,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -998,7 +1644,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

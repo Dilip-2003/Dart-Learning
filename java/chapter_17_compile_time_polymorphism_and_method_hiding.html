@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 17: Compile-Time Polymorphism &amp; Method Hiding — Java &amp; OOP Mastery</title>
+<title>Chapter 17: Compile-Time Polymorphism, Overloading &amp; Method Hiding — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -601,227 +617,368 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 17 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 17</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 17 &middot; Compile-Time Poly</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Overloading &amp; Method Hiding (Deep)</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 17 sections...">
-  <div class="nav-group-label">Module 3 &middot; Compile-Time Poly</div>
-  <a href="#sec-17-1">17.1 Static Binding &amp; Overload Traps</a>
-  <a href="#sec-17-2">17.2 Method Hiding (static)</a>
-  <a href="#sec-17-3">17.3 Private Methods &amp; Field Hiding</a>
-  <a href="#sec-17-qa">17.4 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-17-rev">17.5 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search overload, static, hiding, null..." aria-label="Search Chapter 17">
+  <div class="nav-group-label">Core Concepts</div>
+  <a href="#sec-17-1">17.1 Compile-Time Polymorphism &amp; 3 Rules</a>
+  <a href="#sec-17-2">17.2 4-Tier Resolution Order &amp; Traps</a>
+  <a href="#sec-17-3">17.3 static Method Hiding vs Overriding</a>
+  <a href="#sec-17-4">17.4 private Methods &amp; Field Hiding</a>
+  <a href="#sec-17-qa">17.5 Deep Interview Q&amp;As (6)</a>
+  <a href="#sec-17-rev">17.6 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 17 &middot; OOP Pillar #3 (Part 1)</div>
-    <h1>Compile-Time Polymorphism &amp; Method Hiding</h1>
-    <p class="subtitle">Master how <code>javac</code> binds overloaded methods at compile time (4-tier priority, <code>null</code> specificity, widening + boxing prohibition, and reference-type binding), why <code>static</code> methods undergo Method Hiding (<code>invokestatic</code>), and why <code>private</code> methods and instance fields do not participate in overriding.</p>
+    <span class="kicker">Module 3 &bull; Chapter 17 &bull; Full-Depth Reference Edition</span>
+    <h1>Compile-Time Polymorphism, Method Overloading &amp; <code>static</code> Method Hiding</h1>
+    <p class="subtitle">
+      Aligned with <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course</a>: understand <strong>why</strong> overloading exists in real libraries (like <code>System.out.println</code>, <code>String.valueOf</code>, and <code>Arrays.sort</code>), master all <strong>3 overloading rules</strong>, trace <code>javac</code>'s exact <strong>4-tier resolution funnel</strong> (<code>exact &rarr; widen &rarr; box &rarr; varargs</code>) plus the <code>null</code> specificity/ambiguity traps, and prove with live JDK 21 output why <strong><code>static</code> methods, <code>private</code> methods, <code>final</code> methods, and instance fields are NOT overridden</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">Static Binding (javac)</span>
-      <span class="hero-pill">Overload Specificity &amp; Traps</span>
-      <span class="hero-pill">static Method Hiding</span>
-      <span class="hero-pill">Field Hiding (p.x)</span>
-      <span class="hero-pill">6 Interview Q&amp;As</span>
+      <span class="hero-pill">2 Custom Inline SVGs</span>
+      <span class="hero-pill">4-Tier javac Funnel</span>
+      <span class="hero-pill">Exact Ambiguity Error</span>
+      <span class="hero-pill">Verified on JDK 21.0.13.1</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
   <section class="chapter" id="sec-17-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Static Binding</span>
-      <h2>17.1 Compile-Time Polymorphism &amp; Overload Resolution Traps</h2>
-    </div>
+    <div class="chapter-header"><span class="chapter-num">Section 17.1</span><h2>What Is Compile-Time Polymorphism? Real-Life Uses &amp; 3 Overloading Rules</h2></div>
+    <p><strong>Polymorphism</strong> means "many forms." <strong>Compile-time (static) polymorphism</strong> in Java is achieved via <strong>Method Overloading</strong>: defining multiple methods with the <strong>same name</strong> inside the same class (or inherited into it) with <strong>different parameter lists</strong>. Because the decision of <em>which</em> method to invoke is made completely by <strong><code>javac</code> at compile time</strong> (static binding / early binding), there is zero runtime lookup cost.</p>
 
-    <p><strong>Polymorphism</strong> ("many forms") has two distinct mechanisms in Java: <strong>Compile-Time Polymorphism</strong> (Method Overloading, resolved by <code>javac</code> before the program ever runs) and <strong>Runtime Polymorphism</strong> (Method Overriding, resolved by the JVM in Chapter 18). With overloading, <code>javac</code> inspects the <strong>compile-time reference types</strong> and argument types to lock the exact method call into <code>.class</code> bytecode.</p>
+    <p><strong>Real-Life Java API Use (Before vs. After):</strong> Imagine if <code>System.out</code> forced you to memorize separate method names for every primitive and reference type — that is literally what C requires (<code>abs</code>, <code>labs</code>, <code>fabs</code>). Java overloads one readable verb across signatures (<code>println(...)</code> has 10 overloads; <code>String.valueOf(...)</code> has 9; <code>Arrays.sort(...)</code> has 18+):</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Concept Comparison &mdash; Without Overloading (C-style) vs. With Overloading (Java)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// WITHOUT overloading (fragile, hard to memorize):</span>
+<span class="cmt">// logger.logInt(42);  logger.logDouble(3.14);  logger.logString("OK");</span>
+
+<span class="cmt">// WITH overloading (one clean verb; javac picks the right signature):</span>
+<span class="cmt">// logger.log(42);     logger.log(3.14);        logger.log("OK");</span></code></pre>
+    </div>
 
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>Tier</th><th>Rule</th><th>Example for <code>f(5)</code> (<code>5</code> is <code>int</code>)</th></tr>
-        </thead>
+        <thead><tr><th>Rule</th><th>What Changes?</th><th>Valid Overload?</th><th>Example</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td><strong>Exact Match</strong></td><td><code>f(int x)</code> wins immediately</td></tr>
-          <tr><td>2</td><td><strong>Primitive Widening</strong></td><td><code>f(long x)</code> or <code>f(double x)</code> wins over boxing</td></tr>
-          <tr><td>3</td><td><strong>Autoboxing</strong> (see Ch 24)</td><td><code>f(Integer x)</code> (note: <code>int &rarr; Long</code> is illegal)</td></tr>
-          <tr><td>4</td><td><strong>Varargs</strong></td><td><code>f(int... x)</code> (lowest priority)</td></tr>
+          <tr><td><strong>1. Number of parameters (count)</strong></td><td>Arity differs</td><td class="ok-cell">Yes</td><td><code>add(int a, int b)</code> vs. <code>add(int a, int b, int c)</code></td></tr>
+          <tr><td><strong>2. Data type of parameters</strong></td><td>Parameter type differs</td><td class="ok-cell">Yes</td><td><code>add(int a, int b)</code> vs. <code>add(double a, double b)</code></td></tr>
+          <tr><td><strong>3. Order / sequence of parameters</strong></td><td>Order differs</td><td class="ok-cell">Yes</td><td><code>tag(int id, String label)</code> vs. <code>tag(String label, int id)</code></td></tr>
+          <tr><td><strong>Return type only</strong></td><td>Same params, diff return</td><td class="drop-cell">No (compile error)</td><td><code>int f(int x)</code> vs. <code>double f(int x)</code> — ambiguous call <code>f(5);</code>!</td></tr>
+          <tr><td><strong>Access modifier / <code>static</code> / exceptions only</strong></td><td>Same params</td><td class="drop-cell">No (compile error)</td><td>Signature = <strong>name + parameter types</strong> only (JLS &sect;8.4.2).</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>OverloadTraps.java &mdash; Reference-Type Binding, null Specificity &amp; char/int/long</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">public class</span> <span class="cls">OverloadTraps</span> {
-    <span class="kw">static void</span> <span class="fn">show</span>(<span class="cls">Object</span> o) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Object"</span>); }
-    <span class="kw">static void</span> <span class="fn">show</span>(<span class="cls">String</span> s) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"String"</span>); }
-
-    <span class="kw">static void</span> <span class="fn">num</span>(<span class="kw">int</span> x)  { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"int: "</span> + x); }
-    <span class="kw">static void</span> <span class="fn">num</span>(<span class="kw">long</span> x) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"long: "</span> + x); }
-
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="fn">show</span>(<span class="kw">null</span>);               <span class="cmt">// String (String is more specific than Object)</span>
-
-        <span class="cls">Object</span> obj = <span class="str">"Hello"</span>;
-        <span class="fn">show</span>(obj);                <span class="cmt">// Object (javac checks reference type, not "Hello")</span>
-
-        <span class="kw">char</span> ch = <span class="str">'A'</span>;
-        <span class="fn">num</span>(ch);                  <span class="cmt">// int: 65 (char widens to int before long)</span>
-        <span class="fn">num</span>(<span class="num">5</span>);                   <span class="cmt">// int: 5 (exact match)</span>
-        <span class="fn">num</span>(<span class="num">5L</span>);                  <span class="cmt">// long: 5 (exact match)</span>
-    }
-}</code></pre>
-    </div>
-
-    <div class="box trap">
-      <span class="box-title">Line-by-Line Explanation of the 3 Classic Overload Traps</span>
-      <ul>
-        <li><strong>1. <code>null</code> Specificity &amp; Ambiguity:</strong> <code>null</code> can match any reference type. Between <code>Object</code> (see Ch 26) and <code>String</code> (see Ch 28), <code>String</code> is a subtype of <code>Object</code>, so <code>javac</code> picks the <em>most specific</em> overload (<code>show(String)</code>). If you add a sibling <code>show(Integer i)</code>, calling <code>show(null)</code> fails to compile ("ambiguous").</li>
-        <li><strong>2. Widening + Boxing Forbidden:</strong> Calling <code>f(5)</code> when only <code>void f(Long x)</code> exists fails to compile &mdash; <code>javac</code> will not widen <code>int &rarr; long</code> and box <code>long &rarr; Long</code> in one step.</li>
-        <li><strong>3. Reference Type Wins Over Runtime Type:</strong> Even though <code>obj</code> points to <code>"Hello"</code> (a <code>String</code>) on the Heap at runtime, <code>show(obj)</code> calls <code>show(Object)</code> because overloading is decided at compile time from the variable's declared type.</li>
-      </ul>
+      <div class="code-bar"><span>Chapter17DeepVerify.java &mdash; All 3 Ways to Overload + Overloading main() (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">Calculator</span> {
+    <span class="kw">int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b)            { <span class="kw">return</span> a + b; }          <span class="cmt">// 2 ints</span>
+    <span class="kw">int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> c)     { <span class="kw">return</span> a + b + c; }      <span class="cmt">// (1) count</span>
+    <span class="kw">double</span> <span class="fn">add</span>(<span class="kw">double</span> a, <span class="kw">double</span> b)   { <span class="kw">return</span> a + b; }          <span class="cmt">// (2) type</span>
+    <span class="cls">String</span> <span class="fn">tag</span>(<span class="kw">int</span> id, <span class="cls">String</span> label) { <span class="kw">return</span> id + <span class="str">":"</span> + label; } <span class="cmt">// (3) order A</span>
+    <span class="cls">String</span> <span class="fn">tag</span>(<span class="cls">String</span> label, <span class="kw">int</span> id) { <span class="kw">return</span> label + <span class="str">"#"</span> + id; } <span class="cmt">// (3) order B</span>
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// Count: 5, 9 | Type: 6.0 | Order: 1:A, B#2</span>
+<span class="cmt">// Overloaded main(String): hello (JVM still enters public static void main(String[] args))</span></code></pre>
     </div>
   </section>
 
   <section class="chapter" id="sec-17-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part B &middot; Method Hiding</span>
-      <h2>17.2 <code>static</code> Method Hiding (Not Overriding)</h2>
+    <div class="chapter-header"><span class="chapter-num teal">Section 17.2</span><h2><code>javac</code>'s 4-Tier Overload Resolution Funnel &amp; Classic Traps</h2></div>
+    <p>When a caller passes an argument like <code>5</code> (an <code>int</code> literal) or <code>'A'</code> (a <code>char</code> literal), <code>javac</code> searches matching overloads strictly in <strong>4 priority tiers</strong> (JLS &sect;15.12.2):</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 132" width="860" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-tier javac overload resolution funnel: Tier 1 Exact match, Tier 2 Primitive widening, Tier 3 Autoboxing, Tier 4 Varargs, with widen-then-box marked illegal">
+        <rect x="12" y="10" width="836" height="112" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">javac Overload Resolution Order (Strict Top-Down Priority)</text>
+        <rect x="28" y="46" width="166" height="44" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="111" y="65" text-anchor="middle" font-size="10.2" font-weight="800" fill="#166534">Tier 1: Exact Match</text><text x="111" y="81" text-anchor="middle" font-size="9.2" fill="#334155">int &rarr; int</text>
+        <line x1="194" y1="68" x2="218" y2="68" stroke="#475569" stroke-width="1.8"/><polygon points="218,68 211,64 211,72" fill="#475569"/>
+        <rect x="220" y="46" width="184" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="312" y="65" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1e3a8a">Tier 2: Primitive Widening</text><text x="312" y="81" text-anchor="middle" font-size="9.2" fill="#334155">char&rarr;int, int&rarr;long&rarr;double</text>
+        <line x1="404" y1="68" x2="428" y2="68" stroke="#475569" stroke-width="1.8"/><polygon points="428,68 421,64 421,72" fill="#475569"/>
+        <rect x="430" y="46" width="184" height="44" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="522" y="65" text-anchor="middle" font-size="10.2" font-weight="800" fill="#92400e">Tier 3: Autoboxing</text><text x="522" y="81" text-anchor="middle" font-size="9.2" fill="#334155">int &rarr; Integer (or Object)</text>
+        <line x1="614" y1="68" x2="638" y2="68" stroke="#475569" stroke-width="1.8"/><polygon points="638,68 631,64 631,72" fill="#475569"/>
+        <rect x="640" y="46" width="192" height="44" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="736" y="65" text-anchor="middle" font-size="10.2" font-weight="800" fill="#9a3412">Tier 4: Varargs</text><text x="736" y="81" text-anchor="middle" font-size="9.2" fill="#334155">int &rarr; int...</text>
+        <text x="430" y="109" text-anchor="middle" font-size="9.8" font-weight="700" fill="#be123c">Illegal: widen-then-box (e.g., passing int where only Long exists fails to compile! See Ch 24).</text>
+      </svg>
+      <div class="diagram-caption">Figure 17.1: <code>javac</code> preserves backward compatibility with pre-Java-5 code — widening always beats autoboxing, and autoboxing always beats varargs.</div>
     </div>
 
-    <p>When a subclass defines a <code>static</code> method with the exact same signature as a <code>static</code> method in its parent class, it is called <strong>Method Hiding</strong>, not overriding. Because <code>static</code> methods belong to the <strong>class</strong> rather than to any object instance, <code>javac</code> emits <code>invokestatic</code> bound to the <strong>reference type</strong> (<code>Parent</code>), ignoring the runtime Heap object (<code>Child</code>):</p>
-
     <div class="code-wrap">
-      <div class="code-bar"><span>MethodHidingDemo.java &mdash; static Methods Bind to Reference Type</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Parent</span> {
-    <span class="kw">static void</span> <span class="fn">greet</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Parent static greet()"</span>); }
+      <div class="code-bar"><span>Chapter17DeepVerify.java &mdash; Full ResolutionDemo Class &amp; Verified Outputs</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">ResolutionDemo</span> {
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">pick</span>(<span class="kw">int</span> x)          { <span class="kw">return</span> <span class="str">"exact int: "</span> + x; }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">pick</span>(<span class="kw">long</span> x)         { <span class="kw">return</span> <span class="str">"widened long: "</span> + x; }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">pick</span>(<span class="cls">Integer</span> x)      { <span class="kw">return</span> <span class="str">"boxed Integer: "</span> + x; }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">pick</span>(<span class="kw">int</span>... x)       { <span class="kw">return</span> <span class="str">"varargs int[]: len="</span> + x.length; }
+
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">widenVsBox</span>(<span class="kw">long</span> x)    { <span class="kw">return</span> <span class="str">"widened long: "</span> + x; }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">widenVsBox</span>(<span class="cls">Integer</span> x) { <span class="kw">return</span> <span class="str">"boxed Integer: "</span> + x; }
+
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">boxVsVarargs</span>(<span class="cls">Integer</span> x) { <span class="kw">return</span> <span class="str">"boxed Integer: "</span> + x; }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">boxVsVarargs</span>(<span class="kw">int</span>... x)  { <span class="kw">return</span> <span class="str">"varargs int[]: len="</span> + x.length; }
+
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">charTest</span>(<span class="kw">int</span> x)      { <span class="kw">return</span> <span class="str">"char widened to int: "</span> + x; }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">charTest</span>(<span class="kw">long</span> x)     { <span class="kw">return</span> <span class="str">"char widened to long: "</span> + x; }
 }
 
-<span class="kw">class</span> <span class="cls">Child</span> <span class="kw">extends</span> <span class="cls">Parent</span> {
-    <span class="cmt">// @Override here is a compile error: static methods cannot be overridden</span>
-    <span class="kw">static void</span> <span class="fn">greet</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Child static greet()"</span>); }
-}
+<span class="cls">ResolutionDemo</span>.<span class="fn">pick</span>(<span class="num">5</span>);           <span class="cmt">// Verified: exact int: 5</span>
+<span class="cls">ResolutionDemo</span>.<span class="fn">widenVsBox</span>(<span class="num">5</span>);     <span class="cmt">// Verified: widened long: 5   (Tier 2 beats Tier 3!)</span>
+<span class="cls">ResolutionDemo</span>.<span class="fn">boxVsVarargs</span>(<span class="num">5</span>);   <span class="cmt">// Verified: boxed Integer: 5  (Tier 3 beats Tier 4!)</span>
+<span class="cls">ResolutionDemo</span>.<span class="fn">charTest</span>(<span class="str">'A'</span>);     <span class="cmt">// Verified: char widened to int: 65 (ASCII/UTF-16)</span>
+<span class="cls">NullDemo</span>.<span class="fn">show</span>(<span class="kw">null</span>);              <span class="cmt">// Verified: String  (more specific than Object!)</span></code></pre>
+    </div>
 
-<span class="kw">public class</span> <span class="cls">MethodHidingDemo</span> {
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">Parent</span> p = <span class="kw">new</span> <span class="cls">Child</span>();
-        p.<span class="fn">greet</span>();                 <span class="cmt">// Parent static greet() (bound to Parent reference)</span>
-    }
-}</code></pre>
+    <div class="box how">
+      <span class="box-title">Line-by-Line Walkthrough: Why Each Call Picked Its Target</span>
+      <ul>
+        <li><strong><code>pick(5)</code>:</strong> Literal <code>5</code> has type <code>int</code>, matching <code>pick(int)</code> at Tier 1 immediately without any conversion.</li>
+        <li><strong><code>widenVsBox(5)</code>:</strong> No exact <code>int</code> overload exists. Widening <code>int &rarr; long</code> (Tier 2) beats boxing <code>int &rarr; Integer</code> (Tier 3) to keep pre-Java-5 code backward-compatible and avoid allocating a wrapper object.</li>
+        <li><strong><code>boxVsVarargs(5)</code>:</strong> Boxing <code>int &rarr; Integer</code> (Tier 3) beats varargs <code>int...</code> (Tier 4), which is treated as the last resort because packing arguments into a fresh <code>int[]</code> array is costlier.</li>
+        <li><strong><code>charTest('A')</code>:</strong> <code>'A'</code> (UTF-16 code unit <code>65</code>) widens to the <em>nearest</em> numeric type <code>int</code> rather than jumping further to <code>long</code>.</li>
+        <li><strong>What about passing <code>int 5</code> to a method accepting only <code>Long</code>?</strong> Compile error — <code>javac</code> never performs widening <em>followed by</em> boxing (see Ch 24).</li>
+      </ul>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Widen-Then-Box Trap &mdash; Exact <code>javac 21</code> Error (vs. Legal Box-Then-Widen!)</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>// ILLEGAL (widen int -&gt; long, then box -&gt; Long):
+WidenThenBoxErr.java:4: error: incompatible types: int cannot be converted to Long
+        takeLongObj(5);
+                    ^
+// LEGAL (box int -&gt; Integer, then widen reference -&gt; Number / Object!):
+// BoxThenWidenVerify.java (verified on JDK 21):
+// Boxed Integer widened to Number: 5
+// Boxed Integer widened to Object: 5</code></pre>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Two More Classic Ambiguity Errors &mdash; Exact Raw <code>javac 21</code> Outputs</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>// 1. Type-promotion clash: display(int, double) vs display(double, int) called w/ (1, 2):
+PromoAmbigErr.java:5: error: reference to display is ambiguous
+        display(1, 2);
+        ^
+  both method display(int,double) in PromoAmbigErr and method display(double,int) in PromoAmbigErr match
+
+// 2. Varargs clash: print(int...) vs print(Integer...) called w/ print(1):
+VarargsAmbigErr.java:5: error: reference to print is ambiguous
+        print(1);
+        ^
+  both method print(int...) in VarargsAmbigErr and method print(Integer...) in VarargsAmbigErr match</code></pre>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">JLS &sect;15.12.2: Exact 3-Phase Compiler Algorithm</span>
+      <p style="margin-bottom:0;"><strong>Phase 1:</strong> Strict invocation (exact match or primitive widening only). <strong>Phase 2:</strong> Loose invocation (adds autoboxing/unboxing &amp; box-then-widen). <strong>Phase 3:</strong> Variable-arity (varargs &mdash; last resort). <code>javac</code> stops at the earliest phase that matches; if two candidates tie inside that phase, it throws an <em>ambiguous</em> compile error.</p>
+    </div>
+
+    <div class="box danger">
+      <span class="box-title">Sibling <code>null</code> Ambiguity &mdash; Exact <code>javac 21</code> Error</span>
+      <p style="margin-bottom:4px;">When two overloads are <strong>siblings</strong> (neither is a subtype of the other), such as <code>show(String)</code> and <code>show(Integer)</code>, passing <code>null</code> fails to compile:</p>
+      <pre style="border-radius:6px;"><code>NullAmbigErr.java:5: error: reference to show is ambiguous
+        show(null);
+        ^
+  both method show(String) in NullAmbigErr and method show(Integer) in NullAmbigErr match
+1 error</code></pre>
     </div>
   </section>
 
   <section class="chapter" id="sec-17-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Private &amp; Fields</span>
-      <h2>17.3 Why <code>private</code> Methods &amp; Instance Fields Are Never Overridden</h2>
-    </div>
-
-    <p>Just like <code>static</code> methods, <strong><code>private</code> methods</strong> and <strong>instance fields</strong> never participate in runtime polymorphism:</p>
-    <ul>
-      <li><strong><code>private</code> Methods:</strong> Completely invisible to subclasses. Writing a method with the same name in <code>Child</code> creates an unrelated private method (putting <code>@Override</code> on it fails to compile).</li>
-      <li><strong>Instance Fields (Field Hiding):</strong> If <code>Parent</code> declares <code>int x = 10;</code> and <code>Child</code> declares <code>int x = 20;</code>, the single <code>Child</code> Heap object actually contains <strong>both</strong> fields (<code>Parent.x</code> and <code>Child.x</code>). Reading <code>p.x</code> on <code>Parent p = new Child();</code> prints <strong><code>10</code></strong> (the reference type's field), whereas <code>((Child) p).x</code> prints <code>20</code>.</li>
-    </ul>
+    <div class="chapter-header"><span class="chapter-num blue">Section 17.3</span><h2><code>static</code> Method Hiding vs. Instance Method Overriding</h2></div>
+    <p>A <code>static</code> method belongs to the <strong>class</strong>, not to any individual Heap object. When a subclass defines a <code>static</code> method with the exact same signature as its parent, it is called <strong>Method Hiding</strong> — NOT overriding. <code>javac</code> binds the call using the <strong>declared reference type</strong> at compile time, ignoring the actual runtime object.</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Compile-Time Static Binding vs Runtime Dynamic Binding">
-        <rect x="16" y="16" width="390" height="132" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="211" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">Compile-Time Binding (javac)</text>
-        <text x="211" y="68" text-anchor="middle" font-size="11.5" fill="#0f172a">Uses Reference Type (Parent p)</text>
-        <text x="211" y="92" text-anchor="middle" font-size="11" fill="#1d4ed8">&bull; Method Overloading (show(obj))</text>
-        <text x="211" y="112" text-anchor="middle" font-size="11" fill="#1d4ed8">&bull; static Method Hiding (p.greet())</text>
-        <text x="211" y="132" text-anchor="middle" font-size="11" fill="#1d4ed8">&bull; Private Methods &amp; Fields (p.x)</text>
-
-        <rect x="434" y="16" width="390" height="132" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
-        <text x="629" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">Runtime Binding (JVM &mdash; Ch 18)</text>
-        <text x="629" y="68" text-anchor="middle" font-size="11.5" fill="#0f172a">Uses Actual Heap Object (new Child())</text>
-        <text x="629" y="96" text-anchor="middle" font-size="11" fill="#0f766e">&bull; Overridden non-static, non-private,</text>
-        <text x="629" y="116" text-anchor="middle" font-size="11" fill="#0f766e">  non-final instance methods (vtable)</text>
+      <svg viewBox="0 0 860 132" width="860" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reference Parent p = new Child() routes static methods and fields to Parent (compile-time type), while routing instance methods to Child (runtime object)">
+        <rect x="12" y="10" width="836" height="112" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <rect x="28" y="38" width="220" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="138" y="61" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Parent p = new Child();</text><text x="138" y="79" text-anchor="middle" font-size="9.5" fill="#334155">Ref: Parent | Obj: Child</text>
+        <line x1="248" y1="54" x2="320" y2="44" stroke="#be123c" stroke-width="2"/><polygon points="320,44 313,40 314,49" fill="#be123c"/>
+        <line x1="248" y1="78" x2="320" y2="88" stroke="#15803d" stroke-width="2"/><polygon points="320,88 313,84 314,92" fill="#15803d"/>
+        <rect x="322" y="24" width="508" height="38" rx="7" fill="#fff1f2" stroke="#be123c"/><text x="576" y="47" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9f1239">Compile-time (Reference Type = Parent): static classInfo(), field label, private secret()</text>
+        <rect x="322" y="70" width="508" height="38" rx="7" fill="#dcfce7" stroke="#15803d"/><text x="576" y="93" text-anchor="middle" font-size="10.2" font-weight="700" fill="#166534">Runtime (Actual Object = Child): non-static, non-private, non-final speak()</text>
       </svg>
-      <div class="diagram-caption">Figure 17.1: Overloading, static methods, private methods, and fields all resolve at compile time via the reference type.</div>
+      <div class="diagram-caption">Figure 17.2: Only instance, non-<code>private</code>, non-<code>static</code> methods participate in runtime polymorphism (dynamic dispatch).</div>
     </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter17DeepVerify.java &mdash; Full Parent/Child Class: static, Field &amp; private Traps (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">Parent</span> {
+    <span class="cls">String</span> label = <span class="str">"Parent.label"</span>;
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">classInfo</span>() { <span class="kw">return</span> <span class="str">"Parent.classInfo() [static]"</span>; }
+    <span class="kw">private</span> <span class="cls">String</span> <span class="fn">secret</span>()   { <span class="kw">return</span> <span class="str">"Parent.secret() [private]"</span>; }
+    <span class="cls">String</span> <span class="fn">callSecret</span>()       { <span class="kw">return</span> <span class="fn">secret</span>(); }
+    <span class="cls">String</span> <span class="fn">speak</span>()            { <span class="kw">return</span> <span class="str">"Parent.speak() [instance]"</span>; }
+}
+<span class="kw">static class</span> <span class="cls">Child extends Parent</span> {
+    <span class="cls">String</span> label = <span class="str">"Child.label"</span>;                                    <span class="cmt">// hides Parent.label!</span>
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">classInfo</span>() { <span class="kw">return</span> <span class="str">"Child.classInfo() [static]"</span>; } <span class="cmt">// hides, NOT overrides!</span>
+    <span class="kw">private</span> <span class="cls">String</span> <span class="fn">secret</span>()   { <span class="kw">return</span> <span class="str">"Child.secret() [private]"</span>; }   <span class="cmt">// unrelated new method!</span>
+    <span class="kw">@Override</span> <span class="cls">String</span> <span class="fn">speak</span>()  { <span class="kw">return</span> <span class="str">"Child.speak() [instance]"</span>; }   <span class="cmt">// overrides!</span>
+}
+
+<span class="cls">Parent</span> p = <span class="kw">new</span> <span class="cls">Child</span>();
+<span class="cls">Child</span> ch = <span class="kw">new</span> <span class="cls">Child</span>();
+<span class="cls">System</span>.out.<span class="fn">println</span>(p.<span class="fn">classInfo</span>());  <span class="cmt">// Parent.classInfo() [static] (bound to ref type!)</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(ch.<span class="fn">classInfo</span>()); <span class="cmt">// Child.classInfo() [static]</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(p.<span class="fn">speak</span>());      <span class="cmt">// Child.speak() [instance] (dynamic dispatch!)</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(p.label + <span class="str">", "</span> + ch.label); <span class="cmt">// Parent.label, Child.label</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(p.<span class="fn">callSecret</span>()); <span class="cmt">// Parent.secret() [private] (never overridden!)</span></code></pre>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Mechanism</th><th>Who Decides?</th><th>Based On</th><th><code>@Override</code>?</th><th>Return Type Rule</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Overloading</strong></td><td><code>javac</code> (compile time)</td><td>Reference types &amp; arg list</td><td>No</td><td>Any (cannot differ <em>only</em> by return)</td></tr>
+          <tr><td><strong>Overriding</strong></td><td>JVM (runtime dispatch)</td><td>Actual Heap object</td><td class="ok-cell">Yes (recommended)</td><td>Same or covariant subtype</td></tr>
+          <tr><td><strong><code>static</code> Method Hiding</strong></td><td><code>javac</code> (compile time)</td><td>Reference type</td><td>No (error!)</td><td>Same or covariant subtype</td></tr>
+          <tr><td><strong>Field Hiding</strong></td><td><code>javac</code> (compile time)</td><td>Reference type</td><td>N/A</td><td>Any (poor practice — avoid!)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-17-4">
+    <div class="chapter-header"><span class="chapter-num purple">Section 17.4</span><h2>Why <code>private</code> Methods &amp; Instance Fields Are Never Overridden</h2></div>
+    <p><strong><code>private</code> methods</strong> are invisible to subclasses — defining a method with the same name in <code>Child</code> creates a completely unrelated method. Calling <code>p.callSecret()</code> executes <code>Parent.secret()</code> via <code>invokespecial</code> (no virtual lookup). Similarly, declaring <code>String label = "Child.label";</code> does <em>not</em> replace <code>Parent.label</code> — both fields exist separately inside the <code>Child</code> Heap object, and whichever one you read depends purely on the <strong>reference type</strong> (poor practice; avoid field hiding!). Contrast <code>a.x</code> (resolved by reference type at compile time) with a getter method <code>a.getX()</code> (dispatched polymorphically to the actual object at runtime). Finally, <strong><code>final</code> methods</strong> are inherited and visible yet cannot be overridden (compile error), and a <strong><code>final</code> class</strong> (such as <code>java.lang.String</code>) cannot be extended at all (see <a href="chapter_13_static_and_final_keywords.html">Chapter 13</a>).</p>
   </section>
 
   <section class="chapter" id="sec-17-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>17.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Section 17.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">If <code>show(Object o)</code> and <code>show(String s)</code> are overloaded, what does <code>show(null)</code> call? What if <code>show(Integer i)</code> is added?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>With <code>Object</code> and <code>String</code>, <code>show(null)</code> calls <code>show(String)</code> because <code>String</code> is more specific. Adding <code>show(Integer)</code> causes a <strong>compile error</strong> (ambiguous).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>javac</code> picks the most specific subtype when multiple overloads accept <code>null</code>. Since <code>String</code> and <code>Integer</code> are sibling classes under <code>Object</code>, neither is more specific than the other. Cast explicitly if needed: <code>show((String) null);</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>show(null)</code> throws a <code>NullPointerException</code> &mdash; in <code>OverloadTraps.java</code> it prints <code>"String"</code> without throwing.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>null</code> matches the most specific reference overload; sibling subtypes trigger a compile-time ambiguity error.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Given <code>show(Object)</code> and <code>show(String)</code>, what does <code>show(null)</code> print &mdash; and why?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>It prints <strong><code>String</code></strong> (not <code>"String: null"</code> — verified in <code>NullDemo</code>). <code>javac</code> selects the most specific compatible subtype in the inheritance hierarchy, and <code>String extends Object</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p><code>NullDemo.show(null)</code> &rarr; verified output: <code>String</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. When Specificity Fails</span><p>Adding sibling <code>show(Integer)</code> produces the exact compile error <code>reference to show is ambiguous</code> (Section 17.2) because neither <code>String</code> nor <code>Integer</code> is a subtype of the other.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>show(null)</code> always matches <code>Object</code> or throws <code>NullPointerException</code> (it is resolved completely at compile time — no dereference occurs).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How do you fix an ambiguous <code>show(null)</code> call?"</em> &rarr; Cast explicitly: <code>show((String) null);</code>.</p></div>
+    </div></details></article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why does <code>Parent p = new Child(); p.greet();</code> call <code>Parent.greet()</code> when <code>greet()</code> is <code>static</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>static</code> methods undergo <strong>Method Hiding</strong>, not overriding, and are bound at compile time to the reference type (<code>Parent</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>javac</code> emits <code>invokestatic Parent.greet</code> instead of <code>invokevirtual</code>. Calling static methods via the class name (<code>Parent.greet()</code>) makes the binding explicit.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting <code>Child.greet()</code> to run because the Heap object is a <code>Child</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Invoke <code>static</code> methods on the class name, never through an instance variable, to avoid hiding confusion.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can we overload a method by changing ONLY its return type?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>No.</strong> Method signature in Java consists strictly of <strong>method name + parameter list</strong> (count, types, order). Return type is excluded.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Why Java Rejects It</span><p>A caller can ignore the return value completely (e.g., <code>parse("12");</code>). Without inspecting the return assignment, <code>javac</code> has no way to choose between <code>int parse(String)</code> and <code>double parse(String)</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Bytecode Contrast</span><p>Interesting advanced fact: JVM <em>bytecode</em> descriptors include the return type (used internally for bridge methods in generics, Ch 29), but Java <em>source</em> rules forbid return-only overloading.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing return-type overloading (illegal) with <em>covariant return overriding</em> (legal in Ch 18!).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can you overload a method by changing only <code>static</code> or <code>throws</code>?"</em> &rarr; No — same compile error.</p></div>
+    </div></details></article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Can you override a <code>private</code> or <code>static</code> method in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> &mdash; neither <code>private</code> nor <code>static</code> (nor <code>final</code>) methods can be overridden.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Adding <code>@Override</code> above either in a subclass produces a compile error. Same-signature <code>static</code> methods hide the parent method; same-signature <code>private</code> methods are completely separate methods unrelated to the parent's.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>Parent p = new Child();</code> dispatches a <code>private</code> method dynamically &mdash; inside <code>Parent</code>, calling its own <code>private</code> method calls <code>Parent</code>'s version.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Only accessible, non-<code>static</code>, non-<code>final</code> instance methods can be overridden (see Ch 18).</p></div>
-    </div></details></div>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">If both <code>f(long)</code> and <code>f(Integer)</code> exist, which one wins for <code>f(5)</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong><code>f(long)</code> wins</strong> (verified: <code>widened long: 5</code>). Primitive widening (Tier 2) always beats autoboxing (Tier 3).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Why Widening Wins</span><p>Backward compatibility! Pre-Java-5 code had no autoboxing; when Java 5 added <code>Integer</code> boxing, the JLS kept widening higher priority so existing overloaded calls would never silently change meaning.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Next Step</span><p>If <code>f(long)</code> is removed and only <code>f(Integer)</code> and <code>f(int...)</code> remain, <code>f(5)</code> picks <code>f(Integer)</code> (Tier 3 beats Tier 4).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>int</code> can widen to <code>long</code> and then box to <code>Long</code> (compile error — see Ch 24).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What does <code>charTest('A')</code> pick if <code>int</code> and <code>long</code> exist?"</em> &rarr; <code>int</code> (<code>65</code>, nearest primitive widening).</p></div>
+    </div></details></article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">If <code>Parent</code> has <code>int x = 10;</code> and <code>Child</code> has <code>int x = 20;</code>, what does <code>Parent p = new Child(); System.out.println(p.x);</code> print?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It prints <strong><code>10</code></strong>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Fields do not participate in runtime overriding in Java; <code>javac</code> resolves <code>p.x</code> using the compile-time type of <code>p</code> (<code>Parent</code>). Accessing <code>((Child) p).x</code> reads <code>Child</code>'s field and prints <code>20</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Applying method-overriding rules to instance variables.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Field access resolves from the compile-time reference type, not the runtime object type.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the difference between <code>static</code> Method Hiding and Method Overriding?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Overriding applies to instance methods and binds at <strong>runtime</strong> based on the actual object. Method hiding applies to <code>static</code> methods with identical signatures and binds at <strong>compile time</strong> based on the reference type.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p>With <code>Parent p = new Child();</code>, <code>p.classInfo()</code> prints <code>Parent.classInfo() [static]</code> while <code>p.speak()</code> prints <code>Child.speak() [instance]</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Compiler Guard</span><p>Putting <code>@Override</code> on a <code>static</code> method fails compilation immediately (proof it is not overriding!).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Calling <code>static</code> methods through object references like <code>p.classInfo()</code> instead of <code>Parent.classInfo()</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can a <code>Child</code> override a parent <code>static</code> method as non-<code>static</code>?"</em> &rarr; No, compile-time error.</p></div>
+    </div></details></article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">If <code>eat(Animal a)</code> and <code>eat(Dog d)</code> are overloaded and <code>Animal a = new Dog();</code>, which runs for <code>eat(a)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>eat(Animal a)</code> runs, because overloading is resolved by <code>javac</code> using the compile-time type of <code>a</code> (<code>Animal</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Overload selection happens at compile time based on declared argument types; only the target object's overridden methods (e.g., <code>a.speak()</code>) dispatch dynamically at runtime. By contrast, <code>eat(new Dog())</code> calls <code>eat(Dog d)</code> because the expression type is <code>Dog</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing overload resolution (argument compile-time type) with override dispatch (receiver runtime type).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Arguments choose overloads at compile time; the receiver chooses overrides at runtime.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Can we overload the <code>main()</code> method in Java?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>Yes</strong> — you can define <code>main(String arg)</code>, <code>main(int x)</code>, etc. However, the JVM launcher still starts execution strictly at <code>public static void main(String[] args)</code> (or Java 25's instance main rules, JEP 512, see Ch 13).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p>In <code>Chapter17DeepVerify.java</code>, calling <code>main("hello");</code> inside <code>main(String[] args)</code> prints <code>Overloaded main(String): hello</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Practical Use</span><p>Rarely used in production; mainly exists to test whether candidates know <code>main</code> follows normal overloading rules.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "overloading <code>main()</code> won't compile" or expecting the JVM to execute both automatically.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can you override <code>main()</code>?"</em> &rarr; No, <code>main</code> is <code>static</code> (redefining it in a subclass is method hiding).</p></div>
+    </div></details></article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why can't <code>void f(Long x)</code> be called with <code>f(5)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because Java will not perform primitive widening (<code>int &rarr; long</code>) followed by autoboxing (<code>long &rarr; Long</code>) in a single step.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Java allows <code>int &rarr; Integer &rarr; Number &rarr; Object</code> (boxing then reference widening) or <code>int &rarr; long</code> (primitive widening), but not primitive widening into a different wrapper type. Pass a <code>long</code> literal instead: <code>f(5L);</code> (see Ch 24).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>int 5</code> autoboxes into <code>Long</code> just because <code>int</code> widens to <code>long</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Box-then-widen (<code>int &rarr; Integer &rarr; Number</code>) is allowed; widen-then-box (<code>int &rarr; long &rarr; Long</code>) is illegal.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why are <code>Child.label</code> and <code>Child.secret()</code> NOT polymorphic?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Instance fields are resolved by <strong>reference type</strong> (both copies sit in the Heap object — field hiding), and <code>private</code> methods are not inherited or visible to subclasses, so <code>javac</code> binds them early with <code>invokespecial</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>p.label</code> prints <code>Parent.label</code>; <code>ch.label</code> prints <code>Child.label</code>; <code>p.callSecret()</code> prints <code>Parent.secret() [private]</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Why Design Fields Private</span><p>Expose data through methods (getters) — methods participate in polymorphism, fields do not.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming redefining a parent field in a child replaces the parent's slot in memory.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What about <code>final</code> instance methods?"</em> &rarr; Inherited, visible, cannot be overridden (compile error).</p></div>
+    </div></details></article>
   </section>
 
   <section class="chapter" id="sec-17-rev">
-    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>17.5 Quick Revision</h2></div>
-    <div class="box how">
-      <span class="box-title">Chapter 17 Key Takeaways</span>
+    <div class="chapter-header"><span class="chapter-num teal">Section 17.6</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip">
       <ul>
-        <li><strong>Overload Priority (<code>javac</code>):</strong> Exact match &rarr; primitive widening (e.g., <code>char &rarr; int</code>) &rarr; autoboxing (see Ch 24) &rarr; varargs. Widen-then-box (<code>int &rarr; long &rarr; Long</code>) is illegal.</li>
-        <li><strong><code>null</code> &amp; Reference Binding:</strong> <code>show(null)</code> selects the most specific reference overload (<code>String</code> over <code>Object</code>); sibling subtypes are ambiguous. Overloaded calls inspect the argument's declared compile-time type.</li>
-        <li><strong>Method Hiding:</strong> <code>static</code> methods belong to the class, not an object, so <code>javac</code> emits <code>invokestatic</code> bound to the reference type. Do not put <code>@Override</code> on them.</li>
-        <li><strong>Private Methods &amp; Field Hiding:</strong> Neither participates in overriding; <code>p.x</code> reads the field of the compile-time reference type (<code>Parent</code>).</li>
+        <li><strong>3 Ways to Overload:</strong> Count, type, or order of parameters. Return type / access / <code>throws</code> alone fail.</li>
+        <li><strong>4-Tier Funnel:</strong> Exact &rarr; Widening &rarr; Autoboxing &rarr; Varargs (widen-then-box is illegal).</li>
+        <li><strong><code>null</code> Trap:</strong> Picks most specific subtype (<code>String</code> over <code>Object</code>); siblings (<code>String</code> vs <code>Integer</code>) fail with <em>ambiguous</em>.</li>
+        <li><strong>Never Overridden:</strong> <code>static</code> (method hiding), <code>private</code> (early bound), instance fields (field hiding), constructors (not inherited).</li>
       </ul>
     </div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -830,7 +987,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -855,34 +1015,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -893,7 +1119,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

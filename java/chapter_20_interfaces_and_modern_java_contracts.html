@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 20: Interfaces &amp; Modern Java Contracts — Java &amp; OOP Mastery</title>
+<title>Chapter 20: Interfaces, Modern Contracts, Conflict Rules &amp; Nested/Sealed — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,286 +619,301 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 20 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 20</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 20 &middot; Interfaces</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Interfaces &amp; Modern Java Contracts</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 20 sections...">
-  <div class="nav-group-label">Module 3 &middot; Interfaces</div>
-  <a href="#sec-20-1">20.1 Interface Contracts &amp; Implicit Modifiers</a>
-  <a href="#sec-20-2">20.2 Java 8/9+ default, static &amp; private</a>
-  <a href="#sec-20-3">20.3 Multiple Impl, Sealed &amp; Lambda</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search default, sealed, nested..." aria-label="Search Chapter 20">
+  <div class="nav-group-label">Core Foundations</div>
+  <a href="#sec-20-1">20.1 Contracts &amp; Implicit Modifiers</a>
+  <a href="#sec-20-2">20.2 Java 8/9 Methods &amp; Priority Rules</a>
+  <a href="#sec-20-3">20.3 Functional, Sealed, Marker &amp; Nested</a>
   <a href="#sec-20-4">20.4 Abstract Class vs. Interface Guide</a>
-  <a href="#sec-20-qa">20.5 Mastery Check (6 Q&amp;As)</a>
+  <a href="#sec-20-qa">20.5 Interview Mastery (6 Deep Q&amp;As)</a>
   <a href="#sec-20-rev">20.6 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 20 &middot; Contracts &amp; Capabilities</div>
-    <h1>Interfaces &amp; Modern Java 8/9+ Contracts</h1>
-    <p class="subtitle">Master how <code>interface</code>s define pure capability contracts (<code>implements</code>), implicit <code>public static final</code> constants and <code>public abstract</code> methods, Java 8 <code>default</code> &amp; <code>static</code> methods, Java 9 <code>private</code> helpers, Diamond Conflict Resolution (<code>InterfaceA.super.m()</code>), Marker &amp; Functional Interfaces, and the classic Abstract Class vs. Interface decision matrix.</p>
+    <span class="kicker">Module 3 &bull; Chapter 20 &bull; Full-Depth Reference Edition</span>
+    <h1>Interfaces, Modern Contracts, Conflict Rules &amp; Nested/Sealed Interfaces</h1>
+    <p class="subtitle">
+      Aligned with all 7 demos in <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course (Lecture 24)</a>: master implicit modifiers, Java 8 <code>default</code>/<code>static</code> and Java 9 <code>private</code> helpers, <strong>Diamond resolution (<code>B.super.fun()</code>) &amp; the class-wins-over-interface rule</strong>, plus <strong>Marker, <code>@FunctionalInterface</code> + lambda, Sealed (Java 17+), and Nested Interfaces</strong>, and the constant-interface anti-pattern. Verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">Implicit Modifiers</span>
-      <span class="hero-pill">Java 8 default &amp; static</span>
-      <span class="hero-pill">Java 9 private Helpers</span>
-      <span class="hero-pill">Diamond Resolution</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">All 7 L24 Topics Covered</span>
+      <span class="hero-pill">Nested + Sealed Interfaces</span>
+      <span class="hero-pill">2 Custom Inline SVGs</span>
+      <span class="hero-pill">Abstract vs. Interface Matrix</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
   <section class="chapter" id="sec-20-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Pure Contracts</span>
-      <h2>20.1 Interface Contracts &amp; Implicit Modifiers</h2>
-    </div>
+    <div class="chapter-header"><span class="chapter-num">Section 20.1</span><h2>What Is an Interface? Implicit Modifiers &amp; Constant Anti-Pattern</h2></div>
+    <p>An <strong>interface</strong> defines a pure capability contract (<code>CAN-DO</code>) &mdash; for example, <code>Payment</code>, <code>Comparable</code>, or <code>AutoCloseable</code>. Classes may extend only <strong>one</strong> superclass, yet implement <strong>many</strong> interfaces. Inside an interface, fields are implicitly <strong><code>public static final</code></strong> constants, and normal methods without a body are implicitly <strong><code>public abstract</code></strong>.</p>
+    <div class="box warn">
+      <span class="box-title">Anti-Pattern Warning: The &ldquo;Constant Interface&rdquo; (Before &rarr; After)</span>
+      <p>Implementing an interface purely to inherit <code>public static final</code> constants leaks implementation details into your public API forever, pollutes the namespace, and risks silent shadowing. Put constants in a <code>final</code> utility class with a <code>private</code> constructor and use <code>import static</code> instead (<em>Effective Java</em> Item 22):</p>
+      <pre><code>// BEFORE (anti-pattern):
+interface MathConstant { double PI_VALUE = 3.14159; }
+class BadCalc implements MathConstant { /* pollutes public API! */ }
 
-    <p>An <strong><code>interface</code></strong> defines a <strong>capability contract</strong> (<em>"can do"</em>) &mdash; for example, <code>Comparable</code> (see Ch 33), <code>Serializable</code> (see Ch 26), or <code>Flyable</code> &mdash; without dictating how unrelated classes implement it. Both a <code>Bird</code> and an <code>Airplane</code> can implement <code>Flyable</code> even though they share no common parent class.</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>BasicInterface.java &mdash; What javac Automatically Inserts</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">interface</span> <span class="cls">Flyable</span> {
-    <span class="kw">int</span> MAX_ALTITUDE = <span class="num">40000</span>; <span class="cmt">// Implicitly: public static final int MAX_ALTITUDE</span>
-    <span class="kw">void</span> <span class="fn">fly</span>();               <span class="cmt">// Implicitly: public abstract void fly()</span>
+// AFTER (clean):
+public final class MathConstants {
+    private MathConstants() {}
+    public static final double PI_VALUE = 3.14159;
 }
-
-<span class="kw">class</span> <span class="cls">Drone</span> <span class="kw">implements</span> <span class="cls">Flyable</span> {
-    <span class="ja">@Override</span>
-    <span class="kw">public void</span> <span class="fn">fly</span>() {       <span class="cmt">// Must be public (interface methods are public)</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Drone flying up to "</span> + MAX_ALTITUDE);
-    }
-}
-
-<span class="kw">public class</span> <span class="cls">BasicInterface</span> {
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="kw">new</span> <span class="cls">Drone</span>().<span class="fn">fly</span>();    <span class="cmt">// Drone flying up to 40000</span>
-    }
-}</code></pre>
-    </div>
-
-    <div class="box how">
-      <span class="box-title">Line-by-Line Interface Rules</span>
-      <ul>
-        <li><strong>No Instance Fields or Constructors:</strong> Interfaces cannot hold mutable instance state or constructors, and cannot be instantiated with <code>new Flyable()</code>.</li>
-        <li><strong>Implicit <code>public static final</code> Constants:</strong> Every field in an interface is implicitly a shared constant.</li>
-        <li><strong>Must Override as <code>public</code>:</strong> Because interface abstract methods are implicitly <code>public abstract</code>, implementing <code>void fly()</code> without <code>public</code> in <code>Drone</code> fails to compile (cannot weaken visibility to package-private).</li>
-        <li><strong>Marker &amp; Functional Interfaces:</strong> A <em>Marker Interface</em> (like <code>Serializable</code> or <code>Cloneable</code>, see Ch 26) has 0 abstract methods and tags a class. A <em>Functional Interface</em> (like <code>Runnable</code>, see Ch 38, or <code>Comparator</code>, see Ch 33) has exactly 1 abstract method (SAM) and can be implemented via lambdas (see Ch 34).</li>
-      </ul>
-    </div>
-
-    <div class="box trap">
-      <span class="box-title">Anti-Pattern: The "Constant Interface"</span>
-      <p>Declaring an interface solely to hold constants (e.g., <code>interface AppConstants { int MAX_RETRY = 3; }</code>) and having classes <code>implements AppConstants</code> is considered poor practice. Constants are an implementation detail, yet implementing the interface leaks them into your class's public API forever. Use a <code>final</code> utility class with a <code>private</code> constructor (with <code>import static</code>) or an <code>enum</code> (see Ch 27) instead.</p>
-    </div>
-  </section>
-
-  <section class="chapter" id="sec-20-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part A &middot; Java 8 &amp; Java 9+</span>
-      <h2>20.2 Java 8 <code>default</code> &amp; <code>static</code> Methods + Java 9 <code>private</code> Helpers</h2>
-    </div>
-
-    <p>Before Java 8, adding a new method to a widely used interface (like adding <code>stream()</code> to <code>Collection</code>, see Ch 30 &amp; Ch 35) would have broken existing implementing classes. Java 8 solved this with <strong><code>default</code></strong> and <strong><code>static</code></strong> methods, and Java 9 added <strong><code>private</code></strong> helper methods to avoid duplicating code between <code>default</code> methods:</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>LoggerA.java &mdash; default, static &amp; Java 9 private Helper</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">interface</span> <span class="cls">LoggerA</span> {
-    <span class="kw">void</span> <span class="fn">write</span>(<span class="cls">String</span> msg);
-
-    <span class="kw">default void</span> <span class="fn">log</span>(<span class="cls">String</span> msg) {         <span class="cmt">// Java 8: concrete fallback</span>
-        <span class="fn">formatAndPrint</span>(<span class="str">"A"</span>, msg);
-    }
-
-    <span class="kw">private void</span> <span class="fn">formatAndPrint</span>(<span class="cls">String</span> tag, <span class="cls">String</span> msg) { <span class="cmt">// Java 9: internal helper</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"["</span> + tag + <span class="str">"] "</span> + msg);
-    }
-
-    <span class="kw">static void</span> <span class="fn">info</span>() {                    <span class="cmt">// Java 8: not inherited by classes</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"LoggerA static info"</span>);
-    }
-}</code></pre>
-    </div>
-    <p><strong>Key Trap:</strong> Interface <code>static</code> methods (<code>LoggerA.info()</code>) are <strong>not inherited</strong> by implementing classes. Call <code>LoggerA.info()</code>, not <code>ConsoleLogger.info()</code>.</p>
-  </section>
-
-  <section class="chapter" id="sec-20-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Diamond Resolution, Functional &amp; Sealed</span>
-      <h2>20.3 Multiple Implementation, Functional &amp; <code>sealed</code> Interfaces</h2>
-    </div>
-
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 165" width="840" height="165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interface Diamond Conflict Resolution with InterfaceA.super.m()">
-        <rect x="16" y="16" width="808" height="132" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <rect x="90" y="30" width="250" height="42" rx="7" fill="#eff6ff" stroke="#1d4ed8"/><text x="215" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">LoggerA { default void log() }</text>
-        <rect x="500" y="30" width="250" height="42" rx="7" fill="#f0fdf4" stroke="#0d9488"/><text x="625" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">LoggerB { default void log() }</text>
-        <line x1="215" y1="72" x2="380" y2="98" stroke="#475569" stroke-width="1.8"/><line x1="625" y1="72" x2="460" y2="98" stroke="#475569" stroke-width="1.8"/>
-        <rect x="220" y="98" width="400" height="38" rx="7" fill="#0f172a"/><text x="420" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fbbf24">ConsoleLogger MUST override log() &rarr; LoggerA.super.log(msg);</text>
-      </svg>
-      <div class="diagram-caption">Figure 20.1: If two interfaces define the same default method, the implementing class must explicitly resolve the conflict.</div>
-    </div>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>ConsoleLogger.java &mdash; Explicit LoggerA.super.log(msg)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">interface</span> <span class="cls">LoggerB</span> {
-    <span class="kw">default void</span> <span class="fn">log</span>(<span class="cls">String</span> msg) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"[B] "</span> + msg); }
-}
-
-<span class="kw">class</span> <span class="cls">ConsoleLogger</span> <span class="kw">implements</span> <span class="cls">LoggerA</span>, <span class="cls">LoggerB</span> {
-    <span class="ja">@Override</span>
-    <span class="kw">public void</span> <span class="fn">write</span>(<span class="cls">String</span> msg) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Write: "</span> + msg); }
-
-    <span class="ja">@Override</span>
-    <span class="kw">public void</span> <span class="fn">log</span>(<span class="cls">String</span> msg) {
-        <span class="cls">LoggerA</span>.<span class="kw">super</span>.<span class="fn">log</span>(msg); <span class="cmt">// Picks LoggerA's default implementation</span>
-    }
-
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">LoggerA</span>.<span class="fn">info</span>();                   <span class="cmt">// LoggerA static info</span>
-        <span class="cls">ConsoleLogger</span> logger = <span class="kw">new</span> <span class="cls">ConsoleLogger</span>();
-        logger.<span class="fn">write</span>(<span class="str">"started"</span>);          <span class="cmt">// Write: started</span>
-        logger.<span class="fn">log</span>(<span class="str">"ready"</span>);              <span class="cmt">// [A] ready</span>
-    }
-}</code></pre>
-    </div>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>FunctionalAndSealedDemo.java &mdash; @FunctionalInterface &amp; Sealed Interface (Java 17, JEP 409)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="ja">@FunctionalInterface</span>
-<span class="kw">interface</span> <span class="cls">MathOp</span> {
-    <span class="kw">int</span> <span class="fn">apply</span>(<span class="kw">int</span> a, <span class="kw">int</span> b);
-}
-
-<span class="kw">sealed interface</span> <span class="cls">Shape</span> <span class="kw">permits</span> <span class="cls">Circle</span>, <span class="cls">Rect</span> {} <span class="cmt">// Final in Java 17 (JEP 409)</span>
-<span class="kw">final class</span> <span class="cls">Circle</span> <span class="kw">implements</span> <span class="cls">Shape</span> {
-    <span class="kw">final double</span> r;
-    <span class="fn">Circle</span>(<span class="kw">double</span> r) { <span class="kw">this</span>.r = r; }
-}
-<span class="kw">final class</span> <span class="cls">Rect</span> <span class="kw">implements</span> <span class="cls">Shape</span> {
-    <span class="kw">final double</span> w, h;
-    <span class="fn">Rect</span>(<span class="kw">double</span> w, <span class="kw">double</span> h) { <span class="kw">this</span>.w = w; <span class="kw">this</span>.h = h; }
-}
-
-<span class="kw">public class</span> <span class="cls">FunctionalAndSealedDemo</span> {
-    <span class="kw">static double</span> <span class="fn">area</span>(<span class="cls">Shape</span> s) {
-        <span class="kw">return switch</span> (s) {              <span class="cmt">// Exhaustive switch (Java 21, JEP 441): no default needed</span>
-            <span class="kw">case</span> <span class="cls">Circle</span> c -&gt; <span class="cls">Math</span>.PI * c.r * c.r;
-            <span class="kw">case</span> <span class="cls">Rect</span> r   -&gt; r.w * r.h;
-        };
-    }
-
-    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
-        <span class="cls">MathOp</span> add = (a, b) -&gt; a + b;    <span class="cmt">// Lambda implements MathOp (see Ch 34)</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"add(3, 4) = "</span> + add.<span class="fn">apply</span>(<span class="num">3</span>, <span class="num">4</span>));   <span class="cmt">// add(3, 4) = 7</span>
-        <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"Circle area = %.2f%n"</span>, <span class="fn">area</span>(<span class="kw">new</span> <span class="cls">Circle</span>(<span class="num">2</span>)));  <span class="cmt">// Circle area = 12.57</span>
-        <span class="cls">System</span>.out.<span class="fn">printf</span>(<span class="str">"Rect area = %.2f%n"</span>, <span class="fn">area</span>(<span class="kw">new</span> <span class="cls">Rect</span>(<span class="num">3</span>, <span class="num">5</span>)));   <span class="cmt">// Rect area = 15.00</span>
-    }
-}</code></pre>
-    </div>
-  </section>
-
-  <section class="chapter" id="sec-20-4">
-    <div class="chapter-header">
-      <span class="chapter-num purple">Part B &middot; Interview Classic</span>
-      <h2>20.4 Abstract Class vs. Interface Decision Guide</h2>
+// Use: import static MathConstants.PI_VALUE;</code></pre>
     </div>
 
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>Feature</th><th><code>abstract</code> Class</th><th><code>interface</code></th></tr>
-        </thead>
+        <thead><tr><th>Interface Method Type</th><th>Inherited by Class?</th><th>Overridable?</th><th>Diamond Conflict?</th><th>Call / Rule</th></tr></thead>
         <tbody>
-          <tr><td><strong>Relationship</strong></td><td><code>IS-A</code> (tightly related family)</td><td><code>CAN-DO</code> (capability across unrelated classes)</td></tr>
-          <tr><td><strong>Multiple Inheritance</strong></td><td>Single (<code>extends</code> 1 class only)</td><td>Multiple (<code>implements A, B, C</code>)</td></tr>
-          <tr><td><strong>Instance Fields &amp; Ctors</strong></td><td>Yes (mutable state + constructors)</td><td>No instance fields, no constructors</td></tr>
-          <tr><td><strong>Constants</strong></td><td>Any visibility/mutability</td><td>Always <code>public static final</code></td></tr>
-          <tr><td><strong>Methods</strong></td><td>Abstract + concrete + <code>final</code>/<code>static</code></td><td>Abstract + <code>default</code> + <code>static</code> + <code>private</code></td></tr>
+          <tr><td><strong><code>abstract</code></strong> (default)</td><td class="ok-cell">Yes (mandatory)</td><td class="ok-cell">Yes</td><td>N/A</td><td>Class must implement as <code>public</code></td></tr>
+          <tr><td><strong><code>default</code></strong> (Java 8+)</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="warn-cell"><strong>Yes</strong></td><td>Class wins &gt; specific interface &gt; <code>B.super.m()</code></td></tr>
+          <tr><td><strong><code>static</code></strong> (Java 8+)</td><td class="drop-cell">No</td><td class="drop-cell">No</td><td class="ok-cell">No</td><td>Call via <code>InterfaceName.method()</code> only</td></tr>
+          <tr><td><strong><code>private</code></strong> (Java 9+)</td><td class="drop-cell">No</td><td class="drop-cell">No</td><td class="ok-cell">No</td><td>Internal helper shared inside the interface</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-20-2">
+    <div class="chapter-header"><span class="chapter-num blue">Section 20.2</span><h2>Java 8 <code>default</code>/<code>static</code>, Java 9 <code>private</code> &amp; Conflict Resolution Rules</h2></div>
+    <p>Before Java 8, adding a single new method to a popular interface (like <code>List.sort</code> or <code>Collection.stream</code>) broke every existing implementation. <strong>Java 8</strong> introduced <code>default</code> methods (inherited, overridable) and <code>static</code> methods (called on the interface name, <em>not</em> inherited by implementing classes!). <strong>Java 9</strong> added <code>private</code> helper methods to share logic between <code>default</code> methods without exposing it.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 128" width="860" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three Java default method resolution rules: 1 Class wins over interface, 2 Most specific sub-interface wins, 3 Explicit override using B.super.fun() resolves ambiguity">
+        <rect x="12" y="10" width="836" height="108" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Java&rsquo;s 3 Default-Method Conflict Resolution Rules (JLS &sect;9.4.1 / &sect;13.5)</text>
+        <rect x="26" y="46" width="256" height="58" rx="7" fill="#dbeafe" stroke="#1d4ed8"/><text x="154" y="67" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1e3a8a">Rule 1: Class Always Wins</text><text x="154" y="85" text-anchor="middle" font-size="9.2" fill="#334155">Superclass method beats interface default</text>
+        <rect x="302" y="46" width="256" height="58" rx="7" fill="#ccfbf1" stroke="#0d9488"/><text x="430" y="67" text-anchor="middle" font-size="10.2" font-weight="800" fill="#115e59">Rule 2: Most Specific Wins</text><text x="430" y="85" text-anchor="middle" font-size="9.2" fill="#334155">If B extends A, B&rsquo;s default beats A&rsquo;s</text>
+        <rect x="578" y="46" width="256" height="58" rx="7" fill="#fff7ed" stroke="#ea580c"/><text x="706" y="67" text-anchor="middle" font-size="10.2" font-weight="800" fill="#9a3412">Rule 3: Explicit Disambiguation</text><text x="706" y="85" text-anchor="middle" font-size="9.2" fill="#334155">Override &amp; call B.super.fun() manually</text>
+      </svg>
+      <div class="diagram-caption">Figure 20.1: If two unrelated interfaces provide the same <code>default</code> signature, <code>javac</code> forces you to override it and choose explicitly.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter20DeepVerify.java &mdash; default/static/private, Diamond &amp; Class-Wins Rules (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">interface</span> <span class="cls">Vehicle</span> {
+    <span class="kw">default</span> <span class="cls">String</span> <span class="fn">drive</span>() { <span class="kw">return</span> <span class="str">"Vehicle driving -&gt; "</span> + <span class="fn">accelerate</span>(); }
+    <span class="kw">static</span> <span class="cls">String</span> <span class="fn">brake</span>()  { <span class="kw">return</span> <span class="str">"Vehicle braking [static]"</span>; }
+    <span class="kw">private</span> <span class="cls">String</span> <span class="fn">accelerate</span>() { <span class="kw">return</span> <span class="str">"accelerating smoothly [private helper]"</span>; }
+}
+<span class="kw">static class</span> <span class="cls">Car implements Vehicle</span> {}
+
+<span class="cmt">// Diamond Resolution (B.super.fun() + C.super.fun())</span>
+<span class="kw">interface</span> <span class="cls">A</span> { <span class="kw">default</span> <span class="cls">String</span> <span class="fn">fun</span>() { <span class="kw">return</span> <span class="str">"A"</span>; } }
+<span class="kw">interface</span> <span class="cls">B extends A</span> { <span class="ja">@Override</span> <span class="kw">default</span> <span class="cls">String</span> <span class="fn">fun</span>() { <span class="kw">return</span> <span class="str">"B"</span>; } }
+<span class="kw">interface</span> <span class="cls">C extends A</span> { <span class="ja">@Override</span> <span class="kw">default</span> <span class="cls">String</span> <span class="fn">fun</span>() { <span class="kw">return</span> <span class="str">"C"</span>; } }
+<span class="kw">static class</span> <span class="cls">D implements B, C</span> {
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">fun</span>() { <span class="kw">return</span> <span class="str">"D -&gt; "</span> + <span class="cls">B</span>.<span class="kw">super</span>.<span class="fn">fun</span>() + <span class="str">"+"</span> + <span class="cls">C</span>.<span class="kw">super</span>.<span class="fn">fun</span>(); }
+}
+
+<span class="cmt">// Class-wins-over-interface priority rule</span>
+<span class="kw">interface</span> <span class="cls">DefaultGreeter</span> { <span class="kw">default</span> <span class="cls">String</span> <span class="fn">greet</span>() { <span class="kw">return</span> <span class="str">"Inside Interface"</span>; } }
+<span class="kw">static class</span> <span class="cls">BaseGreeter</span> { <span class="kw">public</span> <span class="cls">String</span> <span class="fn">greet</span>() { <span class="kw">return</span> <span class="str">"Inside Superclass"</span>; } }
+<span class="kw">static class</span> <span class="cls">SubGreeter extends BaseGreeter implements DefaultGreeter</span> {}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Vehicle driving -&gt; accelerating smoothly [private helper] | Vehicle braking [static]</span>
+<span class="cmt">// D -&gt; B+C</span>
+<span class="cmt">// Inside Superclass</span></code></pre>
+    </div>
+    <div class="box danger">
+      <span class="box-title">Diamond Conflict Without Override &mdash; Exact <code>javac 21</code> Error</span>
+      <pre style="margin-top:6px; border-radius:6px;"><code>DiamondDefaultErr.java:4: error: types B and C are incompatible;
+    static class D implements B, C {} // ILLEGAL: unrelated defaults conflict!
+           ^
+  class D inherits unrelated defaults for fun() from types B and C
+1 error</code></pre>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Java Version</th><th>What Was Added to Interfaces</th><th>Why It Mattered</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Java 1.0&ndash;7</strong></td><td><code>public static final</code> fields + <code>public abstract</code> methods</td><td>Pure contract; adding a method broke every implementor</td></tr>
+          <tr><td><strong>Java 8</strong></td><td><code>default</code> &amp; <code>static</code> methods</td><td>Evolved <code>List</code>/<code>Collection</code> for Streams without breaking legacy code</td></tr>
+          <tr><td><strong>Java 9</strong></td><td><code>private</code> &amp; <code>private static</code> helper methods</td><td>Removed duplicate helper code shared across <code>default</code> methods</td></tr>
+          <tr><td><strong>Java 17</strong></td><td><code>sealed</code> interfaces (<code>permits</code>, JEP 409)</td><td>Closed subtype sets for exhaustive pattern-matching <code>switch</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="chapter" id="sec-20-3">
+    <div class="chapter-header"><span class="chapter-num purple">Section 20.3</span><h2>All Interface Kinds: Marker, Functional, Sealed &amp; Nested Interfaces</h2></div>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter20DeepVerify.java &mdash; Functional, Sealed &amp; Nested Interfaces (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// 1. @FunctionalInterface (exactly 1 abstract method -> target for lambda, Ch 34!)</span>
+<span class="ja">@FunctionalInterface</span>
+<span class="kw">interface</span> <span class="cls">PriceRule</span> { <span class="cls">BigDecimal</span> <span class="fn">apply</span>(<span class="cls">BigDecimal</span> price); }
+<span class="cls">PriceRule</span> gst = amount -&gt; amount.<span class="fn">multiply</span>(<span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"1.18"</span>));
+
+<span class="cmt">// 2. Sealed Interface (Java 17+) — restricts implementations for exhaustive switch!</span>
+<span class="kw">sealed interface</span> <span class="cls">AuthResult permits</span> <span class="cls">AuthSuccess</span>, <span class="cls">AuthFailure</span> {}
+<span class="kw">record</span> <span class="cls">AuthSuccess</span>(<span class="cls">String</span> user) <span class="kw">implements</span> <span class="cls">AuthResult</span> {}
+<span class="kw">record</span> <span class="cls">AuthFailure</span>(<span class="cls">String</span> reason) <span class="kw">implements</span> <span class="cls">AuthResult</span> {}
+
+<span class="cmt">// 3. Nested Interface (member inside a class, implicitly static — e.g., Map.Entry!)</span>
+<span class="kw">static class</span> <span class="cls">OrderProcessor</span> {
+    <span class="kw">interface</span> <span class="cls">Listener</span> { <span class="kw">void</span> <span class="fn">onComplete</span>(<span class="cls">String</span> orderId); }
+    <span class="kw">void</span> <span class="fn">finish</span>(<span class="cls">String</span> orderId, <span class="cls">Listener</span> listener) { listener.<span class="fn">onComplete</span>(orderId); }
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// With 18% GST: 118.0000</span>
+<span class="cmt">// Welcome meera</span>
+<span class="cmt">// Listener notified for ORD-77</span></code></pre>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Two Extra Rules:</strong> (1) <strong>Nested interfaces</strong> inside a <em>class</em> may use any access modifier (<code>private</code>, <code>protected</code>, package-private, <code>public</code>); inside another <em>interface</em> (like <code>Map.Entry</code>), they are implicitly <code>public static</code>. (2) A <strong>Marker Interface</strong> (zero methods, e.g., <code>Serializable</code>, <code>Cloneable</code>) tags a capability &mdash; modern Java prefers annotations for new tagging metadata because annotations can hold values and target methods/fields too.</p>
+  </section>
+
+  <section class="chapter" id="sec-20-4">
+    <div class="chapter-header"><span class="chapter-num teal">Section 20.4</span><h2>Abstract Class vs. Interface &mdash; Complete Decision Matrix</h2></div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 98" width="860" height="98" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision guide: shared mutable state or constructors choose Abstract Class; multiple capabilities or pure contract choose Interface">
+        <rect x="12" y="10" width="406" height="78" rx="9" fill="#eff6ff" stroke="#1d4ed8"/><text x="215" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Pick Abstract Class when...</text><text x="215" y="54" text-anchor="middle" font-size="9.6" fill="#334155">Tightly related IS-A hierarchy sharing mutable fields,</text><text x="215" y="70" text-anchor="middle" font-size="9.6" fill="#334155">constructors, or protected template steps (Ch 19)</text>
+        <rect x="442" y="10" width="406" height="78" rx="9" fill="#fff7ed" stroke="#ea580c"/><text x="645" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">Pick Interface when...</text><text x="645" y="54" text-anchor="middle" font-size="9.6" fill="#334155">Unrelated classes share a capability (CAN-DO),</text><text x="645" y="70" text-anchor="middle" font-size="9.6" fill="#334155">multiple inheritance, lambdas, or public API contracts</text>
+      </svg>
+      <div class="diagram-caption">Figure 20.2: A single class can combine both &mdash; e.g., <code>class ArrayList extends AbstractList implements List, RandomAccess, Serializable</code>.</div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Feature</th><th>Abstract Class</th><th>Interface (Java 21)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Multiple Inheritance</strong></td><td class="drop-cell">No (extend 1 class)</td><td class="ok-cell">Yes (implement many)</td></tr>
+          <tr><td><strong>Instance Fields (mutable state)</strong></td><td class="ok-cell">Yes (any visibility)</td><td class="drop-cell">No (<code>public static final</code> constants only)</td></tr>
+          <tr><td><strong>Constructors</strong></td><td class="ok-cell">Yes</td><td class="drop-cell">No</td></tr>
+          <tr><td><strong>Method Types</strong></td><td><code>abstract</code>, concrete, <code>static</code>, <code>final</code>, <code>private</code>, <code>protected</code></td><td><code>public abstract</code>, <code>default</code>, <code>static</code>, <code>private</code></td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="chapter" id="sec-20-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>20.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why did Java 8 introduce <code>default</code> methods in interfaces?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To allow adding new methods to existing interfaces (like <code>Collection.stream()</code> and <code>List.sort()</code>, see Ch 30 &amp; Ch 35) without breaking existing implementing classes (backward compatibility).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Classes that already implement the interface inherit the <code>default</code> body automatically, while classes needing custom behavior can override it. If a class inherits two conflicting <code>default</code> methods, it must override and resolve them explicitly.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>default</code> in an interface means package-private access &mdash; interface <code>default</code> methods are still <code>public</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>default</code> enables interface evolution without breaking binary/source compatibility.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How do you resolve a Diamond conflict when two interfaces have the same <code>default</code> method?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Override the method in the implementing class and explicitly delegate using <code>InterfaceName.super.methodName()</code> (or write a brand-new implementation).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>For example, write <code>LoggerA.super.log(msg);</code>. Also remember the <em>class wins</em> rule (JLS &sect;9.4.1): if a superclass and an interface both provide a concrete method with the same signature, the superclass method wins over the interface's <code>default</code> method.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting <code>.super.</code> and writing <code>LoggerA.log(msg)</code> (which fails because <code>log</code> is not <code>static</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Classes beat interfaces; conflicting defaults require explicit <code>InterfaceA.super.method()</code>.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Are <code>static</code> methods in an interface inherited by implementing classes?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Interface <code>static</code> methods belong to the interface itself and must be called via <code>InterfaceName.method()</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Not inheriting them avoids diamond conflicts for static helper methods across multiple interfaces. For example, <code>Comparator.naturalOrder()</code> (see Ch 33) is called on <code>Comparator</code> itself.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>obj.info()</code> or <code>ConsoleLogger.info()</code> &mdash; both fail to compile.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always call interface <code>static</code> methods on the interface name.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why must an implementing class declare interface methods as <code>public</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because every method in an interface (unless <code>private</code>) is implicitly <code>public</code>, and overriding/implementing cannot weaken visibility to package-private.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Omitting <code>public</code> causes <code>javac</code> to report: <code>attempting to assign weaker access privileges; was public</code>. By contrast, an <code>abstract</code> class can declare <code>protected abstract void pay();</code>, allowing subclasses to implement it as <code>protected</code> or <code>public</code> (see Ch 19).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting <code>public</code> when implementing <code>Runnable.run()</code> or <code>Flyable.fly()</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Interface abstract methods are implicitly <code>public abstract</code>; implementations must be <code>public</code>.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is a Marker Interface vs. a Functional Interface?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>Marker Interface</strong> has <strong>0</strong> abstract methods (e.g., <code>Serializable</code>, <code>Cloneable</code>, see Ch 26). A <strong>Functional Interface</strong> has <strong>exactly 1</strong> abstract method (e.g., <code>Runnable</code>, <code>Comparator</code>) and supports lambda expressions (see Ch 34).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Use <code>@FunctionalInterface</code> so <code>javac</code> rejects adding a second abstract method. Modern Java often uses annotations instead of new marker interfaces.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>default</code> or <code>static</code> methods disqualify an interface from being a Functional Interface (they do not; only abstract methods count toward SAM).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Marker = 0 abstract methods; Functional = 1 abstract method (plus any number of <code>default</code>/<code>static</code>/<code>private</code> methods).</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should you choose an <code>abstract</code> class over an <code>interface</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Choose an <code>abstract</code> class when closely related classes need to share <strong>mutable instance state, constructors, or <code>protected</code>/<code>final</code> template workflows</strong>; choose an <code>interface</code> for capabilities across unrelated classes or multiple inheritance of types.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>JDK and framework designs frequently combine both: an <code>interface</code> defines the public contract, and an <code>abstract</code> skeletal class implements shared boilerplate &mdash; e.g., <code>List</code> + <code>AbstractList</code> + <code>ArrayList</code> (see Ch 30).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using an <code>abstract</code> class solely for constants or pure contracts, or using the constant-interface anti-pattern.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Combine both when helpful: interface for contract, abstract class for shared skeletal implementation.</p></div>
-    </div></details></div>
+    <div class="chapter-header"><span class="chapter-num">Section 20.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">How does Java resolve two conflicting <code>default</code> methods from <code>interface B</code> and <code>interface C</code>?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Three rules in order: (1) superclass method beats interface default; (2) more specific sub-interface beats super-interface; (3) otherwise, the implementing class <em>must</em> override the method and can delegate explicitly with <code>B.super.fun()</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>new D().fun()</code> prints <code>D -&gt; B+C</code>; <code>new SubGreeter().greet()</code> prints <code>Inside Superclass</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Compile Error Without Override</span><p><code>class D implements B, C</code> fails with <code>inherits unrelated defaults for fun()</code> if <code>fun()</code> is omitted.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>super.fun()</code> instead of <code>B.super.fun()</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Are interface <code>static</code> methods inherited by implementing classes?&rdquo;</em> &rarr; No; call them as <code>Vehicle.brake()</code> only.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can an interface have a constructor or mutable instance variables?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>No to both.</strong> Interfaces cannot be instantiated and cannot hold per-object mutable state. Every field in an interface is implicitly <code>public static final</code>.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Bytecode Note</span><p>Because interfaces have no instance fields to initialize, there is no <code>&lt;init&gt;</code> constructor method.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Constant Initialization</span><p>Every interface constant must be assigned inline where declared (no <code>static { }</code> block allowed in interfaces).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>int VALUE = 10;</code> inside an interface is mutable.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What about a <code>static</code> block in an interface?&rdquo;</em> &rarr; Illegal (compile error).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is a <code>@FunctionalInterface</code> and can it have <code>default</code> or <code>static</code> methods?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A functional interface has <strong>exactly one abstract method</strong> (SAM rule), allowing lambda expressions to implement it. Yes &mdash; it may contain any number of <code>default</code>, <code>static</code>, <code>private</code>, or <code>Object</code> public methods (like <code>equals</code>).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>PriceRule gst = amount -&gt; amount.multiply(new BigDecimal("1.18"));</code> prints <code>118.0000</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Annotation Role</span><p><code>@FunctionalInterface</code> is optional but asks <code>javac</code> to fail if a second abstract method is accidentally added.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming a functional interface can have only 1 method total (it can have multiple <code>default</code>/<code>static</code> methods).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Name 4 built-in functional interfaces in <code>java.util.function</code>.&rdquo;</em> &rarr; <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code> (Ch 34).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is a Nested Interface and give a real JDK example?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>An interface declared inside another class or interface (implicitly <code>static</code>) to tightly group a contract with its owner. Real JDK example: <strong><code>Map.Entry&lt;K, V&gt;</code></strong> (Ch 31).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Example</span><p><code>OrderProcessor.Listener</code> stays cleanly namespaced under <code>OrderProcessor</code> instead of polluting the package.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Visibility</span><p>A nested interface inside a class can be <code>private</code>, <code>protected</code>, package-private, or <code>public</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting a nested interface is implicitly <code>static</code> (no outer instance needed).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can you declare a nested class inside an interface?&rdquo;</em> &rarr; Yes, implicitly <code>public static</code>.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What problem do <code>sealed</code> interfaces (Java 17+) solve?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A <code>sealed interface</code> explicitly lists which subtypes may implement it via <code>permits</code>, enabling the compiler to verify <strong>exhaustive pattern-matching <code>switch</code> expressions</strong> without a catch-all <code>default</code> branch.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p>Switching over <code>AuthResult</code> handles <code>AuthSuccess</code> and <code>AuthFailure</code> exhaustively and prints <code>Welcome meera</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Subtype Rule</span><p>Every permitted subtype must be <code>final</code>, <code>sealed</code>, or <code>non-sealed</code> (records are implicitly <code>final</code>).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Adding a <code>default</code> branch anyway, hiding future missing cases when a new permitted subtype is added.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;When did <code>sealed</code> classes/interfaces become final?&rdquo;</em> &rarr; Java 17 (JEP 409).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why do modern Java guides discourage the Constant Interface anti-pattern?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Constants are an implementation detail, not a behavioral type contract. Implementing an interface just for constants pollutes the class&rsquo;s public API and locks future versions into keeping it.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Clean Alternative</span><p>Declare a <code>public final class AppConstants</code> with a <code>private</code> constructor (Ch 11) and use <code>import static</code> (Ch 15).</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Naming Smell</span><p>An interface with zero methods and only <code>static final</code> fields is a classic code-review red flag.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing constant interfaces with genuine Marker interfaces.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What about enum constants?&rdquo;</em> &rarr; Prefer <code>enum</code> when constants form a fixed typed set (Ch 27).</p></div>
+    </div></details></article>
   </section>
 
   <section class="chapter" id="sec-20-rev">
-    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>20.6 Quick Revision</h2></div>
-    <div class="box how">
-      <span class="box-title">Chapter 20 Key Takeaways</span>
-      <ul>
-        <li><strong>Implicit Modifiers:</strong> Fields are <code>public static final</code>; non-<code>private</code> abstract methods are <code>public abstract</code>. Avoid the constant-interface anti-pattern.</li>
-        <li><strong>Java 8 &amp; 9 Additions:</strong> <code>default</code> (concrete fallback, resolves conflicts via <code>InterfaceA.super.m()</code>; class beats interface), <code>static</code> (not inherited), and Java 9 <code>private</code> helper methods.</li>
-        <li><strong>Functional &amp; Sealed Interfaces:</strong> <code>@FunctionalInterface</code> enforces SAM for lambdas (see Ch 34). <code>sealed interface ... permits ...</code> (Java 17 final, <a href="https://openjdk.org/jeps/409" target="_blank" rel="noopener">JEP 409</a>) enables exhaustive <code>switch</code> expressions (Java 21, <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener">JEP 441</a>).</li>
-        <li><strong>Abstract Class vs. Interface:</strong> State/constructors/template workflow &rarr; abstract class; unrelated capability or multiple type inheritance &rarr; interface.</li>
-      </ul>
-    </div>
+    <div class="chapter-header"><span class="chapter-num teal">Section 20.6</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip"><ul>
+      <li><strong>Implicit Modifiers:</strong> Fields = <code>public static final</code>; abstract methods = <code>public abstract</code>.</li>
+      <li><strong>Priority Rules:</strong> Class wins &gt; most specific interface &gt; explicit override calling <code>B.super.m()</code>.</li>
+      <li><strong>All Kinds:</strong> Normal, Marker, <code>@FunctionalInterface</code>, <code>sealed</code> (Java 17+), Nested (e.g., <code>Map.Entry</code>).</li>
+    </ul></div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -889,7 +922,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -914,34 +950,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -952,7 +1054,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

@@ -750,6 +750,9 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Root interfaces: <code>Iterable &rarr; Collection &rarr; {List, Set, Queue/Deque}</code>; separate root <code>Map &rarr; SortedMap/NavigableMap</code> (see Figure 42.3).</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying <code>Collection</code> is the root of <em>all</em> collections including <code>Map</code>, or confusing <code>Collection</code> (interface) with <code>Collections</code> (utility class).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Map is key&rarr;value, Collection is single elements</strong>; bridge them via <code>keySet()</code>/<code>entrySet()</code>.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Collections Hierarchy Quick Map</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cmt">// Iterable -&gt; Collection -&gt; List / Set / Queue</span>
+<span class="cmt">// Map&lt;K,V&gt; is SEPARATE (key-value pairs; views via keySet(), values(), entrySet())</span></code></pre></div>
       </div></details>
     </article>
 
@@ -761,6 +764,10 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In real workloads, <code>ArrayList</code> often beats <code>LinkedList</code> even for moderate insertions because CPU cache locality beats chasing Heap pointers across nodes.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>LinkedList</code> is always better for insertions (finding index <code>i</code> still costs <code>O(n)</code> traversal).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default to <strong><code>ArrayList</code></strong> for lists and <strong><code>ArrayDeque</code></strong> for queues/stacks.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Prefer ArrayDeque Over Legacy Stack (Ch 30 &amp; Ch 32)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">Deque</span>&lt;<span class="cls">Integer</span>&gt; stack = <span class="kw">new</span> <span class="cls">ArrayDeque</span>&lt;&gt;();
+stack.<span class="fn">push</span>(<span class="num">10</span>); stack.<span class="fn">push</span>(<span class="num">20</span>);
+<span class="kw">int</span> top = stack.<span class="fn">pop</span>(); <span class="cmt">// 20 (no Vector synchronized lock overhead!)</span></code></pre></div>
       </div></details>
     </article>
 
@@ -772,6 +779,11 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step <code>put(k, v)</code> Flow</span><p>Empty bin &rarr; store node. Occupied bin &rarr; check hash + <code>equals()</code>; if match, replace value; else append to linked list or insert into tree (reducing worst-case collision lookup from <code>O(n)</code> to <code>O(log n)</code>).</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting the <strong>capacity &ge; 64</strong> condition before treeification, or presenting OpenJDK constants (0.75, 8, 6, 64) as rigid API guarantees for every JVM.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Spreading + <code>(n-1)&amp;hash</code> + <code>0.75</code> load factor + treeify at 8 (cap &ge; 64)</strong> — label as OpenJDK details.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>OpenJDK HashMap Index &amp; Spreading Formula (Ch 31)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">static int</span> <span class="fn">hash</span>(<span class="cls">Object</span> key) {
+    <span class="kw">int</span> h; <span class="kw">return</span> (key == <span class="kw">null</span>) ? <span class="num">0</span> : (h = key.<span class="fn">hashCode</span>()) ^ (h &gt;&gt;&gt; <span class="num">16</span>);
+}
+<span class="kw">int</span> index = (n - <span class="num">1</span>) &amp; <span class="fn">hash</span>(key); <span class="cmt">// treeifies at 8 ONLY if capacity &gt;= 64</span></code></pre></div>
       </div></details>
     </article>
 
@@ -783,6 +795,13 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. What Breaks</span><p>If you override <code>equals</code> without <code>hashCode</code>, two logically equal keys land in <em>different</em> buckets &rarr; <code>map.get(new Key("x"))</code> returns <strong><code>null</code></strong>! Similarly, mutating a field used in <code>hashCode()</code> <em>after</em> inserting the key strands the entry in the wrong bucket forever.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using mutable objects as <code>HashMap</code> keys, or thinking identical hash codes mean objects are equal.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Equal objects &rArr; same hashCode; keep <code>HashMap</code> keys immutable</strong> (like <code>String</code> or <code>record</code>).</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; Missing hashCode() Breaks HashMap (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">static class</span> <span class="cls">BadKey</span> {
+    <span class="kw">final int</span> id; <span class="fn">BadKey</span>(<span class="kw">int</span> id) { <span class="kw">this</span>.id = id; }
+    <span class="ja">@Override</span> <span class="kw">public boolean</span> <span class="fn">equals</span>(<span class="cls">Object</span> o) { <span class="kw">return</span> o <span class="kw">instanceof</span> <span class="cls">BadKey</span> b &amp;&amp; b.id == id; }
+    <span class="cmt">// MISSING hashCode()!</span>
+}
+<span class="cmt">// Verified output: c04: lookup new BadKey(1)=null</span></code></pre></div>
       </div></details>
     </article>
 
@@ -794,6 +813,9 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Why CHM Forbids <code>null</code></span><p>In concurrent code, <code>map.get(k) == null</code> would be ambiguous ("key absent" vs. "key mapped to null") because calling <code>containsKey(k)</code> afterwards could race with another thread.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Describing JDK 8+ <code>ConcurrentHashMap</code> as "lock-free" or saying it still uses JDK 7's 16-segment <code>ReentrantLock</code> striping.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>JDK 8+ <strong>CHM = CAS + per-bin <code>synchronized</code> + no <code>null</code>s</strong>.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>ConcurrentHashMap Safe Atomic Update (Ch 31)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">ConcurrentHashMap</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; counts = <span class="kw">new</span> <span class="cls">ConcurrentHashMap</span>&lt;&gt;();
+counts.<span class="fn">merge</span>(<span class="str">"login"</span>, <span class="num">1</span>, <span class="cls">Integer</span>::sum); <span class="cmt">// CAS + per-bin lock (NOT lock-free!)</span></code></pre></div>
       </div></details>
     </article>
 
@@ -805,6 +827,10 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Famous Edge Case</span><p>Removing the <em>second-to-last</em> element of an <code>ArrayList</code> inside a <code>for-each</code> loop sets <code>size</code> equal to <code>cursor</code>, so <code>hasNext()</code> returns <code>false</code> and <strong>no CME is thrown</strong>. Always remove safely via <code>Iterator.remove()</code> or <code>list.removeIf(...)</code>.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Relying on fail-fast CME for thread-safety or program correctness.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <strong><code>removeIf()</code></strong> or <code>Iterator.remove()</code> for single-thread mutation; concurrent collections for multi-thread access.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; Fail-Safe CopyOnWriteArrayList (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">List</span>&lt;<span class="cls">String</span>&gt; failSafe = <span class="kw">new</span> <span class="cls">CopyOnWriteArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"A"</span>, <span class="str">"B"</span>));
+<span class="kw">for</span> (<span class="cls">String</span> x : failSafe) { failSafe.<span class="fn">add</span>(<span class="str">"C"</span>); <span class="kw">break</span>; } <span class="cmt">// snapshot iterator!</span>
+<span class="cmt">// Verified output: c06: CopyOnWriteArrayList=[A, B, C]</span></code></pre></div>
       </div></details>
     </article>
 
@@ -816,6 +842,10 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Two Classic Traps</span><ul><li><strong>Overflow:</strong> Writing <code>(a, b) -&gt; a - b</code> overflows on extreme ints (e.g., <code>Integer.MIN_VALUE - 1 = 2147483647</code>). Use <strong><code>Integer.compare(a, b)</code></strong>.</li><li><strong><code>TreeSet</code>/<code>TreeMap</code>:</strong> Uses <code>compareTo == 0</code> (not <code>equals()</code>) to detect duplicates!</li></ul></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Subtracting integers inside comparators instead of <code>Integer.compare</code>.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Natural order = <code>Comparable</code>; custom/chained orders = <code>Comparator</code>; never subtract <code>a - b</code>.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; Subtraction Overflow vs. Integer.compare (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">int</span> a = <span class="cls">Integer</span>.MIN_VALUE, b = <span class="num">1</span>;
+<span class="cmt">// (a - b) overflows int -&gt; +2147483647 (WRONG sign!)</span>
+<span class="cmt">// Verified output: c07: (a-b)=2147483647, Integer.compare=-1</span></code></pre></div>
       </div></details>
     </article>
 
@@ -827,6 +857,11 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Lambda vs. Anonymous Class</span><p>In a lambda, <strong><code>this</code> refers to the enclosing class instance</strong> (not the lambda); in an anonymous class, <code>this</code> refers to the anonymous object. <code>javac</code> compiles lambdas using <code>invokedynamic</code> rather than generating a separate <code>Outer$1.class</code> per lambda. Both capture local variables only if <em>effectively final</em>.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying lambdas are just syntactic sugar for anonymous inner classes (false — different <code>this</code> semantics and bytecode generation).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>SAM + effectively final + enclosing <code>this</code> + <code>invokedynamic</code>.</strong></p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Built-In java.util.function Interfaces (Ch 34)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">Predicate</span>&lt;<span class="cls">Integer</span>&gt; isEven = n -&gt; n % <span class="num">2</span> == <span class="num">0</span>;
+<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; len = <span class="cls">String</span>::length;
+<span class="cls">Consumer</span>&lt;<span class="cls">String</span>&gt; log = <span class="cls">System</span>.out::println;
+<span class="cls">Supplier</span>&lt;<span class="cls">Double</span>&gt; rnd = <span class="cls">Math</span>::random;</code></pre></div>
       </div></details>
     </article>
 
@@ -838,6 +873,13 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. All 4 Kinds</span><ol><li><strong>Static method:</strong> <code>Integer::parseInt</code></li><li><strong>Bound instance method (specific object):</strong> <code>System.out::println</code></li><li><strong>Unbound instance method (arbitrary object of type):</strong> <code>String::toUpperCase</code></li><li><strong>Constructor reference:</strong> <code>ArrayList::new</code></li></ol></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Mixing up bound (<code>obj::method</code>) with unbound (<code>ClassName::instanceMethod</code>).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Static &bull; Bound instance &bull; Unbound instance &bull; Constructor.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; All 4 Method Reference Kinds (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; staticRef = <span class="cls">Integer</span>::parseInt;    <span class="cmt">// 1. Static</span>
+<span class="cls">String</span> prefix = <span class="str">"ID-"</span>;
+<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; boundRef = prefix::concat;        <span class="cmt">// 2. Bound instance</span>
+<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; unboundRef = <span class="cls">String</span>::toUpperCase; <span class="cmt">// 3. Unbound instance</span>
+<span class="cls">Supplier</span>&lt;<span class="cls">ArrayList</span>&lt;<span class="cls">String</span>&gt;&gt; ctorRef = <span class="cls">ArrayList</span>::<span class="kw">new</span>;      <span class="cmt">// 4. Constructor</span>
+<span class="cmt">// Verified output: c09: 42, ID-7, OK, size=0</span></code></pre></div>
       </div></details>
     </article>
 
@@ -849,6 +891,11 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Parallel Stream Pitfalls</span><p>Do <strong>not</strong> assume <code>parallelStream()</code> is faster — it shares <code>ForkJoinPool.commonPool()</code> and suffers from shared-mutable-state races, overhead on small collections, blocking I/O starving the common pool, and ordering costs.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Passing an expensive DB/API call to <code>opt.orElse(fetchDefault())</code> instead of <code>opt.orElseGet(() -&gt; fetchDefault())</code>.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>orElse</code> only for cheap constants; benchmark before enabling <code>parallel()</code>.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; flatMap &amp; orElse vs. orElseGet Trap (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt; flat = <span class="cls">List</span>.<span class="fn">of</span>(<span class="cls">List</span>.<span class="fn">of</span>(<span class="num">1</span>, <span class="num">2</span>), <span class="cls">List</span>.<span class="fn">of</span>(<span class="num">3</span>)).<span class="fn">stream</span>().<span class="fn">flatMap</span>(<span class="cls">List</span>::stream).<span class="fn">toList</span>();
+<span class="cls">Optional</span>.<span class="fn">of</span>(<span class="str">"HIT"</span>).<span class="fn">orElse</span>(<span class="fn">sideEffect</span>(<span class="str">"orElse-RAN"</span>));         <span class="cmt">// ALWAYS evaluated!</span>
+<span class="cls">Optional</span>.<span class="fn">of</span>(<span class="str">"HIT"</span>).<span class="fn">orElseGet</span>(() -&gt; <span class="fn">sideEffect</span>(<span class="str">"orElseGet"</span>)); <span class="cmt">// lazy, skipped!</span>
+<span class="cmt">// Verified output: c10 flatMap: [1, 2, 3] | c10 side-effect: orElse-RAN</span></code></pre></div>
       </div></details>
     </article>
 
@@ -860,6 +907,10 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. <code>start()</code> vs. <code>run()</code></span><p>Calling <code>t.start()</code> creates a new thread and invokes <code>run()</code> on it; calling <code>t.run()</code> directly executes synchronously on the caller's thread (prints <code>main</code>).</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming <code>Runnable</code> is faster than <code>Thread</code>, or calling <code>t.start()</code> twice (throws <code>IllegalThreadStateException</code>).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always call <strong><code>start()</code></strong>; prefer <code>Runnable</code>/<code>Callable</code> for single inheritance &amp; clean task separation.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; start() vs. run() Thread Name (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">Thread</span> t = <span class="kw">new</span> <span class="cls">Thread</span>(() -&gt; <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="cls">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">getName</span>()));
+t.<span class="fn">start</span>(); <span class="cmt">// spawns Thread-0 (calling t.run() stays on "main"!)</span>
+<span class="cmt">// Verified output: c11 main=main | c11 start thread=Thread-0</span></code></pre></div>
       </div></details>
     </article>
 
@@ -871,6 +922,10 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Daemon Threads</span><p>Daemon threads (like GC helpers) run in the background; the JVM exits as soon as all <em>non-daemon</em> user threads finish. Call <code>setDaemon(true)</code> before <code>start()</code>.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>sleep()</code> releases locks or using <code>if</code> instead of <code>while</code> around <code>wait()</code>.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong><code>sleep</code> holds locks; <code>wait</code> releases the monitor</strong> and must live in a <code>while</code> loop.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>wait() Always Inside synchronized + while Loop (Ch 39)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">synchronized</span> (lock) {
+    <span class="kw">while</span> (!ready) { lock.<span class="fn">wait</span>(); } <span class="cmt">// guards spurious wakeups &amp; releases lock!</span>
+} <span class="cmt">// Thread.sleep() does NOT release held monitor locks!</span></code></pre></div>
       </div></details>
     </article>
 
@@ -882,6 +937,10 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Instance vs. Static Lock</span><p>Instance <code>synchronized</code> locks <code>this</code>; <code>static synchronized</code> locks <code>MyClass.class</code> — they do <strong>not</strong> block each other because they lock different monitors.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Marking a counter <code>volatile int count</code> thinking it becomes thread-safe for <code>count++</code>.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong><code>volatile</code> = visibility + ordering; locks/atomics = atomicity.</strong></p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; AtomicInteger vs. volatile count++ (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cmt">// volatile int count; count++;  -&gt; STILL loses updates (read-modify-write!)</span>
+<span class="cls">AtomicInteger</span> ai = <span class="kw">new</span> <span class="cls">AtomicInteger</span>(<span class="num">0</span>);
+ai.<span class="fn">incrementAndGet</span>(); <span class="cmt">// CAS hardware atomic -&gt; Verified output: c13 atomic=1</span></code></pre></div>
       </div></details>
     </article>
 
@@ -893,6 +952,11 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Pool flow: <code>&lt; corePoolSize</code> &rarr; start worker; else offer to <code>workQueue</code>; if queue full &amp; <code>&lt; maximumPoolSize</code> &rarr; start extra worker; else run <code>RejectedExecutionHandler</code>.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting <code>unlock()</code> in <code>finally</code> or thinking an unbounded queue ever expands past <code>corePoolSize</code>.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Core &rarr; Queue &rarr; Max &rarr; Reject; prevent deadlocks with consistent lock ordering.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>ThreadPoolExecutor Sizing Pattern (Ch 41)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>(
+    <span class="num">2</span>, <span class="num">4</span>, <span class="num">60L</span>, <span class="cls">TimeUnit</span>.SECONDS,
+    <span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(<span class="num">10</span>) <span class="cmt">// threads 3..4 spawn ONLY after queue hits 10!</span>
+);</code></pre></div>
       </div></details>
     </article>
 
@@ -904,6 +968,11 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Version-Qualified Pinning Rule</span><p>In <strong>Java 21&ndash;23</strong>, blocking inside <code>synchronized</code> could pin a virtual thread to its carrier (use <code>ReentrantLock</code> to avoid it). In <strong>Java 24</strong> (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>, <em>not runtime-verified on JDK 21</em>), virtual threads can unmount when blocked inside <code>synchronized</code> monitors (native/foreign calls &amp; class init can still pin).</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking virtual threads speed up CPU-bound math loops or eliminate DB connection pool limits.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Virtual threads scale blocking I/O, not CPU or DB capacity</strong>; always qualify pinning by JDK version.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; Java 21 Virtual Thread (Verified, JEP 444)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">try</span> (<span class="cls">ExecutorService</span> ex = <span class="cls">Executors</span>.<span class="fn">newVirtualThreadPerTaskExecutor</span>()) {
+    <span class="cls">Future</span>&lt;<span class="cls">Boolean</span>&gt; f = ex.<span class="fn">submit</span>(() -&gt; <span class="cls">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">isVirtual</span>());
+    <span class="cmt">// Verified output: c15 isVirtual=true (never pool virtual threads!)</span>
+}</code></pre></div>
       </div></details>
     </article>
   </section>

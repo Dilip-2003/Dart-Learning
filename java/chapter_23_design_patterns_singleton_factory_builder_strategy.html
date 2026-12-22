@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 23: Design Patterns — Singleton, Factory, Builder &amp; Strategy — Java &amp; OOP Mastery</title>
+<title>Chapter 23: Design Patterns — All 6 Singletons, Factory, Builder &amp; Strategy — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,282 +619,537 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 23 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 23</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 23 &middot; Design Patterns</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Design Patterns (Singleton, Factory, Builder, Strategy)</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 23 sections...">
-  <div class="nav-group-label">Module 3 &middot; Design Patterns</div>
-  <a href="#sec-23-1">23.1 Singleton (DCL, volatile &amp; Enum)</a>
-  <a href="#sec-23-2">23.2 Factory Method Pattern</a>
-  <a href="#sec-23-3">23.3 Builder &amp; Strategy Patterns</a>
-  <a href="#sec-23-qa">23.4 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-23-rev">23.5 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search singleton, volatile, builder..." aria-label="Search Chapter 23">
+  <div class="nav-group-label">Core Foundations</div>
+  <a href="#sec-23-1">23.1 Why Design Patterns? Overview</a>
+  <a href="#sec-23-2">23.2 Singleton: All 6 Variants</a>
+  <a href="#sec-23-2-matrix" class="sub">6-Variant Comparison Matrix</a>
+  <a href="#sec-23-2-attacks" class="sub">Reflection, Serialization &amp; Cloning</a>
+  <a href="#sec-23-3">23.3 Factory Method Pattern</a>
+  <a href="#sec-23-4">23.4 Builder Pattern (Fluent &amp; Immutable)</a>
+  <a href="#sec-23-5">23.5 Strategy Pattern (Before &rarr; After)</a>
+  <a href="#sec-23-qa">23.6 Interview Mastery (6 Deep Q&amp;As)</a>
+  <a href="#sec-23-rev">23.7 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 23 &middot; GoF Patterns</div>
-    <h1>Design Patterns: Singleton, Factory, Builder &amp; Strategy</h1>
-    <p class="subtitle">Master the 4 most frequently asked Gang-of-Four Design Patterns in Java interviews: thread-safe <strong>Singleton</strong> (Double-Checked Locking with <code>volatile</code>, Bill Pugh Holder &amp; Enum Singleton), <strong>Factory Method</strong>, <strong>Builder</strong> (solving telescoping constructors), and <strong>Strategy</strong> (runtime algorithm swapping).</p>
+    <span class="kicker">Module 3 &bull; Chapter 23 &bull; Full-Depth Reference Edition</span>
+    <h1>Core Design Patterns: All 6 Singletons, Factory, Builder &amp; Strategy</h1>
+    <p class="subtitle">
+      Go beyond toy definitions with <strong>all 6 Singleton implementations</strong> (<strong>Eager, Lazy [unsafe], Synchronized, Double-Checked Locking + <code>volatile</code>, Bill Pugh Static Holder, and Enum Singleton</strong>), live JDK 21 proofs of <strong>Reflection, Serialization &amp; Cloning attacks</strong>, plus <strong>Simple Factory vs. true GoF Factory Method vs. Abstract Factory</strong>, <strong>Builder</strong>, and <strong><code>BigDecimal</code> Strategy Pattern</strong> implementations with <strong>3 custom SVG diagrams</strong> and <strong>6 deep 5-part interview Q&amp;As</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">Singleton &amp; volatile DCL</span>
-      <span class="hero-pill">Enum Singleton</span>
-      <span class="hero-pill">Factory Method</span>
-      <span class="hero-pill">Builder &amp; Strategy</span>
-      <span class="hero-pill">6 Interview Q&amp;As</span>
+      <span class="hero-pill">All 6 Singleton Variants</span>
+      <span class="hero-pill">All 3 Attack Proofs</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">Factory + Builder + Strategy</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
+  <!-- 23.1 -->
   <section class="chapter" id="sec-23-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Creational #1</span>
-      <h2>23.1 Singleton Pattern (DCL, <code>volatile</code>, Bill Pugh &amp; Enum)</h2>
+    <div class="chapter-header"><span class="chapter-num">Section 23.1</span><h2>Why Design Patterns Exist &amp; Real-Life JDK Examples</h2></div>
+    <p>A <strong>design pattern</strong> is a repeatable, battle-tested solution to a recurring object-design problem &mdash; not copy-paste boilerplate, and not something to force into every 50-line script. In interviews, these four Gang of Four (GoF) patterns appear constantly because they power everyday Java libraries:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Pattern</th><th>GoF Category</th><th>Core Problem Solved</th><th>Real JDK / Industry Usage</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Singleton</strong></td><td>Creational</td><td>Ensure a class has at most one shared instance per classloader (or JVM enum).</td><td><code>Runtime.getRuntime()</code>, loggers, configuration registries</td></tr>
+          <tr><td><strong>Factory Method</strong></td><td>Creational</td><td>Hide <code>new ConcreteClass()</code> selection behind a clean contract.</td><td><code>Collection.iterator()</code>, <code>Calendar.getInstance()</code> (simple factory), <code>DocumentBuilderFactory</code> (abstract factory)</td></tr>
+          <tr><td><strong>Builder</strong></td><td>Creational</td><td>Construct immutable objects with many optional fields clearly without telescoping constructors.</td><td><code>StringBuilder</code>, <code>HttpRequest.newBuilder()</code>, Lombok <code>@Builder</code></td></tr>
+          <tr><td><strong>Strategy</strong></td><td>Behavioral</td><td>Replace growing <code>if-else</code> algorithm chains with swappable objects.</td><td><code>Collections.sort(list, Comparator)</code>, discount/tax/payment engines</td></tr>
+        </tbody>
+      </table>
     </div>
+  </section>
 
-    <p><strong>Goal:</strong> Ensure a class has <strong>only one instance</strong> in the JVM (for example, a configuration manager or connection pool) and provide a global access point. Every Singleton starts with a <strong><code>private</code> constructor</strong>.</p>
+  <!-- 23.2 -->
+  <section class="chapter" id="sec-23-2">
+    <div class="chapter-header"><span class="chapter-num blue">Section 23.2</span><h2>Singleton Pattern: All 6 Java Implementations &amp; Concurrency Traps</h2></div>
+    <p>A Singleton restricts instantiation using a <code>private</code> constructor and provides one global access point. Writing it <em>correctly</em> under multithreading, reflection, and serialization is a classic TCS Digital/Prime and product-company interview test.</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Double-Checked Locking Singleton Flow">
-        <rect x="16" y="16" width="808" height="122" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">Double-Checked Locking (DCL) with volatile instance</text>
-        <rect x="34" y="56" width="170" height="62" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="119" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">1. instance == null?</text><text x="119" y="102" text-anchor="middle" font-size="10" fill="#475569">Fast path (no lock)</text>
-        <line x1="204" y1="87" x2="246" y2="87" stroke="#475569" stroke-width="2"/><polygon points="246,87 239,82 239,92" fill="#475569"/>
-        <rect x="248" y="56" width="180" height="62" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="338" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">2. synchronized(cls)</text><text x="338" y="102" text-anchor="middle" font-size="10" fill="#475569">Acquires class monitor</text>
-        <line x1="428" y1="87" x2="470" y2="87" stroke="#475569" stroke-width="2"/><polygon points="470,87 463,82 463,92" fill="#475569"/>
-        <rect x="472" y="56" width="160" height="62" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="552" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">3. instance == null?</text><text x="552" y="102" text-anchor="middle" font-size="10" fill="#475569">Prevents double init</text>
-        <line x1="632" y1="87" x2="674" y2="87" stroke="#475569" stroke-width="2"/><polygon points="674,87 667,82 667,92" fill="#475569"/>
-        <rect x="676" y="56" width="132" height="62" rx="8" fill="#0f172a"/><text x="742" y="83" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">4. volatile write</text><text x="742" y="102" text-anchor="middle" font-size="10" fill="#86efac">Publishes safely</text>
+      <svg viewBox="0 0 860 158" width="860" height="158" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Double-Checked Locking sequence showing why volatile prevents another thread from observing a half-initialized object reference">
+        <rect x="12" y="10" width="836" height="138" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <text x="430" y="32" text-anchor="middle" font-size="11.8" font-weight="800" fill="#0f172a">Why DCL Requires volatile: 3 Steps of instance = new DclSingleton()</text>
+        <rect x="28" y="48" width="246" height="78" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+        <text x="151" y="69" text-anchor="middle" font-size="10.4" font-weight="800" fill="#1e3a8a">Step 1: Allocate Memory</text>
+        <text x="151" y="88" text-anchor="middle" font-size="9.5" fill="#334155">Reserve zeroed Heap slot</text>
+        <text x="151" y="106" text-anchor="middle" font-size="9.5" fill="#334155">(fields still 0 / null)</text>
+        <line x1="274" y1="87" x2="304" y2="87" stroke="#475569" stroke-width="1.8"/><polygon points="304,87 297,83 297,91" fill="#475569"/>
+        <rect x="306" y="48" width="246" height="78" rx="8" fill="#fef3c7" stroke="#d97706"/>
+        <text x="429" y="69" text-anchor="middle" font-size="10.4" font-weight="800" fill="#92400e">Step 2: Run Constructor</text>
+        <text x="429" y="88" text-anchor="middle" font-size="9.5" fill="#334155">Initialize fields inside slot</text>
+        <text x="429" y="106" text-anchor="middle" font-size="9.2" font-weight="700" fill="#be123c">Without volatile, Step 3 can</text>
+        <line x1="552" y1="87" x2="582" y2="87" stroke="#475569" stroke-width="1.8"/><polygon points="582,87 575,83 575,91" fill="#475569"/>
+        <rect x="584" y="48" width="248" height="78" rx="8" fill="#dcfce7" stroke="#15803d"/>
+        <text x="708" y="69" text-anchor="middle" font-size="10.4" font-weight="800" fill="#166534">Step 3: Assign Reference</text>
+        <text x="708" y="88" text-anchor="middle" font-size="9.5" fill="#334155">instance points to object</text>
+        <text x="708" y="106" text-anchor="middle" font-size="9.2" font-weight="700" fill="#15803d">volatile forbids reordering 2 &amp; 3!</text>
       </svg>
-      <div class="diagram-caption">Figure 23.1: DCL skips locking on subsequent reads while volatile prevents publishing a partially constructed object (see Ch 39).</div>
+      <div class="diagram-caption">Figure 23.1: Without <code>volatile</code>, CPU/JIT reordering can publish the non-null reference (Step 3) <em>before</em> Step 2 finishes, exposing a half-constructed object to Thread B (JMM happens-before, see Ch 39).</div>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>AppConfig.java &mdash; DCL with volatile, Bill Pugh Holder &amp; Enum Singleton</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">AppConfig</span> {
-    <span class="kw">private static volatile</span> <span class="cls">AppConfig</span> instance; <span class="cmt">// Prevents unsafe publication / reordering</span>
-    <span class="kw">private</span> <span class="fn">AppConfig</span>() { }
+      <div class="code-bar"><span>Chapter23DeepVerify.java &mdash; All 6 Singleton Variants (Compiled &amp; Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// 1. Eager Initialization (created at class load; simple, thread-safe, not lazy)</span>
+<span class="kw">static final class</span> <span class="cls">EagerSingleton</span> {
+    <span class="kw">private static final</span> <span class="cls">EagerSingleton</span> INSTANCE = <span class="kw">new</span> <span class="cls">EagerSingleton</span>();
+    <span class="kw">private</span> <span class="fn">EagerSingleton</span>() {}
+    <span class="kw">public static</span> <span class="cls">EagerSingleton</span> <span class="fn">getInstance</span>() { <span class="kw">return</span> INSTANCE; }
+}
 
-    <span class="kw">public static</span> <span class="cls">AppConfig</span> <span class="fn">getInstance</span>() {
-        <span class="kw">if</span> (instance == <span class="kw">null</span>) {                 <span class="cmt">// Check 1: avoids lock overhead after init</span>
-            <span class="kw">synchronized</span> (<span class="cls">AppConfig</span>.<span class="kw">class</span>) {
-                <span class="kw">if</span> (instance == <span class="kw">null</span>) {         <span class="cmt">// Check 2: ensures single creation</span>
-                    instance = <span class="kw">new</span> <span class="cls">AppConfig</span>();
-                }
-            }
+<span class="cmt">// 2. Lazy Initialization (NOT thread-safe — two threads can create 2 instances!)</span>
+<span class="kw">static final class</span> <span class="cls">LazyUnsafeSingleton</span> {
+    <span class="kw">private static</span> <span class="cls">LazyUnsafeSingleton</span> instance;
+    <span class="kw">private</span> <span class="fn">LazyUnsafeSingleton</span>() {}
+    <span class="kw">public static</span> <span class="cls">LazyUnsafeSingleton</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>) {
+            instance = <span class="kw">new</span> <span class="cls">LazyUnsafeSingleton</span>(); <span class="cmt">// race condition window!</span>
         }
         <span class="kw">return</span> instance;
     }
 }
 
-<span class="kw">class</span> <span class="cls">BillPughSingleton</span> {
-    <span class="kw">private</span> <span class="fn">BillPughSingleton</span>() { }
+<span class="cmt">// 3. Synchronized Method (thread-safe, locks on EVERY call even after init)</span>
+<span class="kw">static final class</span> <span class="cls">SyncSingleton</span> {
+    <span class="kw">private static</span> <span class="cls">SyncSingleton</span> instance;
+    <span class="kw">private</span> <span class="fn">SyncSingleton</span>() {}
+    <span class="kw">public static synchronized</span> <span class="cls">SyncSingleton</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>) { instance = <span class="kw">new</span> <span class="cls">SyncSingleton</span>(); }
+        <span class="kw">return</span> instance;
+    }
+}
+
+<span class="cmt">// 4. Double-Checked Locking (DCL) with volatile + reflection guard</span>
+<span class="kw">static final class</span> <span class="cls">DclSingleton</span> {
+    <span class="kw">private static volatile</span> <span class="cls">DclSingleton</span> instance;
+    <span class="kw">private</span> <span class="fn">DclSingleton</span>() {
+        <span class="kw">if</span> (instance != <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"Use getInstance(); reflection blocked"</span>);
+        }
+    }
+    <span class="kw">public static</span> <span class="cls">DclSingleton</span> <span class="fn">getInstance</span>() {
+        <span class="cls">DclSingleton</span> result = instance;          <span class="cmt">// single volatile read on fast path</span>
+        <span class="kw">if</span> (result == <span class="kw">null</span>) {                    <span class="cmt">// 1st check (unlocked)</span>
+            <span class="kw">synchronized</span> (<span class="cls">DclSingleton</span>.<span class="kw">class</span>) {
+                result = instance;
+                <span class="kw">if</span> (result == <span class="kw">null</span>) {            <span class="cmt">// 2nd check (locked)</span>
+                    instance = result = <span class="kw">new</span> <span class="cls">DclSingleton</span>();
+                }
+            }
+        }
+        <span class="kw">return</span> result;
+    }
+}
+
+<span class="cmt">// 5. Bill Pugh Static Inner Holder (lazy + thread-safe via JVM class-init lock + readResolve)</span>
+<span class="kw">static final class</span> <span class="cls">BillPughSingleton</span> <span class="kw">implements</span> <span class="cls">Serializable</span> {
+    <span class="kw">private static final long</span> serialVersionUID = <span class="num">1L</span>;
+    <span class="kw">private</span> <span class="fn">BillPughSingleton</span>() {}
     <span class="kw">private static class</span> <span class="cls">Holder</span> {
         <span class="kw">private static final</span> <span class="cls">BillPughSingleton</span> INSTANCE = <span class="kw">new</span> <span class="cls">BillPughSingleton</span>();
     }
     <span class="kw">public static</span> <span class="cls">BillPughSingleton</span> <span class="fn">getInstance</span>() { <span class="kw">return</span> <span class="cls">Holder</span>.INSTANCE; }
+    <span class="kw">protected</span> <span class="cls">Object</span> <span class="fn">readResolve</span>() { <span class="kw">return</span> <span class="fn">getInstance</span>(); }
 }
 
-<span class="kw">enum</span> <span class="cls">Registry</span> { INSTANCE; } <span class="cmt">// See Ch 27 for enum internals</span></code></pre>
+<span class="cmt">// 6. Enum Singleton (Joshua Bloch's recommended default: safe vs threads, reflection, serialization)</span>
+<span class="kw">enum</span> <span class="cls">EnumSingleton</span> {
+    INSTANCE;
+    <span class="kw">private int</span> count = <span class="num">0</span>;
+    <span class="kw">int</span> <span class="fn">nextId</span>() { <span class="kw">return</span> ++count; } <span class="cmt">// note: instance init is thread-safe; mutable state needs sync/AtomicInteger (Ch 39-40)!</span>
+}
+<span class="cmt">// Verified single-threaded sanity outputs: Eager/Lazy/Sync/DCL/BillPugh all true; Enum nextIds: 1, 2</span></code></pre>
     </div>
 
-    <div class="box trap">
-      <span class="box-title">Why <code>volatile</code>, Reflection &amp; Serialization Matter in Interviews</span>
-      <ul>
-        <li><strong>Why <code>volatile</code> Is Required in DCL (see Ch 39):</strong> Constructing <code>new AppConfig()</code> involves allocating memory, running the constructor, and assigning the reference to <code>instance</code>. Without <code>volatile</code>, instruction reordering can let another thread observe a non-null <em>partially constructed</em> object.</li>
-        <li><strong>Bill Pugh Static Inner Class:</strong> Uses JVM class-initialization synchronization (JLS &sect;12.4.2) to lazily initialize <code>INSTANCE</code> without explicit <code>synchronized</code> code. However, like DCL, a <code>private</code> constructor alone does <em>not</em> stop Reflection (<code>ctor.setAccessible(true); ctor.newInstance();</code> &mdash; verified: produces a second instance) or Serialization (unless <code>readResolve()</code> is defined).</li>
-        <li><strong>Enum Singleton (<code>enum Registry { INSTANCE; }</code>, see Ch 27):</strong> Recommended by <em>Effective Java</em> because Java prevents reflective creation of enum constants (verified error: <code>IllegalArgumentException: Cannot reflectively create enum objects</code>) and serialization resolves enum constants to the existing instance.</li>
-      </ul>
+    <h3 id="sec-23-2-matrix">Master Comparison Matrix: All 6 Singleton Variants</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Variant</th><th>Lazy?</th><th>Thread-Safe?</th><th>Lock Overhead After Init?</th><th>Reflection-Safe?</th><th>Serialization-Safe?</th><th>Clone-Safe?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Eager</strong></td><td class="drop-cell">No (class load)</td><td class="ok-cell">Yes (class init lock)</td><td class="ok-cell">None</td><td class="warn-cell">Only w/ guard</td><td class="warn-cell">Needs <code>readResolve()</code></td><td class="warn-cell">Override <code>clone()</code> if <code>Cloneable</code></td></tr>
+          <tr><td><strong>2. Lazy (Unsafe)</strong></td><td class="ok-cell">Yes</td><td class="drop-cell">No (race condition)</td><td class="ok-cell">None</td><td class="drop-cell">No</td><td class="warn-cell">Needs <code>readResolve()</code></td><td class="warn-cell">Override <code>clone()</code> if <code>Cloneable</code></td></tr>
+          <tr><td><strong>3. Synchronized Method</strong></td><td class="ok-cell">Yes</td><td class="ok-cell">Yes</td><td class="drop-cell">High (locks every call)</td><td class="warn-cell">Only w/ guard</td><td class="warn-cell">Needs <code>readResolve()</code></td><td class="warn-cell">Override <code>clone()</code> if <code>Cloneable</code></td></tr>
+          <tr><td><strong>4. DCL + <code>volatile</code></strong></td><td class="ok-cell">Yes</td><td class="ok-cell">Yes (Java 5+ JMM)</td><td class="ok-cell">None (volatile read)</td><td class="warn-cell">Yes after 1st init*</td><td class="warn-cell">Needs <code>readResolve()</code></td><td class="warn-cell">Override <code>clone()</code> if <code>Cloneable</code></td></tr>
+          <tr><td><strong>5. Bill Pugh Holder</strong></td><td class="ok-cell">Yes (Holder loads on use)</td><td class="ok-cell">Yes (JLS &sect;12.4.2)</td><td class="ok-cell">None</td><td class="warn-cell">Only w/ guard</td><td class="ok-cell">Yes (w/ <code>readResolve()</code>)</td><td class="warn-cell">Override <code>clone()</code> if <code>Cloneable</code></td></tr>
+          <tr><td><strong>6. Enum Singleton</strong></td><td class="drop-cell">No (at enum load)</td><td class="ok-cell">Yes (init only)</td><td class="ok-cell">None</td><td class="ok-cell">Yes (JVM-enforced)</td><td class="ok-cell">Yes (JVM-enforced)</td><td class="ok-cell">Yes (<code>Enum.clone()</code> is <code>final</code>)</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
 
-  <section class="chapter" id="sec-23-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part A &middot; Creational #2</span>
-      <h2>23.2 Factory Method Pattern (Decoupling <code>new</code>)</h2>
-    </div>
-
-    <p>If callers directly write <code>new SmsNotification()</code> everywhere, adding a new <code>PushNotification</code> forces you to hunt down every <code>new</code> call. A <strong>Factory</strong> centralizes object creation behind an interface (see Ch 20 &amp; Ch 22):</p>
-
+    <h3 id="sec-23-2-attacks">Breaking &amp; Defending Singleton: Reflection, Serialization &amp; Cloning Proofs (Verified)</h3>
     <div class="code-wrap">
-      <div class="code-bar"><span>NotificationFactory.java &mdash; Returning Interface Contract</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">import</span> java.util.Locale;
+      <div class="code-bar"><span>Chapter23DeepVerify.java &mdash; Live Attack Proofs &amp; Verified Output</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// Reflection against DCL (blocked by ctor guard if getInstance() already ran)</span>
+<span class="cls">Constructor</span>&lt;<span class="cls">DclSingleton</span>&gt; ctor = <span class="cls">DclSingleton</span>.<span class="kw">class</span>.<span class="fn">getDeclaredConstructor</span>();
+ctor.<span class="fn">setAccessible</span>(<span class="kw">true</span>);
+ctor.<span class="fn">newInstance</span>(); <span class="cmt">// throws InvocationTargetException -&gt; IllegalStateException</span>
 
-<span class="kw">interface</span> <span class="cls">Notification</span> { <span class="kw">void</span> <span class="fn">send</span>(<span class="cls">String</span> msg); }
-<span class="kw">class</span> <span class="cls">SmsNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
-    <span class="ja">@Override public void</span> <span class="fn">send</span>(<span class="cls">String</span> msg) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"SMS: "</span> + msg); }
-}
-<span class="kw">class</span> <span class="cls">EmailNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
-    <span class="ja">@Override public void</span> <span class="fn">send</span>(<span class="cls">String</span> msg) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Email: "</span> + msg); }
-}
+<span class="cmt">// Reflection against Enum (JVM itself rejects reflective enum instantiation!)</span>
+<span class="cls">Constructor</span>&lt;<span class="cls">EnumSingleton</span>&gt; ec = <span class="cls">EnumSingleton</span>.<span class="kw">class</span>.<span class="fn">getDeclaredConstructor</span>(<span class="cls">String</span>.<span class="kw">class</span>, <span class="kw">int</span>.<span class="kw">class</span>);
+ec.<span class="fn">setAccessible</span>(<span class="kw">true</span>);
+ec.<span class="fn">newInstance</span>(<span class="str">"HACK"</span>, <span class="num">1</span>); <span class="cmt">// throws IllegalArgumentException</span>
 
-<span class="kw">class</span> <span class="cls">NotificationFactory</span> {
-    <span class="kw">static</span> <span class="cls">Notification</span> <span class="fn">create</span>(<span class="cls">String</span> type) {
-        <span class="kw">if</span> (type == <span class="kw">null</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Type cannot be null"</span>);
-        <span class="kw">return switch</span> (type.<span class="fn">toUpperCase</span>(<span class="cls">Locale</span>.ROOT)) {
-            <span class="kw">case</span> <span class="str">"SMS"</span>   -&gt; <span class="kw">new</span> <span class="cls">SmsNotification</span>();
-            <span class="kw">case</span> <span class="str">"EMAIL"</span> -&gt; <span class="kw">new</span> <span class="cls">EmailNotification</span>();
-            <span class="kw">default</span>      -&gt; <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Unknown: "</span> + type);
-        };
-    }
-}</code></pre>
+<span class="cmt">// Serialization round-trip: fragile (no readResolve) vs BillPugh (with readResolve)</span>
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Reflection on DCL blocked: Use getInstance(); reflection blocked</span>
+<span class="cmt">// Reflection on Enum blocked: Cannot reflectively create enum objects</span>
+<span class="cmt">// Fragile after deser same?  false   &lt;-- broke Singleton!</span>
+<span class="cmt">// BillPugh readResolve same? true    &lt;-- preserved Singleton!</span></code></pre>
     </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter23ExtrasVerify.java &mdash; 3rd Attack: Cloning Proof &amp; Defense (JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">BaseCloneable</span> <span class="kw">implements</span> <span class="cls">Cloneable</span> {
+    <span class="ja">@Override</span> <span class="kw">protected</span> <span class="cls">Object</span> <span class="fn">clone</span>() <span class="kw">throws</span> <span class="cls">CloneNotSupportedException</span> { <span class="kw">return super</span>.<span class="fn">clone</span>(); }
+}
+<span class="kw">static final class</span> <span class="cls">FragileCloneSingleton</span> <span class="kw">extends</span> <span class="cls">BaseCloneable</span> {
+    <span class="kw">private static final</span> <span class="cls">FragileCloneSingleton</span> INSTANCE = <span class="kw">new</span> <span class="cls">FragileCloneSingleton</span>();
+    <span class="kw">private</span> <span class="fn">FragileCloneSingleton</span>() {}
+    <span class="kw">public static</span> <span class="cls">FragileCloneSingleton</span> <span class="fn">getInstance</span>() { <span class="kw">return</span> INSTANCE; }
+}
+<span class="kw">static final class</span> <span class="cls">SafeCloneSingleton</span> <span class="kw">extends</span> <span class="cls">BaseCloneable</span> {
+    <span class="kw">private static final</span> <span class="cls">SafeCloneSingleton</span> INSTANCE = <span class="kw">new</span> <span class="cls">SafeCloneSingleton</span>();
+    <span class="kw">private</span> <span class="fn">SafeCloneSingleton</span>() {}
+    <span class="kw">public static</span> <span class="cls">SafeCloneSingleton</span> <span class="fn">getInstance</span>() { <span class="kw">return</span> INSTANCE; }
+    <span class="ja">@Override</span> <span class="kw">protected</span> <span class="cls">Object</span> <span class="fn">clone</span>() <span class="kw">throws</span> <span class="cls">CloneNotSupportedException</span> {
+        <span class="kw">throw new</span> <span class="cls">CloneNotSupportedException</span>(<span class="str">"Singleton cannot be cloned"</span>);
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Fragile cloned same? false   &lt;-- broke Singleton!</span>
+<span class="cmt">// Safe clone blocked: Singleton cannot be cloned</span></code></pre>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>*Note on <code>DclSingleton</code> reflection guard:</strong> if an attacker invokes reflection <em>before</em> <code>getInstance()</code> has run, <code>instance</code> is still <code>null</code> so the guard won&rsquo;t fire yet &mdash; that is another reason Joshua Bloch recommends <strong>Enum Singleton</strong> whenever inheritance isn&rsquo;t needed (and remember: all Singletons are per-<code>ClassLoader</code> unless using an external coordinator). Also note: Enum guarantees single-instance creation, while mutable fields inside an enum (like <code>++count</code>) still need <code>AtomicInteger</code> or synchronization for thread safety (Ch 39&ndash;40).</p>
   </section>
 
+  <!-- 23.3 -->
   <section class="chapter" id="sec-23-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Creational &amp; Behavioral</span>
-      <h2>23.3 Builder Pattern &amp; Strategy Pattern</h2>
-    </div>
+    <div class="chapter-header"><span class="chapter-num teal">Section 23.3</span><h2>Factory Method Pattern (Decoupling Object Creation)</h2></div>
+    <p>When business code scatters <code>new EmailNotification()</code>, <code>new SmsNotification()</code>, and <code>new PushNotification()</code> everywhere, adding WhatsApp notifications requires editing dozens of callers. A <strong>Factory</strong> centralizes instantiation behind an interface contract so callers depend only on <code>Notification</code>:</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 155" width="840" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Builder Pattern fluent steps vs Strategy Pattern swappable algorithms">
-        <rect x="16" y="16" width="390" height="122" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
-        <text x="211" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">Builder Pattern (Creational)</text>
-        <text x="211" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">new HttpRequest.Builder(url)</text>
-        <text x="211" y="88" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#1d4ed8">.timeout(5000).build()</text>
-        <text x="211" y="116" text-anchor="middle" font-size="10.5" fill="#475569">Solves telescoping constructors cleanly</text>
-
-        <rect x="434" y="16" width="390" height="122" rx="10" fill="#f0fdf4" stroke="#0d9488" stroke-width="1.8"/>
-        <text x="629" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">Strategy Pattern (Behavioral)</text>
-        <text x="629" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">sorter.setStrategy(new BubbleSortStrategy())</text>
-        <text x="629" y="88" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f766e">sorter.setStrategy(new QuickSortStrategy())</text>
-        <text x="629" y="116" text-anchor="middle" font-size="10.5" fill="#475569">Swaps algorithms at runtime via Composition</text>
+      <svg viewBox="0 0 860 132" width="860" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Caller asks NotificationFactory.create(channel) which returns EmailNotification, SmsNotification, or PushNotification as interface Notification">
+        <rect x="12" y="10" width="836" height="112" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <rect x="30" y="42" width="166" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="113" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">OrderService</text><text x="113" y="78" text-anchor="middle" font-size="9" fill="#334155">knows only Notification</text>
+        <line x1="196" y1="66" x2="254" y2="66" stroke="#1d4ed8" stroke-width="1.8"/><polygon points="254,66 247,62 247,70" fill="#1d4ed8"/>
+        <rect x="256" y="34" width="214" height="64" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="363" y="57" text-anchor="middle" font-size="10.6" font-weight="800" fill="#9a3412">NotificationFactory</text><text x="363" y="75" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#334155">create("EMAIL"|"SMS"|"PUSH")</text>
+        <line x1="470" y1="50" x2="544" y2="34" stroke="#0d9488" stroke-width="1.6"/><polygon points="544,34 536,32 538,39" fill="#0d9488"/>
+        <line x1="470" y1="66" x2="544" y2="66" stroke="#0d9488" stroke-width="1.6"/><polygon points="544,66 537,62 537,70" fill="#0d9488"/>
+        <line x1="470" y1="82" x2="544" y2="98" stroke="#0d9488" stroke-width="1.6"/><polygon points="544,98 538,93 536,100" fill="#0d9488"/>
+        <rect x="546" y="20" width="282" height="24" rx="6" fill="#ccfbf1" stroke="#0d9488"/><text x="687" y="36" text-anchor="middle" font-size="9.8" font-weight="700" fill="#115e59">EmailNotification implements Notification</text>
+        <rect x="546" y="54" width="282" height="24" rx="6" fill="#ccfbf1" stroke="#0d9488"/><text x="687" y="70" text-anchor="middle" font-size="9.8" font-weight="700" fill="#115e59">SmsNotification implements Notification</text>
+        <rect x="546" y="88" width="282" height="24" rx="6" fill="#ccfbf1" stroke="#0d9488"/><text x="687" y="104" text-anchor="middle" font-size="9.8" font-weight="700" fill="#115e59">PushNotification implements Notification</text>
       </svg>
-      <div class="diagram-caption">Figure 23.2: Builder constructs complex immutable objects step-by-step; Strategy swaps behavior at runtime.</div>
+      <div class="diagram-caption">Figure 23.2: Callers stay decoupled from concrete classes; one factory method handles channel selection cleanly.</div>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>HttpRequest.java &mdash; Fluent Immutable Construction with Validation</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">HttpRequest</span> {
-    <span class="kw">private final</span> <span class="cls">String</span> url;
-    <span class="kw">private final int</span> timeoutMs;
-    <span class="kw">private</span> <span class="fn">HttpRequest</span>(<span class="cls">Builder</span> b) { <span class="kw">this</span>.url = b.url; <span class="kw">this</span>.timeoutMs = b.timeoutMs; }
-
-    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">getUrl</span>()   { <span class="kw">return</span> url; }
-    <span class="kw">public int</span> <span class="fn">getTimeoutMs</span>() { <span class="kw">return</span> timeoutMs; }
-
-    <span class="kw">static class</span> <span class="cls">Builder</span> {
-        <span class="kw">private final</span> <span class="cls">String</span> url;
-        <span class="kw">private int</span> timeoutMs = <span class="num">3000</span>; <span class="cmt">// Sensible default</span>
-        <span class="fn">Builder</span>(<span class="cls">String</span> url) {
-            <span class="kw">if</span> (url == <span class="kw">null</span> || url.<span class="fn">isBlank</span>()) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"URL required"</span>);
-            <span class="kw">this</span>.url = url;
-        }
-        <span class="cls">Builder</span> <span class="fn">timeout</span>(<span class="kw">int</span> ms) {
-            <span class="kw">if</span> (ms &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"timeout must be &gt; 0"</span>);
-            <span class="kw">this</span>.timeoutMs = ms;
-            <span class="kw">return this</span>;
-        }
-        <span class="cls">HttpRequest</span> <span class="fn">build</span>() { <span class="kw">return new</span> <span class="cls">HttpRequest</span>(<span class="kw">this</span>); }
+      <div class="code-bar"><span>Chapter23DeepVerify.java &mdash; NotificationFactory (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">interface</span> <span class="cls">Notification</span> { <span class="cls">String</span> <span class="fn">send</span>(<span class="cls">String</span> to, <span class="cls">String</span> msg); }
+<span class="kw">static class</span> <span class="cls">EmailNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">send</span>(<span class="cls">String</span> to, <span class="cls">String</span> msg) { <span class="kw">return</span> <span class="str">"EMAIL-&gt;"</span> + to + <span class="str">": "</span> + msg; }
+}
+<span class="kw">static class</span> <span class="cls">SmsNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">send</span>(<span class="cls">String</span> to, <span class="cls">String</span> msg) { <span class="kw">return</span> <span class="str">"SMS-&gt;"</span> + to + <span class="str">": "</span> + msg; }
+}
+<span class="kw">static class</span> <span class="cls">PushNotification</span> <span class="kw">implements</span> <span class="cls">Notification</span> {
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">send</span>(<span class="cls">String</span> to, <span class="cls">String</span> msg) { <span class="kw">return</span> <span class="str">"PUSH-&gt;"</span> + to + <span class="str">": "</span> + msg; }
+}
+<span class="kw">static class</span> <span class="cls">NotificationFactory</span> {
+    <span class="kw">static</span> <span class="cls">Notification</span> <span class="fn">create</span>(<span class="cls">String</span> channel) {
+        <span class="kw">return switch</span> (channel.<span class="fn">toUpperCase</span>()) {
+            <span class="kw">case</span> <span class="str">"EMAIL"</span> -&gt; <span class="kw">new</span> <span class="cls">EmailNotification</span>();
+            <span class="kw">case</span> <span class="str">"SMS"</span>   -&gt; <span class="kw">new</span> <span class="cls">SmsNotification</span>();
+            <span class="kw">case</span> <span class="str">"PUSH"</span>  -&gt; <span class="kw">new</span> <span class="cls">PushNotification</span>();
+            <span class="kw">default</span>      -&gt; <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Unknown channel: "</span> + channel);
+        };
     }
-}</code></pre>
+}
+<span class="cmt">// Verified outputs:</span>
+<span class="cmt">// EMAIL-&gt;a@b.com: OTP 4821</span>
+<span class="cmt">// SMS-&gt;+91-99999: OTP 4821</span>
+<span class="cmt">// PUSH-&gt;device-7: Order Shipped</span></code></pre>
+    </div>
+    <p style="font-size:13.8px; color:var(--ink-muted);"><strong>Terminology nuance:</strong> A single static <code>create(String)</code> method is technically a <em>Simple Factory</em>; the strict GoF <em>Factory Method</em> delegates instantiation to subclasses overriding a creator method. Both share the same goal &mdash; hiding concrete <code>new</code> calls.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Factory Variant</th><th>How Subtypes Are Chosen</th><th>JDK Standard Library Example</th><th>Best Used When</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Simple Factory</strong> (idiom)</td><td>Single static <code>create(type)</code> switch</td><td><code>Calendar.getInstance()</code></td><td>Small, stable set of concrete products (<code>NotificationFactory</code>)</td></tr>
+          <tr><td><strong>Factory Method (GoF)</strong></td><td>Subclasses override <code>protected abstract create()</code></td><td><code>Collection.iterator()</code></td><td>OCP-friendly frameworks where callers plug in new creator subclasses</td></tr>
+          <tr><td><strong>Abstract Factory (GoF)</strong></td><td>Factory interface creates a <em>family</em> of matching objects</td><td><code>DocumentBuilderFactory.newInstance()</code></td><td>Cross-platform UI kits (Mac/Windows Button + Checkbox)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter23ExtrasVerify.java &mdash; True GoF Factory Method (OCP-Friendly, JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">abstract static class</span> <span class="cls">NotificationCreator</span> {
+    <span class="kw">protected abstract</span> <span class="cls">Notification</span> <span class="fn">createNotification</span>(); <span class="cmt">// GoF Factory Method</span>
+    <span class="cls">String</span> <span class="fn">notifyUser</span>(<span class="cls">String</span> to, <span class="cls">String</span> msg) { <span class="kw">return</span> <span class="fn">createNotification</span>().<span class="fn">send</span>(to, msg); }
+}
+<span class="kw">static class</span> <span class="cls">EmailCreator</span> <span class="kw">extends</span> <span class="cls">NotificationCreator</span> {
+    <span class="ja">@Override</span> <span class="kw">protected</span> <span class="cls">Notification</span> <span class="fn">createNotification</span>() { <span class="kw">return new</span> <span class="cls">EmailNotification</span>(); }
+}
+<span class="kw">static class</span> <span class="cls">SmsCreator</span> <span class="kw">extends</span> <span class="cls">NotificationCreator</span> {
+    <span class="ja">@Override</span> <span class="kw">protected</span> <span class="cls">Notification</span> <span class="fn">createNotification</span>() { <span class="kw">return new</span> <span class="cls">SmsNotification</span>(); }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// EMAIL-&gt;a@b.com: Welcome</span>
+<span class="cmt">// SMS-&gt;+91-99999: OTP 7312</span></code></pre>
+    </div>
+  </section>
+
+  <!-- 23.4 -->
+  <section class="chapter" id="sec-23-4">
+    <div class="chapter-header"><span class="chapter-num purple">Section 23.4</span><h2>Builder Pattern (Readable Immutable Construction)</h2></div>
+    <p>When a class has required parameters (like <code>url</code>) plus many optional fields (<code>method</code>, <code>timeoutMs</code>, <code>body</code>), telescoping constructors (e.g., <code>new HttpRequest(url, "POST", 3000, "", null, false)</code>) become unreadable and error-prone if two adjacent arguments share the same type, while JavaBeans setters break immutability. The <strong>Builder Pattern</strong> keeps the target object immutable with a <code>private</code> constructor and exposes a fluent <code>static class Builder</code> that validates invariants in <code>build()</code> &mdash; just like <code>java.net.http.HttpRequest.newBuilder()</code> and <code>Stream.Builder</code> in the JDK:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter23DeepVerify.java &mdash; HttpRequest.Builder (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static final class</span> <span class="cls">HttpRequest</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> method, url, body;
+    <span class="kw">private final int</span> timeoutMs;
+
+    <span class="kw">private</span> <span class="fn">HttpRequest</span>(<span class="cls">Builder</span> b) {
+        <span class="kw">this</span>.method = b.method;
+        <span class="kw">this</span>.url = b.url;
+        <span class="kw">this</span>.timeoutMs = b.timeoutMs;
+        <span class="kw">this</span>.body = b.body;
+    }
+    <span class="kw">static class</span> <span class="cls">Builder</span> {
+        <span class="kw">private final</span> <span class="cls">String</span> url;   <span class="cmt">// required field passed to Builder ctor</span>
+        <span class="kw">private</span> <span class="cls">String</span> method = <span class="str">"GET"</span>, body = <span class="str">""</span>;
+        <span class="kw">private int</span> timeoutMs = <span class="num">5000</span>;
+        <span class="fn">Builder</span>(<span class="cls">String</span> url) { <span class="kw">this</span>.url = url; }
+        <span class="cls">Builder</span> <span class="fn">method</span>(<span class="cls">String</span> m)  { <span class="kw">this</span>.method = m; <span class="kw">return this</span>; }
+        <span class="cls">Builder</span> <span class="fn">timeoutMs</span>(<span class="kw">int</span> t)  { <span class="kw">this</span>.timeoutMs = t; <span class="kw">return this</span>; }
+        <span class="cls">Builder</span> <span class="fn">body</span>(<span class="cls">String</span> b)    { <span class="kw">this</span>.body = b; <span class="kw">return this</span>; }
+        <span class="cls">HttpRequest</span> <span class="fn">build</span>() {
+            <span class="kw">if</span> (url == <span class="kw">null</span> || url.<span class="fn">isBlank</span>()) <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"url required"</span>);
+            <span class="kw">if</span> (timeoutMs &lt;= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"timeoutMs must be &gt; 0"</span>);
+            <span class="kw">return new</span> <span class="cls">HttpRequest</span>(<span class="kw">this</span>);
+        }
+    }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> method + <span class="str">" "</span> + url + <span class="str">" (timeout="</span> + timeoutMs + <span class="str">"ms, bodyLen="</span> + body.<span class="fn">length</span>() + <span class="str">")"</span>;
+    }
+}
+<span class="cmt">// Verified output: POST https://api.shop.in/orders (timeout=3000ms, bodyLen=15)</span></code></pre>
+    </div>
+  </section>
+
+  <!-- 23.5 -->
+  <section class="chapter" id="sec-23-5">
+    <div class="chapter-header"><span class="chapter-num">Section 23.5</span><h2>Strategy Pattern (Swappable Algorithms via Composition)</h2></div>
+    <p>Instead of growing a fragile <code>if (type.equals("FESTIVE")) ... else if (type.equals("FLAT")) ...</code> block inside checkout logic, encapsulate each pricing rule behind a <code>DiscountStrategy</code> interface and <strong>compose</strong> it inside <code>CartCheckout</code>. You can swap discounts dynamically at runtime and add new promotions without touching existing checkout code (Open/Closed Principle, Ch 22):</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 132" width="860" height="132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CartCheckout holds a DiscountStrategy interface reference implemented by NoDiscount, FestiveDiscount, and FlatCouponDiscount">
+        <rect x="12" y="10" width="836" height="112" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        <rect x="30" y="36" width="210" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="135" y="59" text-anchor="middle" font-size="10.8" font-weight="800" fill="#1e3a8a">CartCheckout</text><text x="135" y="77" text-anchor="middle" font-size="9.4" fill="#334155">has-a DiscountStrategy</text>
+        <line x1="240" y1="66" x2="296" y2="66" stroke="#1d4ed8" stroke-width="1.8"/><polygon points="296,66 289,62 289,70" fill="#1d4ed8"/>
+        <rect x="298" y="36" width="194" height="60" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="395" y="57" text-anchor="middle" font-size="10.2" font-weight="800" fill="#9a3412">&laquo;interface&raquo;</text><text x="395" y="73" text-anchor="middle" font-size="10.4" font-weight="800" fill="#9a3412">DiscountStrategy</text><text x="395" y="88" text-anchor="middle" font-size="8.8" fill="#475569">apply(BigDecimal)</text>
+        <line x1="492" y1="48" x2="564" y2="34" stroke="#15803d" stroke-width="1.6"/><polygon points="564,34 556,32 558,39" fill="#15803d"/>
+        <line x1="492" y1="66" x2="564" y2="66" stroke="#15803d" stroke-width="1.6"/><polygon points="564,66 557,62 557,70" fill="#15803d"/>
+        <line x1="492" y1="84" x2="564" y2="98" stroke="#15803d" stroke-width="1.6"/><polygon points="564,98 558,93 556,100" fill="#15803d"/>
+        <rect x="566" y="20" width="262" height="24" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="697" y="36" text-anchor="middle" font-size="9.8" font-weight="700" fill="#166534">NoDiscount &rarr; 1000.00</text>
+        <rect x="566" y="54" width="262" height="24" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="697" y="70" text-anchor="middle" font-size="9.8" font-weight="700" fill="#166534">FestiveDiscount (10%) &rarr; 900.00</text>
+        <rect x="566" y="88" width="262" height="24" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="697" y="104" text-anchor="middle" font-size="9.8" font-weight="700" fill="#166534">FlatCouponDiscount (250) &rarr; 750.00</text>
+      </svg>
+      <div class="diagram-caption">Figure 23.3: Strategy turns rigid conditional branches into composable, testable objects using <code>BigDecimal</code> for exact currency math.</div>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>StrategyDemo.java &mdash; Swapping Sorting Algorithms at Runtime</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">interface</span> <span class="cls">SortStrategy</span> { <span class="kw">void</span> <span class="fn">sort</span>(<span class="kw">int</span>[] arr); }
-
-<span class="kw">class</span> <span class="cls">BubbleSortStrategy</span> <span class="kw">implements</span> <span class="cls">SortStrategy</span> {
-    <span class="ja">@Override public void</span> <span class="fn">sort</span>(<span class="kw">int</span>[] arr) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sorting with BubbleSort ("</span> + arr.length + <span class="str">" items)"</span>); }
+      <div class="code-bar"><span>Chapter23DeepVerify.java &mdash; BigDecimal Strategy Pattern (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">interface</span> <span class="cls">DiscountStrategy</span> { <span class="cls">BigDecimal</span> <span class="fn">apply</span>(<span class="cls">BigDecimal</span> price); }
+<span class="kw">static class</span> <span class="cls">NoDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">apply</span>(<span class="cls">BigDecimal</span> price) { <span class="kw">return</span> price; }
 }
-
-<span class="kw">class</span> <span class="cls">QuickSortStrategy</span> <span class="kw">implements</span> <span class="cls">SortStrategy</span> {
-    <span class="ja">@Override public void</span> <span class="fn">sort</span>(<span class="kw">int</span>[] arr) { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Sorting with QuickSort ("</span> + arr.length + <span class="str">" items)"</span>); }
+<span class="kw">static class</span> <span class="cls">FestiveDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">apply</span>(<span class="cls">BigDecimal</span> price) {
+        <span class="kw">return</span> price.<span class="fn">multiply</span>(<span class="kw">new</span> <span class="cls">BigDecimal</span>(<span class="str">"0.90"</span>)).<span class="fn">setScale</span>(<span class="num">2</span>, java.math.<span class="cls">RoundingMode</span>.HALF_UP);
+    }
 }
-
-<span class="kw">class</span> <span class="cls">Sorter</span> {
-    <span class="kw">private</span> <span class="cls">SortStrategy</span> strategy;
-    <span class="fn">Sorter</span>(<span class="cls">SortStrategy</span> strategy) { <span class="kw">this</span>.strategy = strategy; }
-    <span class="kw">void</span> <span class="fn">setStrategy</span>(<span class="cls">SortStrategy</span> strategy) { <span class="kw">this</span>.strategy = strategy; }
-    <span class="kw">void</span> <span class="fn">execute</span>(<span class="kw">int</span>[] arr) { strategy.<span class="fn">sort</span>(arr); }
+<span class="kw">static class</span> <span class="cls">FlatCouponDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+    <span class="kw">private final</span> <span class="cls">BigDecimal</span> off;
+    <span class="fn">FlatCouponDiscount</span>(<span class="cls">BigDecimal</span> off) { <span class="kw">this</span>.off = off; }
+    <span class="ja">@Override</span> <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">apply</span>(<span class="cls">BigDecimal</span> price) {
+        <span class="cls">BigDecimal</span> result = price.<span class="fn">subtract</span>(off);
+        <span class="kw">return</span> result.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt; <span class="num">0</span> ? <span class="cls">BigDecimal</span>.ZERO : result;
+    }
 }
-
-<span class="cmt">// Sorter s = new Sorter(new BubbleSortStrategy()); s.execute(new int[]{3,1,2}); // BubbleSort (3 items)</span>
-<span class="cmt">// s.setStrategy(new QuickSortStrategy()); s.execute(new int[]{3,1,2});          // QuickSort (3 items)</span></code></pre>
+<span class="kw">static class</span> <span class="cls">CartCheckout</span> {
+    <span class="kw">private</span> <span class="cls">DiscountStrategy</span> strategy;
+    <span class="fn">CartCheckout</span>(<span class="cls">DiscountStrategy</span> strategy) { <span class="kw">this</span>.strategy = strategy; }
+    <span class="kw">void</span> <span class="fn">setStrategy</span>(<span class="cls">DiscountStrategy</span> strategy) { <span class="kw">this</span>.strategy = strategy; }
+    <span class="cls">BigDecimal</span> <span class="fn">finalAmount</span>(<span class="cls">BigDecimal</span> subtotal) { <span class="kw">return</span> strategy.<span class="fn">apply</span>(subtotal); }
+}
+<span class="cmt">// Verified outputs for subtotal = 1000.00:</span>
+<span class="cmt">// NoDiscount:    1000.00</span>
+<span class="cmt">// Festive(10%):  900.00</span>
+<span class="cmt">// FlatCoupon250: 750.00</span></code></pre>
     </div>
   </section>
 
+  <!-- 23.6 -->
   <section class="chapter" id="sec-23-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>23.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Section 23.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why is <code>volatile</code> required in Double-Checked Locking (DCL) Singleton?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>To establish a happens-before relationship (see Ch 39) and prevent unsafe publication during <code>instance = new AppConfig()</code>, so other threads do not observe a partially constructed object.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Without <code>volatile</code>, the compiler or CPU may make the assigned reference visible before the constructor finishes initializing fields. Alternatives include Bill Pugh's static holder class or an <code>enum</code> Singleton.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Synchronizing the entire <code>getInstance()</code> method unconditionally (adds lock contention on every read after init), or omitting <code>volatile</code> in DCL.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>DCL without <code>volatile</code> is broken under the Java Memory Model; prefer Bill Pugh or <code>enum</code> for simplicity.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q1">
+      <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Name all 6 Singleton variants and explain why <code>volatile</code> is required in Double-Checked Locking.</span></div>
+      <details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>The 6 variants are: <strong>Eager, Lazy (unsafe), Synchronized method, Double-Checked Locking (DCL) with <code>volatile</code>, Bill Pugh Static Holder, and Enum Singleton</strong>. In DCL, <code>volatile</code> creates a happens-before memory barrier that stops the JIT/CPU from reordering reference assignment ahead of constructor initialization.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Code Proof</span><p>See <code>DclSingleton</code> in Section 23.2: read into local <code>result</code>, first null-check unlocked, <code>synchronized (DclSingleton.class)</code>, second null-check locked, assign <code>instance = result = new DclSingleton();</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. JMM / CPU Trace</span><p>Without <code>volatile</code>, Thread B can observe <code>instance != null</code> on the unlocked first check while Thread A has finished allocating memory and writing the reference, yet hasn&rsquo;t finished running the constructor body.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting <code>volatile</code> in DCL, or thinking a single <code>if (instance == null)</code> outside <code>synchronized</code> is safe.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Which variant gives lazy loading with zero explicit synchronization?"</em> &rarr; <strong>Bill Pugh Static Holder</strong> (relies on the JVM&rsquo;s JLS &sect;12.4.2 class-initialization lock).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is an <code>enum</code> considered the safest Singleton implementation in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because Java enforces a single instance per <code>enum</code> constant (see Ch 27) and guards against both <strong>Reflection</strong> (<code>Constructor.newInstance</code> throws <code>IllegalArgumentException</code>) and <strong>Serialization</strong> creating duplicates.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>enum Registry { INSTANCE; }</code> initializes lazily when <code>Registry</code> is first initialized (JLS &sect;12.4.1), not at JVM startup, though it cannot extend another class (all enums extend <code>java.lang.Enum</code>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming a <code>private</code> constructor alone blocks Reflection (verified: <code>setAccessible(true)</code> can instantiate a second <code>BillPughSingleton</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use an <code>enum</code> Singleton when you need resistance to reflection and serialization with minimal code.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q2">
+      <div class="q-header"><span class="q-num">Q2</span><span class="q-title">How can Reflection and Serialization break a Singleton &mdash; and why does Enum stop both?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Reflection can bypass a <code>private</code> constructor via <code>setAccessible(true)</code>, and default Java deserialization allocates a fresh object instead of returning <code>INSTANCE</code>. An <strong>Enum Singleton</strong> stops both automatically because the JVM forbids reflective enum construction and resolves enum deserialization by constant name.</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (JDK 21)</span><p>Fragile serializable singleton returns <code>f1 == f2 &rarr; false</code>; adding <code>protected Object readResolve() { return getInstance(); }</code> restores <code>true</code>. Reflection on <code>EnumSingleton</code> throws <code>IllegalArgumentException: Cannot reflectively create enum objects</code>.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Clone Attack</span><p>If a Singleton extends a class implementing <code>Cloneable</code>, override <code>clone()</code> to throw <code>CloneNotSupportedException</code> (Ch 26).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>private</code> constructor alone makes a Singleton unbreakable.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"When can&rsquo;t you use Enum Singleton?"</em> &rarr; When you need lazy initialization or must extend another superclass (enums implicitly extend <code>java.lang.Enum</code>).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What problem does the Builder Pattern solve compared to overloaded constructors?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It eliminates the <strong>Telescoping Constructor</strong> anti-pattern (constructors with 6&ndash;10 optional parameters where callers easily swap two <code>int</code> or <code>String</code> arguments) while still producing an immutable object.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Each fluent method on <code>Builder</code> uses <code>return this;</code> (see Ch 11) and validates parameters before <code>build()</code> creates the immutable <code>HttpRequest</code>. JDK examples include <code>StringBuilder</code> (see Ch 28) and <code>java.net.http.HttpRequest.newBuilder()</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Putting mutable setters directly on the target class instead of a separate <code>Builder</code>, losing immutability.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Builder keeps immutable objects readable and safe when there are several optional or same-typed parameters.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q3">
+      <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Factory vs. Builder: how do you pick the right creational pattern?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Use <strong>Factory</strong> when choosing <em>which concrete subtype</em> to instantiate (e.g., Email vs. SMS vs. Push). Use <strong>Builder</strong> when constructing <em>one complex immutable type</em> step-by-step with many optional fields and validation rules (e.g., <code>HttpRequest</code>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Code Contrast</span><p><code>NotificationFactory.create("EMAIL")</code> returns a subtype behind <code>Notification</code>. <code>new HttpRequest.Builder(url).method("POST").timeoutMs(3000).build()</code> configures fields cleanly before creating one immutable object.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Combining Both</span><p>Real libraries frequently combine them: a Factory chooses the product type and uses that product&rsquo;s Builder internally.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Building a Builder for a simple 2-field DTO where a constructor or Java <code>record</code> is far cleaner.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Why make the outer class constructor <code>private</code> inside Builder?"</em> &rarr; So callers cannot bypass <code>build()</code> validation invariants.</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How does the Strategy Pattern relate to SOLID's Open/Closed Principle?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Strategy encapsulates interchangeable algorithms behind an interface (e.g., <code>Comparator&lt;T&gt;</code>, see Ch 33, or <code>DiscountPolicy</code>, see Ch 22), letting you add new strategies without modifying the context class.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>It combines Composition (<code>HAS-A</code> strategy field, see Ch 21) with Polymorphism. In the JDK, <code>Collections.sort(list, comparator)</code> (see Ch 30 &amp; Ch 33) accepts any sorting strategy at runtime.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing Strategy (behavioral, swaps algorithm) with Factory (creational, returns new object).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Strategy replaces hardcoded algorithm branches with injectable, swappable implementations.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q4">
+      <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Compare Strategy Pattern vs. Factory Pattern &mdash; they both use interfaces!</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>Factory</strong> is creational &mdash; its job ends once it returns the right object. <strong>Strategy</strong> is behavioral &mdash; it injects and swaps algorithms inside a context object at runtime (e.g., <code>cart.setStrategy(new FestiveDiscount())</code>).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Example</span><p><code>CartCheckout</code> changes output from <code>1000.00</code> &rarr; <code>900.00</code> &rarr; <code>750.00</code> on the same cart instance simply by swapping <code>DiscountStrategy</code> implementations.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Modern Java Shortcut</span><p>Because <code>DiscountStrategy</code> is a single-method functional interface, callers can also pass a lambda (Ch 34): <code>new CartCheckout(p -&gt; p.subtract(new BigDecimal("100")))</code>.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Putting a giant <code>switch</code> inside <code>CartCheckout</code> instead of delegating to the strategy object.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Give one Strategy example already inside the JDK."</em> &rarr; <code>Comparator&lt;T&gt;</code> passed to <code>List.sort()</code> / <code>Arrays.sort()</code> (Ch 33).</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Give two real-world examples of the Factory Pattern in the standard JDK.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Calendar.getInstance()</code>, <code>NumberFormat.getInstance()</code>, <code>List.of(...)</code> (see Ch 30), and <code>Integer.valueOf(...)</code> (see Ch 24).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Callers depend only on the returned interface/supertype while the factory selects the concrete implementation or cached instance (for example, <code>List.of(1, 2)</code> returns an unmodifiable <code>List</code> whose concrete class is unspecified).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Exposing concrete subclass constructors directly in public APIs when implementations may change.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Static factory methods hide concrete types, allow caching, and carry descriptive names.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q5">
+      <div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is a Bill Pugh Singleton and when does the inner <code>Holder</code> class load?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Bill Pugh uses a <code>private static class Holder</code> containing <code>static final INSTANCE</code>. Loading the outer class does <em>not</em> initialize <code>Holder</code>; the JVM initializes <code>Holder</code> lazily on the first call to <code>getInstance()</code>, guarded by the JVM&rsquo;s built-in class-initialization lock (JLS &sect;12.4.2).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Zero Runtime Lock Overhead</span><p>After initialization completes, subsequent <code>getInstance()</code> calls simply read the static final field with zero <code>synchronized</code> cost and zero explicit <code>volatile</code> boilerplate.</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Trade-Off</span><p>Cannot pass runtime constructor arguments easily (if you need config parameters, prefer Spring/DI container singleton scope instead).</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming the inner class initializes immediately when the outer class is loaded.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What if <code>BillPughSingleton</code> implements <code>Serializable</code>?"</em> &rarr; Implement <code>readResolve()</code> returning <code>getInstance()</code>.</p></div>
+      </div></details>
+    </article>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should you avoid the Singleton Pattern?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Avoid Singletons for mutable global state in unit-tested applications because global state leaks between tests and hides dependencies (violating DIP, see Ch 22).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Modern applications often let a Dependency Injection container (such as Spring) manage a single shared instance scope while keeping the class itself a regular testable class. Reserve hand-rolled Singletons for stateless helpers or truly global registries.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Turning every service class into a static Singleton, making mocking and parallel testing much harder.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer constructor-injected single-scope objects over global static Singletons in testable systems.</p></div>
-    </div></details></div>
+    <article class="q-card" id="q6">
+      <div class="q-header"><span class="q-num">Q6</span><span class="q-title">What are the drawbacks of using Singleton in real production applications?</span></div>
+      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Global mutable Singletons introduce hidden dependencies, make unit tests hard to isolate/mock, violate SRP (managing both lifecycle and domain logic), and remain scoped per-<code>ClassLoader</code> (not across distributed microservice nodes).</p></div>
+        <div class="sol-part sol-trace"><span class="sol-label">2. Modern Alternative</span><p>In Spring Boot, classes are written as ordinary POJOs with constructor injection; the IoC container manages their singleton bean lifecycle cleanly, making tests trivial (pass a fake in the constructor).</p></div>
+        <div class="sol-part sol-edge"><span class="sol-label">3. Distributed Reality</span><p>In Kubernetes with 5 JVM pods, each JVM has its own Singleton instance &mdash; do not use an in-memory Singleton for distributed locks or unique ID counters across machines.</p></div>
+        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Treating Singleton as a substitute for passing dependencies through constructors.</p></div>
+        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How do you make a Singleton safe for state shared across threads?"</em> &rarr; Make it stateless or synchronize/use atomic types for any mutable fields (Ch 39&ndash;40).</p></div>
+      </div></details>
+    </article>
   </section>
 
+  <!-- 23.7 -->
   <section class="chapter" id="sec-23-rev">
-    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>23.5 Quick Revision</h2></div>
-    <div class="box how">
-      <span class="box-title">Chapter 23 Key Takeaways</span>
+    <div class="chapter-header"><span class="chapter-num teal">Section 23.7</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip">
       <ul>
-        <li><strong>Singleton:</strong> DCL requires <code>volatile</code> (see Ch 39) to avoid unsafe publication. Bill Pugh uses JLS &sect;12.4.2 class-init locking. Both can still be bypassed via Reflection/Serialization; <code>enum</code> Singleton resists both.</li>
-        <li><strong>Factory Method:</strong> Centralizes object creation behind an interface; guard against <code>null</code>/unknown keys.</li>
-        <li><strong>Builder:</strong> Uses fluent <code>return this;</code> methods (Ch 11) with validation to build immutable objects without telescoping constructors.</li>
-        <li><strong>Strategy:</strong> Encapsulates interchangeable algorithms behind an interface (Ch 20/22) swapped via Composition (Ch 21).</li>
+        <li><strong>All 6 Singletons:</strong> Eager, Lazy (unsafe), Synchronized, DCL + <code>volatile</code> (forbids reordering), Bill Pugh Holder (lazy + zero lock), Enum (JVM-enforced reflection &amp; serialization safety).</li>
+        <li><strong>All 3 Attacks &amp; Defenses:</strong> Reflection bypasses <code>private</code> (guard ctor or use Enum); Serialization allocates a new instance unless <code>readResolve()</code> is defined; Cloning duplicates if a superclass is <code>Cloneable</code> (override <code>clone()</code> to throw, or use Enum whose <code>Enum.clone()</code> is <code>final</code>).</li>
+        <li><strong>Simple Factory vs. Factory Method vs. Abstract Factory:</strong> Static <code>switch</code> idiom vs. subclass override (<code>NotificationCreator</code>, <code>Collection.iterator()</code>) vs. families of objects (<code>DocumentBuilderFactory</code>).</li>
+        <li><strong>Factory vs. Builder vs. Strategy:</strong> Factory hides <em>which class</em>; Builder manages <em>many optional fields</em> immutably; Strategy swaps <em>algorithms at runtime</em>.</li>
       </ul>
     </div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -885,7 +1158,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -910,34 +1186,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -948,7 +1290,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

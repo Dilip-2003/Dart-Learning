@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 14: Encapsulation, Data Hiding &amp; Invariants — Java &amp; OOP Mastery</title>
+<title>Chapter 14: Encapsulation, Data Hiding, Invariants, Defensive Copying &amp; Records — Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,303 +619,358 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 14 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 3 &bull; Chapter 14</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 14 &middot; L16 P1 &middot; Encapsulation</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Encapsulation, Data Hiding &amp; Invariants</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 14 sections...">
-  <div class="nav-group-label">Module 3 &middot; Encapsulation</div>
-  <a href="#sec-14-1">14.1 Data Hiding vs. True Encapsulation</a>
-  <a href="#sec-14-2">14.2 Enforcing Domain Invariants</a>
-  <a href="#sec-14-3">14.3 Mutable Reference Escape &amp; Defensive Copy</a>
-  <a href="#sec-14-4">14.4 Entity vs. Immutable Value Object</a>
-  <a href="#sec-14-qa">14.5 Mastery Check (6 Q&amp;As)</a>
-  <a href="#sec-14-rev">14.6 Quick Revision</a>
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search invariant, Date leak, record..." aria-label="Search Chapter 14">
+  <div class="nav-group-label">First-Principles Flow</div>
+  <a href="#sec-14-1">14.1 Data Hiding vs. Encapsulation vs. Abstraction</a>
+  <a href="#sec-14-2">14.2 3 Levels of Protection &amp; Invariants</a>
+  <a href="#sec-14-3">14.3 Guarded <code>BankAccount</code> &amp; <code>Temperature</code></a>
+  <a href="#sec-14-4">14.4 Defensive Copying (<code>Date</code>, <code>List</code>, <code>int[]</code>)</a>
+  <a href="#sec-14-4-rec" class="sub">Records &amp; List.copyOf vs. unmodifiableList</a>
+  <a href="#sec-14-5">14.5 Immutable DTO vs. Mutable Entity</a>
+  <a href="#sec-14-qa">14.6 Interview Mastery (6 Deep Q&amp;As)</a>
+  <a href="#sec-14-rev">14.7 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save as PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
-    <div class="hero-badge">Module 3 &middot; Chapter 14 &middot; OOP Pillar #1</div>
-    <h1>Encapsulation, Data Hiding &amp; Invariants</h1>
-    <p class="subtitle">Understand the crucial difference between Data Hiding and Encapsulation, why blind IDE-generated getters and setters break encapsulation, how to enforce single-field and multi-field invariants (<code>BankAccount</code>, <code>Temperature</code>), and how Defensive Copying seals mutable arrays and lists inside <code>private</code> fields.</p>
+    <span class="kicker">Module 3 &bull; Chapter 14 &bull; Complete First-Principles Textbook Edition</span>
+    <h1>Encapsulation, Data Hiding, Invariants, Defensive Copying &amp; Records</h1>
+    <p class="subtitle">
+      Researched across Oracle&rsquo;s Java Tutorials, Baeldung, GeeksforGeeks, and <a href="https://github.com/adityatandon15/Java-Full-Course/" target="_blank" rel="noopener" style="color:#fed7aa; font-weight:600;">Aditya Tandon&rsquo;s Java Full Course (Lecture 16)</a>: clearly distinguish <strong>Data Hiding vs. Encapsulation vs. Abstraction</strong>, move from public fields &rarr; blind setters &rarr; true <strong>invariant-enforcing classes</strong> (<code>BigDecimal</code> <code>BankAccount</code> &amp; <code>Temperature</code>), plug mutable leaks with <strong>Defensive Copying</strong> (<code>Date</code>, <code>int[]</code>, <code>List</code>), prove why <strong><code>Collections.unmodifiableList()</code> still leaks while <code>List.copyOf()</code> stays safe</strong>, and master <strong>shallow <code>record</code> compact constructors</strong>. Every snippet verified on <strong>JDK 21.0.13.1</strong>.
+    </p>
     <div class="hero-pills">
-      <span class="hero-pill">Data Hiding vs Encapsulation</span>
-      <span class="hero-pill">Naive Setter Trap</span>
-      <span class="hero-pill">Invariant Validation</span>
-      <span class="hero-pill">Defensive Copying</span>
-      <span class="hero-pill">6 TCS &amp; Interview Q&amp;As</span>
+      <span class="hero-pill">Data Hiding vs. Encapsulation</span>
+      <span class="hero-pill">Date / int[] / List Leaks</span>
+      <span class="hero-pill">BigDecimal Money Safe</span>
+      <span class="hero-pill">3 Custom Inline SVGs</span>
+      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
     </div>
   </header>
 
+  <!-- 14.1 -->
   <section class="chapter" id="sec-14-1">
-    <div class="chapter-header">
-      <span class="chapter-num">Part A &middot; Core Pillar #1</span>
-      <h2>14.1 Data Hiding vs. True Encapsulation</h2>
-    </div>
-
-    <p>Many beginners believe Encapsulation simply means: <em>"Make every field <code>private</code> and auto-generate a getter and setter for all of them."</em> That is a common misconception. Look at the three stages of design below:</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>Stage 1 &amp; 2: Public Field vs. Blind Setter (Both Broken!)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// STAGE 1: No Data Hiding — anyone can corrupt balance directly</span>
-<span class="kw">class</span> <span class="cls">BrokenAccount</span> { <span class="kw">public double</span> balance; }
-<span class="cmt">// acc.balance = -5000;  &lt;- Compiles and leaves object in an illegal state!</span>
-
-<span class="cmt">// STAGE 2: Data Hiding WITHOUT Encapsulation (Blind Setter Trap)</span>
-<span class="kw">class</span> <span class="cls">NaiveAccount</span> {
-    <span class="kw">private double</span> balance;
-    <span class="kw">public void</span> <span class="fn">setBalance</span>(<span class="kw">double</span> b) { <span class="kw">this</span>.balance = b; } <span class="cmt">// Still allows -5000!</span>
-}</code></pre>
-    </div>
-
-    <p><strong>Why Stage 2 Fails:</strong> Making <code>balance</code> <code>private</code> is only <strong>Data Hiding</strong>. Because <code>setBalance(b)</code> blindly accepts any number without validation, it offers no invariant protection &mdash; callers can still pass <code>-5000</code> or <code>Double.NaN</code>. <strong>True Encapsulation</strong> combines Data Hiding with <strong>Invariant Enforcement</strong>: exposing domain operations that keep the object in a valid state. <em>(Note: <code>double</code> is simplified for teaching here so we can illustrate <code>Double.isNaN</code>; real financial code should use <code>BigDecimal</code> — see Ch 02.)</em></p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>Stage 3: EncapsulatedBankAccount.java &mdash; Class Fragment (Hiding + Invariants)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">BankAccount</span> {
-    <span class="kw">private double</span> balance; <span class="cmt">// Hidden: outsiders CANNOT write acc.balance = -5000</span>
-
-    <span class="fn">BankAccount</span>(<span class="kw">double</span> initial) {
-        <span class="kw">if</span> (<span class="cls">Double</span>.<span class="fn">isNaN</span>(initial) || initial &lt; <span class="num">0</span>) {
-            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Negative or NaN initial balance"</span>);
-        }
-        <span class="kw">this</span>.balance = initial;
-    }
-
-    <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="kw">double</span> amount) {
-        <span class="kw">if</span> (<span class="cls">Double</span>.<span class="fn">isNaN</span>(amount) || amount &lt;= <span class="num">0</span>) {
-            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Deposit must be &gt; 0"</span>);
-        }
-        balance += amount;
-    }
-
-    <span class="kw">public boolean</span> <span class="fn">withdraw</span>(<span class="kw">double</span> amount) {
-        <span class="kw">if</span> (<span class="cls">Double</span>.<span class="fn">isNaN</span>(amount) || amount &lt;= <span class="num">0</span> || amount &gt; balance) <span class="kw">return false</span>;
-        balance -= amount;
-        <span class="kw">return true</span>;
-    }
-
-    <span class="kw">public double</span> <span class="fn">getBalance</span>() { <span class="kw">return</span> balance; } <span class="cmt">// Read-only view (NO setBalance!)</span>
-}</code></pre>
-    </div>
-
-    <div class="box how">
-      <span class="box-title">Line-by-Line Engineering Walkthrough</span>
-      <ul>
-        <li><strong><code>private double balance;</code>:</strong> Hides the field at compile time. Any external code writing <code>acc.balance</code> fails to compile.</li>
-        <li><strong><code>Double.isNaN(amount)</code> guard:</strong> Remember IEEE 754 from Chapter 02: <code>Double.NaN &lt;= 0</code> evaluates to <code>false</code>! Checking <code>isNaN</code> explicitly prevents <code>NaN</code> from slipping past <code>&lt;= 0</code> and poisoning <code>balance</code>.</li>
-        <li><strong>No <code>setBalance(...)</code>:</strong> A real bank account does not let callers overwrite the balance arbitrarily; state transitions happen through audited <code>deposit()</code> and <code>withdraw()</code> methods.</li>
-        <li><strong>Why <code>deposit()</code> Throws vs. <code>withdraw()</code> Returns <code>boolean</code>:</strong> In this example, <code>deposit()</code> throws <code>IllegalArgumentException</code> on invalid arguments, while <code>withdraw()</code> returns <code>false</code> to signal an expected insufficient-funds/invalid outcome. In production APIs, keep one consistent convention (either throw domain exceptions for all failures or return a typed result object).</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="chapter" id="sec-14-2">
-    <div class="chapter-header">
-      <span class="chapter-num blue">Part A &middot; Capsule Model</span>
-      <h2>14.2 The Encapsulation Capsule &amp; Avoiding Duplicate Validation</h2>
-    </div>
-
-    <div class="diagram-box">
-      <svg viewBox="0 0 840 175" width="840" height="175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Encapsulation Capsule protecting private fields behind validated public methods">
-        <rect x="16" y="16" width="808" height="142" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-        <text x="420" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">The Encapsulation Capsule: Private State Guarded by Public Gatekeepers</text>
-        <rect x="34" y="60" width="180" height="72" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
-        <text x="124" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9f1239">Direct Access Blocked</text>
-        <text x="124" y="106" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#be123c">acc.balance = -500;</text>
-        <text x="124" y="122" text-anchor="middle" font-size="10.5" fill="#475569">(Compile Error!)</text>
-
-        <rect x="260" y="54" width="320" height="84" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-        <text x="420" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Public Validated Methods</text>
-        <text x="420" y="98" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#0f172a">deposit(amt) / withdraw(amt)</text>
-        <text x="420" y="118" text-anchor="middle" font-size="10.5" fill="#15803d">Checks amount &gt; 0 &amp; amount &le; balance</text>
-
-        <line x1="580" y1="96" x2="618" y2="96" stroke="#0d9488" stroke-width="2.2"/><polygon points="618,96 611,91 611,101" fill="#0d9488"/>
-
-        <rect x="620" y="60" width="186" height="72" rx="8" fill="#0f172a" stroke="#0d9488" stroke-width="2"/>
-        <text x="713" y="86" text-anchor="middle" font-size="12" font-weight="800" fill="#fbbf24">private balance</text>
-        <text x="713" y="108" text-anchor="middle" font-size="11" fill="#86efac">Always &ge; 0.0</text>
-        <text x="713" y="124" text-anchor="middle" font-size="10" fill="#cbd5e1">(Protected Heap Slot)</text>
-      </svg>
-      <div class="diagram-caption">Figure 14.1: External callers cannot bypass validation rules because private fields are invisible outside the class.</div>
-    </div>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>Temperature.java &mdash; Delegating Constructor Validation to a final Setter</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">class</span> <span class="cls">Temperature</span> {
-    <span class="kw">private double</span> kelvin;
-
-    <span class="fn">Temperature</span>(<span class="kw">double</span> kelvin) { <span class="fn">setKelvin</span>(kelvin); } <span class="cmt">// Reuses setter validation!</span>
-
-    <span class="kw">public final void</span> <span class="fn">setKelvin</span>(<span class="kw">double</span> kelvin) {
-        <span class="kw">if</span> (<span class="cls">Double</span>.<span class="fn">isNaN</span>(kelvin) || kelvin &lt; <span class="num">0.0</span>) {
-            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Below absolute zero"</span>);
-        }
-        <span class="kw">this</span>.kelvin = kelvin;
-    }
-    <span class="kw">public double</span> <span class="fn">getKelvin</span>() { <span class="kw">return</span> kelvin; }
-}</code></pre>
-    </div>
-    <p><strong>Why <code>setKelvin</code> Is Marked <code>final</code>:</strong> Calling an overridable method from inside a constructor is dangerous in non-<code>final</code> classes because a subclass override could run before the subclass's own fields are initialized. Marking <code>setKelvin</code> as <code>final</code> (or delegating to a <code>private</code> validator) eliminates that hazard cleanly.</p>
-  </section>
-
-  <section class="chapter" id="sec-14-3">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Part B &middot; Defensive Copying</span>
-      <h2>14.3 The Mutable Reference Escape Trap</h2>
-    </div>
-
-    <p>Marking an array or <code>List</code> field <code>private</code> is <strong>not enough</strong> if your constructor stores the caller's reference directly or your getter returns the internal reference directly:</p>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>MutableEscapeTrap.java &mdash; Fragment (Defensive Copying)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cmt">// BROKEN (inside a class): Returns internal Heap reference directly</span>
-<span class="kw">public int</span>[] <span class="fn">getScoresBroken</span>() { <span class="kw">return</span> scores; }
-<span class="cmt">// Caller writes: rep.getScoresBroken()[0] = 0;  &lt;- Silently corrupts private state</span>
-
-<span class="cmt">// SAFE: Defensive Copy on Input + Defensive Copy / Unmodifiable View on Output</span>
-<span class="kw">class</span> <span class="cls">StudentReport</span> {
-    <span class="kw">private final int</span>[] scores;
-    <span class="kw">private final</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; tags;
-
-    <span class="fn">StudentReport</span>(<span class="kw">int</span>[] scores, <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; tags) {
-        <span class="kw">this</span>.scores = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length); <span class="cmt">// Copy array on entry</span>
-        <span class="kw">this</span>.tags = <span class="cls">List</span>.<span class="fn">copyOf</span>(tags); <span class="cmt">// Java 10+ unmodifiable copy (see Ch 30)</span>
-    }
-
-    <span class="kw">public int</span>[] <span class="fn">getScores</span>() { <span class="kw">return</span> <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length); }
-    <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; <span class="fn">getTags</span>() { <span class="kw">return</span> <span class="cls">Collections</span>.<span class="fn">unmodifiableList</span>(tags); }
-}</code></pre>
-    </div>
-    <p><strong>Line-by-Line Defense:</strong> Copying in the constructor stops callers from mutating the original <code>scores[]</code> or <code>tags</code> list (see Ch 30 for <code>List</code> / <code>ArrayList</code> / <code>Collections.unmodifiableList</code>) after constructing <code>StudentReport</code>. Returning <code>Arrays.copyOf(...)</code> and <code>List.copyOf(...)</code> / <code>Collections.unmodifiableList(...)</code> prevents mutation through the getters (note: <code>List.copyOf</code> rejects <code>null</code> elements, whereas <code>new ArrayList&lt;&gt;(tags)</code> allows them).</p>
-
-    <div class="box beyond">
-      <span class="box-title">Preview: 5 Steps to an Immutable Class &amp; Shallow <code>record</code> Warning (see Ch 27)</span>
-      <ol style="margin-bottom:8px;">
-        <li>Declare the class <code>final</code> (prevents subclasses from overriding getters).</li>
-        <li>Make all fields <code>private final</code>.</li>
-        <li>Provide no setters or mutator methods.</li>
-        <li>Defensively copy mutable inputs in the constructor (e.g., arrays, lists, dates).</li>
-        <li>Return defensive copies or unmodifiable views from getters.</li>
-      </ol>
-      <p style="margin-bottom:0;"><strong>Java 16+ <code>record</code> Note:</strong> Records are only <em>shallowly</em> immutable — an <code>int[]</code> component is still mutable unless you copy it in both a <strong>compact constructor</strong> and an overridden accessor:</p>
-    </div>
-
-    <div class="code-wrap">
-      <div class="code-bar"><span>ScoreCard.java &mdash; Compact Constructor Validation &amp; Defensive Copy</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="kw">record</span> <span class="cls">ScoreCard</span>(<span class="cls">String</span> name, <span class="kw">int</span>[] scores) {
-    <span class="cls">ScoreCard</span> {
-        <span class="kw">if</span> (name == <span class="kw">null</span> || name.<span class="fn">isBlank</span>()) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Blank name"</span>);
-        scores = <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length);
-    }
-    @<span class="cls">Override</span> <span class="kw">public int</span>[] <span class="fn">scores</span>() { <span class="kw">return</span> <span class="cls">Arrays</span>.<span class="fn">copyOf</span>(scores, scores.length); }
-}</code></pre>
-    </div>
-  </section>
-
-  <section class="chapter" id="sec-14-4">
-    <div class="chapter-header">
-      <span class="chapter-num purple">Part B &middot; Design Comparison</span>
-      <h2>14.4 Naive Bean vs. Validated Entity vs. Immutable Value Object</h2>
-    </div>
-
+    <div class="chapter-header"><span class="chapter-num">Section 14.1</span><h2>Definitions: Data Hiding vs. Encapsulation vs. Abstraction</h2></div>
+    <p>Many tutorials blur these three terms together, yet senior engineers and interviewers distinguish them sharply:</p>
     <div class="table-scroll">
       <table>
-        <thead>
-          <tr><th>Design Style</th><th>Fields &amp; Mutability</th><th>Validation</th><th>Best Use Case</th></tr>
-        </thead>
+        <thead><tr><th>Concept</th><th>Clear Definition</th><th>Primary Question It Answers</th><th>How Java Implements It</th></tr></thead>
         <tbody>
-          <tr><td>Naive JavaBean</td><td><code>private</code> fields + blind getters/setters</td><td>None (weak encapsulation)</td><td>Legacy frameworks requiring 0-arg + setters</td></tr>
-          <tr><td>Validated Mutable Entity</td><td><code>private</code> fields + domain methods</td><td>Enforced in constructor &amp; mutators</td><td><code>BankAccount</code>, <code>Order</code>, stateful domain objects</td></tr>
-          <tr><td>Immutable Value Object</td><td><code>private final</code> fields + no setters + defensive copy</td><td>Enforced once at construction</td><td><code>Money</code>, <code>DateRange</code>, thread-safe DTOs / Java 16+ <code>record</code></td></tr>
+          <tr><td><strong>Data Hiding</strong></td><td>Restricting direct external access to an object&rsquo;s internal fields so callers cannot read or overwrite them arbitrarily.</td><td><em>&ldquo;Can outside code touch my raw fields?&rdquo;</em></td><td>Access modifiers (<code>private</code>, package-private, <code>protected</code> &mdash; Ch 15)</td></tr>
+          <tr><td><strong>Encapsulation</strong></td><td>Bundling fields and the methods that govern them inside one class, enforcing rules (<strong>invariants</strong>) on every state change. Data hiding is the <em>tool</em>; protecting valid state is the <em>goal</em>.</td><td><em>&ldquo;Can outside code put my object into an invalid state?&rdquo;</em></td><td><code>private</code> fields + validated domain methods + defensive copies</td></tr>
+          <tr><td><strong>Abstraction</strong></td><td>Hiding complex <em>implementation details</em> and exposing only a clean high-level contract (<em>what</em>, not <em>how</em>).</td><td><em>&ldquo;Do callers need to know how this works internally?&rdquo;</em></td><td><code>abstract</code> classes (Ch 19) &amp; <code>interface</code>s (Ch 20)</td></tr>
         </tbody>
       </table>
     </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 138" width="860" height="138" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before diagram showing exposed balance field allowing -9999; After diagram showing private BigDecimal balance guarded by deposit and withdraw validation gates">
+        <rect x="12" y="10" width="406" height="118" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+        <text x="215" y="34" text-anchor="middle" font-size="11.2" font-weight="800" fill="#9f1239">BEFORE: Public Field / Blind Setter</text>
+        <text x="215" y="64" text-anchor="middle" font-size="10.2" font-family="JetBrains Mono, monospace" fill="#0f172a">acct.setBalance(-9999.00);</text>
+        <text x="215" y="92" text-anchor="middle" font-size="9.8" fill="#be123c">Invalid state silently accepted! No audit trail.</text>
+        <rect x="442" y="10" width="406" height="118" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+        <text x="645" y="34" text-anchor="middle" font-size="11.2" font-weight="800" fill="#166534">AFTER: Invariant-Guarded BankAccount</text>
+        <text x="645" y="60" text-anchor="middle" font-size="10.2" font-family="JetBrains Mono, monospace" fill="#0f172a">deposit(amt) / withdraw(amt)</text>
+        <text x="645" y="82" text-anchor="middle" font-size="9.5" fill="#334155">Validates amt &gt; 0 &amp; amt &le; balance &rarr; throws on violation</text>
+        <text x="645" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">private BigDecimal balance (exact decimal math)</text>
+      </svg>
+      <div class="diagram-caption">Figure 14.1: Like a medicine capsule or an ATM machine, callers interact strictly through controlled entry points &mdash; never directly touching internal state.</div>
+    </div>
   </section>
 
+  <!-- 14.2 -->
+  <section class="chapter" id="sec-14-2">
+    <div class="chapter-header"><span class="chapter-num blue">Section 14.2</span><h2>What Are Invariants? &amp; The 3 Levels of Field Protection</h2></div>
+    <p>An <strong>invariant</strong> is a business or domain rule that must remain true for an object throughout its entire lifetime &mdash; for example: <em>a student&rsquo;s age must be between 5 and 100</em>, <em>a bank balance cannot drop below zero</em>, or <em>Celsius temperature cannot drop below absolute zero (-273.15&deg;C)</em>. Making a field <code>private</code> and immediately generating an unvalidated setter gives <strong>zero real encapsulation</strong>:</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter14ExtrasVerify.java &mdash; Public Field vs. Blind Setter vs. Validated Setter (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static class</span> <span class="cls">PublicStudent</span>      { <span class="kw">public int</span> age; } <span class="cmt">// Level 0: zero guard!</span>
+<span class="kw">static class</span> <span class="cls">BlindSetterStudent</span> {
+    <span class="kw">private int</span> age;
+    <span class="kw">public int</span> <span class="fn">getAge</span>() { <span class="kw">return</span> age; }
+    <span class="kw">public void</span> <span class="fn">setAge</span>(<span class="kw">int</span> age) { <span class="kw">this</span>.age = age; } <span class="cmt">// Level 1: still accepts -50!</span>
+}
+<span class="kw">static class</span> <span class="cls">ValidatedStudent</span> {
+    <span class="kw">private int</span> age;
+    <span class="kw">public int</span> <span class="fn">getAge</span>() { <span class="kw">return</span> age; }
+    <span class="kw">public void</span> <span class="fn">setAge</span>(<span class="kw">int</span> age) {
+        <span class="kw">if</span> (age &lt; <span class="num">5</span> || age &gt; <span class="num">100</span>) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Invalid age: "</span> + age);
+        <span class="kw">this</span>.age = age;
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// Public=-50, BlindSetter=-50</span>
+<span class="cmt">// Validated blocked: Invalid age: -50</span></code></pre>
+    </div>
+
+    <div class="box how">
+      <span class="box-title">Why Even a Blind Setter Isn&rsquo;t Entirely Pointless</span>
+      <p style="margin-bottom:0;">Encapsulating fields behind getters/setters lets you <em>add</em> validation, logging, lazy loading, or change internal representation (e.g., storing age as <code>LocalDate birthDate</code>) later without breaking callers &mdash; yet until you actually enforce invariants or remove unnecessary setters, the object remains unprotected.</p>
+    </div>
+  </section>
+
+  <!-- 14.3 -->
+  <section class="chapter" id="sec-14-3">
+    <div class="chapter-header"><span class="chapter-num teal">Section 14.3</span><h2>Invariant-Safe <code>BankAccount</code> (<code>BigDecimal</code>) &amp; <code>Temperature</code></h2></div>
+    <p>Notice two deliberate production habits: <strong>(1) <code>BigDecimal</code> for currency</strong> (avoiding binary IEEE 754 drift like <code>0.1 + 0.2 = 0.30000000000000004</code>, Ch 02), and <strong>(2) consistent exception handling</strong> across both <code>deposit()</code> and <code>withdraw()</code> (never silently mixing exceptions in one method with <code>return false;</code> in another):</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter14DeepVerify.java &mdash; Invariant-Safe BankAccount &amp; Temperature (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">static final class</span> <span class="cls">BankAccount</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> accountNo;
+    <span class="kw">private</span> <span class="cls">BigDecimal</span> balance;
+
+    <span class="fn">BankAccount</span>(<span class="cls">String</span> accountNo, <span class="cls">BigDecimal</span> openingBalance) {
+        <span class="kw">if</span> (accountNo == <span class="kw">null</span> || accountNo.<span class="fn">isBlank</span>()) <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"accountNo required"</span>);
+        <span class="kw">if</span> (openingBalance == <span class="kw">null</span> || openingBalance.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt; <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"openingBalance cannot be negative"</span>);
+        <span class="kw">this</span>.accountNo = accountNo;
+        <span class="kw">this</span>.balance = openingBalance.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP);
+    }
+    <span class="kw">public void</span> <span class="fn">deposit</span>(<span class="cls">BigDecimal</span> amount) {
+        <span class="fn">requirePositive</span>(amount, <span class="str">"deposit"</span>);
+        balance = balance.<span class="fn">add</span>(amount.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP));
+    }
+    <span class="kw">public void</span> <span class="fn">withdraw</span>(<span class="cls">BigDecimal</span> amount) {
+        <span class="fn">requirePositive</span>(amount, <span class="str">"withdraw"</span>);
+        <span class="kw">if</span> (amount.<span class="fn">compareTo</span>(balance) &gt; <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="cls">IllegalStateException</span>(<span class="str">"Insufficient funds: balance="</span> + balance + <span class="str">", requested="</span> + amount);
+        balance = balance.<span class="fn">subtract</span>(amount.<span class="fn">setScale</span>(<span class="num">2</span>, <span class="cls">RoundingMode</span>.HALF_UP));
+    }
+    <span class="kw">public</span> <span class="cls">BigDecimal</span> <span class="fn">getBalance</span>() { <span class="kw">return</span> balance; } <span class="cmt">// BigDecimal is immutable -&gt; safe to return!</span>
+    <span class="kw">private static void</span> <span class="fn">requirePositive</span>(<span class="cls">BigDecimal</span> amount, <span class="cls">String</span> op) {
+        <span class="kw">if</span> (amount == <span class="kw">null</span> || amount.<span class="fn">compareTo</span>(<span class="cls">BigDecimal</span>.ZERO) &lt;= <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(op + <span class="str">" amount must be &gt; 0"</span>);
+    }
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// AC-101 balance=650.25</span>
+<span class="cmt">// Blocked overdraft: Insufficient funds: balance=650.25, requested=9999.00</span>
+<span class="cmt">// Valid temp=25.0 | Blocked invalid temp: Below absolute zero: -300.0</span></code></pre>
+    </div>
+  </section>
+
+  <!-- 14.4 -->
+  <section class="chapter" id="sec-14-4">
+    <div class="chapter-header"><span class="chapter-num purple">Section 14.4</span><h2>Defensive Copying: Plugging Mutable Leaks (<code>Date</code>, <code>int[]</code> &amp; <code>List</code>)</h2></div>
+    <p><strong>The Hidden Leak:</strong> Even if a field is marked <code>private final</code>, returning a reference to a <strong>mutable object</strong> (like <code>java.util.Date</code>, an array <code>int[]</code>, or a <code>List</code>) lets callers mutate your object&rsquo;s internal state <em>behind the class&rsquo;s back</em>! <strong>Defensive copying</strong> creates independent copies on <strong>both input (constructor) and output (getter)</strong>:</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 128" width="860" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before diagram showing LeakyEvent sharing mutable Date reference with caller; After diagram showing SafeEvent isolating private Date copy on write and on read">
+        <rect x="12" y="10" width="406" height="108" rx="10" fill="#fff1f2" stroke="#be123c"/>
+        <text x="215" y="33" text-anchor="middle" font-size="10.8" font-weight="800" fill="#9f1239">BEFORE: LeakyEvent (Shared Mutable Date)</text>
+        <text x="215" y="59" text-anchor="middle" font-size="9.6" font-family="JetBrains Mono, monospace" fill="#0f172a">le.getEventDate().setTime(0L);</text>
+        <text x="215" y="84" text-anchor="middle" font-size="9.6" fill="#be123c">Internal field silently overwritten to 0!</text>
+        <text x="215" y="104" text-anchor="middle" font-size="8.6" fill="#475569">private final did NOT protect the Date object</text>
+
+        <rect x="442" y="10" width="406" height="108" rx="10" fill="#f0fdf4" stroke="#15803d"/>
+        <text x="645" y="33" text-anchor="middle" font-size="10.8" font-weight="800" fill="#166534">AFTER: SafeEvent (Copy on Write + Read)</text>
+        <text x="645" y="59" text-anchor="middle" font-size="9.4" font-family="JetBrains Mono, monospace" fill="#0f172a">new Date(eventDate.getTime())</text>
+        <text x="645" y="84" text-anchor="middle" font-size="9.6" fill="#15803d">Internal timestamp stays 1700000000000!</text>
+        <text x="645" y="104" text-anchor="middle" font-size="8.6" fill="#475569">Better yet: use immutable java.time.Instant / LocalDate</text>
+      </svg>
+      <div class="diagram-caption">Figure 14.2: Copying only in the constructor leaves the getter exposed; copying only in the getter lets the caller mutate the original input!</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter14ResearchVerify.java &mdash; Date Leak vs. SafeEvent &amp; unmodifiableList vs. List.copyOf (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cmt">// 1. Mutable Date leak vs. defensive copies on BOTH constructor &amp; getter</span>
+<span class="kw">static class</span> <span class="cls">SafeEvent</span> {
+    <span class="kw">private final</span> <span class="cls">Date</span> eventDate;
+    <span class="fn">SafeEvent</span>(<span class="cls">Date</span> eventDate) {
+        <span class="kw">this</span>.eventDate = <span class="kw">new</span> <span class="cls">Date</span>(<span class="cls">Objects</span>.<span class="fn">requireNonNull</span>(eventDate).<span class="fn">getTime</span>()); <span class="cmt">// Copy #1 (write)</span>
+    }
+    <span class="cls">Date</span> <span class="fn">getEventDate</span>() { <span class="kw">return new</span> <span class="cls">Date</span>(eventDate.<span class="fn">getTime</span>()); }                 <span class="cmt">// Copy #2 (read)</span>
+}
+
+<span class="cmt">// 2. Collections.unmodifiableList (VIEW - leaks!) vs. List.copyOf (EAGER COPY - safe!)</span>
+<span class="kw">record</span> <span class="cls">ViewTeam</span>(<span class="cls">String</span> name, <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; members) {
+    <span class="cls">ViewTeam</span> { members = <span class="cls">Collections</span>.<span class="fn">unmodifiableList</span>(members); } <span class="cmt">// VIEW wrapper only!</span>
+}
+<span class="kw">record</span> <span class="cls">CopyTeam</span>(<span class="cls">String</span> name, <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; members) {
+    <span class="cls">CopyTeam</span> { members = <span class="cls">List</span>.<span class="fn">copyOf</span>(members); }                  <span class="cmt">// Independent snapshot!</span>
+}
+<span class="cmt">// Verified outputs on JDK 21:</span>
+<span class="cmt">// LeakyEvent time after caller edit: 0</span>
+<span class="cmt">// SafeEvent  time after BOTH edits:  1700000000000</span>
+<span class="cmt">// ViewTeam (unmodifiableList leak): [Alice, Bob]   &lt;-- caller roster1.add("Bob") leaked!</span>
+<span class="cmt">// CopyTeam (List.copyOf safe):      [Alice]        &lt;-- completely protected!</span>
+<span class="cmt">// CopyTeam blocked direct add(): UnsupportedOperationException</span></code></pre>
+    </div>
+
+    <h3 id="sec-14-4-rec">Java <code>record</code>s Are Shallowly Immutable (Arrays Require <code>clone()</code> Twice!)</h3>
+    <div class="diagram-box">
+      <svg viewBox="0 0 860 116" width="860" height="116" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Caller list src copied via List.copyOf inside compact constructor into an unmodifiable internal list blocking external mutations">
+        <rect x="12" y="10" width="836" height="96" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+        <rect x="28" y="28" width="230" height="60" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="143" y="51" text-anchor="middle" font-size="10.2" font-weight="800" fill="#92400e">Caller List: roster2</text><text x="143" y="70" text-anchor="middle" font-size="9.4" fill="#334155">[Alice, Bob]</text>
+        <line x1="258" y1="58" x2="314" y2="58" stroke="#0d9488" stroke-width="2"/><polygon points="314,58 307,54 307,62" fill="#0d9488"/>
+        <rect x="316" y="28" width="224" height="60" rx="8" fill="#ccfbf1" stroke="#0d9488"/><text x="428" y="51" text-anchor="middle" font-size="10.2" font-weight="800" fill="#115e59">Compact Ctor</text><text x="428" y="70" text-anchor="middle" font-size="9.4" font-family="JetBrains Mono, monospace" fill="#0f172a">members = List.copyOf(members);</text>
+        <line x1="540" y1="58" x2="596" y2="58" stroke="#15803d" stroke-width="2"/><polygon points="596,58 589,54 589,62" fill="#15803d"/>
+        <rect x="598" y="28" width="234" height="60" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="715" y="51" text-anchor="middle" font-size="10.2" font-weight="800" fill="#166534">CopyTeam.members()</text><text x="715" y="70" text-anchor="middle" font-size="9.4" fill="#334155">[Alice] (null-hostile &amp; frozen!)</text>
+      </svg>
+      <div class="diagram-caption">Figure 14.3: <code>List.copyOf()</code> makes an eager copy and rejects <code>null</code> elements, closing the backing-list leak left open by <code>Collections.unmodifiableList()</code>.</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter14ExtrasVerify.java &mdash; Mutable Array Inside a record (Verified on JDK 21)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">record</span> <span class="cls">UnsafeScore</span>(<span class="cls">String</span> player, <span class="kw">int</span>[] scores) {} <span class="cmt">// NO array copy!</span>
+<span class="kw">record</span> <span class="cls">SafeScore</span>(<span class="cls">String</span> player, <span class="kw">int</span>[] scores) {
+    <span class="cls">SafeScore</span> { scores = scores.<span class="fn">clone</span>(); }                       <span class="cmt">// Copy #1 on write</span>
+    <span class="ja">@Override</span> <span class="kw">public int</span>[] <span class="fn">scores</span>() { <span class="kw">return</span> scores.<span class="fn">clone</span>(); }   <span class="cmt">// Copy #2 on read!</span>
+}
+<span class="cmt">// Verified outputs: UnsafeScore leaked: [999, 20] | SafeScore intact: [10, 20]</span></code></pre>
+    </div>
+  </section>
+
+  <!-- 14.5 -->
+  <section class="chapter" id="sec-14-5">
+    <div class="chapter-header"><span class="chapter-num teal">Section 14.5</span><h2>Immutable DTO vs. Mutable Entity + 5-Rule Immutability Preview</h2></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Design Choice</th><th>Public Field</th><th>Blind Getter/Setter</th><th>Validated Entity (<code>BankAccount</code>)</th><th>Immutable DTO / <code>record</code></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Protects Invariants?</strong></td><td class="drop-cell">No</td><td class="drop-cell">No</td><td class="ok-cell">Yes</td><td class="ok-cell">Yes (w/ compact ctor)</td></tr>
+          <tr><td><strong>Thread-Safe By Default?</strong></td><td class="drop-cell">No</td><td class="drop-cell">No</td><td class="warn-cell">Needs locking</td><td class="ok-cell">Yes (if deeply immutable)</td></tr>
+          <tr><td><strong>Best Real-World Use</strong></td><td>Avoid!</td><td>Legacy JavaBeans only</td><td>Stateful domain entities</td><td>API payloads, money, coordinates</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box how">
+      <span class="box-title">Preview: 5 Rules for a Truly Immutable Class (Full Deep Dive in Ch 27)</span>
+      <p style="margin-bottom:0;">(1) Declare the class <code>final</code>; (2) make all fields <code>private final</code>; (3) provide no setters/mutators; (4) defensively copy mutable inputs inside constructors; (5) defensively copy mutable fields inside getters (or return unmodifiable snapshots via <code>List.copyOf</code>).</p>
+    </div>
+  </section>
+
+  <!-- 14.6 -->
   <section class="chapter" id="sec-14-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>14.5 TCS &amp; Interview Questions (6 Solved)</h2></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What is the difference between Data Hiding and Encapsulation?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Data Hiding</strong> restricts direct access to fields (using <code>private</code>), while <strong>Encapsulation</strong> bundles data and the validated methods that operate on it into one unit.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Relationship</span><p>Data Hiding is a mechanism used to achieve Encapsulation, just as a capsule hides medicine inside a protective shell.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>private double balance;</code> is Data Hiding; pairing it with <code>deposit()</code> and <code>withdraw()</code> invariant checks is Encapsulation.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using the two terms interchangeably or thinking <code>private</code> + blind setters equals encapsulation.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why does making a field <code>private</code> with a blind <code>setField(x)</code> fail true encapsulation?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because any caller can still pass invalid values (like <code>setBalance(-5000)</code>), violating class invariants just as if the field were <code>public</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Design Principle</span><p>True encapsulation exposes <em>domain behaviors</em> (<code>withdraw(amount)</code>) rather than raw field mutations whenever business rules exist.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>Omit setters for computed/protected fields like <code>balance</code>, or validate inputs inside the setter.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Auto-generating getters and setters for every field via IDE shortcuts without thinking about invariants.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">If <code>private int[] scores;</code> is private, how can an outsider still corrupt it via <code>getScores()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>If <code>getScores()</code> does <code>return scores;</code>, it returns the internal Heap address, allowing callers to write <code>rep.getScores()[0] = 0;</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why</span><p><code>private</code> only hides the reference variable <code>scores</code> by name; once the Heap address is returned, anyone holding that address can mutate the Heap array.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>Return a defensive copy: <code>return Arrays.copyOf(scores, scores.length);</code> (and copy in the constructor too).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>private final int[] scores;</code> makes the array's elements immutable.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">How do you avoid duplicating validation logic between a constructor and a setter?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Have the constructor call the setter (or a <code>private</code> helper method) instead of repeating <code>if (...) throw ...</code> in both places.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Inheritance Caution</span><p>If a class is non-<code>final</code>, make the setter <code>final</code> or use a <code>private</code> validator so a subclass cannot override it during construction.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>Temperature(double k) { setKelvin(k); }</code> with <code>public final void setKelvin(double k)</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Validating in the setter but forgetting the constructor, allowing <code>new Temperature(-100)</code> to bypass checks.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What are 3 practical engineering benefits of Encapsulation?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>1. Invariant safety</strong> (valid state guaranteed), <strong>2. Internal flexibility</strong> (you can change internal field representation without breaking callers), and <strong>3. Loose coupling / easier testing</strong>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Flexibility Example</span><p><code>Temperature</code> can switch internally from storing <code>kelvin</code> to <code>celsius</code> while keeping <code>getKelvin()</code> unchanged for all callers.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Debugging</span><p>If <code>balance</code> ever becomes wrong, you only have to inspect <code>BankAccount</code>'s methods, not the entire codebase.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Exposing internal data structures (like <code>ArrayList</code>) directly in public APIs, locking the class into that implementation forever.</p></div>
-    </div></details></div>
-
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">When should a class provide a getter without a setter?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>For read-only attributes, system-generated IDs, immutable value objects, and fields governed by domain rules (like <code>accountId</code> or <code>balance</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Domain Example</span><p>An order's <code>orderId</code> and <code>createdAt</code> timestamp are set once at creation and should never be mutated afterward.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Java 16+ Alternative</span><p>For pure immutable data carriers, Java <code>record Point(int x, int y) {}</code> generates <code>private final</code> fields and read-only accessors automatically (remember: records are shallowly immutable — see Ch 27).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Adding <code>setId()</code> or <code>setBalance()</code> blindly out of habit.</p></div>
-    </div></details></div>
+    <div class="chapter-header"><span class="chapter-num">Section 14.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Differentiate Data Hiding, Encapsulation, and Abstraction clearly.</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>Data Hiding</strong> restricts field visibility (<code>private</code>). <strong>Encapsulation</strong> bundles data + validated methods inside a class to protect invariants (using data hiding as its tool). <strong>Abstraction</strong> hides implementation complexity behind contracts (<code>abstract</code> classes / <code>interface</code>s).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Banking Example</span><p><code>Payment.pay()</code> is Abstraction; <code>private BigDecimal balance</code> is Data Hiding; <code>withdraw()</code> checking overdraft is Encapsulation.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Crucial Distinction</span><p>A class with <code>private int age;</code> and an unvalidated <code>setAge(int a)</code> achieves Data Hiding, yet weak Encapsulation.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Treating all three terms as identical synonyms.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What is an invariant?&rdquo;</em> &rarr; A rule that must stay true across the object&rsquo;s entire lifetime.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is Defensive Copying and why must it happen in BOTH constructor and getter?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Returning or storing raw mutable references (<code>Date</code>, <code>int[]</code>, <code>ArrayList</code>) lets callers bypass class validation. Copying in the constructor blocks input mutation; copying in the getter blocks output mutation.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>LeakyEvent</code> dropped to <code>0</code> after caller mutation, while <code>SafeEvent</code> stayed <code>1700000000000</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Modern Java Shortcut</span><p>Prefer immutable types like <code>java.time.Instant</code>/<code>LocalDate</code> instead of legacy mutable <code>java.util.Date</code>.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>private final Date d;</code> prevents <code>d.setTime(0)</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Do you defensively copy <code>String</code> or <code>BigDecimal</code>?&rdquo;</em> &rarr; No &mdash; both are immutable (Ch 28).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Compare <code>List.copyOf()</code> vs. <code>Collections.unmodifiableList()</code>.</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>Collections.unmodifiableList(src)</code> returns a read-only <em>view wrapper</em> around <code>src</code> (external edits to <code>src</code> still leak in!). <code>List.copyOf(src)</code> (Java 10+) takes an <em>independent unmodifiable copy</em> and forbids <code>null</code> elements.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>ViewTeam</code> leaked <code>[Alice, Bob]</code>; <code>CopyTeam</code> stayed <code>[Alice]</code> and threw <code>UnsupportedOperationException</code> on direct <code>add()</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Optimization</span><p>If <code>src</code> is already unmodifiable from <code>List.of</code>/<code>List.copyOf</code>, <code>List.copyOf(src)</code> returns it without re-copying.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Passing a list containing <code>null</code> into <code>List.copyOf</code> (throws <code>NullPointerException</code>).</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Does <code>List.copyOf</code> deep-copy mutable objects inside the list?&rdquo;</em> &rarr; No, only the list container itself.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Is a Java <code>record</code> always deeply immutable?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>No</strong> &mdash; records are <strong>shallowly immutable</strong>. Component references are <code>final</code>, yet mutable arrays (<code>int[]</code>) or lists can still be edited externally unless copied inside a compact constructor (and cloned again inside overridden array accessors).</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>UnsafeScore</code> leaked <code>[999, 20]</code>; <code>SafeScore</code> remained <code>[10, 20]</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Inheritance Rule</span><p>Records implicitly extend <code>java.lang.Record</code> (cannot extend another class), though they may implement interfaces.</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming the compiler automatically clones arrays or lists inside a record.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What is a compact constructor?&rdquo;</em> &rarr; A parameterless-header constructor inside a record for validation and normalization before field assignment.</p></div>
+    </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why should financial amounts use <code>BigDecimal</code> instead of <code>double</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Binary IEEE 754 floats cannot represent decimal fractions like <code>0.1</code> or <code>0.2</code> exactly. <code>BigDecimal</code> computes exact base-10 decimals with explicit rounding modes.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Constructor Rule</span><p>Use <code>new BigDecimal("0.1")</code> (String), never <code>new BigDecimal(0.1)</code>.</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Equality Trap</span><p>Use <code>compareTo() == 0</code> for numeric equality (<code>new BigDecimal("1.0").equals(new BigDecimal("1.00"))</code> is <code>false</code>!).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Calling <code>balance.add(amt);</code> without reassigning the returned <code>BigDecimal</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Fast integer alternative?&rdquo;</em> &rarr; Store minor units in <code>long</code> (paise/cents).</p></div>
+    </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why keep error handling consistent across <code>deposit()</code> and <code>withdraw()</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
+      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Mixing exceptions in <code>deposit()</code> with silent <code>return false;</code> in <code>withdraw()</code> forces callers to guess how each failure behaves and makes forgotten boolean checks silently ignore overdrafts.</p></div>
+      <div class="sol-part sol-trace"><span class="sol-label">2. Clean Convention</span><p>Throw <code>IllegalArgumentException</code> for invalid inputs and <code>IllegalStateException</code> for invalid account state (overdraft).</p></div>
+      <div class="sol-part sol-edge"><span class="sol-label">3. Concurrency Bonus</span><p>Real bank accounts also need locks or optimistic versioning across threads (Ch 39&ndash;40).</p></div>
+      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Adding a public <code>setBalance()</code> method alongside <code>deposit()</code>/<code>withdraw()</code>.</p></div>
+      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;When is returning <code>Optional</code> better than throwing?&rdquo;</em> &rarr; When &ldquo;not found&rdquo; is a normal expected outcome (Ch 35).</p></div>
+    </div></details></article>
   </section>
 
+  <!-- 14.7 -->
   <section class="chapter" id="sec-14-rev">
-    <div class="chapter-header">
-      <span class="chapter-num teal">Quick Revision</span>
-      <h2>14.6 Quick Revision</h2>
-    </div>
-    <div class="box tip">
-      <span class="box-title">Quick Revision Checklist</span>
-      <ul>
-        <li><strong>Data Hiding vs. Encapsulation:</strong> <code>private</code> fields alone are Data Hiding; bundling them with invariant-enforcing domain methods is Encapsulation.</li>
-        <li><strong>Money Note:</strong> Use <code>BigDecimal</code> for real financial calculations (see Ch 02); <code>double</code> in Stage 1–3 is simplified for teaching.</li>
-        <li><strong>Defensive Copying:</strong> Copy mutable arrays/lists in both constructor and getter (<code>Arrays.copyOf</code>, <code>List.copyOf</code>, <code>Collections.unmodifiableList</code> — see Ch 30).</li>
-        <li><strong>Records &amp; Immutability:</strong> <code>record</code> is shallowly immutable; use a compact constructor + copying accessor for mutable components (see Ch 27).</li>
-      </ul>
-    </div>
+    <div class="chapter-header"><span class="chapter-num teal">Section 14.7</span><h2>Quick Revision Checklist</h2></div>
+    <div class="box tip"><ul>
+      <li><strong>Data Hiding vs. Encapsulation vs. Abstraction:</strong> <code>private</code> visibility vs. invariant protection vs. high-level contract.</li>
+      <li><strong>Defensive Copying:</strong> Copy mutable <code>Date</code>/<code>int[]</code>/<code>List</code> in <strong>both</strong> constructor and getter; prefer <code>List.copyOf()</code> over <code>Collections.unmodifiableList()</code>.</li>
+      <li><strong>Records:</strong> Shallowly immutable; validate and copy mutable fields inside compact constructors (and clone arrays on read too!).</li>
+      <li><strong>Money:</strong> Use <code>BigDecimal(String)</code> + <code>compareTo()</code> + consistent exceptions.</li>
+    </ul></div>
   </section>
-
 </main>
 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -906,7 +979,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -931,34 +1007,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -969,7 +1111,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

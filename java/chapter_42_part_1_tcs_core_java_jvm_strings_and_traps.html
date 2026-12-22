@@ -755,6 +755,12 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>App.java</code> &rarr; <code>javac</code> produces OS-neutral <code>App.class</code> bytecode &rarr; Windows/Linux/macOS JVM loads, verifies, interprets, and JIT-compiles hot loops into CPU instructions. Since Java 11+, standalone JRE installers are no longer shipped separately; custom runtimes are built with <code>jlink</code>.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming the JVM itself is platform-independent (JVM binaries are OS/CPU-specific; only <em>bytecode</em> is portable) or calling <code>javac</code> the JIT compiler.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>JDK &sup; JRE &sup; JVM</strong>; <code>javac</code> produces bytecode; the JVM/JIT turns hot bytecode into native code at runtime.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Verify JDK/JVM &amp; Single-File Run (CLI Fragment)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cmt">// Compile once to bytecode (.class), run on any OS JVM:</span>
+javac Demo.java   <span class="cmt">// produces platform-neutral Demo.class</span>
+java  Demo        <span class="cmt">// HotSpot interprets + JIT-compiles hot loops</span>
+<span class="cmt">// Java 11+ single-file source launch:</span>
+java  Demo.java</code></pre></div>
       </div></details>
     </article>
 
@@ -766,6 +772,13 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Unbounded recursion exhausts a thread's Stack &rarr; <strong><code>StackOverflowError</code></strong>. Unbounded object retention (memory leaks, huge arrays) exhausts Heap &rarr; <strong><code>OutOfMemoryError: Java heap space</code></strong>. Escape analysis in HotSpot may avoid Heap allocation for short-lived non-escaping objects (optimization, not a spec guarantee).</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "static variables live in Metaspace in Java 8+" — many outdated blog posts repeat this, but in HotSpot static fields reside on the <strong>Heap</strong> inside the <code>java.lang.Class</code> object.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Stack = frames (SOF) &bull; Heap = objects + SCP + static fields (OOM) &bull; Metaspace = class metadata.</strong></p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>StackOverflowError vs. OutOfMemoryError (Conceptual Demo)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cmt">// StackOverflowError: unbounded recursion exhausts thread Stack</span>
+<span class="kw">static void</span> <span class="fn">boom</span>() { <span class="fn">boom</span>(); }
+
+<span class="cmt">// OutOfMemoryError: retained Heap allocations exhaust -Xmx</span>
+<span class="cls">List</span>&lt;<span class="kw">byte</span>[]&gt; leak = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;();
+<span class="kw">while</span> (<span class="kw">true</span>) leak.<span class="fn">add</span>(<span class="kw">new byte</span>[<span class="num">1_048_576</span>]); <span class="cmt">// 1 MB chunks</span></code></pre></div>
       </div></details>
     </article>
 
@@ -777,6 +790,12 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Since Java 9 (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), G1 is the default HotSpot collector on server-class machines (&ge; 2 CPUs and &ge; 1792 MB RAM; smaller configs default to SerialGC). Because tracing GC follows roots rather than reference counts, cycles like <code>a.next = b; b.next = a; a = b = null;</code> are collected safely.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying Java GC uses reference counting (it does not) or claiming <code>System.gc()</code> immediately frees memory.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Reachability from GC Roots beats cycles; <code>System.gc()</code> is advisory only.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Island of Isolation (GC-Eligible Cycle)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">class</span> <span class="cls">Node</span> { <span class="cls">Node</span> next; }
+<span class="cls">Node</span> a = <span class="kw">new</span> <span class="cls">Node</span>(), b = <span class="kw">new</span> <span class="cls">Node</span>();
+a.next = b; b.next = a;   <span class="cmt">// mutually reachable cycle</span>
+a = <span class="kw">null</span>; b = <span class="kw">null</span>;       <span class="cmt">// Island of Isolation: eligible for GC!</span>
+<span class="cls">System</span>.<span class="fn">gc</span>();              <span class="cmt">// advisory hint ONLY — never guaranteed!</span></code></pre></div>
       </div></details>
     </article>
 
@@ -788,6 +807,12 @@
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Inside <code>foo(Student s)</code>, calling <code>s.name = "Aarav"</code> mutates the shared Heap object (visible outside). Reassigning <code>s = new Student("Other")</code> or swapping two parameters <code>swap(s1, s2)</code> only modifies the local parameter copies — caller references remain unchanged.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "primitives are pass-by-value and objects are pass-by-reference." True pass-by-reference would let <code>swap(s1, s2)</code> rebind caller variables.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Pass-by-value of the reference</strong> explains why mutation shows up outside while reassignment does not.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; Pass-by-Value Proof (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">static void</span> <span class="fn">mutateAndSwap</span>(<span class="cls">Box</span> a, <span class="cls">Box</span> b) {
+    a.v = <span class="num">99</span>; <span class="cls">Box</span> t = a; a = b; b = t; <span class="cmt">// local ref swap discarded!</span>
+}
+<span class="cmt">// b1 = new Box(1), b2 = new Box(2); mutateAndSwap(b1, b2);</span>
+<span class="cmt">// Verified output: j04: b1.v=99, b2.v=2</span></code></pre></div>
       </div></details>
     </article>
 
@@ -833,6 +858,10 @@ String s4 = new String("TCS");
         </tbody></table></div></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Concatenating <code>String s += part</code> inside a large loop (<code>O(n<sup>2</sup>)</code> copies) instead of <code>StringBuilder</code>.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <strong><code>StringBuilder</code></strong> for single-thread loops; <code>String</code> immutability powers SCP, caching, security &amp; thread safety.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; String Immutability vs. StringBuilder (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="cls">String</span> s = <span class="str">"Ja"</span>; s.<span class="fn">concat</span>(<span class="str">"va"</span>); <span class="cmt">// result discarded!</span>
+<span class="cls">StringBuilder</span> sb = <span class="kw">new</span> <span class="cls">StringBuilder</span>(<span class="str">"Ja"</span>).<span class="fn">append</span>(<span class="str">"va"</span>);
+<span class="cmt">// Verified output: j07: s=Ja, sb=Java</span></code></pre></div>
       </div></details>
     </article>
 
@@ -844,6 +873,11 @@ String s4 = new String("TCS");
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>final List&lt;String&gt; list = new ArrayList&lt;&gt;();</code> prevents reassigning <code>list = ...</code>, <strong>not</strong> mutating contents via <code>list.add("x")</code>! For resource cleanup, replace <code>finalize()</code> with <code>try-with-resources</code> (<code>AutoCloseable</code>) or <code>Cleaner</code>.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Claiming <code>final</code> makes an object immutable or recommending <code>finalize()</code> for closing DB connections.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>final</code> = modifier, <code>finally</code> = cleanup block, <code>finalize()</code> = obsolete GC hook (use <code>try-with-resources</code>).</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; final Reference vs. Mutability (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">final</span> <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; fl = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(<span class="cls">List</span>.<span class="fn">of</span>(<span class="str">"a"</span>));
+fl.<span class="fn">add</span>(<span class="str">"b"</span>);              <span class="cmt">// allowed: object contents mutated!</span>
+<span class="cmt">// fl = new ArrayList&lt;&gt;(); // compile error: final ref reassigned</span>
+<span class="cmt">// Verified output: j08: final List=[a, b]</span></code></pre></div>
       </div></details>
     </article>
 
@@ -869,6 +903,12 @@ new InitChild();
         <div class="sol-part sol-trace"><span class="sol-label">2. When <code>finally</code> Does NOT Run</span><ul><li><code>System.exit(code)</code> or <code>Runtime.getRuntime().halt(code)</code> terminates the JVM.</li><li>Hard JVM crash (e.g., native segfault / power cut / OS kill -9).</li><li>Infinite loop before leaving <code>try</code>, or a daemon thread dying when all non-daemon threads finish.</li></ul></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Returning from inside <code>finally</code> in real code (silently swallows any exception thrown in <code>try</code>).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Never <code>return</code> inside <code>finally</code>; remember <code>System.exit()</code> bypasses <code>finally</code>.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; finally Overrides return (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">static int</span> <span class="fn">finallyReturn</span>() {
+    <span class="kw">try</span> { <span class="kw">return</span> <span class="num">10</span>; }
+    <span class="kw">finally</span> { <span class="kw">return</span> <span class="num">20</span>; } <span class="cmt">// overrides pending return 10!</span>
+}
+<span class="cmt">// Verified output: j10: finallyReturn=20</span></code></pre></div>
       </div></details>
     </article>
 
@@ -880,6 +920,12 @@ new InitChild();
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>try-with-resources</code> closes <code>AutoCloseable</code> resources in <strong>reverse declaration order</strong>. If both the <code>try</code> body and <code>close()</code> throw, the <code>try</code> exception wins and the <code>close()</code> exception is attached via <code>getSuppressed()</code> instead of being lost.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Catching broad <code>Exception</code> / empty catch blocks ("swallowing exceptions") or claiming <code>RuntimeException</code> subclasses are caught at compile time.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <strong><code>try-with-resources</code></strong> so resources close reliably in reverse order without losing primary exceptions.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; try-with-resources Reverse Close &amp; Suppressed (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">try</span> (<span class="cls">FailingRes</span> r1 = <span class="kw">new</span> <span class="cls">FailingRes</span>(<span class="str">"1"</span>);
+     <span class="cls">FailingRes</span> r2 = <span class="kw">new</span> <span class="cls">FailingRes</span>(<span class="str">"2"</span>)) {
+    <span class="kw">throw new</span> <span class="cls">RuntimeException</span>(<span class="str">"primary"</span>);
+} <span class="kw">catch</span> (<span class="cls">RuntimeException</span> e) { <span class="cmt">/* inspect e.getSuppressed() */</span> }
+<span class="cmt">// Verified output: j11: primary=primary, suppressed=[close-2, close-1]</span></code></pre></div>
       </div></details>
     </article>
 
@@ -891,6 +937,13 @@ new InitChild();
         <div class="sol-part sol-trace"><span class="sol-label">2. Why Modern Systems Discourage It</span><p>Java native deserialization exposes severe <strong>security risks</strong> (remote code execution via untrusted gadget chains), couples payloads tightly to Java class internals, and produces verbose/slow binary streams. Modern services use <strong>JSON</strong> (Jackson/Gson) or <strong>Protobuf / Avro</strong> instead.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming deserialization calls the class's normal constructor (it bypasses it — which is how it can break naive Singletons unless <code>readResolve()</code> or an <code>enum</code> Singleton is used, see O14).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer JSON/Protobuf over native Java serialization; mark secrets <code>transient</code> when serialization is required.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; transient Field Excluded on Deserialize (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">static class</span> <span class="cls">UserCred implements Serializable</span> {
+    <span class="kw">private static final long</span> serialVersionUID = <span class="num">1L</span>;
+    <span class="cls">String</span> user = <span class="str">"meera"</span>;
+    <span class="kw">transient</span> <span class="cls">String</span> password = <span class="str">"secret"</span>; <span class="cmt">// skipped!</span>
+}
+<span class="cmt">// Verified output: j12: user=meera, password=null</span></code></pre></div>
       </div></details>
     </article>
 
@@ -902,6 +955,11 @@ new InitChild();
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Calling <code>super.clone()</code> without implementing <code>Cloneable</code> throws <code>CloneNotSupportedException</code>. Even when implemented, <code>Object.clone()</code> performs only a shallow copy unless you manually clone every mutable field inside it.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking <code>super.clone()</code> produces a deep copy automatically.</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Prefer copy constructors or static factory copy methods</strong> over <code>Cloneable</code>/<code>clone()</code>.</p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Ch42CodeVerify.java &mdash; Shallow 2D Array clone() Trap (Verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">int</span>[][] m = {{<span class="num">1</span>, <span class="num">2</span>}};
+<span class="kw">int</span>[][] sh = m.<span class="fn">clone</span>(); <span class="cmt">// copies outer refs ONLY!</span>
+sh[<span class="num">0</span>][<span class="num">0</span>] = <span class="num">99</span>;
+<span class="cmt">// Verified output: j13: m[0][0]=99 (shallow 2D clone!)</span></code></pre></div>
       </div></details>
     </article>
 
@@ -913,6 +971,10 @@ new InitChild();
         <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><strong>Annotations</strong> (<code>@Entity</code>, <code>@Override</code>, <code>@Deprecated</code>) have largely replaced custom marker interfaces because annotations accept configuration attributes, can target fields/methods/parameters (not just whole classes), and work cleanly with compile-time processors.</p></div>
         <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing a marker interface (0 abstract methods) with a <em>functional interface</em> (exactly 1 abstract method).</p></div>
         <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><strong>Marker = 0 methods (type tag); Functional = 1 abstract method (lambda target); prefer annotations for new metadata.</strong></p></div>
+      
+      <div class="code-wrap"><div class="code-bar"><span>Marker Interface vs. Annotation (Syntax Comparison)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code><span class="kw">interface</span> <span class="cls">Auditable</span> {}                <span class="cmt">// Marker interface (0 methods)</span>
+<span class="ja">@Retention</span>(<span class="cls">RetentionPolicy</span>.RUNTIME)
+<span class="kw">@interface</span> <span class="cls">AuditTag</span> { <span class="cls">String</span> <span class="fn">level</span>(); } <span class="cmt">// Annotation carries metadata!</span></code></pre></div>
       </div></details>
     </article>
 

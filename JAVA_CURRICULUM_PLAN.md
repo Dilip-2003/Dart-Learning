@@ -153,3 +153,46 @@ Never write code without explaining why it is needed and how to derive it:
 ### Delivery Rule
 - Do **not** mark any chapter `[x] Done` until an **8-point self-review** is shown with `PASS` or `FAIL` for each item and every `FAIL` is fixed.
 - If code cannot be compiled or run, state so explicitly instead of implying it was tested.
+
+---
+
+## 6. Zero-Compromise Depth & Quality Standard (Permanent Rule)
+
+> Never deliver compressed cheatsheets or one-liner bullet summaries. Every chapter must be a **complete, self-contained, textbook-grade mastery guide** combining the strengths of top references:
+> - **Oracle Java Tutorials / JLS:** Exact spec rules, terminology, and JEP version boundaries.
+> - **Baeldung:** Complete, standalone, realistic Java examples (Banking, E-commerce, Spring Boot, Android — not just `Dog barks`) with "when to use vs. when NOT to use."
+> - **Refactoring.Guru:** Show the painful **"Before"** naive design first, diagram the flaw, then show the clean **"After"** refactored design.
+> - **GeeksforGeeks / Interview Guides:** 100% complete subtype checklists (never leave a subtype unnamed or uncoded), paper-ready examples, and exact output-prediction traps.
+
+### Mandatory Checklist for Every Chapter (No Exceptions)
+1. **Why & Real-Life Context First:** Start every chapter with *what breaks without this concept* and real-world software domains using it.
+2. **100% Complete Taxonomy Checklist:** Every textbook type/subtype appears in a **master comparison table** AND has its own **dedicated runnable Java example** (e.g., all 9+ constructor types in Ch 11, all 5 inheritance types incl. Hybrid in Ch 16, all 6 Singleton variants in Ch 23, all 5 ways to create objects in Ch 10).
+3. **Positive + Negative `javac` Verified Code:** Compile & execute every runnable snippet on the installed JDK (`21.0.13.1`) and paste **real printed output**. For classic illegal syntax mistakes (e.g., constructor overriding, weaker-access override, sibling `null` ambiguity, recursive constructor cycle), capture and show the **exact raw `javac` error message**. Use `BigDecimal` for money (`double` only if explicitly marked simplified).
+4. **Line-by-Line Explanations:** Beneath every non-trivial code block, explain *why* key lines exist and attribute compile-time (`javac`) vs. runtime (JVM/JIT/GC) behavior correctly.
+5. **Multiple Custom Inline `<svg>` Diagrams (2–4 per chapter):** Memory/Stack/Heap frames, LIFO call stacks, `vtable`/dispatch routes, UML/relationship spectra, and before/after refactors (`viewBox`, `max-width: 100%; height: auto;`).
+6. **Deep 5-Part Interview Q&As (6+ per chapter):** Every `.q-card` answer must be detailed enough to survive live cross-questioning:
+   1. **Direct 30-Second Spoken Answer** (exact phrasing to say out loud)
+   2. **Paper-Ready Code Proof + Real Verified Output**
+   3. **Compiler / Memory Trace (`javac`, Stack, Heap, JVM)**
+   4. **Common Mistake / Interview Trap + What Breaks**
+   5. **Likely Follow-Up Question + Answer**
+7. **Interactive UX Standard:** Every interview bank and chapter Q&A section must include **single-open accordion behavior**, **active card highlight** (`.is-open` + `:has`, orange `#ea580c` for Java, blue `#1d4ed8` for SQL), and **smooth scroll-to-start** (`scroll-margin-top: 18px`).
+
+### OOP Deep Rebuild Tracker (Ch 10–23 & Ch 42)
+| Chapter | Status | Notes |
+| :--- | :--- | :--- |
+| Ch 10 (OOP Foundations & 4 Pillars) | [x] Rebuilt &amp; Reordered | Fundamentals FIRST: POP vs OOP (`BigDecimal`), **What Is a Class?** (anatomy, 3 var scopes, `.java` rules, Blueprint SVG), **What Is an Object?** (Identity/State/Behavior, 3 phases, Class vs Object table, POJO/DTO/Entity/VO), Stack/Heap/GC SVG, 3 init styles + 5 creation ways, **4 Pillars map (10.6)**, 7-point Pure OOP, 6 deep 5-part Q&amp;As (`10.8`). |
+| Ch 11 (Constructors & `this`) | [x] Rebuilt &amp; Lecture-verified | L13 checked; defaults vs local error, 9+ ctor types, 5-level telescoping, direct call error + Reflection, all 6 `this` uses, all 4 chaining patterns, 3 SVGs, JEP 513, 7 deep 5-part Q&amp;As (6,700+ words). |
+| Ch 17 (Overloading & Method Hiding) | [x] Researched &amp; Rewritten | JLS &sect;15.12.2/Baeldung/GFG/`L17 Demo3` checked; 3-phase algorithm, **box-then-widen verified**, **widen-then-box + promo + varargs + null ambiguity** (`4` exact `javac 21` errors), `static`/`private`/`final`/field hiding, 2 SVGs, 6 deep 5-part Q&amp;As. |
+| Ch 19 (Abstraction & Abstract Classes) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/`L17 Demo` checked; Before/After + full `BigDecimal` Template Method + `Animal/Mammal/Dog` + zero-abstract `BaseConfig`, 2 SVGs, 4 tables, dark `.box.danger pre` errors (`WeakAbsErr`, `InstantiateAbstractErr`, `IllegalAbstractCombosErr`), 6 deep 5-part Q&amp;As. |
+| Ch 21 (Relationships & Composition) | [x] Researched & Rewritten | Baeldung/GFG/*Effective Java* Item 18/L21 `Demo/Demo2` checked; 6-row UML notation + Realization + subset note, multiplicity table (`1`/`0..1`/`*`/`1..*`/`m..n`), 1:N & bidirectional M:N w/ sync guard, 3 SVGs, `LeakyStudent` vs `SafeStudent`, Fragile Base Class (`6` vs `3`), full `ForwardingSet<E>` + SELF-problem/when-inheritance-fits box, `Stack` flaw, 6 deep 5-part Q&As (4,042 words). |
+| Ch 23 (Design Patterns) | [x] Researched & Rewritten | Refactoring.Guru/Baeldung/*Effective Java* checked; all 6 Singleton variants (incl. `EnumSingleton.nextId()` thread-safety caveat) + **7-column matrix incl. Clone-Safe (`Enum.clone()` final)** + **all 3 live attack proofs** (Reflection, Serialization/`readResolve`, **Cloning attack/defense**), Simple Factory vs **true GoF Factory Method** (`NotificationCreator`) vs Abstract Factory + JDK examples, Builder w/ telescoping contrast, `BigDecimal` Strategy, 3 SVGs, 6 deep 5-part Q&As (3,376 words). |
+| Ch 12 (Memory Layout & Copy) | [x] Researched &amp; Rewritten | Baeldung/GFG/L14 checked; standalone Alias/Shallow/Deep defs, 3-panel Heap SVG, 8-row matrix, Copy Ctor vs `clone()` vs Serialization table, 4 array copy ways + 2D trap, `CompressedOops` table in 12.3, JEP 450/519 (`2,780` words). |
+| Ch 13 (`static` & `final`) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/L15 checked; all 4 `static` constructs coded, `static` on Heap in `Class`, 10-step init order, blank `final` + **constant folding**, 4 exact `javac 21` errors, `static` vs `final` table, `String[] args`, JEP 512 (`2,613` words). |
+| Ch 14 (Encapsulation & Invariants) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/L16 checked; **Data Hiding vs Encapsulation vs Abstraction** table, 3 protection levels, `BigDecimal` `BankAccount`, `Date` leak vs `SafeEvent`, `unmodifiableList` leak vs `List.copyOf`, mutable `int[]` record trap, 3 SVGs, 6 deep 5-part Q&amp;As. |
+| Ch 15 (Packages & Access Modifiers) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/L16 checked; Packages &amp; Classpath, folder SVG, 5 import forms, `AmbiguousImportErr`, `college.Teacher` + `college/school.Student` + `app.CrossPkgDemo` multi-pkg build, 4&times;5 matrix, `ProtTrapErr`, JPMS (`requires`/`exports`/`opens`), 6 deep 5-part Q&amp;As. |
+| Ch 16 (Inheritance & `super`) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/L16 checked; **all 5 types incl. Hybrid** (`ElectricCar`), Diamond SVG + 2 exact `javac 21` errors, **What Is NOT Inherited** table, Field Hiding vs Overriding table, 3 `super` uses, `TrapChild.role=null`, 3 SVGs, 6 deep 5-part Q&amp;As. |
+| Ch 18 (Runtime Polymorphism) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/`L17 Demo3` checked; overriding rules matrix + `BroadCheckedExcErr`, **Compile-Time vs Runtime table**, `vtable` SVG + **4 invoke opcodes**, `equals(Student)` overload trap, **Upcast/Downcast SVG** + Java 16+ pattern matching `instanceof`, dark `.box.danger pre` contrast, 6 deep 5-part Q&amp;As. |
+| Ch 20 (Interfaces & Contracts) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/all 7 `L24` demos checked; **4-type method conflict matrix**, Constant Interface Before/After, `default`/`static`/`private`, Diamond `B.super.fun()` + `DiamondDefaultErr`, class-wins rule, Java 1.0&ndash;17 table, Marker/`@FunctionalInterface`/Sealed/**Nested interfaces**, 2 SVGs, 6 deep 5-part Q&amp;As. |
+| Ch 22 (SOLID Principles) | [x] Researched & Rewritten | Baeldung/GFG/SOLID vs KISS-YAGNI checked; 5-principle smell/fix map, Before/After runnable JDK 21 code for **all 5** (3-way SRP + `InvoiceRepository`, OCP 2 classes + lambda 5%, LSP `50 vs 100` + `Bird`/`Ostrich` note, ISP `FatWorker` exception vs split, DIP `TightOrderAlert` vs injection), **Figure 22.3 DIP arrow-inversion SVG**, DIP vs DI vs IoC table, Rule of Three / `ServiceImpl` trade-offs, 3 SVGs, 3 tables, 6 deep 5-part Q&As (2,573 words). |
+| Ch 42 Parts 1–3 (TCS Java Bank) | [x] Upgraded | Added 40 JDK-21-verified runnable code blocks (`11` in P1, `14` in P2, `15` in P3) &rarr; **60/60 cards across P1&ndash;P4** now have code blocks! |
