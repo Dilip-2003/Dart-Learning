@@ -1174,21 +1174,21 @@ window.LEARNING_HUB_SUBJECTS = [
     accent: "#dc2626",
     accentSoft: "#fef2f2",
     tagline:
-      "16-Day Infosys SP/DSE C++ Prep: Striver (take U forward) Theory, Templates & High-Yield Problems",
+      "12-Day Infosys SP/DSE C++ Plan: Concept Videos, Question Videos, LeetCode & Same-Type Twins",
     megabookUrl: "dsa/index.html",
     groups: [
       {
-        title: "Infosys SP / DSE — 16-Day C++ Sprint",
+        title: "Infosys SP / DSE — 12-Day C++ Video & LeetCode Plan",
         chapters: [
           {
             id: "dsa_infosys_cpp",
             badge: "SP / DSE · 10 Jan",
             badgeColor: "#dc2626",
-            title: "Infosys SP/DSE C++ DSA Theory & Problem Guide",
-            shortTitle: "Infosys C++ Prep Guide",
+            title: "Infosys SP/DSE 12-Day C++ Video & LeetCode Plan",
+            shortTitle: "Infosys 12-Day C++ Plan",
             subtitle:
-              "8 take U forward playlists with exact theory checklists, problem lists, YouTube solutions & 5 C++ skeletons",
-            lessons: "8 Modules · 16 Days",
+              "Day-by-day concept video → question video → LeetCode/GFG → same-type twins + 4-day mock buffer",
+            lessons: "12 Days + 4 Buffer",
             file: "dsa/index.html",
           },
         ],
