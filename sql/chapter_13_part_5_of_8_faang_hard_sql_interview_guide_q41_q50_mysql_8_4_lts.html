@@ -519,6 +519,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -831,9 +852,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li>Filter to <code>people &gt;= 100</code> first so low-attendance days create gaps in <code>id</code>.</li><li>Compute island anchor <code>grp = id - CAST(ROW_NUMBER() OVER (ORDER BY id) AS SIGNED)</code>. Consecutive IDs share the exact same <code>grp</code>!</li><li>Count island size via <code>COUNT(*) OVER (PARTITION BY grp)</code> and keep <code>&gt;= 3</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q41 (Error 1690-Safe)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li>Filter to <code>people &gt;= 100</code> first so low-attendance days create gaps in <code>id</code>.</li><li>Compute island anchor <code>grp = id - CAST(ROW_NUMBER() OVER (ORDER BY id) AS SIGNED)</code>. Consecutive IDs share the exact same <code>grp</code>!</li><li>Count island size via <code>COUNT(*) OVER (PARTITION BY grp)</code> and keep <code>&gt;= 3</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q41 (Error 1690-Safe)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> filtered <span class="kw">AS</span> (
     <span class="kw">SELECT</span> id, visit_date, people,
            id - <span class="fn">CAST</span>(<span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> id) <span class="kw">AS SIGNED</span>) <span class="kw">AS</span> grp
@@ -849,20 +870,21 @@ counted <span class="kw">AS</span> (
 <span class="kw">FROM</span>   counted
 <span class="kw">WHERE</span>  streak_len &gt;= <span class="num">3</span>
 <span class="kw">ORDER BY</span> visit_date;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>id</th><th>rn</th><th><code>grp = id - rn</code></th><th><code>streak_len</code></th><th>Kept?</th></tr></thead><tbody>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>id</th><th>rn</th><th><code>grp = id - rn</code></th><th><code>streak_len</code></th><th>Kept?</th></tr></thead><tbody>
               <tr><td>1</td><td>1</td><td>0</td><td>1</td><td class="drop-cell">No</td></tr>
               <tr><td>3, 4</td><td>2, 3</td><td>1, 1</td><td>2</td><td class="drop-cell">No (&lt;3)</td></tr>
               <tr><td>6, 7, 8, 9</td><td>4, 5, 6, 7</td><td class="ok-cell">2, 2, 2, 2</td><td class="ok-cell">4</td><td class="ok-cell">YES!</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>MySQL Error 1690 (Unsigned Underflow)</strong></td><td>If <code>id</code> starts at 0 or is negative, <code>id - ROW_NUMBER()</code> crashes because <code>ROW_NUMBER()</code> is <code>BIGINT UNSIGNED</code>!</td><td>Always wrap with <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code>.</td></tr><tr><td><strong>Exactly 100 People</strong></td><td>Using <code>&gt; 100</code> drops ID 1.</td><td>Use inclusive <code>&gt;= 100</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using 3-way self-joins fails to scale if interviewer asks "Now find 7+ consecutive days." Gaps &amp; Islands scales to any $K$.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> In MySQL 8.4, always <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code> before subtracting it from any integer column.</p></div>
-        </div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>MySQL Error 1690 (Unsigned Underflow)</strong></td><td>If <code>id</code> starts at 0 or is negative, <code>id - ROW_NUMBER()</code> crashes because <code>ROW_NUMBER()</code> is <code>BIGINT UNSIGNED</code>!</td><td>Always wrap with <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code>.</td></tr><tr><td><strong>Exactly 100 People</strong></td><td>Using <code>&gt; 100</code> drops ID 1.</td><td>Use inclusive <code>&gt;= 100</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using 3-way self-joins fails to scale if interviewer asks "Now find 7+ consecutive days." Gaps &amp; Islands scales to any $K$.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> In MySQL 8.4, always <code>CAST(ROW_NUMBER() OVER (...) AS SIGNED)</code> before subtracting it from any integer column.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -928,9 +950,9 @@ counted <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Compute <code>rn = ROW_NUMBER() OVER (PARTITION BY company ORDER BY salary ASC, id ASC)</code> and <code>cnt = COUNT(*) OVER (PARTITION BY company)</code>, then filter <code>rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q42 (+ Bonus Single Scalar Median Per Company)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Compute <code>rn = ROW_NUMBER() OVER (PARTITION BY company ORDER BY salary ASC, id ASC)</code> and <code>cnt = COUNT(*) OVER (PARTITION BY company)</code>, then filter <code>rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q42 (+ Bonus Single Scalar Median Per Company)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Standard LeetCode #569 Solution (Returns Median Rows)</span>
 <span class="kw">WITH</span> ranked <span class="kw">AS</span> (
     <span class="kw">SELECT</span> id, company, salary,
@@ -954,14 +976,17 @@ counted <span class="kw">AS</span> (
 <span class="kw">FROM</span>   ranked
 <span class="kw">WHERE</span>  rn <span class="kw">BETWEEN</span> cnt / <span class="num">2.0</span> <span class="kw">AND</span> cnt / <span class="num">2.0</span> + <span class="num">1</span>
 <span class="kw">GROUP BY</span> company;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Company A (<code>cnt=6</code>): <code>BETWEEN 3.0 AND 4.0</code> &rarr; rows 3 &amp; 4 (451, 513). Company B (<code>cnt=5</code>): <code>BETWEEN 2.5 AND 3.5</code> &rarr; row 3 (1154). Company D (<code>cnt=1</code>): <code>BETWEEN 0.5 AND 1.5</code> &rarr; row 1 (5000).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Single-Row Company (D)</strong></td><td><code>cnt / 2.0 = 0.5</code> to <code>1.5</code> &rarr; captures <code>rn = 1</code> cleanly!</td></tr><tr><td><strong>No <code>PERCENTILE_CONT</code> in MySQL 8.4</strong></td><td><code>rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code> works in 100% of SQL dialects.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>RANK()</code> instead of <code>ROW_NUMBER()</code> breaks when duplicate salaries exist at the median position.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Memorize <code>WHERE rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code>—it is the cleanest even/odd median filter in SQL.</p></div>
-        </div>
+<p>Company A (<code>cnt=6</code>): <code>BETWEEN 3.0 AND 4.0</code> &rarr; rows 3 &amp; 4 (451, 513). Company B (<code>cnt=5</code>): <code>BETWEEN 2.5 AND 3.5</code> &rarr; row 3 (1154). Company D (<code>cnt=1</code>): <code>BETWEEN 0.5 AND 1.5</code> &rarr; row 1 (5000).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Single-Row Company (D)</strong></td><td><code>cnt / 2.0 = 0.5</code> to <code>1.5</code> &rarr; captures <code>rn = 1</code> cleanly!</td></tr><tr><td><strong>No <code>PERCENTILE_CONT</code> in MySQL 8.4</strong></td><td><code>rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code> works in 100% of SQL dialects.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>RANK()</code> instead of <code>ROW_NUMBER()</code> breaks when duplicate salaries exist at the median position.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Memorize <code>WHERE rn BETWEEN cnt / 2.0 AND cnt / 2.0 + 1</code>—it is the cleanest even/odd median filter in SQL.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1021,9 +1046,9 @@ counted <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Stack 2026 dates from both tables with a <code>period_state</code> label via <code>UNION ALL</code>, compute <code>DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER (PARTITION BY period_state ORDER BY dt) DAY)</code>, then group by <code>(period_state, grp_key)</code> taking <code>MIN(dt)</code> and <code>MAX(dt)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q43</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Stack 2026 dates from both tables with a <code>period_state</code> label via <code>UNION ALL</code>, compute <code>DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER (PARTITION BY period_state ORDER BY dt) DAY)</code>, then group by <code>(period_state, grp_key)</code> taking <code>MIN(dt)</code> and <code>MAX(dt)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q43</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> combined <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="str">'failed'</span> <span class="kw">AS</span> period_state, fail_date <span class="kw">AS</span> dt
     <span class="kw">FROM</span>   q43_failed
@@ -1042,14 +1067,17 @@ grouped <span class="kw">AS</span> (
 <span class="kw">FROM</span>   grouped
 <span class="kw">GROUP BY</span> period_state, grp_key
 <span class="kw">ORDER BY</span> start_date;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Succeeded Jan 01–03 all subtract to <code>2025-12-31</code> (island 1); Jan 06 subtracts <code>4</code> to <code>2026-01-02</code> (island 2, single-day).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>2025 / 2027 Boundary Dates</strong></td><td>Filtering after grouping corrupts <code>MIN/MAX</code>.</td><td>Filter 2026 inside each <code>UNION ALL</code> branch first!</td></tr><tr><td><strong>Single-Day Island (Jan 06)</strong></td><td>Must return <code>start_date = end_date = 2026-01-06</code>.</td><td><code>MIN(dt)</code> and <code>MAX(dt)</code> both return <code>2026-01-06</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>dt - ROW_NUMBER()</code> in MySQL breaks across month boundaries—always use <code>DATE_SUB(dt, INTERVAL ... DAY)</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER (PARTITION BY state ORDER BY dt) DAY)</code> is the universal state-range merging formula.</p></div>
-        </div>
+<p>Succeeded Jan 01–03 all subtract to <code>2025-12-31</code> (island 1); Jan 06 subtracts <code>4</code> to <code>2026-01-02</code> (island 2, single-day).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>2025 / 2027 Boundary Dates</strong></td><td>Filtering after grouping corrupts <code>MIN/MAX</code>.</td><td>Filter 2026 inside each <code>UNION ALL</code> branch first!</td></tr><tr><td><strong>Single-Day Island (Jan 06)</strong></td><td>Must return <code>start_date = end_date = 2026-01-06</code>.</td><td><code>MIN(dt)</code> and <code>MAX(dt)</code> both return <code>2026-01-06</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>dt - ROW_NUMBER()</code> in MySQL breaks across month boundaries—always use <code>DATE_SUB(dt, INTERVAL ... DAY)</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER (PARTITION BY state ORDER BY dt) DAY)</code> is the universal state-range merging formula.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1100,9 +1128,9 @@ grouped <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Build <code>1..MAX(customer_id)</code> with <code>WITH RECURSIVE</code>, then anti-join against <code>q44_customers</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q44</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Build <code>1..MAX(customer_id)</code> with <code>WITH RECURSIVE</code>, then anti-join against <code>q44_customers</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q44</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH RECURSIVE</span> seq <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">AS</span> id
     <span class="kw">UNION ALL</span>
@@ -1116,14 +1144,17 @@ grouped <span class="kw">AS</span> (
 <span class="kw">WHERE</span>  c.customer_id <span class="kw">IS NULL</span>
   <span class="kw">AND EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> q44_customers)  <span class="cmt">-- Empty-table guard!</span>
 <span class="kw">ORDER BY</span> s.id;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p><code>seq</code> emits <code>1,2,3,4,5,6,7</code>; anti-join removes <code>1,4,7</code> &rarr; outputs <code>2, 3, 5, 6</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Max ID &gt; 1000 (Error 3636)</strong></td><td>MySQL caps recursion at 1000 by default!</td><td>Run <code>SET SESSION cte_max_recursion_depth = 10000;</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td>Without <code>EXISTS</code> guard, anchor emits <code>1</code>!</td><td>Add <code>AND EXISTS (SELECT 1 FROM q44_customers)</code>.</td></tr><tr><td><strong>ID 1 Is Missing</strong></td><td>Starting at <code>MIN(customer_id)</code> misses ID 1.</td><td>Always anchor at <code>SELECT 1</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Writing <code>WHERE id &lt;= (SELECT MAX...)</code> emits <code>8</code> (off-by-one bug!).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>WITH RECURSIVE</code> + <code>LEFT Anti-Join</code> is the standard MySQL 8.4 pattern for gap detection (no <code>generate_series()</code> needed).</p></div>
-        </div>
+<p><code>seq</code> emits <code>1,2,3,4,5,6,7</code>; anti-join removes <code>1,4,7</code> &rarr; outputs <code>2, 3, 5, 6</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Max ID &gt; 1000 (Error 3636)</strong></td><td>MySQL caps recursion at 1000 by default!</td><td>Run <code>SET SESSION cte_max_recursion_depth = 10000;</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td>Without <code>EXISTS</code> guard, anchor emits <code>1</code>!</td><td>Add <code>AND EXISTS (SELECT 1 FROM q44_customers)</code>.</td></tr><tr><td><strong>ID 1 Is Missing</strong></td><td>Starting at <code>MIN(customer_id)</code> misses ID 1.</td><td>Always anchor at <code>SELECT 1</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Writing <code>WHERE id &lt;= (SELECT MAX...)</code> emits <code>8</code> (off-by-one bug!).</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>WITH RECURSIVE</code> + <code>LEFT Anti-Join</code> is the standard MySQL 8.4 pattern for gap detection (no <code>generate_series()</code> needed).</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1183,9 +1214,9 @@ grouped <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Anchor at Level 1 direct reports of Boss (<code>manager_id = 1 AND employee_id &lt;&gt; 1</code>), recurse downward while <code>h.lvl &lt; 3</code> and <code>e.employee_id &lt;&gt; 1</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q45 (Recursive CTE + 3-Way Self-Join Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Anchor at Level 1 direct reports of Boss (<code>manager_id = 1 AND employee_id &lt;&gt; 1</code>), recurse downward while <code>h.lvl &lt; 3</code> and <code>e.employee_id &lt;&gt; 1</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q45 (Recursive CTE + 3-Way Self-Join Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH RECURSIVE</span> hierarchy <span class="kw">AS</span> (
     <span class="kw">SELECT</span> employee_id, <span class="num">1</span> <span class="kw">AS</span> lvl
     <span class="kw">FROM</span>   q45_employees
@@ -1204,14 +1235,17 @@ grouped <span class="kw">AS</span> (
 <span class="kw">JOIN</span>   q45_employees e2 <span class="kw">ON</span> e1.manager_id = e2.employee_id
 <span class="kw">JOIN</span>   q45_employees e3 <span class="kw">ON</span> e2.manager_id = e3.employee_id
 <span class="kw">WHERE</span>  e3.manager_id = <span class="num">1</span> <span class="kw">AND</span> e1.employee_id &lt;&gt; <span class="num">1</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Lvl 1: {2, 77} &rarr; Lvl 2: {4} &rarr; Lvl 3: {7} &rarr; stops before Lvl 4 (Zara=10).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Self-Loop (Boss=1 &rarr; 1)</strong></td><td>Infinite loop &rarr; MySQL Error 3636!</td><td>Always guard <code>employee_id &lt;&gt; 1</code>.</td></tr><tr><td><strong>General Multi-Node Cycles (A&rarr;B&rarr;A)</strong></td><td><code>lvl &lt; 3</code> bounds depth, or track <code>path</code> with <code>NOT LIKE CONCAT('%,', e.employee_id, ',%')</code>.</td><td>Path tracking prevents arbitrary graph cycles.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Writing <code>WHERE h.lvl &lt;= 3</code> generates Level 4 (Zara = 10)!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always include both a cycle guard (<code>&lt;&gt; root</code> or path check) and a depth bound (<code>lvl &lt; max_depth</code>) in recursive hierarchy queries.</p></div>
-        </div>
+<p>Lvl 1: {2, 77} &rarr; Lvl 2: {4} &rarr; Lvl 3: {7} &rarr; stops before Lvl 4 (Zara=10).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Self-Loop (Boss=1 &rarr; 1)</strong></td><td>Infinite loop &rarr; MySQL Error 3636!</td><td>Always guard <code>employee_id &lt;&gt; 1</code>.</td></tr><tr><td><strong>General Multi-Node Cycles (A&rarr;B&rarr;A)</strong></td><td><code>lvl &lt; 3</code> bounds depth, or track <code>path</code> with <code>NOT LIKE CONCAT('%,', e.employee_id, ',%')</code>.</td><td>Path tracking prevents arbitrary graph cycles.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Writing <code>WHERE h.lvl &lt;= 3</code> generates Level 4 (Zara = 10)!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always include both a cycle guard (<code>&lt;&gt; root</code> or path check) and a depth bound (<code>lvl &lt; max_depth</code>) in recursive hierarchy queries.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1272,9 +1306,9 @@ grouped <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Chain 4 clean CTEs: <code>senior_cum</code> &rarr; <code>hired_seniors</code> &rarr; <code>remaining_budget</code> (with <code>COALESCE</code>!) &rarr; <code>junior_cum</code>, then <code>UNION ALL</code> the two counts.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q46</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Chain 4 clean CTEs: <code>senior_cum</code> &rarr; <code>hired_seniors</code> &rarr; <code>remaining_budget</code> (with <code>COALESCE</code>!) &rarr; <code>junior_cum</code>, then <code>UNION ALL</code> the two counts.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q46</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> senior_cum <span class="kw">AS</span> (
     <span class="kw">SELECT</span> employee_id, salary,
            <span class="fn">SUM</span>(salary) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">ASC</span>, employee_id <span class="kw">ASC</span>
@@ -1296,14 +1330,17 @@ junior_cum <span class="kw">AS</span> (
 <span class="kw">SELECT</span> <span class="str">'Senior'</span> <span class="kw">AS</span> experience, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> accepted_candidates <span class="kw">FROM</span> hired_seniors
 <span class="kw">UNION ALL</span>
 <span class="kw">SELECT</span> <span class="str">'Junior'</span>, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> junior_cum <span class="kw">WHERE</span> cum_sal &lt;= (<span class="kw">SELECT</span> rem <span class="kw">FROM</span> remaining_budget);</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Main: 2 Seniors hired ($40k) &rarr; <code>rem = $30k</code> &rarr; 2 Juniors hired ($20k). Edge table (<code>q46_candidates_edge</code>): 0 Seniors &rarr; <code>70000 - COALESCE(NULL, 0) = 70000</code> &rarr; 2 Juniors hired!</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>0 Seniors Fit (80k Senior)</strong></td><td><code>70000 - NULL = NULL</code> &rarr; hires 0 Juniors!</td><td><code>70000 - COALESCE(SUM(salary), 0)</code>.</td></tr><tr><td><strong>Tied Salaries Without <code>ROWS</code></strong></td><td>Default <code>RANGE</code> bundles both 20k Seniors into 40k on Row 1 (if budget were 30k, hires 0 instead of 1!).</td><td>Always use <code>ORDER BY salary, employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting <code>COALESCE</code> on empty <code>SUM()</code> is the #1 failure on LeetCode #2004.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever subtracting an aggregate from a constant budget, ALWAYS wrap <code>SUM()</code> in <code>COALESCE(..., 0)</code>.</p></div>
-        </div>
+<p>Main: 2 Seniors hired ($40k) &rarr; <code>rem = $30k</code> &rarr; 2 Juniors hired ($20k). Edge table (<code>q46_candidates_edge</code>): 0 Seniors &rarr; <code>70000 - COALESCE(NULL, 0) = 70000</code> &rarr; 2 Juniors hired!</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>0 Seniors Fit (80k Senior)</strong></td><td><code>70000 - NULL = NULL</code> &rarr; hires 0 Juniors!</td><td><code>70000 - COALESCE(SUM(salary), 0)</code>.</td></tr><tr><td><strong>Tied Salaries Without <code>ROWS</code></strong></td><td>Default <code>RANGE</code> bundles both 20k Seniors into 40k on Row 1 (if budget were 30k, hires 0 instead of 1!).</td><td>Always use <code>ORDER BY salary, employee_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting <code>COALESCE</code> on empty <code>SUM()</code> is the #1 failure on LeetCode #2004.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Whenever subtracting an aggregate from a constant budget, ALWAYS wrap <code>SUM()</code> in <code>COALESCE(..., 0)</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1368,9 +1405,9 @@ junior_cum <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Tag each employee's <code>MAX(month) OVER (PARTITION BY id)</code> in a CTE, exclude <code>month = max_month</code>, and compute <code>SUM(salary) OVER (PARTITION BY id ORDER BY month ASC RANGE BETWEEN 2 PRECEDING AND CURRENT ROW)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q47</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Tag each employee's <code>MAX(month) OVER (PARTITION BY id)</code> in a CTE, exclude <code>month = max_month</code>, and compute <code>SUM(salary) OVER (PARTITION BY id ORDER BY month ASC RANGE BETWEEN 2 PRECEDING AND CURRENT ROW)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q47</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
     <span class="kw">SELECT</span> id, month, salary,
            <span class="fn">MAX</span>(month) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> id) <span class="kw">AS</span> max_month
@@ -1384,14 +1421,17 @@ junior_cum <span class="kw">AS</span> (
 <span class="kw">FROM</span>   ranked
 <span class="kw">WHERE</span>  month &lt; max_month
 <span class="kw">ORDER BY</span> id <span class="kw">ASC</span>, month <span class="kw">DESC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Emp 2 Month 4: <code>RANGE BETWEEN 2 PRECEDING</code> looks strictly at months <code>[2, 3, 4]</code> &rarr; Month 2 (30) + Month 4 (40) = <strong>70</strong>. Emp 3 has only Month 2 (<code>2 &lt; 2</code> is FALSE) &rarr; excluded.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Missing Month 3 (Emp 2)</strong></td><td><code>ROWS BETWEEN 2 PRECEDING</code> sums Months 1+2+4 = <code>90</code>!</td><td>Use <code>RANGE BETWEEN 2 PRECEDING</code>.</td></tr><tr><td><strong>Single-Month Employee (Emp 3)</strong></td><td>Must be excluded completely.</td><td><code>month &lt; max_month</code> excludes Emp 3 automatically.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Confusing <code>ROWS</code> (physical row count) with <code>RANGE</code> (logical numeric/date value offset).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever a rolling window is defined over numeric/date intervals that may have gaps, ALWAYS use <code>RANGE BETWEEN</code>, never <code>ROWS BETWEEN</code>.</p></div>
-        </div>
+<p>Emp 2 Month 4: <code>RANGE BETWEEN 2 PRECEDING</code> looks strictly at months <code>[2, 3, 4]</code> &rarr; Month 2 (30) + Month 4 (40) = <strong>70</strong>. Emp 3 has only Month 2 (<code>2 &lt; 2</code> is FALSE) &rarr; excluded.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Missing Month 3 (Emp 2)</strong></td><td><code>ROWS BETWEEN 2 PRECEDING</code> sums Months 1+2+4 = <code>90</code>!</td><td>Use <code>RANGE BETWEEN 2 PRECEDING</code>.</td></tr><tr><td><strong>Single-Month Employee (Emp 3)</strong></td><td>Must be excluded completely.</td><td><code>month &lt; max_month</code> excludes Emp 3 automatically.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Confusing <code>ROWS</code> (physical row count) with <code>RANGE</code> (logical numeric/date value offset).</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Whenever a rolling window is defined over numeric/date intervals that may have gaps, ALWAYS use <code>RANGE BETWEEN</code>, never <code>ROWS BETWEEN</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1455,9 +1495,9 @@ junior_cum <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li><strong>CTE 1 (<code>user_day</code>):</strong> Group by <code>(spend_date, user_id)</code>; if <code>COUNT(DISTINCT platform) = 2</code> label <code>'both'</code> else <code>MAX(platform)</code>.</li><li><strong>CTE 2 (<code>date_plat</code>):</strong> Cross-join distinct dates with <code>('desktop', 'mobile', 'both')</code>.</li><li><strong>Outer <code>LEFT JOIN</code>:</strong> Sum <code>COALESCE(SUM(ud.amount), 0)</code> and count <code>COUNT(ud.user_id)</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q48</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li><strong>CTE 1 (<code>user_day</code>):</strong> Group by <code>(spend_date, user_id)</code>; if <code>COUNT(DISTINCT platform) = 2</code> label <code>'both'</code> else <code>MAX(platform)</code>.</li><li><strong>CTE 2 (<code>date_plat</code>):</strong> Cross-join distinct dates with <code>('desktop', 'mobile', 'both')</code>.</li><li><strong>Outer <code>LEFT JOIN</code>:</strong> Sum <code>COALESCE(SUM(ud.amount), 0)</code> and count <code>COUNT(ud.user_id)</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q48</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> user_day <span class="kw">AS</span> (
     <span class="kw">SELECT</span> spend_date, user_id,
            <span class="kw">CASE WHEN</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> platform) = <span class="num">2</span> <span class="kw">THEN</span> <span class="str">'both'</span> <span class="kw">ELSE</span> <span class="fn">MAX</span>(platform) <span class="kw">END AS</span> platform,
@@ -1481,14 +1521,17 @@ date_plat <span class="kw">AS</span> (
   <span class="kw">ON</span>   dp.spend_date = ud.spend_date <span class="kw">AND</span> dp.platform = ud.platform
 <span class="kw">GROUP BY</span> dp.spend_date, dp.platform
 <span class="kw">ORDER BY</span> dp.spend_date, <span class="fn">FIELD</span>(dp.platform, <span class="str">'desktop'</span>, <span class="str">'mobile'</span>, <span class="str">'both'</span>);</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Jul 01: User 1 &rarr; <code>both (200)</code>, User 2 &rarr; <code>mobile (100)</code>, User 3 &rarr; <code>desktop (100)</code>. Jul 02: <code>both</code> has NULL match &rarr; <code>0, 0</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(*)</code> After <code>LEFT JOIN</code></strong></td><td>Returns <code>total_users = 1</code> for <code>2026-07-02 | both</code>!</td><td>Always use <code>COUNT(ud.user_id)</code>.</td></tr><tr><td><strong>Double-Counting User 1</strong></td><td>Aggregating raw rows counts User 1 in desktop AND mobile.</td><td>Classify per <code>(spend_date, user_id)</code> first!</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting the <code>CROSS JOIN</code> spine drops <code>2026-07-02 | both</code> completely.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Classify entities to mutually exclusive buckets in CTE 1, then <code>LEFT JOIN</code> onto a <code>CROSS JOIN</code> reporting spine.</p></div>
-        </div>
+<p>Jul 01: User 1 &rarr; <code>both (200)</code>, User 2 &rarr; <code>mobile (100)</code>, User 3 &rarr; <code>desktop (100)</code>. Jul 02: <code>both</code> has NULL match &rarr; <code>0, 0</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(*)</code> After <code>LEFT JOIN</code></strong></td><td>Returns <code>total_users = 1</code> for <code>2026-07-02 | both</code>!</td><td>Always use <code>COUNT(ud.user_id)</code>.</td></tr><tr><td><strong>Double-Counting User 1</strong></td><td>Aggregating raw rows counts User 1 in desktop AND mobile.</td><td>Classify per <code>(spend_date, user_id)</code> first!</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting the <code>CROSS JOIN</code> spine drops <code>2026-07-02 | both</code> completely.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Classify entities to mutually exclusive buckets in CTE 1, then <code>LEFT JOIN</code> onto a <code>CROSS JOIN</code> reporting spine.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1554,9 +1597,9 @@ date_plat <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li><strong>CTE 1 (<code>prev_max</code>):</strong> Compute <code>MAX(end_time) OVER (PARTITION BY user_id ORDER BY start_time, end_time, interval_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code>.</li><li><strong>CTE 2 (<code>flagged</code>):</strong> Flag <code>is_new_grp = 1</code> when <code>max_prev_end IS NULL OR start_time &gt; max_prev_end</code>.</li><li><strong>CTE 3 (<code>grouped</code>):</strong> Running <code>SUM(is_new_grp)</code> assigns a unique <code>grp_id</code> to every merged block!</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q49</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li><strong>CTE 1 (<code>prev_max</code>):</strong> Compute <code>MAX(end_time) OVER (PARTITION BY user_id ORDER BY start_time, end_time, interval_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code>.</li><li><strong>CTE 2 (<code>flagged</code>):</strong> Flag <code>is_new_grp = 1</code> when <code>max_prev_end IS NULL OR start_time &gt; max_prev_end</code>.</li><li><strong>CTE 3 (<code>grouped</code>):</strong> Running <code>SUM(is_new_grp)</code> assigns a unique <code>grp_id</code> to every merged block!</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q49</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> prev_max <span class="kw">AS</span> (
     <span class="kw">SELECT</span> interval_id, user_id, start_time, end_time,
            <span class="fn">MAX</span>(end_time) <span class="kw">OVER</span> (
@@ -1584,22 +1627,23 @@ grouped <span class="kw">AS</span> (
 <span class="kw">FROM</span>   grouped
 <span class="kw">GROUP BY</span> user_id, grp_id
 <span class="kw">ORDER BY</span> user_id, merged_start;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace (User 101)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>id</th><th>Interval</th><th><code>max_prev_end</code></th><th><code>is_new_grp</code></th><th><code>grp_id</code></th></tr></thead><tbody>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>id</th><th>Interval</th><th><code>max_prev_end</code></th><th><code>is_new_grp</code></th><th><code>grp_id</code></th></tr></thead><tbody>
               <tr><td>1</td><td>09:00–12:00</td><td class="null-cell">NULL</td><td>1</td><td>1</td></tr>
               <tr><td>2</td><td>09:30–10:30</td><td>12:00</td><td>0</td><td>1</td></tr>
               <tr><td>3</td><td>11:00–13:00</td><td class="ok-cell">12:00 (Remembers #1!)</td><td>0</td><td>1</td></tr>
               <tr><td>4</td><td>13:00–14:00</td><td>13:00 (13:00 &gt; 13:00 FALSE)</td><td>0</td><td>1</td></tr>
               <tr><td>5</td><td>15:00–16:00</td><td>14:00 (15:00 &gt; 14:00 TRUE!)</td><td class="hl-cell">1</td><td>2</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Nested Interval (Row 2)</strong></td><td><code>LAG(end_time)</code> sees 10:30 on Row 3 and splits 09:00–14:00!</td><td>Running <code>MAX(end_time)</code> remembers 12:00!</td></tr><tr><td><strong>Touching Intervals (13:00 == 13:00)</strong></td><td>Using <code>&gt;=</code> splits touching meetings; using <code>&gt;</code> merges them.</td><td>Clarify with interviewer: <code>&gt;</code> merges touching, <code>&gt;=</code> keeps separate.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>LAG(end_time)</code> instead of running <code>MAX(end_time)</code>—fails every nested-interval test case!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>MAX(end_time) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code> + running <code>SUM(is_new_grp)</code> is the #1 FAANG interval-merging algorithm.</p></div>
-        </div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Nested Interval (Row 2)</strong></td><td><code>LAG(end_time)</code> sees 10:30 on Row 3 and splits 09:00–14:00!</td><td>Running <code>MAX(end_time)</code> remembers 12:00!</td></tr><tr><td><strong>Touching Intervals (13:00 == 13:00)</strong></td><td>Using <code>&gt;=</code> splits touching meetings; using <code>&gt;</code> merges them.</td><td>Clarify with interviewer: <code>&gt;</code> merges touching, <code>&gt;=</code> keeps separate.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>LAG(end_time)</code> instead of running <code>MAX(end_time)</code>—fails every nested-interval test case!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>MAX(end_time) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code> + running <code>SUM(is_new_grp)</code> is the #1 FAANG interval-merging algorithm.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1675,9 +1719,9 @@ grouped <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (ESR Rule)</span><ol><li><strong>E (Equality):</strong> <code>status</code> first.</li><li><strong>S (Sort) + Date Range:</strong> <code>created_at DESC</code> second — satisfies BOTH the 2026 date range AND <code>ORDER BY created_at DESC LIMIT 20</code> with zero filesort!</li><li><strong>R (Secondary Filter) + Covering:</strong> <code>total_amt, customer_id</code> appended (InnoDB automatically appends PK <code>order_id</code>) &rarr; 100% <strong>Covering Index</strong>!</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1: DDL + Step 2: SARGable Query)</span>
-            <div class="code-wrap"><div class="code-bar"><span>Step 1: Add Generated Column + ESR Composite Covering Index (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li><strong>E (Equality):</strong> <code>status</code> first.</li><li><strong>S (Sort) + Date Range:</strong> <code>created_at DESC</code> second — satisfies BOTH the 2026 date range AND <code>ORDER BY created_at DESC LIMIT 20</code> with zero filesort!</li><li><strong>R (Secondary Filter) + Covering:</strong> <code>total_amt, customer_id</code> appended (InnoDB automatically appends PK <code>order_id</code>) &rarr; 100% <strong>Covering Index</strong>!</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Step 1: Add Generated Column + ESR Composite Covering Index (MySQL 8.4 LTS)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">ALTER TABLE</span> q50_orders
   <span class="kw">ADD COLUMN</span> total_amt <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">GENERATED ALWAYS AS</span> (amount + tax) <span class="kw">STORED</span>;
 
@@ -1693,21 +1737,22 @@ grouped <span class="kw">AS</span> (
   <span class="kw">AND</span>  total_amt &gt; <span class="num">5000</span>
 <span class="kw">ORDER BY</span> created_at <span class="kw">DESC</span>
 <span class="kw">LIMIT</span> <span class="num">20</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; EXPLAIN Before vs. After Production Trace (10M-Row Table)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Metric</th><th>&#10060; Legacy Query</th><th>&#9989; Tuned ESR Query</th></tr></thead><tbody>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Metric</th><th>&#10060; Legacy Query</th><th>&#9989; Tuned ESR Query</th></tr></thead><tbody>
               <tr><td><code>type</code></td><td class="null-cell">ALL (Full Table Scan)</td><td class="ok-cell">range (Index Seek)</td></tr>
               <tr><td><code>rows</code> Examined</td><td class="null-cell">~10,000,000</td><td class="ok-cell">~20 (Early LIMIT stop!)</td></tr>
               <tr><td><code>Extra</code></td><td class="null-cell">Using where; Using filesort</td><td class="ok-cell">Using where; Using index (0 filesort!)</td></tr>
               <tr><td>Latency</td><td class="null-cell">~14,000 ms</td><td class="ok-cell">&lt; 2 ms</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Wrong Column Order <code>(status, total_amt, created_at)</code></strong></td><td>Range-Stop Rule on <code>total_amt &gt; 5000</code> breaks <code>ORDER BY created_at DESC</code> &rarr; forces <code>Using filesort</code>!</td><td>Put <code>created_at DESC</code> ahead of <code>total_amt</code> so InnoDB walks index in exact sort order and stops at 20 rows!</td></tr><tr><td><strong>Using <code>SELECT *</code></strong></td><td>Pulls <code>amount, tax</code> not in index &rarr; breaks <code>Using index</code> (forces bookmark lookups!).</td><td>Explicitly select only indexed columns.</td></tr><tr><td><strong><code>LOWER(status)</code></strong></td><td>Kills index unnecessarily because MySQL's default <code>utf8mb4_0900_ai_ci</code> is already case-insensitive!</td><td>Use bare <code>status = 'paid'</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>YEAR(created_at) = 2026</code> instead of half-open range <code>&gt;= '2026-01-01 00:00:00' AND &lt; '2027-01-01 00:00:00'</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Generated Column + ESR Composite Covering Index + SARGable Range + Explicit <code>SELECT</code> = 7,000x speedup on 10M-row MySQL 8.4 tables.</p></div>
-        </div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Wrong Column Order <code>(status, total_amt, created_at)</code></strong></td><td>Range-Stop Rule on <code>total_amt &gt; 5000</code> breaks <code>ORDER BY created_at DESC</code> &rarr; forces <code>Using filesort</code>!</td><td>Put <code>created_at DESC</code> ahead of <code>total_amt</code> so InnoDB walks index in exact sort order and stops at 20 rows!</td></tr><tr><td><strong>Using <code>SELECT *</code></strong></td><td>Pulls <code>amount, tax</code> not in index &rarr; breaks <code>Using index</code> (forces bookmark lookups!).</td><td>Explicitly select only indexed columns.</td></tr><tr><td><strong><code>LOWER(status)</code></strong></td><td>Kills index unnecessarily because MySQL's default <code>utf8mb4_0900_ai_ci</code> is already case-insensitive!</td><td>Use bare <code>status = 'paid'</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>YEAR(created_at) = 2026</code> instead of half-open range <code>&gt;= '2026-01-01 00:00:00' AND &lt; '2027-01-01 00:00:00'</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Generated Column + ESR Composite Covering Index + SARGable Range + Explicit <code>SELECT</code> = 7,000x speedup on 10M-row MySQL 8.4 tables.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 

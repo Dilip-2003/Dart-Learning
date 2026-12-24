@@ -740,6 +740,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1625,13 +1646,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>In the 10-step execution pipeline, <code>WHERE</code> runs at <strong>Step 2</strong>—before Window Functions (<strong>Step 5</strong>) and before <code>SELECT</code> creates column aliases (<strong>Step 6</strong>). Therefore, neither <code>annual_sal</code> nor <code>RANK()</code> exists when <code>WHERE</code> evaluates rows.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>In the 10-step execution pipeline, <code>WHERE</code> runs at <strong>Step 2</strong>—before Window Functions (<strong>Step 5</strong>) and before <code>SELECT</code> creates column aliases (<strong>Step 6</strong>). Therefore, neither <code>annual_sal</code> nor <code>RANK()</code> exists when <code>WHERE</code> evaluates rows.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 LTS — Fixing Error 1054 &amp; Error 3593</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Fix 1 (Error 1054): Repeat raw expression in WHERE</span>
 <span class="kw">SELECT</span> emp_id, emp_name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_sal
@@ -1647,26 +1664,21 @@
 )
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> ranked <span class="kw">WHERE</span> rnk = <span class="num">1</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Step-by-Step Execution Trace / Output</span>
-              <div class="table-scroll"><table class="out-tbl">
+<div class="table-scroll"><table class="out-tbl">
                 <thead><tr><th>Query</th><th>Output Rows on <code>employee</code></th></tr></thead>
                 <tbody>
                   <tr><td>Fix 1 (<code>annual_sal &gt; 400000</code>)</td><td><code>E1 (Rahul, 660000)</code>, <code>E2 (Manoj, 480000)</code>, <code>E3 (James, 480000)</code></td></tr>
                   <tr><td>Fix 2 (<code>rnk = 1</code>)</td><td class="ok-cell"><code>E1 | Rahul | 55000.00 | rnk = 1</code></td></tr>
                 </tbody>
               </table></div>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Trying to move <code>RANK() OVER(...) = 1</code> into <code>HAVING</code>—<code>HAVING</code> (Step 4) still runs before Window Functions (Step 5) and throws Error 3593.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Aliases work in <code>ORDER BY</code> (not <code>WHERE</code>); window functions must always be wrapped in a CTE or derived table before filtering.</p>
-            </div>
-          </div>
+<p><strong>Watch out:</strong> Trying to move <code>RANK() OVER(...) = 1</code> into <code>HAVING</code>—<code>HAVING</code> (Step 4) still runs before Window Functions (Step 5) and throws Error 3593.</p>
+<p><strong>In short:</strong> Aliases work in <code>ORDER BY</code> (not <code>WHERE</code>); window functions must always be wrapped in a CTE or derived table before filtering.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why CAN you use a SELECT alias inside ORDER BY if it fails inside WHERE?</div><p class="fu-a">Because <code>WHERE</code> runs near the start of logical execution (before <code>SELECT</code> computes aliases), while <code>ORDER BY</code> runs near the end after aliases already exist.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1677,13 +1689,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Rahul (<code>E1</code>) has <code>manager_id = NULL</code>. The subquery emits <code>(NULL, 'E1', 'E2')</code>. MySQL expands <code>emp_id NOT IN (NULL, 'E1', 'E2')</code> to <code>emp_id &lt;&gt; NULL AND emp_id &lt;&gt; 'E1' AND emp_id &lt;&gt; 'E2'</code>. Because <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, the <code>AND</code> chain never evaluates to <code>TRUE</code>—wiping out all 6 rows!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Rahul (<code>E1</code>) has <code>manager_id = NULL</code>. The subquery emits <code>(NULL, 'E1', 'E2')</code>. MySQL expands <code>emp_id NOT IN (NULL, 'E1', 'E2')</code> to <code>emp_id &lt;&gt; NULL AND emp_id &lt;&gt; 'E1' AND emp_id &lt;&gt; 'E2'</code>. Because <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, the <code>AND</code> chain never evaluates to <code>TRUE</code>—wiping out all 6 rows!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 LTS — NULL-Safe Non-Manager Lookup</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Fix 1 (Best Practice): Filter NULLs inside NOT IN</span>
 <span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> employee
@@ -1693,26 +1701,21 @@
 <span class="kw">SELECT</span> e1.emp_id, e1.emp_name <span class="kw">FROM</span> employee e1
 <span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.manager_id = e1.emp_id);</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Step-by-Step Output Trace</span>
-              <div class="table-scroll"><table class="out-tbl">
+<div class="table-scroll"><table class="out-tbl">
                 <thead><tr><th>Query Version</th><th>Subquery List</th><th>Rows Returned</th></tr></thead>
                 <tbody>
                   <tr><td>Unfiltered <code>NOT IN</code></td><td><code>(NULL, 'E1', 'E2')</code></td><td class="null-cell">0 rows (Wipeout!)</td></tr>
                   <tr><td>Filtered <code>NOT IN</code> / <code>NOT EXISTS</code></td><td><code>('E1', 'E2')</code></td><td class="ok-cell">4 rows: E3 (James), E4 (Ali), E5 (Priya), E6 (Neha)</td></tr>
                 </tbody>
               </table></div>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming <code>NULL</code> is ignored inside <code>NOT IN</code> the way it is ignored inside <code>SUM()</code>—it is NOT ignored; a single <code>NULL</code> poisons the entire <code>NOT IN</code> list.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Whenever a subquery column is nullable, use <strong><code>NOT EXISTS</code></strong> or explicitly add <code>WHERE col IS NOT NULL</code> inside <code>NOT IN</code>.</p>
-            </div>
-          </div>
+<p><strong>Watch out:</strong> Assuming <code>NULL</code> is ignored inside <code>NOT IN</code> the way it is ignored inside <code>SUM()</code>—it is NOT ignored; a single <code>NULL</code> poisons the entire <code>NOT IN</code> list.</p>
+<p><strong>In short:</strong> Whenever a subquery column is nullable, use <strong><code>NOT EXISTS</code></strong> or explicitly add <code>WHERE col IS NOT NULL</code> inside <code>NOT IN</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does NOT EXISTS suffer from the same NULL wipeout trap as NOT IN?</div><p class="fu-a">No — <code>NOT EXISTS</code> only checks whether a matching row exists (true/false), never returning <code>UNKNOWN</code> on a single <code>NULL</code> row.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1723,33 +1726,24 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>BETWEEN '2026-03-01' AND '2026-03-31'</code> stops at <code>00:00:00</code> on March 31, dropping afternoon orders. Wrapping the column in <code>DATE(order_time)</code> fixes correctness but breaks index usage (<strong>non-SARGable</strong>). A half-open interval (<code>&gt;= start AND &lt; next_month</code>) is both 100% accurate and fully index-friendly.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>BETWEEN '2026-03-01' AND '2026-03-31'</code> stops at <code>00:00:00</code> on March 31, dropping afternoon orders. Wrapping the column in <code>DATE(order_time)</code> fixes correctness but breaks index usage (<strong>non-SARGable</strong>). A half-open interval (<code>&gt;= start AND &lt; next_month</code>) is both 100% accurate and fully index-friendly.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 LTS — SARGable Half-Open Date Range</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> order_id, customer_name, order_time, amount
 <span class="kw">FROM</span>   orders_log
 <span class="kw">WHERE</span>  order_time &gt;= <span class="str">'2026-03-01'</span>
   <span class="kw">AND</span>  order_time &lt;  <span class="str">'2026-04-01'</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Step-by-Step Output Trace</span>
-              <p>Returns <strong>5 rows</strong> (Orders 101, 102, 103, <strong>104</strong>, 106) and cleanly excludes Order 105 (<code>2026-04-01 00:00:00</code>).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>WHERE YEAR(order_time) = 2026 AND MONTH(order_time) = 3</code> forces InnoDB to evaluate functions on every row, triggering a full table scan (<code>type = ALL</code> in <code>EXPLAIN</code>).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Keep indexed date columns bare on the left side of <code>&gt;=</code> and <code>&lt;</code>.</p>
-            </div>
-          </div>
+<p>Returns <strong>5 rows</strong> (Orders 101, 102, 103, <strong>104</strong>, 106) and cleanly excludes Order 105 (<code>2026-04-01 00:00:00</code>).</p>
+<p><strong>Watch out:</strong> Writing <code>WHERE YEAR(order_time) = 2026 AND MONTH(order_time) = 3</code> forces InnoDB to evaluate functions on every row, triggering a full table scan (<code>type = ALL</code> in <code>EXPLAIN</code>).</p>
+<p><strong>In short:</strong> Keep indexed date columns bare on the left side of <code>&gt;=</code> and <code>&lt;</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why is col >= '2026-01-01' AND col < '2026-01-02' better than DATE(col) = '2026-01-01'?</div><p class="fu-a">Wrapping the column in <code>DATE(...)</code> prevents MySQL from doing a normal B+ Tree range seek on the index, while a half-open range captures every microsecond up to midnight safely.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1760,22 +1754,15 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL sorts <code>NULL</code> first in <code>ASC</code> order and rejects PostgreSQL's <code>NULLS LAST</code> keyword. Sorting first by <code>bonus IS NULL ASC</code> puts all non-NULL rows (<code>0</code>) ahead of all NULL rows (<code>1</code>), then sorts actual bonuses ascending.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL sorts <code>NULL</code> first in <code>ASC</code> order and rejects PostgreSQL's <code>NULLS LAST</code> keyword. Sorting first by <code>bonus IS NULL ASC</code> puts all non-NULL rows (<code>0</code>) ahead of all NULL rows (<code>1</code>), then sorts actual bonuses ascending.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 LTS — NULLS LAST Idiom</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> emp_id, emp_name, bonus
 <span class="kw">FROM</span>   employee
 <span class="kw">ORDER BY</span> bonus <span class="kw">IS NULL ASC</span>, bonus <span class="kw">ASC</span>, emp_id <span class="kw">ASC</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace Table</span>
-              <div class="table-scroll"><table class="out-tbl">
+<div class="table-scroll"><table class="out-tbl">
                 <thead><tr><th>emp_id</th><th>emp_name</th><th>bonus</th><th><code>bonus IS NULL</code></th></tr></thead>
                 <tbody>
                   <tr><td>E4</td><td>Ali</td><td>1000.00</td><td>0</td></tr>
@@ -1786,16 +1773,14 @@
                   <tr><td>E5</td><td>Priya</td><td class="null-cell">NULL</td><td class="hl-cell">1 (Bottom!)</td></tr>
                 </tbody>
               </table></div>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>ORDER BY bonus ASC NULLS LAST</code> throws <code>Error 1064</code> syntax error in MySQL 8.4.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Remember the 2-part MySQL idiom: <code>ORDER BY col IS NULL ASC, col ASC</code> = <code>NULLS LAST</code>.</p>
-            </div>
-          </div>
+<p><strong>Watch out:</strong> Writing <code>ORDER BY bonus ASC NULLS LAST</code> throws <code>Error 1064</code> syntax error in MySQL 8.4.</p>
+<p><strong>In short:</strong> Remember the 2-part MySQL idiom: <code>ORDER BY col IS NULL ASC, col ASC</code> = <code>NULLS LAST</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does MySQL 8.4 support Oracle/PostgreSQL's ORDER BY bonus ASC NULLS LAST syntax directly?</div><p class="fu-a">No — MySQL uses <code>ORDER BY bonus IS NULL ASC, bonus ASC</code> to push <code>NULL</code>s cleanly to the bottom.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1806,13 +1791,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>(a) <code>CASE</code> short-circuits at the first <code>TRUE</code> branch; putting <code>score &gt;= 50</code> before <code>score &gt;= 90</code> makes <code>&gt;= 90</code> unreachable. (b) <code>COUNT()</code> counts <strong>every non-NULL value</strong>—and <code>0</code> is NOT <code>NULL</code>, so <code>ELSE 0</code> counts active rows too!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>(a) <code>CASE</code> short-circuits at the first <code>TRUE</code> branch; putting <code>score &gt;= 50</code> before <code>score &gt;= 90</code> makes <code>&gt;= 90</code> unreachable. (b) <code>COUNT()</code> counts <strong>every non-NULL value</strong>—and <code>0</code> is NOT <code>NULL</code>, so <code>ELSE 0</code> counts active rows too!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 LTS — Fixed Grading CASE &amp; Fixed Conditional Count</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- (a) Order highest threshold first + handle NULL score with ELSE</span>
 <span class="kw">SELECT</span> student_id, student_name, score,
@@ -1828,20 +1809,15 @@
        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'INACTIVE'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> inactive_via_sum
 <span class="kw">FROM</span>   orders_log;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>(a) Vikram (95) &rarr; <strong>Distinction</strong>, Pooja (72) &amp; Arjun (50) &rarr; <strong>Pass</strong>, Sneha (38) &rarr; <strong>Fail</strong>, Dev (NULL) &rarr; <strong>Absent</strong>.<br>(b) Both <code>inactive_via_count</code> and <code>inactive_via_sum</code> accurately return <strong><code>2</code></strong> (Orders 102 &amp; 106).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Mixing <code>COUNT()</code> with <code>ELSE 0</code>—always pair <code>COUNT()</code> with omitted <code>ELSE</code> (which defaults to <code>NULL</code>), and pair <code>SUM()</code> with <code>ELSE 0</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Order <code>CASE</code> thresholds from most specific to least specific, and never put <code>ELSE 0</code> inside <code>COUNT()</code>.</p>
-            </div>
-          </div>
+<p>(a) Vikram (95) &rarr; <strong>Distinction</strong>, Pooja (72) &amp; Arjun (50) &rarr; <strong>Pass</strong>, Sneha (38) &rarr; <strong>Fail</strong>, Dev (NULL) &rarr; <strong>Absent</strong>.<br>(b) Both <code>inactive_via_count</code> and <code>inactive_via_sum</code> accurately return <strong><code>2</code></strong> (Orders 102 &amp; 106).</p>
+<p><strong>Watch out:</strong> Mixing <code>COUNT()</code> with <code>ELSE 0</code>—always pair <code>COUNT()</code> with omitted <code>ELSE</code> (which defaults to <code>NULL</code>), and pair <code>SUM()</code> with <code>ELSE 0</code>.</p>
+<p><strong>In short:</strong> Order <code>CASE</code> thresholds from most specific to least specific, and never put <code>ELSE 0</code> inside <code>COUNT()</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does COUNT(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END) return the wrong count?</div><p class="fu-a">Because <code>COUNT()</code> counts every non-<code>NULL</code> value — and <code>0</code> is NOT <code>NULL</code>! Omit <code>ELSE 0</code> (so unmatched rows become <code>NULL</code>) or use <code>SUM(...)</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

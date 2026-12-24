@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1436,33 +1457,24 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>COUNT(expr)</code> counts every row where <code>expr IS NOT NULL</code>. Because <code>0</code> is a non-NULL integer, <code>ELSE 0</code> causes every Delivered and Cancelled row to be counted as <code>1</code>!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>COUNT(expr)</code> counts every row where <code>expr IS NOT NULL</code>. Because <code>0</code> is a non-NULL integer, <code>ELSE 0</code> causes every Delivered and Cancelled row to be counted as <code>1</code>!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Both Valid Conditional Count Forms</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> order_month,
        <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Pending'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>)            <span class="kw">AS</span> pending_via_count,
        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status = <span class="str">'Pending'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)       <span class="kw">AS</span> pending_via_sum
 <span class="kw">FROM</span>   order_logs <span class="kw">GROUP BY</span> order_month;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>Jan &rarr; 0 | 0</code>; <code>Feb &rarr; 1 | 1</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Combining <code>COUNT()</code> with <code>ELSE 0</code>—always omit <code>ELSE</code> inside <code>COUNT()</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p><code>COUNT(CASE ... THEN 1 END)</code> or <code>SUM(CASE ... THEN 1 ELSE 0 END)</code>—never mix them.</p>
-            </div>
-          </div>
+<p><code>Jan &rarr; 0 | 0</code>; <code>Feb &rarr; 1 | 1</code>.</p>
+<p><strong>Watch out:</strong> Combining <code>COUNT()</code> with <code>ELSE 0</code>—always omit <code>ELSE</code> inside <code>COUNT()</code>.</p>
+<p><strong>In short:</strong> <code>COUNT(CASE ... THEN 1 END)</code> or <code>SUM(CASE ... THEN 1 ELSE 0 END)</code>—never mix them.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the easiest one-word fix when COUNT(CASE ... ELSE 0 END) counts every row?</div><p class="fu-a">Remove <code>ELSE 0</code> (leaving unmatched rows <code>NULL</code>), or switch <code>COUNT</code> to <code>SUM</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1473,13 +1485,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Without <code>sale_year</code> in <code>WHERE</code> or <code>GROUP BY</code>, Jan 2025 (<code>400</code>) and Jan 2026 (<code>100 + 50</code>) collide into one <code>'Jan'</code> bucket (<code>550</code>).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Without <code>sale_year</code> in <code>WHERE</code> or <code>GROUP BY</code>, Jan 2025 (<code>400</code>) and Jan 2026 (<code>100 + 50</code>) collide into one <code>'Jan'</code> bucket (<code>550</code>).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Multi-Year Safe Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> store, sale_year,
        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> month = <span class="str">'Jan'</span> <span class="kw">THEN</span> amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> jan_sales,
@@ -1489,20 +1497,15 @@
 <span class="kw">GROUP BY</span> store, sale_year
 <span class="kw">ORDER BY</span> store, sale_year;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>Store A 2025: 400, 0, 0</code>; <code>Store A 2026: 150, 200, 0</code>; <code>Store B 2025: 250, 0, 0</code>; <code>Store B 2026: 150, 0, 300</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Grouping only by <code>store</code> when multi-year history exists in the table.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always include the time-period grain (<code>sale_year</code>) in either <code>WHERE</code> or <code>GROUP BY</code> when pivoting months.</p>
-            </div>
-          </div>
+<p><code>Store A 2025: 400, 0, 0</code>; <code>Store A 2026: 150, 200, 0</code>; <code>Store B 2025: 250, 0, 0</code>; <code>Store B 2026: 150, 0, 300</code>.</p>
+<p><strong>Watch out:</strong> Grouping only by <code>store</code> when multi-year history exists in the table.</p>
+<p><strong>In short:</strong> Always include the time-period grain (<code>sale_year</code>) in either <code>WHERE</code> or <code>GROUP BY</code> when pivoting months.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why must you include year alongside month when pivoting multi-year sales?</div><p class="fu-a">Grouping by <code>MONTH(date)</code> alone merges January 2025 and January 2026 into the same bucket.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1513,13 +1516,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Using <code>MAX(CASE WHEN subject = 'CS' THEN marks END)</code> preserves Rohan's missing CS exam as <code>NULL</code> (distinguishing absent from scoring 0), while <code>AVG(marks)</code> divides Rohan's 145 by 2 attempted exams (<code>72.50</code>).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Using <code>MAX(CASE WHEN subject = 'CS' THEN marks END)</code> preserves Rohan's missing CS exam as <code>NULL</code> (distinguishing absent from scoring 0), while <code>AVG(marks)</code> divides Rohan's 145 by 2 attempted exams (<code>72.50</code>).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Student Report Card Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> student_name,
        <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> subject = <span class="str">'Math'</span>    <span class="kw">THEN</span> marks <span class="kw">END</span>) <span class="kw">AS</span> math_marks,
@@ -1531,20 +1530,15 @@
 <span class="kw">GROUP BY</span> student_name
 <span class="kw">ORDER BY</span> student_name;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Aarav: <code>90 | 85 | 95 | 270 | 90.00</code>; Diya: <code>80 | 88 | 92 | 260 | 86.67</code>; Rohan: <code>70 | 75 | NULL | 145 | 72.50</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>ELSE 0</code> inside <code>SUM()</code> turns Rohan's absent CS exam into a <code>0</code> score.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Omit <code>ELSE 0</code> when <code>NULL</code> carries business meaning ("absent / not applicable").</p>
-            </div>
-          </div>
+<p>Aarav: <code>90 | 85 | 95 | 270 | 90.00</code>; Diya: <code>80 | 88 | 92 | 260 | 86.67</code>; Rohan: <code>70 | 75 | NULL | 145 | 72.50</code>.</p>
+<p><strong>Watch out:</strong> Using <code>ELSE 0</code> inside <code>SUM()</code> turns Rohan's absent CS exam into a <code>0</code> score.</p>
+<p><strong>In short:</strong> Omit <code>ELSE 0</code> when <code>NULL</code> carries business meaning ("absent / not applicable").</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why wrap the CASE expression in MAX(...) or SUM(...) when pivoting a single student mark per subject?</div><p class="fu-a">Because <code>GROUP BY student</code> collapses multiple subject rows into one — aggregating ignores the <code>NULL</code>s from non-matching subjects and pulls out the real score.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1555,13 +1549,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>ROW_NUMBER() OVER(PARTITION BY dept ORDER BY emp_name)</code> creates a shared alignment key <code>rn = 1, 2, 3</code> so <code>GROUP BY rn</code> aligns row 1 with row 1 and pads row 3's HR cell with <code>NULL</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>ROW_NUMBER() OVER(PARTITION BY dept ORDER BY emp_name)</code> creates a shared alignment key <code>rn = 1, 2, 3</code> so <code>GROUP BY rn</code> aligns row 1 with row 1 and pads row 3's HR cell with <code>NULL</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Uneven Side-by-Side Pivot</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> r <span class="kw">AS</span> (
     <span class="kw">SELECT</span> emp_name, dept, <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept <span class="kw">ORDER BY</span> emp_name) <span class="kw">AS</span> rn
@@ -1571,20 +1561,15 @@
        <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> dept = <span class="str">'HR'</span> <span class="kw">THEN</span> emp_name <span class="kw">END</span>) <span class="kw">AS</span> hr_staff
 <span class="kw">FROM</span>   r <span class="kw">GROUP BY</span> rn <span class="kw">ORDER BY</span> rn;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>(Ali, James)</code>, <code>(Manoj, Michael)</code>, <code>(Rahul, NULL)</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>RANK()</code> instead of <code>ROW_NUMBER()</code> if duplicate names exist—causes ties to collide into the same <code>rn</code> bucket.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Whenever pivoting without a natural grouping key, synthesize one with <code>ROW_NUMBER()</code>.</p>
-            </div>
-          </div>
+<p><code>(Ali, James)</code>, <code>(Manoj, Michael)</code>, <code>(Rahul, NULL)</code>.</p>
+<p><strong>Watch out:</strong> Using <code>RANK()</code> instead of <code>ROW_NUMBER()</code> if duplicate names exist—causes ties to collide into the same <code>rn</code> bucket.</p>
+<p><strong>In short:</strong> Whenever pivoting without a natural grouping key, synthesize one with <code>ROW_NUMBER()</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why assign ROW_NUMBER() per department before pivoting uneven staff lists side by side?</div><p class="fu-a">So employee #1 in every department shares row 1, employee #2 shares row 2, and shorter departments naturally show <code>NULL</code> at the bottom.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1595,13 +1580,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>GROUPING(col)</code> returns <code>1</code> exclusively for rollup-generated <code>NULL</code>s and <code>0</code> for real data (including real <code>NULL</code>s). Sorting by <code>GROUPING(region) ASC</code> puts all regular rows (<code>0</code>) before <code>GRAND TOTAL</code> (<code>1</code>).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>GROUPING(col)</code> returns <code>1</code> exclusively for rollup-generated <code>NULL</code>s and <code>0</code> for real data (including real <code>NULL</code>s). Sorting by <code>GROUPING(region) ASC</code> puts all regular rows (<code>0</code>) before <code>GRAND TOTAL</code> (<code>1</code>).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Disambiguated Rollup with Pinned Grand Total</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span>
     <span class="kw">IF</span>(<span class="fn">GROUPING</span>(region), <span class="str">'GRAND TOTAL'</span>, <span class="fn">COALESCE</span>(region, <span class="str">'Unassigned Region'</span>)) <span class="kw">AS</span> region_lbl,
@@ -1611,20 +1592,15 @@
 <span class="kw">GROUP BY</span> region, dept <span class="kw">WITH ROLLUP</span>
 <span class="kw">ORDER BY</span> <span class="fn">GROUPING</span>(region), region <span class="kw">IS NULL</span>, region, <span class="fn">GROUPING</span>(dept), dept <span class="kw">IS NULL</span>, dept;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>East detail rows (300, 500, 100) &rarr; East Subtotal (900) &rarr; West (600) &rarr; Unassigned Region (150) &rarr; <strong>GRAND TOTAL (1650)</strong> pinned last.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>IFNULL(dept, 'SUBTOTAL')</code> instead of <code>GROUPING(dept)</code> wrongly labels East's real <code>NULL</code> dept (<code>100</code>) as <code>'SUBTOTAL'</code>!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always use <code>GROUPING(col)</code>—never <code>IS NULL</code> or <code>IFNULL()</code>—to detect rollup summary rows.</p>
-            </div>
-          </div>
+<p>East detail rows (300, 500, 100) &rarr; East Subtotal (900) &rarr; West (600) &rarr; Unassigned Region (150) &rarr; <strong>GRAND TOTAL (1650)</strong> pinned last.</p>
+<p><strong>Watch out:</strong> Using <code>IFNULL(dept, 'SUBTOTAL')</code> instead of <code>GROUPING(dept)</code> wrongly labels East's real <code>NULL</code> dept (<code>100</code>) as <code>'SUBTOTAL'</code>!</p>
+<p><strong>In short:</strong> Always use <code>GROUPING(col)</code>—never <code>IS NULL</code> or <code>IFNULL()</code>—to detect rollup summary rows.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How does GROUPING(col) tell a real NULL apart from a WITH ROLLUP subtotal NULL?</div><p class="fu-a"><code>GROUPING(col)</code> returns <code>1</code> for super-aggregate rollup rows and <code>0</code> for real data rows (including genuine <code>NULL</code> values in the table).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1635,13 +1611,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>GROUP BY region, dept WITH ROLLUP</code> already produces detail rows, region subtotals, and the grand total—the <em>only</em> missing slice of a full 2D <code>CUBE</code> is the department-level subtotals <code>(ALL REGIONS, dept)</code>. Appending one <code>GROUP BY dept</code> branch via <code>UNION ALL</code> completes the full <code>CUBE</code> cleanly in MySQL 8.4!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>GROUP BY region, dept WITH ROLLUP</code> already produces detail rows, region subtotals, and the grand total—the <em>only</em> missing slice of a full 2D <code>CUBE</code> is the department-level subtotals <code>(ALL REGIONS, dept)</code>. Appending one <code>GROUP BY dept</code> branch via <code>UNION ALL</code> completes the full <code>CUBE</code> cleanly in MySQL 8.4!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Full 2D CUBE Emulation (WITH ROLLUP + UNION ALL)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Part 1: Detail + Region Subtotals + Grand Total</span>
 <span class="kw">SELECT</span> <span class="kw">IF</span>(<span class="fn">GROUPING</span>(region), <span class="str">'ALL REGIONS'</span>, <span class="fn">COALESCE</span>(region, <span class="str">'Unassigned Reg'</span>)) <span class="kw">AS</span> region_lbl,
@@ -1659,20 +1631,15 @@
 <span class="kw">FROM</span>   regional_revenue
 <span class="kw">GROUP BY</span> dept;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Outputs all 10 rollup rows + the 3 department subtotals: <code>(ALL REGIONS, IT, 1050)</code>, <code>(ALL REGIONS, HR, 500)</code>, <code>(ALL REGIONS, Unassigned Dept, 100)</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>GROUP BY CUBE(region, dept)</code> directly in MySQL Workbench—throws <strong>Error 1064</strong>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>In MySQL 8.4, <code>WITH ROLLUP</code> handles hierarchical subtotals natively; add <code>UNION ALL</code> branches to emulate <code>CUBE</code> or <code>GROUPING SETS</code>.</p>
-            </div>
-          </div>
+<p>Outputs all 10 rollup rows + the 3 department subtotals: <code>(ALL REGIONS, IT, 1050)</code>, <code>(ALL REGIONS, HR, 500)</code>, <code>(ALL REGIONS, Unassigned Dept, 100)</code>.</p>
+<p><strong>Watch out:</strong> Writing <code>GROUP BY CUBE(region, dept)</code> directly in MySQL Workbench—throws <strong>Error 1064</strong>.</p>
+<p><strong>In short:</strong> In MySQL 8.4, <code>WITH ROLLUP</code> handles hierarchical subtotals natively; add <code>UNION ALL</code> branches to emulate <code>CUBE</code> or <code>GROUPING SETS</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does MySQL 8.4 support GROUPING SETS or CUBE natively?</div><p class="fu-a">No — it supports <code>WITH ROLLUP</code>; to emulate <code>GROUPING SETS</code> or <code>CUBE</code>, combine multiple <code>GROUP BY</code> queries with <code>UNION ALL</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

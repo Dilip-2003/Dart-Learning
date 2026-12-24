@@ -543,6 +543,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -846,9 +867,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Rank each user's transactions descending by <code>transaction_date</code> using <code>DENSE_RANK()</code> (preserves all tied items at the latest timestamp), filter <code>WHERE rnk = 1</code>, then group by <code>(transaction_date, user_id)</code> and count <code>COUNT(product_id)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q71</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Rank each user's transactions descending by <code>transaction_date</code> using <code>DENSE_RANK()</code> (preserves all tied items at the latest timestamp), filter <code>WHERE rnk = 1</code>, then group by <code>(transaction_date, user_id)</code> and count <code>COUNT(product_id)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q71</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> ranked_txns <span class="kw">AS</span> (
     <span class="kw">SELECT</span> transaction_date, user_id, product_id,
            <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> transaction_date <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
@@ -859,19 +880,22 @@
 <span class="kw">WHERE</span>  rnk = <span class="num">1</span>
 <span class="kw">GROUP BY</span> transaction_date, user_id
 <span class="kw">ORDER BY</span> transaction_date <span class="kw">ASC</span>, user_id <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>User 123: 2 rows tied at rank 1 (Jul 08 12:00) &rarr; count 2. User 159: 1 row at rank 1 (Jul 10 12:00) &rarr; count 1. User 115: 3 rows tied at rank 1 (Jul 12 09:00) &rarr; count 3.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
+<p>User 123: 2 rows tied at rank 1 (Jul 08 12:00) &rarr; count 2. User 159: 1 row at rank 1 (Jul 10 12:00) &rarr; count 1. User 115: 3 rows tied at rank 1 (Jul 12 09:00) &rarr; count 3.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
               <tr><td><strong><code>ROW_NUMBER() = 1</code> Trap</strong></td><td>Drops items 2 &amp; 3 from User 115's basket (returns 1 for everyone!).</td><td>Use <code>DENSE_RANK()</code> or <code>RANK()</code>.</td></tr>
               <tr><td><strong>"Latest Day" vs "Latest Timestamp"</strong></td><td>If a user checks out at 9 AM and 5 PM on the same day, exact timestamp picks only 5 PM.</td><td>Clarify with interviewer; for latest day, order by <code>DATE(transaction_date) DESC</code>.</td></tr>
               <tr><td><strong>Duplicate <code>product_id</code> in Same Basket</strong></td><td><code>COUNT(DISTINCT product_id)</code> collapses 2 units of same SKU into 1.</td><td>Use <code>COUNT(product_id)</code> for total line items.</td></tr>
               <tr><td><strong>Single-Transaction User (123)</strong></td><td>Must still appear with their full basket count.</td><td><code>rnk = 1</code> keeps them cleanly.</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>ROW_NUMBER()</code> instead of <code>DENSE_RANK()</code> on tied checkout timestamps.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever multiple items share the exact same checkout timestamp, ALWAYS use <code>DENSE_RANK()</code> or <code>RANK()</code> to preserve the entire basket.</p></div>
-        </div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>ROW_NUMBER()</code> instead of <code>DENSE_RANK()</code> on tied checkout timestamps.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Whenever multiple items share the exact same checkout timestamp, ALWAYS use <code>DENSE_RANK()</code> or <code>RANK()</code> to preserve the entire basket.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -929,9 +953,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Join <code>q72_customer_contracts</code> to <code>q72_products</code>, group by <code>customer_id</code>, and compare <code>COUNT(DISTINCT p.product_category)</code> against <code>(SELECT COUNT(DISTINCT product_category) FROM q72_products)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q72</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Join <code>q72_customer_contracts</code> to <code>q72_products</code>, group by <code>customer_id</code>, and compare <code>COUNT(DISTINCT p.product_category)</code> against <code>(SELECT COUNT(DISTINCT product_category) FROM q72_products)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q72</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> c.customer_id
 <span class="kw">FROM</span>   q72_customer_contracts c
 <span class="kw">INNER JOIN</span> q72_products p <span class="kw">ON</span> c.product_id = p.product_id
@@ -940,19 +964,22 @@
     <span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> product_category) <span class="kw">FROM</span> q72_products
 )
 <span class="kw">ORDER BY</span> c.customer_id <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Catalog has 3 distinct categories. Cust 1 = 2 (Drop), Cust 2 = 3 (Keep), Cust 3 = 3 (Keep), Cust 4 = 2 (Drop).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
+<p>Catalog has 3 distinct categories. Cust 1 = 2 (Drop), Cust 2 = 3 (Keep), Cust 3 = 3 (Keep), Cust 4 = 2 (Drop).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
               <tr><td><strong>Counting <code>product_id</code> Instead of <code>product_category</code></strong></td><td>Customer 1 has 3 distinct products &rarr; false positive!</td><td>Always count <code>DISTINCT p.product_category</code>.</td></tr>
               <tr><td><strong>Unused Category in <code>q72_products</code></strong></td><td>Computing denominator from contracts misses unbought categories!</td><td>Always compute denominator directly from master <code>q72_products</code>.</td></tr>
               <tr><td><strong>Duplicate Purchases (Cust 3 bought VM twice)</strong></td><td><code>COUNT(p.product_category)</code> inflates to 4.</td><td><code>COUNT(DISTINCT ...)</code> deduplicates cleanly.</td></tr>
               <tr><td><strong><code>NULL</code> Category</strong></td><td><code>COUNT(DISTINCT col)</code> ignores NULLs cleanly on both sides.</td><td>Safe by default.</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Hardcoding <code>= 3</code> breaks when Azure launches a 4th category (e.g., <code>'AI'</code>).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Relational division always compares <code>COUNT(DISTINCT child_cat)</code> against the master catalog's <code>COUNT(DISTINCT cat)</code>.</p></div>
-        </div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Hardcoding <code>= 3</code> breaks when Azure launches a 4th category (e.g., <code>'AI'</code>).</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Relational division always compares <code>COUNT(DISTINCT child_cat)</code> against the master catalog's <code>COUNT(DISTINCT cat)</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1016,9 +1043,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>CTE 1 sums spend per <code>(product_id, YEAR(transaction_date))</code>; CTE 2 fetches BOTH <code>LAG(yr)</code> and <code>LAG(curr_year_spend)</code>; CTE 3 nulls out <code>prev_year_spend</code> whenever <code>prev_yr &lt;&gt; yr - 1</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q73</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>CTE 1 sums spend per <code>(product_id, YEAR(transaction_date))</code>; CTE 2 fetches BOTH <code>LAG(yr)</code> and <code>LAG(curr_year_spend)</code>; CTE 3 nulls out <code>prev_year_spend</code> whenever <code>prev_yr &lt;&gt; yr - 1</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q73</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> yearly <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="fn">YEAR</span>(transaction_date) <span class="kw">AS</span> yr,
            product_id,
@@ -1041,19 +1068,22 @@ aligned <span class="kw">AS</span> (
        <span class="fn">ROUND</span>((curr_year_spend - prev_year_spend) * <span class="num">100.0</span> / <span class="fn">NULLIF</span>(prev_year_spend, <span class="num">0</span>), <span class="num">2</span>) <span class="kw">AS</span> yoy_rate
 <span class="kw">FROM</span>   aligned
 <span class="kw">ORDER BY</span> product_id, yr;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>123424 2025: <code>(1000.20 - 1500.60)*100/1500.60 = -33.35</code>; 2026: <code>+24.62</code>. 555000 2026: <code>prev_yr = 2024 != 2025</code> &rarr; <code>prev = NULL, yoy_rate = NULL</code>!</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
+<p>123424 2025: <code>(1000.20 - 1500.60)*100/1500.60 = -33.35</code>; 2026: <code>+24.62</code>. 555000 2026: <code>prev_yr = 2024 != 2025</code> &rarr; <code>prev = NULL, yoy_rate = NULL</code>!</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
               <tr><td><strong>Skipped Year (555000: 2024&rarr;2026)</strong></td><td>Bare <code>LAG()</code> computes fake +50% YoY!</td><td>Check <code>prev_yr = yr - 1</code>.</td></tr>
               <tr><td><strong>Multiple Txns in 2024 (123424)</strong></td><td>Running <code>LAG()</code> before <code>GROUP BY</code> compares single transactions instead of annual totals!</td><td>Always pre-aggregate by <code>(product_id, yr)</code> first.</td></tr>
               <tr><td><strong>$0 Prior Year Spend</strong></td><td>Division by zero crash.</td><td>Protect with <code>NULLIF(prev_year_spend, 0)</code>.</td></tr>
               <tr><td><strong>First Year of Product</strong></td><td><code>prev_yr</code> is <code>NULL</code>.</td><td><code>NULL = yr - 1</code> is UNKNOWN &rarr; cleanly emits <code>NULL</code>.</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting to pre-aggregate 123424's two 2024 transactions (1000.60 + 500.00 = 1500.60).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always pair <code>LAG(value)</code> with <code>LAG(period)</code> to guard against skipped years/months in financial growth queries.</p></div>
-        </div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting to pre-aggregate 123424's two 2024 transactions (1000.60 + 500.00 = 1500.60).</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always pair <code>LAG(value)</code> with <code>LAG(period)</code> to guard against skipped years/months in financial growth queries.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1115,9 +1145,9 @@ aligned <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Intersect <code>DISTINCT user_id</code> active in June 2026 with <code>DISTINCT user_id</code> active in July 2026 (strictly filtering <code>event_type IN ('sign-in', 'like', 'comment')</code>).</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (CTE Join + EXISTS + Dynamic Multi-Month Bonus)</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q74</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Intersect <code>DISTINCT user_id</code> active in June 2026 with <code>DISTINCT user_id</code> active in July 2026 (strictly filtering <code>event_type IN ('sign-in', 'like', 'comment')</code>).</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q74</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Method 1: Deduplicated CTE INNER JOIN</span>
 <span class="kw">WITH</span> june_active <span class="kw">AS</span> (
     <span class="kw">SELECT DISTINCT</span> user_id <span class="kw">FROM</span> q74_user_actions
@@ -1144,19 +1174,22 @@ july_active <span class="kw">AS</span> (
         <span class="kw">AND</span>  prev.event_type <span class="kw">IN</span> (<span class="str">'sign-in'</span>, <span class="str">'like'</span>, <span class="str">'comment'</span>)
         <span class="kw">AND</span>  prev.event_date &gt;= <span class="str">'2026-06-01 00:00:00'</span> <span class="kw">AND</span> prev.event_date &lt; <span class="str">'2026-07-01 00:00:00'</span>
   );</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p><code>june_active = {445, 742, 648}</code>; <code>july_active = {445, 648, 999, 888}</code>; intersection = <code>{445, 648}</code> &rarr; <code>mth = 7, monthly_active_users = 2</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
+<p><code>june_active = {445, 742, 648}</code>; <code>july_active = {445, 648, 999, 888}</code>; intersection = <code>{445, 648}</code> &rarr; <code>mth = 7, monthly_active_users = 2</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
               <tr><td><strong><code>'logout'</code> Event (888)</strong></td><td>Omitting <code>event_type IN (...)</code> falsely counts 888!</td><td>Filter qualifying active actions in both months.</td></tr>
               <tr><td><strong>Duplicate July Actions (445)</strong></td><td><code>COUNT(*)</code> counts 445 twice!</td><td>Use <code>DISTINCT user_id</code>.</td></tr>
               <tr><td><strong>Skipped Month (999: May &amp; Jul)</strong></td><td>Counting 2 distinct months across all time falsely includes 999!</td><td>Check exact consecutive months (Jun &amp; Jul).</td></tr>
               <tr><td><strong>Dynamic Multi-Month Follow-Up</strong></td><td>Use <code>DATE_FORMAT(event_date, '%Y%m')</code> + <code>PERIOD_DIFF(curr_ym, prev_ym) = 1</code>!</td><td>Scales across year boundaries (Dec &rarr; Jan)!</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting <code>DISTINCT</code> or forgetting to exclude <code>'logout'</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Monthly retention = <code>DISTINCT</code> active users in Month M intersected with <code>DISTINCT</code> active users in Month M&minus;1.</p></div>
-        </div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting <code>DISTINCT</code> or forgetting to exclude <code>'logout'</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Monthly retention = <code>DISTINCT</code> active users in Month M intersected with <code>DISTINCT</code> active users in Month M&minus;1.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1215,9 +1248,9 @@ july_active <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>CTE 1 summarizes <code>batch_sqft</code> and <code>batch_items</code> per <code>item_type</code>; CTE 2 computes Prime batches via <code>FLOOR(500000 / NULLIF(batch_sqft, 0))</code> and used sq ft; CTE 3 gives remaining <code>500000 - COALESCE(prime_used, 0)</code> to <code>not_prime</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q75 (COALESCE &amp; NULLIF Guarded)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>CTE 1 summarizes <code>batch_sqft</code> and <code>batch_items</code> per <code>item_type</code>; CTE 2 computes Prime batches via <code>FLOOR(500000 / NULLIF(batch_sqft, 0))</code> and used sq ft; CTE 3 gives remaining <code>500000 - COALESCE(prime_used, 0)</code> to <code>not_prime</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q75 (COALESCE &amp; NULLIF Guarded)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> summary <span class="kw">AS</span> (
     <span class="kw">SELECT</span> item_type,
            <span class="fn">SUM</span>(square_footage) <span class="kw">AS</span> batch_sqft,
@@ -1239,19 +1272,22 @@ prime_calc <span class="kw">AS</span> (
            (<span class="kw">SELECT</span> <span class="fn">FLOOR</span>((<span class="num">500000</span> - <span class="fn">COALESCE</span>((<span class="kw">SELECT</span> prime_used_sqft <span class="kw">FROM</span> prime_calc), <span class="num">0</span>)) / <span class="fn">NULLIF</span>(batch_sqft, <span class="num">0</span>)) * batch_items
             <span class="kw">FROM</span>   summary <span class="kw">WHERE</span> item_type = <span class="str">'not_prime'</span>),
        <span class="num">0</span>) <span class="kw">AS</span> item_count;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Prime: <code>FLOOR(500000/161.50) = 3095</code> batches &rarr; <code>3095 * 3 = 9285</code> items; used = <code>499842.50</code>; remaining = <code>157.50</code>. Not-Prime: <code>FLOOR(157.50/49.00) = 3</code> batches &rarr; <code>3 * 2 = 6</code> items.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
+<p>Prime: <code>FLOOR(500000/161.50) = 3095</code> batches &rarr; <code>3095 * 3 = 9285</code> items; used = <code>499842.50</code>; remaining = <code>157.50</code>. Not-Prime: <code>FLOOR(157.50/49.00) = 3</code> batches &rarr; <code>3 * 2 = 6</code> items.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
               <tr><td><strong>0 Prime Items in Table</strong></td><td><code>500000 - NULL = NULL</code> wipes out <code>not_prime</code>!</td><td><code>COALESCE(..., 0)</code> gives full 500,000 sq ft to <code>not_prime</code>.</td></tr>
               <tr><td><strong><code>ROUND()</code> vs <code>FLOOR()</code></strong></td><td><code>ROUND(500000 / 161.50)</code> rounds UP to 3096 batches, overflowing the warehouse!</td><td>Always use <code>FLOOR()</code> for complete batches.</td></tr>
               <tr><td><strong>Missing <code>not_prime</code> Rows</strong></td><td>Returns only 1 row instead of 2.</td><td>Outer <code>COALESCE(..., 0)</code> guarantees <code>not_prime | 0</code>.</td></tr>
               <tr><td><strong><code>square_footage = 0</code></strong></td><td>Division by zero crash.</td><td>Guard with <code>NULLIF(batch_sqft, 0)</code>.</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>ROUND()</code> instead of <code>FLOOR()</code> or forgetting <code>COALESCE</code> on empty Prime sets.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Greedy capacity allocation = <code>FLOOR(cap / unit)</code> + <code>COALESCE</code> remainder pass-through.</p></div>
-        </div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>ROUND()</code> instead of <code>FLOOR()</code> or forgetting <code>COALESCE</code> on empty Prime sets.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Greedy capacity allocation = <code>FLOOR(cap / unit)</code> + <code>COALESCE</code> remainder pass-through.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 

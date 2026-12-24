@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1538,13 +1559,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>In MySQL, an <code>OUT</code> parameter always initializes to <strong><code>NULL</code></strong> upon entering the procedure, discarding any prior value in <code>@b</code>. Thus <code>NULL + 1 = NULL</code>. Changing the mode to <code>INOUT</code> reads the incoming <code>99</code> and sends back <code>100</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>In MySQL, an <code>OUT</code> parameter always initializes to <strong><code>NULL</code></strong> upon entering the procedure, discarding any prior value in <code>@b</code>. Thus <code>NULL + 1 = NULL</code>. Changing the mode to <code>INOUT</code> reads the incoming <code>99</code> and sends back <code>100</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Fix With INOUT</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">DELIMITER</span> $$
 <span class="kw">DROP PROCEDURE IF EXISTS</span> inc_val $$
@@ -1556,20 +1573,15 @@
 
 <span class="kw">SET</span> @b = <span class="num">99</span>; <span class="kw">CALL</span> inc_val(@b); <span class="kw">SELECT</span> @b; <span class="cmt">-- Returns 100!</span></code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p><code>OUT</code>: <code>@b=99 &rarr; inside=NULL &rarr; after=NULL</code>. <code>INOUT</code>: <code>@b=99 &rarr; inside=99 &rarr; after=100</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Reading an <code>OUT</code> parameter before assigning a value to it inside the procedure.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p><code>OUT</code> is write-only on entry (starts <code>NULL</code>); use <code>INOUT</code> whenever you need to read and modify the caller's variable.</p>
-            </div>
-          </div>
+<p><code>OUT</code>: <code>@b=99 &rarr; inside=NULL &rarr; after=NULL</code>. <code>INOUT</code>: <code>@b=99 &rarr; inside=99 &rarr; after=100</code>.</p>
+<p><strong>Watch out:</strong> Reading an <code>OUT</code> parameter before assigning a value to it inside the procedure.</p>
+<p><strong>In short:</strong> <code>OUT</code> is write-only on entry (starts <code>NULL</code>); use <code>INOUT</code> whenever you need to read and modify the caller's variable.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why did @b = 99 turn into NULL inside an OUT parameter?</div><p class="fu-a">An <code>OUT</code> parameter starts as <code>NULL</code> inside the procedure and ignores the caller's incoming value — use <code>INOUT</code> if you need to read and update it.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1580,13 +1592,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Scalar variable assignment via <code>SELECT ... INTO</code> requires at most 1 row; <code>'IT'</code> matches 3 rows, triggering <strong>Error 1172 (Result consisted of more than one row)</strong>. Conversely, matching 0 rows raises a <code>NOT FOUND</code> condition (SQLSTATE <code>02000</code>), which should be handled via <code>DECLARE CONTINUE HANDLER FOR NOT FOUND</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Scalar variable assignment via <code>SELECT ... INTO</code> requires at most 1 row; <code>'IT'</code> matches 3 rows, triggering <strong>Error 1172 (Result consisted of more than one row)</strong>. Conversely, matching 0 rows raises a <code>NOT FOUND</code> condition (SQLSTATE <code>02000</code>), which should be handled via <code>DECLARE CONTINUE HANDLER FOR NOT FOUND</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Safe Single-Row Lookup With NOT FOUND Handler</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">DELIMITER</span> $$
 <span class="kw">DROP PROCEDURE IF EXISTS</span> get_top_dept_sal $$
@@ -1601,20 +1609,15 @@
 <span class="kw">CALL</span> get_top_dept_sal(<span class="str">'IT'</span>, @s1); <span class="kw">CALL</span> get_top_dept_sal(<span class="str">'Unknown'</span>, @s2);
 <span class="kw">SELECT</span> @s1 <span class="kw">AS</span> it_top, @s2 <span class="kw">AS</span> unknown_dept;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>it_top = 62000.00</code> (or <code>55000.00</code> before update), <code>unknown_dept = 0.00</code> (cleanly handled!).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>LIMIT 1</code> when filtering on a non-unique column like <code>dept_name</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always filter by a Primary Key or add <code>LIMIT 1</code> with <code>SELECT ... INTO</code>, and guard empty lookups with <code>NOT FOUND</code>.</p>
-            </div>
-          </div>
+<p><code>it_top = 62000.00</code> (or <code>55000.00</code> before update), <code>unknown_dept = 0.00</code> (cleanly handled!).</p>
+<p><strong>Watch out:</strong> Omitting <code>LIMIT 1</code> when filtering on a non-unique column like <code>dept_name</code>.</p>
+<p><strong>In short:</strong> Always filter by a Primary Key or add <code>LIMIT 1</code> with <code>SELECT ... INTO</code>, and guard empty lookups with <code>NOT FOUND</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the clean way to handle a loop cursor reaching the last row without crashing?</div><p class="fu-a">Declare a <code>CONTINUE HANDLER FOR NOT FOUND SET done = 1;</code> right after your cursor and check <code>IF done THEN LEAVE ...;</code> inside the loop.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1625,13 +1628,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>A fund transfer requires two writes (debit sender + credit receiver) that must succeed or fail as one atomic unit. <code>SELECT balance ... FOR UPDATE</code> acquires an InnoDB row lock so two concurrent transfers from <code>ACC101</code> cannot double-spend the same balance.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>A fund transfer requires two writes (debit sender + credit receiver) that must succeed or fail as one atomic unit. <code>SELECT balance ... FOR UPDATE</code> acquires an InnoDB row lock so two concurrent transfers from <code>ACC101</code> cannot double-spend the same balance.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Atomic transfer_funds Procedure</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">DELIMITER</span> $$
 <span class="kw">DROP PROCEDURE IF EXISTS</span> transfer_funds $$
@@ -1661,20 +1660,15 @@
 
 <span class="kw">CALL</span> transfer_funds(<span class="str">'ACC101'</span>, <span class="str">'ACC102'</span>, <span class="num">10000.00</span>, @res); <span class="kw">SELECT</span> @res;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>ACC101</code> (Dilip) drops <code>50000 &rarr; 40000</code>; <code>ACC102</code> (Ajay) rises <code>20000 &rarr; 30000</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>FOR UPDATE</code> allows race conditions under concurrent requests.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always combine <code>START TRANSACTION</code> + <code>FOR UPDATE</code> + <code>EXIT HANDLER FOR SQLEXCEPTION</code> for financial transfers.</p>
-            </div>
-          </div>
+<p><code>ACC101</code> (Dilip) drops <code>50000 &rarr; 40000</code>; <code>ACC102</code> (Ajay) rises <code>20000 &rarr; 30000</code>.</p>
+<p><strong>Watch out:</strong> Omitting <code>FOR UPDATE</code> allows race conditions under concurrent requests.</p>
+<p><strong>In short:</strong> Always combine <code>START TRANSACTION</code> + <code>FOR UPDATE</code> + <code>EXIT HANDLER FOR SQLEXCEPTION</code> for financial transfers.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why lock accounts in ascending account_id order inside transfer_funds?</div><p class="fu-a">Consistent lock ordering breaks the circular wait condition so two opposite transfers (A&rarr;B and B&rarr;A) don't deadlock.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1685,30 +1679,21 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Stored Procedures are standalone commands (may return 0 or multiple result sets), so SQL forbids embedding them inside <code>SELECT</code>. Use a scalar <strong>UDF</strong> instead—and always declare <code>DETERMINISTIC NO SQL</code> (or <code>READS SQL DATA</code>) so binary-log replication accepts it without Error 1418.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Usage</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Stored Procedures are standalone commands (may return 0 or multiple result sets), so SQL forbids embedding them inside <code>SELECT</code>. Use a scalar <strong>UDF</strong> instead—and always declare <code>DETERMINISTIC NO SQL</code> (or <code>READS SQL DATA</code>) so binary-log replication accepts it without Error 1418.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Inline UDF Call</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> emp_id, emp_name, salary, <span class="fn">get_salary_band</span>(salary) <span class="kw">AS</span> band <span class="kw">FROM</span> employee;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p>Returns all 8 employees tagged with <code>Executive</code>, <code>Senior</code>, or <code>Associate</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>DETERMINISTIC</code> / <code>NO SQL</code> on a UDF when <code>log_bin = ON</code> (default in MySQL 8.4).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Need inline <code>SELECT</code>/<code>WHERE</code> reuse? Build a <code>DETERMINISTIC</code> UDF, not a Stored Procedure.</p>
-            </div>
-          </div>
+<p>Returns all 8 employees tagged with <code>Executive</code>, <code>Senior</code>, or <code>Associate</code>.</p>
+<p><strong>Watch out:</strong> Omitting <code>DETERMINISTIC</code> / <code>NO SQL</code> on a UDF when <code>log_bin = ON</code> (default in MySQL 8.4).</p>
+<p><strong>In short:</strong> Need inline <code>SELECT</code>/<code>WHERE</code> reuse? Build a <code>DETERMINISTIC</code> UDF, not a Stored Procedure.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why can't you call a Stored Procedure inside a SELECT query?</div><p class="fu-a">Procedures can return multiple result sets, modify data, or manage transactions — only a deterministic-returning <code>FUNCTION</code> (UDF) can appear inline inside a <code>SELECT</code> expression.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1719,32 +1704,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL blocks any trigger from running DML on the exact same table that fired it (preventing infinite recursion) with <strong>Error 1442</strong>. Instead of running an <code>UPDATE</code> in <code>AFTER INSERT</code>, simply mutate the incoming row buffer with <code>SET NEW.dept_name = UPPER(NEW.dept_name);</code> inside a <strong><code>BEFORE INSERT</code></strong> trigger!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Fix</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL blocks any trigger from running DML on the exact same table that fired it (preventing infinite recursion) with <strong>Error 1442</strong>. Instead of running an <code>UPDATE</code> in <code>AFTER INSERT</code>, simply mutate the incoming row buffer with <code>SET NEW.dept_name = UPPER(NEW.dept_name);</code> inside a <strong><code>BEFORE INSERT</code></strong> trigger!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Mutate NEW Buffer in BEFORE INSERT</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Already active via trg_emp_before_insert from Section 9.5!</span>
 <span class="kw">INSERT INTO</span> employee <span class="kw">VALUES</span> (<span class="str">'E9'</span>, <span class="str">'  Kiran  '</span>, <span class="str">'it'</span>, <span class="num">41000.00</span>, <span class="str">'DevOps'</span>);
 <span class="kw">SELECT</span> emp_id, emp_name, dept_name <span class="kw">FROM</span> employee <span class="kw">WHERE</span> emp_id = <span class="str">'E9'</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Stores <code>E9 | Kiran | IT</code> cleanly with zero Error 1442.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Trying <code>SET NEW.col = ...</code> inside an <code>AFTER INSERT</code> trigger—also fails because <code>NEW</code> is read-only after the row is written!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Modify current-row columns in <code>BEFORE</code> triggers via <code>SET NEW.col</code>; write to <em>other</em> tables (like audit logs) in <code>AFTER</code> triggers.</p>
-            </div>
-          </div>
+<p>Stores <code>E9 | Kiran | IT</code> cleanly with zero Error 1442.</p>
+<p><strong>Watch out:</strong> Trying <code>SET NEW.col = ...</code> inside an <code>AFTER INSERT</code> trigger—also fails because <code>NEW</code> is read-only after the row is written!</p>
+<p><strong>In short:</strong> Modify current-row columns in <code>BEFORE</code> triggers via <code>SET NEW.col</code>; write to <em>other</em> tables (like audit logs) in <code>AFTER</code> triggers.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you modify a column of the row being inserted without hitting Error 1442?</div><p class="fu-a">Use a <code>BEFORE INSERT</code> trigger and set <code>SET NEW.col = ...;</code> directly — never run an <code>UPDATE</code> statement on the same table inside its own trigger.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1755,13 +1731,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Each database object solves a distinct architectural problem—choosing the wrong one creates maintenance debt, security gaps, or performance bottlenecks.</p>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">2. Production Architecture Decision Matrix</span>
-              <div class="table-scroll"><table class="out-tbl">
+<div class="human-ans">
+<p>Each database object solves a distinct architectural problem—choosing the wrong one creates maintenance debt, security gaps, or performance bottlenecks.</p>
+<div class="table-scroll"><table class="out-tbl">
                 <thead><tr><th>Scenario</th><th>Best Tool</th><th>Why</th></tr></thead>
                 <tbody>
                   <tr><td>Share read-only order summary with external vendor hiding PII</td><td class="ok-cell">View (<code>DEFINER</code>)</td><td>Column/row security + zero data duplication</td></tr>
@@ -1771,16 +1743,14 @@
                   <tr><td>Complex checkout workflow calling Stripe API &amp; sending emails</td><td class="ok-cell">Backend App Code</td><td>Stateless scaling, Git CI/CD, unit tests, external HTTP</td></tr>
                 </tbody>
               </table></div>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">3. Common Mistake &amp; Why It Fails</span>
-              <p>Burying complex application workflows inside hidden triggers—makes debugging silent side effects a nightmare.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">4. Exam / Interview Takeaway</span>
-              <p>Keep core data integrity &amp; audit trails close to the DB; keep complex business orchestration in your backend service layer.</p>
-            </div>
-          </div>
+<p><strong>Watch out:</strong> Burying complex application workflows inside hidden triggers—makes debugging silent side effects a nightmare.</p>
+<p><strong>In short:</strong> Keep core data integrity &amp; audit trails close to the DB; keep complex business orchestration in your backend service layer.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When would you keep business logic in Java/Spring instead of putting it in triggers?</div><p class="fu-a">Almost always for complex workflows — triggers are hidden from app code, harder to test and version-control, and don't show up clearly in stack traces. Reserve triggers for lightweight auditing or strict data invariants.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

@@ -517,6 +517,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -812,17 +833,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Lock the Output Grain:</strong> 1 row per person from <code>q01_person</code> (assuming at most 1 address per person). Notice we must keep Aarav (1) and Rohan (3) even though they have no address.</li>
               <li><strong>Identify Anchor vs. Optional Table:</strong> <code>q01_person</code> is mandatory (Left); <code>q01_address</code> is optional (Right).</li>
               <li><strong>Pick the Join Key:</strong> Both tables link via <code>person_id</code>. Do <em>not</em> use <code>NATURAL JOIN</code> because a future shared column like <code>updated_at</code> will silently break the query.</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Verify Anchor Table Rows First</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> person_id, first_name, last_name <span class="kw">FROM</span> q01_person;
 <span class="cmt">-- Confirms 3 people exist: Aarav(1), Meera(2), Rohan(3)</span></code></pre>
@@ -839,28 +856,21 @@
   <span class="kw">ON</span> p.person_id = a.person_id
 <span class="kw">ORDER BY</span> p.person_id;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Left Row (p)</th><th>Lookup p.person_id in q01_address</th><th>Match Found?</th><th>Emitted Output Row</th></tr></thead><tbody><tr><td>1 | Aarav Roy</td><td>Search person_id = 1</td><td class="null-cell">No</td><td>Aarav | Roy | NULL | NULL</td></tr><tr><td>2 | Meera Sen</td><td>Search person_id = 2 &rarr; finds 101</td><td class="ok-cell">Yes</td><td>Meera | Sen | Kolkata | West Bengal</td></tr><tr><td>3 | Rohan Das</td><td>Search person_id = 3</td><td class="null-cell">No</td><td>Rohan | Das | NULL | NULL</td></tr><tr><td class="drop-cell">Orphan addr 102 (pid=4)</td><td>Not in Left table</td><td class="drop-cell">Ignored</td><td class="drop-cell">Not emitted</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Happens / Naive Bug</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Orphan Address Row</strong> (<code>person_id = 4</code> exists in Address, not Person)</td><td>A <code>RIGHT JOIN</code> or <code>FULL JOIN</code> would leak a phantom <code>NULL | NULL | Bengaluru</code> row.</td><td><code>LEFT JOIN</code> cleanly ignores orphan right-table rows.</td></tr><tr><td><strong>Multiple Addresses per Person</strong> (1:N relationship)</td><td>A person with 2 addresses produces 2 rows (row multiplication / fan-out!).</td><td>Ask the interviewer! If only 1 latest address is required, deduplicate <code>q01_address</code> first using <code>ROW_NUMBER() OVER(PARTITION BY person_id ORDER BY address_id DESC)</code>.</td></tr><tr><td><strong>Empty <code>q01_address</code> Table</strong></td><td><code>INNER JOIN</code> returns 0 rows total.</td><td><code>LEFT JOIN</code> still returns all 3 people with <code>city = NULL, state = NULL</code>.</td></tr><tr><td><strong>Filtering Right Table in <code>WHERE</code></strong> (e.g. <code>WHERE a.state = 'West Bengal'</code>)</td><td><code>NULL = 'West Bengal'</code> is <code>UNKNOWN</code>, silently turning <code>LEFT JOIN</code> into <code>INNER JOIN</code>!</td><td>If filtering addresses while keeping all people, put <code>AND a.state = 'West Bengal'</code> inside the <code>ON</code> clause.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Left Row (p)</th><th>Lookup p.person_id in q01_address</th><th>Match Found?</th><th>Emitted Output Row</th></tr></thead><tbody><tr><td>1 | Aarav Roy</td><td>Search person_id = 1</td><td class="null-cell">No</td><td>Aarav | Roy | NULL | NULL</td></tr><tr><td>2 | Meera Sen</td><td>Search person_id = 2 &rarr; finds 101</td><td class="ok-cell">Yes</td><td>Meera | Sen | Kolkata | West Bengal</td></tr><tr><td>3 | Rohan Das</td><td>Search person_id = 3</td><td class="null-cell">No</td><td>Rohan | Das | NULL | NULL</td></tr><tr><td class="drop-cell">Orphan addr 102 (pid=4)</td><td>Not in Left table</td><td class="drop-cell">Ignored</td><td class="drop-cell">Not emitted</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Happens / Naive Bug</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Orphan Address Row</strong> (<code>person_id = 4</code> exists in Address, not Person)</td><td>A <code>RIGHT JOIN</code> or <code>FULL JOIN</code> would leak a phantom <code>NULL | NULL | Bengaluru</code> row.</td><td><code>LEFT JOIN</code> cleanly ignores orphan right-table rows.</td></tr><tr><td><strong>Multiple Addresses per Person</strong> (1:N relationship)</td><td>A person with 2 addresses produces 2 rows (row multiplication / fan-out!).</td><td>Ask the interviewer! If only 1 latest address is required, deduplicate <code>q01_address</code> first using <code>ROW_NUMBER() OVER(PARTITION BY person_id ORDER BY address_id DESC)</code>.</td></tr><tr><td><strong>Empty <code>q01_address</code> Table</strong></td><td><code>INNER JOIN</code> returns 0 rows total.</td><td><code>LEFT JOIN</code> still returns all 3 people with <code>city = NULL, state = NULL</code>.</td></tr><tr><td><strong>Filtering Right Table in <code>WHERE</code></strong> (e.g. <code>WHERE a.state = 'West Bengal'</code>)</td><td><code>NULL = 'West Bengal'</code> is <code>UNKNOWN</code>, silently turning <code>LEFT JOIN</code> into <code>INNER JOIN</code>!</td><td>If filtering addresses while keeping all people, put <code>AND a.state = 'West Bengal'</code> inside the <code>ON</code> clause.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing <code>JOIN</code> instead of <code>LEFT JOIN</code>:</strong> Drops Aarav and Rohan completely—fails LeetCode #175 immediately.</li>
               <li><strong>Joining on <code>p.person_id = a.address_id</code>:</strong> Classic hurried mistake in TCS coding tests; always verify foreign key column names!</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>TCS / Infosys Panel Follow-Up:</strong> <em>"What if the business wants <code>'Not Provided'</code> instead of <code>NULL</code> for missing cities?"</em> &rarr; Wrap with <code>COALESCE(a.city, 'Not Provided')</code>.<br>
-            <strong>Pro Takeaway:</strong> Whenever a prompt says <em>"for every X, show Y if available"</em>, immediately lock <code>X</code> as the Left table of a <code>LEFT JOIN</code>.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>TCS / Infosys Panel Follow-Up:</strong> <em>"What if the business wants <code>'Not Provided'</code> instead of <code>NULL</code> for missing cities?"</em> &rarr; Wrap with <code>COALESCE(a.city, 'Not Provided')</code>.<br>
+            <strong>Pro Takeaway:</strong> Whenever a prompt says <em>"for every X, show Y if available"</em>, immediately lock <code>X</code> as the Left table of a <code>LEFT JOIN</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -913,17 +923,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Lock the Output Grain:</strong> 1 row per unique duplicated <code>email</code>.</li>
               <li><strong>Filter Raw Noise First (<code>WHERE</code>):</strong> Strip out <code>NULL</code> emails <em>before</em> grouping so missing values aren't counted as a duplicate group.</li>
               <li><strong>Bucket &amp; Count (<code>GROUP BY</code> + <code>HAVING</code>):</strong> Collapse identical emails into buckets and keep only buckets whose row count is strictly <code>&gt; 1</code>.</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Bucket Non-NULL Emails &amp; Inspect Frequency</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> email_cnt
 <span class="kw">FROM</span> q02_users
@@ -939,28 +945,21 @@
 <span class="kw">GROUP BY</span> email
 <span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">1</span>;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Bucket (GROUP BY email)</th><th>Source IDs</th><th>COUNT(*)</th><th>HAVING COUNT(*) &gt; 1</th><th>Kept?</th></tr></thead><tbody><tr><td>a@tcs.com</td><td>1, 3, 5</td><td>3</td><td>3 &gt; 1 (TRUE)</td><td class="ok-cell">YES &rarr; Emitted once</td></tr><tr><td>b@infosys.com</td><td>2</td><td>1</td><td>1 &gt; 1 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td>c@wipro.com</td><td>4</td><td>1</td><td>1 &gt; 1 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td class="null-cell">NULL (dropped in WHERE)</td><td>6, 7</td><td>Skipped early</td><td>Never grouped!</td><td class="ok-cell">Safe!</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>Pro Solution</th></tr></thead><tbody><tr><td><strong>Multiple <code>NULL</code> Rows</strong> (IDs 6 &amp; 7)</td><td><code>GROUP BY email</code> puts all <code>NULL</code>s in ONE bucket with <code>COUNT(*) = 2</code>, falsely outputting <code>NULL</code>!</td><td>Add <code>WHERE email IS NOT NULL</code> (or use <code>HAVING COUNT(email) &gt; 1</code>, since <code>COUNT(col)</code> skips NULLs!).</td></tr><tr><td><strong>3+ Occurrences of Same Email</strong> (IDs 1, 3, 5)</td><td>A naive self-join <code>a.email = b.email AND a.id &lt;&gt; b.id</code> without <code>DISTINCT</code> emits <code>a@tcs.com</code> <strong>6 times</strong> (3 &times; 2)!</td><td><code>GROUP BY</code> naturally emits each duplicate email strictly once.</td></tr><tr><td><strong>Case Sensitivity</strong> (<code>'A@tcs.com'</code> vs <code>'a@tcs.com'</code>)</td><td>MySQL's default <code>utf8mb4_0900_ai_ci</code> is case-insensitive (treats them as duplicates), whereas PostgreSQL treats them as distinct!</td><td>In cross-DB interviews, mention <code>GROUP BY LOWER(TRIM(email))</code> to normalize whitespace and casing.</td></tr><tr><td><strong>No Duplicates Exist</strong></td><td>Query must return an empty set, not an error.</td><td><code>HAVING COUNT(*) &gt; 1</code> cleanly returns 0 rows.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Bucket (GROUP BY email)</th><th>Source IDs</th><th>COUNT(*)</th><th>HAVING COUNT(*) &gt; 1</th><th>Kept?</th></tr></thead><tbody><tr><td>a@tcs.com</td><td>1, 3, 5</td><td>3</td><td>3 &gt; 1 (TRUE)</td><td class="ok-cell">YES &rarr; Emitted once</td></tr><tr><td>b@infosys.com</td><td>2</td><td>1</td><td>1 &gt; 1 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td>c@wipro.com</td><td>4</td><td>1</td><td>1 &gt; 1 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td class="null-cell">NULL (dropped in WHERE)</td><td>6, 7</td><td>Skipped early</td><td>Never grouped!</td><td class="ok-cell">Safe!</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>Pro Solution</th></tr></thead><tbody><tr><td><strong>Multiple <code>NULL</code> Rows</strong> (IDs 6 &amp; 7)</td><td><code>GROUP BY email</code> puts all <code>NULL</code>s in ONE bucket with <code>COUNT(*) = 2</code>, falsely outputting <code>NULL</code>!</td><td>Add <code>WHERE email IS NOT NULL</code> (or use <code>HAVING COUNT(email) &gt; 1</code>, since <code>COUNT(col)</code> skips NULLs!).</td></tr><tr><td><strong>3+ Occurrences of Same Email</strong> (IDs 1, 3, 5)</td><td>A naive self-join <code>a.email = b.email AND a.id &lt;&gt; b.id</code> without <code>DISTINCT</code> emits <code>a@tcs.com</code> <strong>6 times</strong> (3 &times; 2)!</td><td><code>GROUP BY</code> naturally emits each duplicate email strictly once.</td></tr><tr><td><strong>Case Sensitivity</strong> (<code>'A@tcs.com'</code> vs <code>'a@tcs.com'</code>)</td><td>MySQL's default <code>utf8mb4_0900_ai_ci</code> is case-insensitive (treats them as duplicates), whereas PostgreSQL treats them as distinct!</td><td>In cross-DB interviews, mention <code>GROUP BY LOWER(TRIM(email))</code> to normalize whitespace and casing.</td></tr><tr><td><strong>No Duplicates Exist</strong></td><td>Query must return an empty set, not an error.</td><td><code>HAVING COUNT(*) &gt; 1</code> cleanly returns 0 rows.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Putting <code>COUNT(*) &gt; 1</code> in <code>WHERE</code>:</strong> Throws MySQL <code>Error 1111: Invalid use of group function</code> because <code>WHERE</code> executes before <code>GROUP BY</code>.</li>
               <li><strong>Using <code>HAVING COUNT(*) = 2</code>:</strong> Misses emails appearing 3 or more times! Always use <code>&gt; 1</code>.</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Infosys / TCS Follow-Up:</strong> <em>"Great—now show me ALL full rows (both <code>id</code> and <code>email</code>) of the duplicate users, not just the email string!"</em><br>
-            &rarr; Switch from <code>GROUP BY</code> to a Window Function: <code>WITH c AS (SELECT id, email, COUNT(*) OVER(PARTITION BY email) AS cnt FROM q02_users WHERE email IS NOT NULL) SELECT id, email FROM c WHERE cnt &gt; 1;</code></p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Infosys / TCS Follow-Up:</strong> <em>"Great—now show me ALL full rows (both <code>id</code> and <code>email</code>) of the duplicate users, not just the email string!"</em><br>
+            &rarr; Switch from <code>GROUP BY</code> to a Window Function: <code>WITH c AS (SELECT id, email, COUNT(*) OVER(PARTITION BY email) AS cnt FROM q02_users WHERE email IS NOT NULL) SELECT id, email FROM c WHERE cnt &gt; 1;</code></p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1012,17 +1011,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Deconstruct "Second Highest Distinct":</strong> It is simply the <strong>maximum salary among all rows strictly smaller than the overall maximum</strong>.</li>
               <li><strong>Why <code>MAX()</code> Solves the NULL Requirement Automatically:</strong> An ungrouped aggregate like <code>SELECT MAX(salary) ...</code> is <em>mathematically guaranteed</em> by SQL to ALWAYS emit exactly <strong>1 row</strong>—returning <code>NULL</code> if 0 rows pass the <code>WHERE</code> clause!</li>
               <li><strong>Think Ahead for Follow-Up (Nth Highest):</strong> Know both the <code>MAX()</code> method (cleanest for N=2) and <code>DENSE_RANK()</code> wrapped in <code>MAX()</code> (scales cleanly to any N=3, 5, 10).</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Find the Overall Maximum Salary</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> q03_employee;
 <span class="cmt">-- Returns scalar value: 90000</span></code></pre>
@@ -1044,28 +1039,21 @@
 <span class="kw">FROM</span> ranked
 <span class="kw">WHERE</span> drnk = <span class="num">2</span>;  <span class="cmt">-- Change 2 to N for any Nth highest!</span></code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Execution Phase</th><th>Rows / Values Processed</th><th>Result</th></tr></thead><tbody><tr><td>1. Inner Subquery</td><td><code>MAX(90000, 90000, 75000, 60000)</code></td><td><code>90000</code></td></tr><tr><td>2. Outer <code>WHERE salary &lt; 90000</code></td><td>Drops Priya(90000) &amp; Rahul(90000); keeps Neha(75000), Amit(60000)</td><td><code>{75000, 60000}</code></td></tr><tr><td>3. Outer <code>SELECT MAX(salary)</code></td><td><code>MAX(75000, 60000)</code></td><td class="ok-cell">75000</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Queries</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Tied #1 Salaries</strong> (<code>90000, 90000, 75000</code>)</td><td><code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> without <code>DISTINCT</code> returns <code>90000</code> (WRONG!). <code>RANK()</code> skips rank 2 completely (assigns 1, 1, 3)!</td><td><code>salary &lt; 90000</code> eliminates ALL ties; <code>DENSE_RANK()</code> assigns 1, 1, 2.</td></tr><tr><td><strong>All Salaries Identical</strong> (<code>50000, 50000</code>) or <strong>Only 1 Row</strong></td><td>Bare <code>SELECT DISTINCT salary ... LIMIT 1 OFFSET 1</code> returns <strong>0 rows</strong> instead of a <code>NULL</code> row—fails LeetCode #176!</td><td>Outer <code>SELECT MAX(salary)</code> over 0 qualifying rows ALWAYS emits 1 row: <code>NULL</code>.</td></tr><tr><td><strong>Empty Table (0 rows)</strong></td><td><code>LIMIT 1 OFFSET 1</code> returns 0 rows.</td><td>Inner <code>MAX</code> is <code>NULL</code>, <code>WHERE</code> passes 0 rows, outer <code>MAX</code> returns <code>NULL</code>.</td></tr><tr><td><strong><code>NULL</code> Salary Row Exists</strong></td><td><code>DENSE_RANK() OVER (ORDER BY salary DESC)</code> in PostgreSQL ranks <code>NULL</code> as #1 unless filtered!</td><td><code>MAX()</code> ignores <code>NULL</code> natively; in Method 2 we explicitly filter <code>WHERE salary IS NOT NULL</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Execution Phase</th><th>Rows / Values Processed</th><th>Result</th></tr></thead><tbody><tr><td>1. Inner Subquery</td><td><code>MAX(90000, 90000, 75000, 60000)</code></td><td><code>90000</code></td></tr><tr><td>2. Outer <code>WHERE salary &lt; 90000</code></td><td>Drops Priya(90000) &amp; Rahul(90000); keeps Neha(75000), Amit(60000)</td><td><code>{75000, 60000}</code></td></tr><tr><td>3. Outer <code>SELECT MAX(salary)</code></td><td><code>MAX(75000, 60000)</code></td><td class="ok-cell">75000</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Queries</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Tied #1 Salaries</strong> (<code>90000, 90000, 75000</code>)</td><td><code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> without <code>DISTINCT</code> returns <code>90000</code> (WRONG!). <code>RANK()</code> skips rank 2 completely (assigns 1, 1, 3)!</td><td><code>salary &lt; 90000</code> eliminates ALL ties; <code>DENSE_RANK()</code> assigns 1, 1, 2.</td></tr><tr><td><strong>All Salaries Identical</strong> (<code>50000, 50000</code>) or <strong>Only 1 Row</strong></td><td>Bare <code>SELECT DISTINCT salary ... LIMIT 1 OFFSET 1</code> returns <strong>0 rows</strong> instead of a <code>NULL</code> row—fails LeetCode #176!</td><td>Outer <code>SELECT MAX(salary)</code> over 0 qualifying rows ALWAYS emits 1 row: <code>NULL</code>.</td></tr><tr><td><strong>Empty Table (0 rows)</strong></td><td><code>LIMIT 1 OFFSET 1</code> returns 0 rows.</td><td>Inner <code>MAX</code> is <code>NULL</code>, <code>WHERE</code> passes 0 rows, outer <code>MAX</code> returns <code>NULL</code>.</td></tr><tr><td><strong><code>NULL</code> Salary Row Exists</strong></td><td><code>DENSE_RANK() OVER (ORDER BY salary DESC)</code> in PostgreSQL ranks <code>NULL</code> as #1 unless filtered!</td><td><code>MAX()</code> ignores <code>NULL</code> natively; in Method 2 we explicitly filter <code>WHERE salary IS NOT NULL</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Using <code>RANK() = 2</code> instead of <code>DENSE_RANK() = 2</code>:</strong> With two 90000 earners, <code>RANK()</code> produces <code>1, 1, 3</code>—there is NO rank 2!</li>
               <li><strong>Forgetting the scalar wrapper around <code>LIMIT 1 OFFSET 1</code>:</strong> If you ever use <code>LIMIT/OFFSET</code>, you must wrap it as <code>SELECT (SELECT DISTINCT salary FROM q03_employee ORDER BY salary DESC LIMIT 1 OFFSET 1) AS SecondHighestSalary;</code> so an empty subquery coerces to <code>NULL</code>.</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Interviewer Follow-Up:</strong> <em>"How would you find the 5th highest salary? Or the 2nd highest salary <strong>per department</strong>?"</em><br>
-            &rarr; For Nth overall, use Method 2 with <code>drnk = 5</code>. For per department, add <code>PARTITION BY dept_id</code> inside <code>DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)</code>.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Interviewer Follow-Up:</strong> <em>"How would you find the 5th highest salary? Or the 2nd highest salary <strong>per department</strong>?"</em><br>
+            &rarr; For Nth overall, use Method 2 with <code>drnk = 5</code>. For per department, add <code>PARTITION BY dept_id</code> inside <code>DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1118,17 +1106,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Visualize Two Copies of One Table:</strong> Alias copy 1 as <code>e</code> (Employee) and copy 2 as <code>m</code> (Manager).</li>
               <li><strong>Wire the Foreign Key Direction Carefully:</strong> An employee's <code>manager_id</code> matches the manager's primary key <code>id</code> &rarr; <code>e.manager_id = m.id</code>! (Reversing this finds managers earning more than employees—classic bug!).</li>
               <li><strong>Inner vs. Left Join:</strong> CEOs/top managers have <code>manager_id = NULL</code>; they have no manager to out-earn, so <code>INNER JOIN</code> naturally excludes them.</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Pair Every Employee With Their Manager Side-by-Side</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> e.name <span class="kw">AS</span> emp_name, e.salary <span class="kw">AS</span> emp_sal,
        m.name <span class="kw">AS</span> mgr_name, m.salary <span class="kw">AS</span> mgr_sal
@@ -1144,28 +1128,21 @@
   <span class="kw">ON</span> e.manager_id = m.id
 <span class="kw">WHERE</span> e.salary &gt; m.salary;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Employee (e)</th><th>e.manager_id</th><th>Matched Manager (m)</th><th>e.salary &gt; m.salary?</th><th>Output?</th></tr></thead><tbody><tr><td>1 | Joe (70k)</td><td>3</td><td>3 | Sam (60k)</td><td>70000 &gt; 60000 (TRUE)</td><td class="ok-cell">YES &rarr; Joe</td></tr><tr><td>2 | Henry (80k)</td><td>4</td><td>4 | Max (90k)</td><td>80000 &gt; 90000 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td>3 | Sam (60k)</td><td class="null-cell">NULL</td><td class="drop-cell">No match (INNER drops)</td><td>&mdash;</td><td class="drop-cell">NO</td></tr><tr><td>4 | Max (90k)</td><td class="null-cell">NULL</td><td class="drop-cell">No match (INNER drops)</td><td>&mdash;</td><td class="drop-cell">NO</td></tr><tr><td>5 | Kiran (60k)</td><td>3</td><td>3 | Sam (60k)</td><td>60000 &gt; 60000 (FALSE)</td><td class="hl-cell">NO (Equal!)</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why It Matters</th><th>Behavior in Our Query</th></tr></thead><tbody><tr><td><strong>Equal Salary</strong> (Kiran 60k == Sam 60k)</td><td>Writing <code>&gt;=</code> accidentally includes Kiran.</td><td>Strict <code>&gt;</code> excludes equal salaries.</td></tr><tr><td><strong>Top-Level Managers</strong> (<code>manager_id IS NULL</code>)</td><td><code>NULL = m.id</code> is <code>UNKNOWN</code>.</td><td><code>INNER JOIN</code> safely excludes CEOs who have no manager.</td></tr><tr><td><strong>Deleted / Orphan Manager ID</strong> (e.g., <code>manager_id = 99</code> not in table)</td><td>No row exists to compare against.</td><td><code>INNER JOIN</code> safely drops it without crashing.</td></tr><tr><td><strong>Two Employees With Identical Name</strong> (two different 'Joe's earning &gt; manager)</td><td>Adding <code>DISTINCT e.name</code> would wrongly collapse two distinct employees into one!</td><td>Do NOT add <code>DISTINCT</code> unless the prompt explicitly asks for unique names.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Employee (e)</th><th>e.manager_id</th><th>Matched Manager (m)</th><th>e.salary &gt; m.salary?</th><th>Output?</th></tr></thead><tbody><tr><td>1 | Joe (70k)</td><td>3</td><td>3 | Sam (60k)</td><td>70000 &gt; 60000 (TRUE)</td><td class="ok-cell">YES &rarr; Joe</td></tr><tr><td>2 | Henry (80k)</td><td>4</td><td>4 | Max (90k)</td><td>80000 &gt; 90000 (FALSE)</td><td class="drop-cell">NO</td></tr><tr><td>3 | Sam (60k)</td><td class="null-cell">NULL</td><td class="drop-cell">No match (INNER drops)</td><td>&mdash;</td><td class="drop-cell">NO</td></tr><tr><td>4 | Max (90k)</td><td class="null-cell">NULL</td><td class="drop-cell">No match (INNER drops)</td><td>&mdash;</td><td class="drop-cell">NO</td></tr><tr><td>5 | Kiran (60k)</td><td>3</td><td>3 | Sam (60k)</td><td>60000 &gt; 60000 (FALSE)</td><td class="hl-cell">NO (Equal!)</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why It Matters</th><th>Behavior in Our Query</th></tr></thead><tbody><tr><td><strong>Equal Salary</strong> (Kiran 60k == Sam 60k)</td><td>Writing <code>&gt;=</code> accidentally includes Kiran.</td><td>Strict <code>&gt;</code> excludes equal salaries.</td></tr><tr><td><strong>Top-Level Managers</strong> (<code>manager_id IS NULL</code>)</td><td><code>NULL = m.id</code> is <code>UNKNOWN</code>.</td><td><code>INNER JOIN</code> safely excludes CEOs who have no manager.</td></tr><tr><td><strong>Deleted / Orphan Manager ID</strong> (e.g., <code>manager_id = 99</code> not in table)</td><td>No row exists to compare against.</td><td><code>INNER JOIN</code> safely drops it without crashing.</td></tr><tr><td><strong>Two Employees With Identical Name</strong> (two different 'Joe's earning &gt; manager)</td><td>Adding <code>DISTINCT e.name</code> would wrongly collapse two distinct employees into one!</td><td>Do NOT add <code>DISTINCT</code> unless the prompt explicitly asks for unique names.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Swapping the join keys (<code>e.id = m.manager_id</code>):</strong> That makes <code>e</code> the manager and <code>m</code> the subordinate, returning managers who earn more than their employees (completely backwards!).</li>
               <li><strong>Forgetting aliases or prefixing columns:</strong> Writing bare <code>SELECT name</code> throws MySQL <code>Error 1052: Column 'name' in field list is ambiguous</code>.</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Wipro / Infosys Follow-Up:</strong> <em>"How would you optimize this self-join if <code>q04_employee</code> has 5 million rows?"</em><br>
-            &rarr; Create a composite covering index <code>CREATE INDEX idx_emp_mgr_sal ON q04_employee(manager_id, salary, name);</code> and note that <code>id</code> is already the InnoDB Clustered Primary Key for instant manager lookups.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Wipro / Infosys Follow-Up:</strong> <em>"How would you optimize this self-join if <code>q04_employee</code> has 5 million rows?"</em><br>
+            &rarr; Create a composite covering index <code>CREATE INDEX idx_emp_mgr_sal ON q04_employee(manager_id, salary, name);</code> and note that <code>id</code> is already the InnoDB Clustered Primary Key for instant manager lookups.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1220,9 +1197,8 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Recognize the "Find Missing / Never Did X" Pattern:</strong> In SQL, finding rows in Table A with zero matches in Table B is called an <strong>Anti-Join</strong>.</li>
               <li><strong>Choose Between 2 NULL-Safe Champions:</strong>
                 <ul>
@@ -1231,10 +1207,7 @@
                 </ul>
               </li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: LEFT JOIN All Customers to Orders to See Who Gets NULL</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> c.id, c.name, o.id <span class="kw">AS</span> order_id
 <span class="kw">FROM</span> q05_customers c
@@ -1261,27 +1234,20 @@
 )
 <span class="kw">ORDER BY</span> c.id;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Customer (c)</th><th>LEFT JOIN Match (o.id)</th><th>WHERE o.id IS NULL</th><th>Buggy NOT IN (3, 1, NULL)</th><th>Our Output</th></tr></thead><tbody><tr><td>1 | Joe</td><td>o.id = 2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>2 | Henry</td><td class="null-cell">NULL</td><td class="ok-cell">TRUE</td><td class="null-cell">UNKNOWN &rarr; DROPPED!</td><td class="ok-cell">Henry</td></tr><tr><td>3 | Sam</td><td>o.id = 1</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>4 | Max</td><td class="null-cell">NULL</td><td class="ok-cell">TRUE</td><td class="null-cell">UNKNOWN &rarr; DROPPED!</td><td class="ok-cell">Max</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why Naive Code Breaks</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong><code>NULL</code> in <code>q05_orders.customer_id</code></strong> (Row 3)</td><td><code>2 NOT IN (3, 1, NULL)</code> expands to <code>2&lt;&gt;3 AND 2&lt;&gt;1 AND 2&lt;&gt;NULL</code> &rarr; <code>UNKNOWN</code> &rarr; returns <strong>0 rows</strong>!</td><td>Both <code>LEFT JOIN ... WHERE o.id IS NULL</code> and <code>NOT EXISTS</code> return Henry and Max accurately.</td></tr><tr><td><strong>Two Customers With Same Name</strong> (e.g., two different 'Max's)</td><td><code>SELECT DISTINCT c.name</code> would silently lose the second Max!</td><td>We do NOT use <code>DISTINCT</code>; each unmatched customer row appears once.</td></tr><tr><td><strong>Empty <code>q05_orders</code> Table</strong></td><td>Query must return ALL customers.</td><td>Every customer has <code>o.id IS NULL</code> &rarr; all 4 customers returned.</td></tr><tr><td><strong>Checking <code>WHERE o.customer_id IS NULL</code> vs <code>WHERE o.id IS NULL</code></strong></td><td>Always check the Right table's <strong>Primary Key</strong> (<code>o.id IS NULL</code>) in a Left Anti-Join, never a nullable column!</td><td><code>o.id</code> is PK (guaranteed NOT NULL on any real match), making <code>o.id IS NULL</code> 100% airtight.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Customer (c)</th><th>LEFT JOIN Match (o.id)</th><th>WHERE o.id IS NULL</th><th>Buggy NOT IN (3, 1, NULL)</th><th>Our Output</th></tr></thead><tbody><tr><td>1 | Joe</td><td>o.id = 2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>2 | Henry</td><td class="null-cell">NULL</td><td class="ok-cell">TRUE</td><td class="null-cell">UNKNOWN &rarr; DROPPED!</td><td class="ok-cell">Henry</td></tr><tr><td>3 | Sam</td><td>o.id = 1</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>4 | Max</td><td class="null-cell">NULL</td><td class="ok-cell">TRUE</td><td class="null-cell">UNKNOWN &rarr; DROPPED!</td><td class="ok-cell">Max</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why Naive Code Breaks</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong><code>NULL</code> in <code>q05_orders.customer_id</code></strong> (Row 3)</td><td><code>2 NOT IN (3, 1, NULL)</code> expands to <code>2&lt;&gt;3 AND 2&lt;&gt;1 AND 2&lt;&gt;NULL</code> &rarr; <code>UNKNOWN</code> &rarr; returns <strong>0 rows</strong>!</td><td>Both <code>LEFT JOIN ... WHERE o.id IS NULL</code> and <code>NOT EXISTS</code> return Henry and Max accurately.</td></tr><tr><td><strong>Two Customers With Same Name</strong> (e.g., two different 'Max's)</td><td><code>SELECT DISTINCT c.name</code> would silently lose the second Max!</td><td>We do NOT use <code>DISTINCT</code>; each unmatched customer row appears once.</td></tr><tr><td><strong>Empty <code>q05_orders</code> Table</strong></td><td>Query must return ALL customers.</td><td>Every customer has <code>o.id IS NULL</code> &rarr; all 4 customers returned.</td></tr><tr><td><strong>Checking <code>WHERE o.customer_id IS NULL</code> vs <code>WHERE o.id IS NULL</code></strong></td><td>Always check the Right table's <strong>Primary Key</strong> (<code>o.id IS NULL</code>) in a Left Anti-Join, never a nullable column!</td><td><code>o.id</code> is PK (guaranteed NOT NULL on any real match), making <code>o.id IS NULL</code> 100% airtight.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing unfiltered <code>NOT IN (SELECT customer_id FROM q05_orders)</code>:</strong> Instant bug whenever guest/anonymous orders store <code>NULL</code>. (If forced to use <code>NOT IN</code>, you MUST add <code>WHERE customer_id IS NOT NULL</code> inside the subquery.)</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Senior Interviewer Follow-Up:</strong> <em>"In MySQL 8.4, is <code>LEFT JOIN ... IS NULL</code> faster than <code>NOT EXISTS</code>?"</em><br>
-            &rarr; MySQL 8.4's optimizer converts both into an internal <strong>Antijoin</strong> execution plan when an index exists on <code>q05_orders(customer_id)</code>, making them equally fast—and <code>NOT EXISTS</code> clearly communicates intent without risking duplicate fan-out.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Senior Interviewer Follow-Up:</strong> <em>"In MySQL 8.4, is <code>LEFT JOIN ... IS NULL</code> faster than <code>NOT EXISTS</code>?"</em><br>
+            &rarr; MySQL 8.4's optimizer converts both into an internal <strong>Antijoin</strong> execution plan when an index exists on <code>q05_orders(customer_id)</code>, making them equally fast—and <code>NOT EXISTS</code> clearly communicates intent without risking duplicate fan-out.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1337,17 +1303,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Step 1 (Preserve Everyone):</strong> Start with <code>q06_employee LEFT JOIN q06_bonus</code> so Brad and Dan survive with <code>b.bonus = NULL</code>.</li>
               <li><strong>Step 2 (Rescue NULLs in <code>WHERE</code>):</strong> Ask: "For Brad, what is <code>NULL &lt; 1000</code>?" Answer: <code>UNKNOWN</code>! So you MUST explicitly rescue missing bonuses with <code>OR b.bonus IS NULL</code> (or <code>IFNULL(b.bonus, 0) &lt; 1000</code>).</li>
               <li><strong>Step 3 (Verify Output Value):</strong> Notice we keep raw <code>b.bonus</code> in <code>SELECT</code> so Brad and Dan display <code>NULL</code> (NOT <code>0</code>!).</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Join All Employees With Optional Bonus</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> e.emp_id, e.name, b.bonus
 <span class="kw">FROM</span> q06_employee e
@@ -1364,27 +1326,20 @@
    <span class="kw">OR</span> b.bonus <span class="kw">IS NULL</span>
 <span class="kw">ORDER BY</span> e.emp_id;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Employee</th><th>Joined b.bonus</th><th>b.bonus &lt; 1000</th><th>b.bonus IS NULL</th><th>Combined OR</th><th>Emitted?</th></tr></thead><tbody><tr><td>1 | Brad</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Brad | NULL</td></tr><tr><td>2 | John</td><td>500</td><td>TRUE</td><td>FALSE</td><td class="ok-cell">TRUE</td><td class="ok-cell">John | 500</td></tr><tr><td>3 | Dan</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Dan | NULL</td></tr><tr><td>4 | Thomas</td><td>2000</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Bonus Exactly = 1000</strong></td><td>Writing <code>&lt;= 1000</code> includes 1000 when prompt says <em>less than 1000</em>.</td><td>Strict <code>&lt; 1000</code> excludes 1000.</td></tr><tr><td><strong>Row Exists in <code>q06_bonus</code> With Explicit <code>bonus = NULL</code></strong></td><td>Checking <code>OR b.emp_id IS NULL</code> would miss an employee who has a bonus row storing <code>NULL</code>!</td><td>Checking <code>OR b.bonus IS NULL</code> handles BOTH missing rows AND explicit <code>NULL</code> bonus values!</td></tr><tr><td><strong>Bonus = 0</strong></td><td>Works identically to 500.</td><td><code>0 &lt; 1000</code> is TRUE &rarr; kept and displayed as <code>0</code> (not overwritten to NULL).</td></tr><tr><td><strong>Putting <code>AND b.bonus &lt; 1000</code> inside <code>ON</code> instead of <code>WHERE</code></strong></td><td>HUGE TRAP! That keeps Thomas in the output with <code>bonus = NULL</code> instead of dropping Thomas!</td><td>Putting the filter in <code>WHERE</code> properly drops Thomas (2000).</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Employee</th><th>Joined b.bonus</th><th>b.bonus &lt; 1000</th><th>b.bonus IS NULL</th><th>Combined OR</th><th>Emitted?</th></tr></thead><tbody><tr><td>1 | Brad</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Brad | NULL</td></tr><tr><td>2 | John</td><td>500</td><td>TRUE</td><td>FALSE</td><td class="ok-cell">TRUE</td><td class="ok-cell">John | 500</td></tr><tr><td>3 | Dan</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Dan | NULL</td></tr><tr><td>4 | Thomas</td><td>2000</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Bonus Exactly = 1000</strong></td><td>Writing <code>&lt;= 1000</code> includes 1000 when prompt says <em>less than 1000</em>.</td><td>Strict <code>&lt; 1000</code> excludes 1000.</td></tr><tr><td><strong>Row Exists in <code>q06_bonus</code> With Explicit <code>bonus = NULL</code></strong></td><td>Checking <code>OR b.emp_id IS NULL</code> would miss an employee who has a bonus row storing <code>NULL</code>!</td><td>Checking <code>OR b.bonus IS NULL</code> handles BOTH missing rows AND explicit <code>NULL</code> bonus values!</td></tr><tr><td><strong>Bonus = 0</strong></td><td>Works identically to 500.</td><td><code>0 &lt; 1000</code> is TRUE &rarr; kept and displayed as <code>0</code> (not overwritten to NULL).</td></tr><tr><td><strong>Putting <code>AND b.bonus &lt; 1000</code> inside <code>ON</code> instead of <code>WHERE</code></strong></td><td>HUGE TRAP! That keeps Thomas in the output with <code>bonus = NULL</code> instead of dropping Thomas!</td><td>Putting the filter in <code>WHERE</code> properly drops Thomas (2000).</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing <code>WHERE b.bonus &lt; 1000</code> alone:</strong> Silently drops Brad and Dan because <code>NULL &lt; 1000</code> is <code>UNKNOWN</code>.</li>
               <li><strong>Putting <code>AND b.bonus &lt; 1000</code> in the <code>ON</code> clause:</strong> That fails to exclude Thomas (2000)—it merely turns Thomas's bonus into <code>NULL</code> and includes him in the output!</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Pro Trainer Comparison:</strong> <code>WHERE b.bonus &lt; 1000 OR b.bonus IS NULL</code> is better for index range scans than <code>WHERE COALESCE(b.bonus, 0) &lt; 1000</code> (which wraps the column in a function, making it non-SARGable). Mentioning that SARGability nuance in an interview instantly signals senior-level SQL mastery.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Trainer Comparison:</strong> <code>WHERE b.bonus &lt; 1000 OR b.bonus IS NULL</code> is better for index range scans than <code>WHERE COALESCE(b.bonus, 0) &lt; 1000</code> (which wraps the column in a function, making it non-SARGable). Mentioning that SARGability nuance in an interview instantly signals senior-level SQL mastery.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1437,17 +1392,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Always Preview With <code>SELECT</code> First!</strong> Never test a <code>DELETE</code> blind—first write a <code>SELECT</code> to prove which rows will be deleted.</li>
               <li><strong>Self-Join Mental Model:</strong> Pair two copies of <code>q07_person</code>: <code>p1</code> (candidate to delete) and <code>p2</code> (older original row). If <code>p1.email = p2.email</code> AND <code>p1.id &gt; p2.id</code>, then <code>p1</code> is a duplicate with a larger ID &rarr; delete <code>p1</code>!</li>
               <li><strong>Why This Avoids MySQL Error 1093:</strong> MySQL natively allows multi-table <code>DELETE p1 FROM q07_person p1 JOIN q07_person p2 ...</code> (and also allows wrapping a subquery inside an extra derived table).</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Safety Dry-Run SELECT to Verify Exact Victim Rows</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT DISTINCT</span> p1.id, p1.email
 <span class="kw">FROM</span> q07_person p1
@@ -1478,28 +1429,21 @@
     ) <span class="kw">AS</span> keep_ids
 );</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Candidate Row (p1)</th><th>Matched Earlier Row (p2) where p1.id &gt; p2.id</th><th>Action on p1</th></tr></thead><tbody><tr><td>1 | john@example.com</td><td>None (no john with id &lt; 1)</td><td class="ok-cell">KEPT</td></tr><tr><td>2 | bob@example.com</td><td>None (unique)</td><td class="ok-cell">KEPT</td></tr><tr><td>3 | john@example.com</td><td>Matches p2.id = 1</td><td class="null-cell">DELETED</td></tr><tr><td>4 | john@example.com</td><td>Matches p2.id = 1 and p2.id = 3</td><td class="null-cell">DELETED</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>MySQL Error 1093</strong></td><td><code>DELETE FROM q07_person WHERE id NOT IN (SELECT MIN(id) FROM q07_person GROUP BY email)</code> crashes in MySQL!</td><td>Self-join <code>DELETE p1</code> and double-wrapped derived table both bypass Error 1093 completely.</td></tr><tr><td><strong>MySQL Workbench Safe Update Mode (Error 1175)</strong></td><td>Workbench blocks <code>DELETE</code> if no key column is in <code>WHERE</code>.</td><td>In Workbench, run <code>SET SQL_SAFE_UPDATES = 0;</code> (or use <code>DELETE FROM q07_person WHERE id IN (...)</code>).</td></tr><tr><td><strong>3+ Duplicates of Same Email</strong> (IDs 1, 3, 4)</td><td>Does deleting row 4 fail because it matched twice (p2=1 and p2=3)?</td><td>No! MySQL marks row 4 once for deletion; IDs 3 and 4 are both removed cleanly.</td></tr><tr><td><strong>MySQL Error 1288 (Deleting From a CTE)</strong></td><td>SQL Server lets you run <code>WITH cte AS (SELECT ..., ROW_NUMBER()...) DELETE FROM cte WHERE rn &gt; 1</code>, but <strong>MySQL throws Error 1288</strong> (Target table of DELETE is not updatable)!</td><td>In MySQL 8.4, join the CTE back to the base table: <code>DELETE p FROM q07_person p JOIN (SELECT id, ROW_NUMBER() OVER(PARTITION BY email ORDER BY id) rn FROM q07_person) t ON p.id = t.id WHERE t.rn &gt; 1;</code></td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Candidate Row (p1)</th><th>Matched Earlier Row (p2) where p1.id &gt; p2.id</th><th>Action on p1</th></tr></thead><tbody><tr><td>1 | john@example.com</td><td>None (no john with id &lt; 1)</td><td class="ok-cell">KEPT</td></tr><tr><td>2 | bob@example.com</td><td>None (unique)</td><td class="ok-cell">KEPT</td></tr><tr><td>3 | john@example.com</td><td>Matches p2.id = 1</td><td class="null-cell">DELETED</td></tr><tr><td>4 | john@example.com</td><td>Matches p2.id = 1 and p2.id = 3</td><td class="null-cell">DELETED</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>MySQL Error 1093</strong></td><td><code>DELETE FROM q07_person WHERE id NOT IN (SELECT MIN(id) FROM q07_person GROUP BY email)</code> crashes in MySQL!</td><td>Self-join <code>DELETE p1</code> and double-wrapped derived table both bypass Error 1093 completely.</td></tr><tr><td><strong>MySQL Workbench Safe Update Mode (Error 1175)</strong></td><td>Workbench blocks <code>DELETE</code> if no key column is in <code>WHERE</code>.</td><td>In Workbench, run <code>SET SQL_SAFE_UPDATES = 0;</code> (or use <code>DELETE FROM q07_person WHERE id IN (...)</code>).</td></tr><tr><td><strong>3+ Duplicates of Same Email</strong> (IDs 1, 3, 4)</td><td>Does deleting row 4 fail because it matched twice (p2=1 and p2=3)?</td><td>No! MySQL marks row 4 once for deletion; IDs 3 and 4 are both removed cleanly.</td></tr><tr><td><strong>MySQL Error 1288 (Deleting From a CTE)</strong></td><td>SQL Server lets you run <code>WITH cte AS (SELECT ..., ROW_NUMBER()...) DELETE FROM cte WHERE rn &gt; 1</code>, but <strong>MySQL throws Error 1288</strong> (Target table of DELETE is not updatable)!</td><td>In MySQL 8.4, join the CTE back to the base table: <code>DELETE p FROM q07_person p JOIN (SELECT id, ROW_NUMBER() OVER(PARTITION BY email ORDER BY id) rn FROM q07_person) t ON p.id = t.id WHERE t.rn &gt; 1;</code></td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing <code>p1.id &lt;&gt; p2.id</code> instead of <code>p1.id &gt; p2.id</code>:</strong> Deletes <em>every single copy</em> of duplicated emails—including row 1!</li>
               <li><strong>Writing <code>DELETE FROM p1 ...</code> without naming <code>p1</code> right after <code>DELETE</code>:</strong> Syntax error in MySQL multi-table delete.</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>TCS / Accenture Follow-Up:</strong> <em>"How do you prevent duplicate emails from ever entering this table again?"</em><br>
-            &rarr; After deduplicating, add a schema-level unique constraint: <code>ALTER TABLE q07_person ADD CONSTRAINT uq_person_email UNIQUE (email);</code></p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>TCS / Accenture Follow-Up:</strong> <em>"How do you prevent duplicate emails from ever entering this table again?"</em><br>
+            &rarr; After deduplicating, add a schema-level unique constraint: <code>ALTER TABLE q07_person ADD CONSTRAINT uq_person_email UNIQUE (email);</code></p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1552,17 +1496,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Read "Previous Date" Literally:</strong> Yesterday of <code>curr.record_date</code> is strictly <code>DATE_SUB(curr.record_date, INTERVAL 1 DAY)</code> (equivalently <code>curr.record_date = DATE_ADD(prev.record_date, INTERVAL 1 DAY)</code>).</li>
               <li><strong>Why <code>DATE_ADD</code> Beats <code>DATEDIFF</code> on Performance:</strong> <code>DATEDIFF(curr.record_date, prev.record_date) = 1</code> wraps both columns in a function (non-SARGable!), preventing an index on <code>record_date</code> from being used cleanly. Writing <code>curr.record_date = DATE_ADD(prev.record_date, INTERVAL 1 DAY)</code> lets MySQL do an instant B+Tree index lookup!</li>
               <li><strong>Alternative Window Method:</strong> If you use <code>LAG()</code>, you MUST also fetch <code>LAG(record_date)</code> and verify <code>DATEDIFF(record_date, prev_date) = 1</code>.</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Self-Join Today (curr) With Yesterday (prev)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> curr.id, curr.record_date <span class="kw">AS</span> today, curr.temperature <span class="kw">AS</span> today_temp,
        prev.record_date <span class="kw">AS</span> yesterday, prev.temperature <span class="kw">AS</span> yest_temp
@@ -1592,28 +1532,21 @@
 <span class="kw">WHERE</span> record_date = <span class="fn">DATE_ADD</span>(prev_date, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>)
   <span class="kw">AND</span> temperature &gt; prev_temp;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Today (curr)</th><th>Expected Yesterday</th><th>Found in Table?</th><th>Temp Comparison</th><th>Emitted?</th></tr></thead><tbody><tr><td>1 | Jan 01 (10)</td><td>2025-12-31</td><td>No</td><td>&mdash;</td><td class="drop-cell">No</td></tr><tr><td>2 | Jan 02 (25)</td><td>2026-01-01</td><td>Yes (temp=10)</td><td>25 &gt; 10 (TRUE)</td><td class="ok-cell">YES &rarr; 2</td></tr><tr><td>3 | Jan 03 (20)</td><td>2026-01-02</td><td>Yes (temp=25)</td><td>20 &gt; 25 (FALSE)</td><td class="drop-cell">No</td></tr><tr><td>4 | Jan 04 (30)</td><td>2026-01-03</td><td>Yes (temp=20)</td><td>30 &gt; 20 (TRUE)</td><td class="ok-cell">YES &rarr; 4</td></tr><tr><td>5 | Jan 06 (35)</td><td>2026-01-05</td><td class="hl-cell">NO (Date Gap!)</td><td>Never compared to Jan 4!</td><td class="drop-cell">No</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why Naive Code Breaks</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Missing Calendar Day</strong> (Jan 4 &rarr; Jan 6)</td><td>Bare <code>LAG(temperature)</code> compares Jan 6 to Jan 4 and falsely returns ID 5!</td><td><code>DATE_ADD(prev_date, INTERVAL 1 DAY)</code> enforces exact 1-day gap.</td></tr><tr><td><strong>Unordered <code>id</code> vs <code>record_date</code></strong> (e.g., ID 1 is Jan 05, ID 2 is Jan 04)</td><td>Joining on <code>curr.id = prev.id + 1</code> assumes IDs match chronological dates—WRONG!</td><td>We join strictly on <code>record_date</code>, never on <code>id</code>.</td></tr><tr><td><strong>Month/Year Rollover</strong> (<code>2026-01-31</code> &rarr; <code>2026-02-01</code> or Leap Day Feb 29)</td><td>Subtracting integers (<code>curr.record_date - prev.record_date = 1</code>) in MySQL turns dates into <code>YYYYMMDD</code> numbers: <code>20260201 - 20260131 = 70</code> (NOT 1!) &rarr; FAILS!</td><td><code>DATE_ADD(..., INTERVAL 1 DAY)</code> handles month ends, year ends, and leap years accurately!</td></tr><tr><td><strong>Negative Temperatures</strong> (-5&deg;C &rarr; -2&deg;C)</td><td>-2 is warmer than -5.</td><td><code>-2 &gt; -5</code> evaluates to TRUE correctly.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Today (curr)</th><th>Expected Yesterday</th><th>Found in Table?</th><th>Temp Comparison</th><th>Emitted?</th></tr></thead><tbody><tr><td>1 | Jan 01 (10)</td><td>2025-12-31</td><td>No</td><td>&mdash;</td><td class="drop-cell">No</td></tr><tr><td>2 | Jan 02 (25)</td><td>2026-01-01</td><td>Yes (temp=10)</td><td>25 &gt; 10 (TRUE)</td><td class="ok-cell">YES &rarr; 2</td></tr><tr><td>3 | Jan 03 (20)</td><td>2026-01-02</td><td>Yes (temp=25)</td><td>20 &gt; 25 (FALSE)</td><td class="drop-cell">No</td></tr><tr><td>4 | Jan 04 (30)</td><td>2026-01-03</td><td>Yes (temp=20)</td><td>30 &gt; 20 (TRUE)</td><td class="ok-cell">YES &rarr; 4</td></tr><tr><td>5 | Jan 06 (35)</td><td>2026-01-05</td><td class="hl-cell">NO (Date Gap!)</td><td>Never compared to Jan 4!</td><td class="drop-cell">No</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>Why Naive Code Breaks</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Missing Calendar Day</strong> (Jan 4 &rarr; Jan 6)</td><td>Bare <code>LAG(temperature)</code> compares Jan 6 to Jan 4 and falsely returns ID 5!</td><td><code>DATE_ADD(prev_date, INTERVAL 1 DAY)</code> enforces exact 1-day gap.</td></tr><tr><td><strong>Unordered <code>id</code> vs <code>record_date</code></strong> (e.g., ID 1 is Jan 05, ID 2 is Jan 04)</td><td>Joining on <code>curr.id = prev.id + 1</code> assumes IDs match chronological dates—WRONG!</td><td>We join strictly on <code>record_date</code>, never on <code>id</code>.</td></tr><tr><td><strong>Month/Year Rollover</strong> (<code>2026-01-31</code> &rarr; <code>2026-02-01</code> or Leap Day Feb 29)</td><td>Subtracting integers (<code>curr.record_date - prev.record_date = 1</code>) in MySQL turns dates into <code>YYYYMMDD</code> numbers: <code>20260201 - 20260131 = 70</code> (NOT 1!) &rarr; FAILS!</td><td><code>DATE_ADD(..., INTERVAL 1 DAY)</code> handles month ends, year ends, and leap years accurately!</td></tr><tr><td><strong>Negative Temperatures</strong> (-5&deg;C &rarr; -2&deg;C)</td><td>-2 is warmer than -5.</td><td><code>-2 &gt; -5</code> evaluates to TRUE correctly.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing <code>curr.record_date - prev.record_date = 1</code> in MySQL:</strong> HUGE MySQL trap! MySQL implicitly casts dates to integers (<code>20260201 - 20260131 = 70</code>), failing on every month boundary! Always use <code>DATE_ADD</code> / <code>DATEDIFF</code>.</li>
               <li><strong>Using bare <code>LAG(temperature)</code> without checking <code>LAG(record_date)</code>:</strong> Fails on date gaps like Row 5.</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>TCS BFSI / Financial Follow-Up:</strong> <em>"What if we want to compare against the previous <strong>trading day</strong> (skipping Saturday/Sunday gaps)?"</em><br>
-            &rarr; Now bare <code>LAG(close_price) OVER (ORDER BY trade_date)</code> IS the exact right tool because financial markets intentionally skip weekends! Always clarify <em>calendar day</em> vs <em>previous recorded row</em> with the interviewer.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>TCS BFSI / Financial Follow-Up:</strong> <em>"What if we want to compare against the previous <strong>trading day</strong> (skipping Saturday/Sunday gaps)?"</em><br>
+            &rarr; Now bare <code>LAG(close_price) OVER (ORDER BY trade_date)</code> IS the exact right tool because financial markets intentionally skip weekends! Always clarify <em>calendar day</em> vs <em>previous recorded row</em> with the interviewer.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1666,9 +1599,8 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Spot the Nullable Column Immediately:</strong> Look at the input table—<code>referee_id</code> contains <code>NULL</code> (customers who signed up organically without any referee).</li>
               <li><strong>Apply Three-Valued Logic (3VL):</strong> Does <code>NULL &lt;&gt; 2</code> return TRUE? <strong>NO!</strong> It returns <code>UNKNOWN</code>, and <code>WHERE</code> drops <code>UNKNOWN</code>.</li>
               <li><strong>Pick the Cleanest Rescue Pattern:</strong>
@@ -1678,10 +1610,7 @@
                 </ul>
               </li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: See Why Naive != 2 Fails (Returns Only 1 Row!)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> name <span class="kw">FROM</span> q09_customer <span class="kw">WHERE</span> referee_id != <span class="num">2</span>;
 <span class="cmt">-- WRONG: Returns only 'Zack'. Drops Will, Jane, Bill!</span></code></pre>
@@ -1700,27 +1629,20 @@
 <span class="kw">FROM</span> q09_customer
 <span class="kw">WHERE NOT</span> (referee_id &lt;=&gt; <span class="num">2</span>);  <span class="cmt">-- NULL &lt;=&gt; 2 is 0 (FALSE), NOT(0) is 1 (TRUE)!</span></code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Row</th><th>referee_id</th><th>referee_id &lt;&gt; 2</th><th>referee_id IS NULL</th><th>Final WHERE</th><th>Output</th></tr></thead><tbody><tr><td>1 | Will</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Will</td></tr><tr><td>2 | Jane</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Jane</td></tr><tr><td>3 | Alex</td><td>2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>4 | Bill</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Bill</td></tr><tr><td>5 | Zack</td><td>1</td><td>TRUE</td><td>FALSE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Zack</td></tr><tr><td>6 | Mark</td><td>2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>All Rows Have <code>referee_id = NULL</code></strong></td><td><code>referee_id != 2</code> returns 0 rows.</td><td><code>OR referee_id IS NULL</code> returns every customer.</td></tr><tr><td><strong><code>COALESCE(referee_id, 0) &lt;&gt; 2</code> Trap When ID = 0 Could Exist</strong></td><td>If you chose <code>COALESCE(referee_id, 2)</code> by accident it drops NULLs; plus wrapping column in <code>COALESCE</code> disables B-Tree indexes!</td><td><code>referee_id &lt;&gt; 2 OR referee_id IS NULL</code> avoids magic sentinel numbers completely.</td></tr><tr><td><strong>Customer ID = 2 Themselves</strong> (e.g., Jane has <code>id = 2, referee_id = NULL</code>)</td><td>Don't filter on <code>id &lt;&gt; 2</code>! The question asks about <code>referee_id</code>, NOT <code>id</code>.</td><td>Jane (<code>id=2, referee_id=NULL</code>) is properly included!</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Row</th><th>referee_id</th><th>referee_id &lt;&gt; 2</th><th>referee_id IS NULL</th><th>Final WHERE</th><th>Output</th></tr></thead><tbody><tr><td>1 | Will</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Will</td></tr><tr><td>2 | Jane</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Jane</td></tr><tr><td>3 | Alex</td><td>2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr><tr><td>4 | Bill</td><td class="null-cell">NULL</td><td>UNKNOWN</td><td>TRUE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Bill</td></tr><tr><td>5 | Zack</td><td>1</td><td>TRUE</td><td>FALSE</td><td class="ok-cell">TRUE</td><td class="ok-cell">Zack</td></tr><tr><td>6 | Mark</td><td>2</td><td>FALSE</td><td>FALSE</td><td class="drop-cell">FALSE</td><td class="drop-cell">Dropped</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>All Rows Have <code>referee_id = NULL</code></strong></td><td><code>referee_id != 2</code> returns 0 rows.</td><td><code>OR referee_id IS NULL</code> returns every customer.</td></tr><tr><td><strong><code>COALESCE(referee_id, 0) &lt;&gt; 2</code> Trap When ID = 0 Could Exist</strong></td><td>If you chose <code>COALESCE(referee_id, 2)</code> by accident it drops NULLs; plus wrapping column in <code>COALESCE</code> disables B-Tree indexes!</td><td><code>referee_id &lt;&gt; 2 OR referee_id IS NULL</code> avoids magic sentinel numbers completely.</td></tr><tr><td><strong>Customer ID = 2 Themselves</strong> (e.g., Jane has <code>id = 2, referee_id = NULL</code>)</td><td>Don't filter on <code>id &lt;&gt; 2</code>! The question asks about <code>referee_id</code>, NOT <code>id</code>.</td><td>Jane (<code>id=2, referee_id=NULL</code>) is properly included!</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing <code>referee_id != 2 OR referee_id = NULL</code>:</strong> <code>referee_id = NULL</code> is STILL <code>UNKNOWN</code>! You must always write <code>IS NULL</code>.</li>
               <li><strong>Filtering <code>id &lt;&gt; 2</code> instead of <code>referee_id &lt;&gt; 2</code>:</strong> Misreading the column drops Jane!</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Pro Takeaway:</strong> Whenever you write <code>!=</code>, <code>&lt;&gt;</code>, <code>NOT IN</code>, or <code>NOT LIKE</code> on a nullable column in ANY interview query, pause for 3 seconds and ask aloud: <em>"Should <code>NULL</code> rows be kept or excluded here?"</em> Interviewers love hearing that check.</p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Whenever you write <code>!=</code>, <code>&lt;&gt;</code>, <code>NOT IN</code>, or <code>NOT LIKE</code> on a nullable column in ANY interview query, pause for 3 seconds and ask aloud: <em>"Should <code>NULL</code> rows be kept or excluded here?"</em> Interviewers love hearing that check.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1775,17 +1697,13 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution (Mental Model &rarr; Small-Step Code &rarr; Row Trace &rarr; Deep Edge Cases)</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why">
-            <span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model (How to Think Before Typing Code)</span>
-            <ol>
+<div class="human-ans">
+<ol>
               <li><strong>Check the Join Grain:</strong> The anti-join happens at the <strong><code>visit_id</code></strong> level, NOT the <code>customer_id</code> level! (If you excluded customer 54 because they bought something on Visit 5, you'd wrongly lose their 2 window-shopping visits 7 &amp; 8!)</li>
               <li><strong>Step 1 (Isolate Non-Buying Visits):</strong> <code>q10_visits v LEFT JOIN q10_transactions t ON v.visit_id = t.visit_id WHERE t.transaction_id IS NULL</code>.</li>
               <li><strong>Step 2 (Roll Up Per Customer):</strong> <code>GROUP BY v.customer_id</code> and count surviving visit rows using <code>COUNT(v.visit_id)</code> (or <code>COUNT(*)</code>).</li>
             </ol>
-          </div>
-          <div class="sol-part sol-sql">
-            <span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (Step 1 &rarr; Step 2 &rarr; Final MySQL 8.4 LTS Code)</span>
-            <div class="code-wrap">
+<div class="code-wrap">
               <div class="code-bar"><span>Mini-Step 1: Find Every Visit With ZERO Transactions</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
               <pre><code><span class="kw">SELECT</span> v.visit_id, v.customer_id, t.transaction_id
 <span class="kw">FROM</span> q10_visits v
@@ -1805,28 +1723,21 @@
 <span class="kw">GROUP BY</span> v.customer_id
 <span class="kw">ORDER BY</span> count_no_trans <span class="kw">DESC</span>, v.customer_id <span class="kw">ASC</span>;</code></pre>
             </div>
-          </div>
-          <div class="sol-part sol-trace">
-            <span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Visit (v)</th><th>Joined Txns (t.transaction_id)</th><th>WHERE t.transaction_id IS NULL</th><th>GROUP BY Bucket &rarr; Count</th></tr></thead><tbody><tr><td>visit 1 (cust 23)</td><td>12</td><td class="drop-cell">Dropped</td><td>&mdash;</td></tr><tr><td>visit 2 (cust 9)</td><td>13</td><td class="drop-cell">Dropped</td><td>&mdash;</td></tr><tr><td>visit 4 (cust 30)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 30 &rarr; 1</td></tr><tr><td>visit 5 (cust 54)</td><td>2, 3, 9 (3 rows)</td><td class="drop-cell">All 3 dropped</td><td>&mdash;</td></tr><tr><td>visit 6 (cust 96)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 96 &rarr; 1</td></tr><tr><td>visit 7 (cust 54)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 54 &rarr; 2</td></tr><tr><td>visit 8 (cust 54)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>(grouped with visit 7)</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-edge">
-            <span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix (Hidden Test Cases That Break Naive Code)</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Transaction With <code>amount = 0</code></strong> (e.g., $0 coupon redemption)</td><td>Checking <code>WHERE t.amount IS NULL</code> or <code>SUM(t.amount) = 0</code> wrongly treats a $0 transaction as 'no transaction'!</td><td>Checking <code>WHERE t.transaction_id IS NULL</code> (the PK!) accurately distinguishes a $0 transaction from zero transactions.</td></tr><tr><td><strong>Same Customer Has Both Buying &amp; Non-Buying Visits</strong> (Customer 54)</td><td>Filtering customers instead of visits drops Customer 54 completely.</td><td>Anti-join is on <code>visit_id</code> first, then grouped by <code>customer_id</code>.</td></tr><tr><td><strong>Counting <code>COUNT(t.transaction_id)</code> Instead of <code>COUNT(v.visit_id)</code></strong></td><td>FATAL BUG! Every surviving row has <code>t.transaction_id = NULL</code>, so <code>COUNT(t.transaction_id)</code> returns <code>0</code> for everyone!</td><td>Always count <code>COUNT(*)</code> or <code>COUNT(v.visit_id)</code> (the Left table's non-NULL PK).</td></tr><tr><td><strong>Multiple Transactions on One Visit</strong> (Visit 5 has 3 txns)</td><td>Doesn't distort our non-buying count because all 3 matched rows have non-NULL <code>t.transaction_id</code> and are dropped in <code>WHERE</code>!</td><td>Safe! (And if you ever counted buying visits too, you'd need <code>COUNT(DISTINCT v.visit_id)</code>.)</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake">
-            <span class="sol-label">Part 5 &bull; Common Mistakes &amp; Why They Fail</span>
-            <ul>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Visit (v)</th><th>Joined Txns (t.transaction_id)</th><th>WHERE t.transaction_id IS NULL</th><th>GROUP BY Bucket &rarr; Count</th></tr></thead><tbody><tr><td>visit 1 (cust 23)</td><td>12</td><td class="drop-cell">Dropped</td><td>&mdash;</td></tr><tr><td>visit 2 (cust 9)</td><td>13</td><td class="drop-cell">Dropped</td><td>&mdash;</td></tr><tr><td>visit 4 (cust 30)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 30 &rarr; 1</td></tr><tr><td>visit 5 (cust 54)</td><td>2, 3, 9 (3 rows)</td><td class="drop-cell">All 3 dropped</td><td>&mdash;</td></tr><tr><td>visit 6 (cust 96)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 96 &rarr; 1</td></tr><tr><td>visit 7 (cust 54)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>cust 54 &rarr; 2</td></tr><tr><td>visit 8 (cust 54)</td><td class="null-cell">NULL</td><td class="ok-cell">KEPT</td><td>(grouped with visit 7)</td></tr></tbody></table></div>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case Scenario</th><th>What Breaks Naive Code</th><th>How Our Query Handles It</th></tr></thead><tbody><tr><td><strong>Transaction With <code>amount = 0</code></strong> (e.g., $0 coupon redemption)</td><td>Checking <code>WHERE t.amount IS NULL</code> or <code>SUM(t.amount) = 0</code> wrongly treats a $0 transaction as 'no transaction'!</td><td>Checking <code>WHERE t.transaction_id IS NULL</code> (the PK!) accurately distinguishes a $0 transaction from zero transactions.</td></tr><tr><td><strong>Same Customer Has Both Buying &amp; Non-Buying Visits</strong> (Customer 54)</td><td>Filtering customers instead of visits drops Customer 54 completely.</td><td>Anti-join is on <code>visit_id</code> first, then grouped by <code>customer_id</code>.</td></tr><tr><td><strong>Counting <code>COUNT(t.transaction_id)</code> Instead of <code>COUNT(v.visit_id)</code></strong></td><td>FATAL BUG! Every surviving row has <code>t.transaction_id = NULL</code>, so <code>COUNT(t.transaction_id)</code> returns <code>0</code> for everyone!</td><td>Always count <code>COUNT(*)</code> or <code>COUNT(v.visit_id)</code> (the Left table's non-NULL PK).</td></tr><tr><td><strong>Multiple Transactions on One Visit</strong> (Visit 5 has 3 txns)</td><td>Doesn't distort our non-buying count because all 3 matched rows have non-NULL <code>t.transaction_id</code> and are dropped in <code>WHERE</code>!</td><td>Safe! (And if you ever counted buying visits too, you'd need <code>COUNT(DISTINCT v.visit_id)</code>.)</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul>
               <li><strong>Writing <code>COUNT(t.transaction_id)</code>:</strong> Returns <code>0</code> for every customer because <code>WHERE t.transaction_id IS NULL</code> guarantees every value in that column is <code>NULL</code>!</li>
               <li><strong>Using <code>WHERE t.amount IS NULL</code>:</strong> Fails if a real transaction exists with <code>amount = NULL</code> or <code>0</code>. Always test the right table's Primary Key.</li>
             </ul>
-          </div>
-          <div class="sol-part sol-takeaway">
-            <span class="sol-label">Part 6 &bull; Interviewer Follow-Ups &amp; Pro Takeaway</span>
-            <p><strong>Amazon / TCS Digital Follow-Up:</strong> <em>"Now show ALL customers (including 23 and 9) with their <code>count_no_trans</code> showing <code>0</code> if they bought on every visit."</em><br>
-            &rarr; Remove the <code>WHERE</code> filter and use conditional aggregation: <code>SELECT v.customer_id, SUM(CASE WHEN t.transaction_id IS NULL THEN 1 ELSE 0 END) AS count_no_trans FROM q10_visits v LEFT JOIN q10_transactions t ON v.visit_id = t.visit_id GROUP BY v.customer_id;</code></p>
-          </div>
-        </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Amazon / TCS Digital Follow-Up:</strong> <em>"Now show ALL customers (including 23 and 9) with their <code>count_no_trans</code> showing <code>0</code> if they bought on every visit."</em><br>
+            &rarr; Remove the <code>WHERE</code> filter and use conditional aggregation: <code>SELECT v.customer_id, SUM(CASE WHEN t.transaction_id IS NULL THEN 1 ELSE 0 END) AS count_no_trans FROM q10_visits v LEFT JOIN q10_transactions t ON v.visit_id = t.visit_id GROUP BY v.customer_id;</code></p></div></div>
+</div>
+</div>
       </details>
     </article>
 

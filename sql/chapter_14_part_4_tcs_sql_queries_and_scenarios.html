@@ -530,6 +530,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -699,29 +720,36 @@
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q01</span><h3>Find the Maximum &amp; Second Highest Distinct Salary (without <code>LIMIT</code>/<code>OFFSET</code>)</h3><span class="diff-badge diff-ninja">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; Reddit &bull; Medium</span></div><div class="meta-group"><span class="tag"><a href="chapter_13_part_1_of_5_leetcode_tcs_infosys_sql_interview_questions_q01_q10.html#q03">Also Ch 13 Q03</a></span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>max_sal</th><th>second_sal</th></tr></thead><tbody><tr><td>120000</td><td>100000</td></tr></tbody></table></div>
-      <details class="sol-details" open><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking From Scratch</span><p>Interviewers frequently add <em>"do it without <code>LIMIT</code>/<code>OFFSET</code>"</em>. Take the maximum salary that is strictly smaller than the overall maximum — it is ANSI-portable, handles duplicate top salaries automatically, and returns <code>NULL</code> cleanly when no 2nd distinct salary exists.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Portable Subquery (No LIMIT/OFFSET) + LIMIT/OFFSET Alternative</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span>
+      <details class="sol-details" open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Interviewers frequently add <em>"do it without <code>LIMIT</code>/<code>OFFSET</code>"</em>. Take the maximum salary that is strictly smaller than the overall maximum — it is ANSI-portable, handles duplicate top salaries automatically, and returns <code>NULL</code> cleanly when no 2nd distinct salary exists.</p>
+<div class="code-wrap"><div class="code-bar"><span>Portable Subquery (No LIMIT/OFFSET) + LIMIT/OFFSET Alternative</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span>
     (<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee) <span class="kw">AS</span> max_sal,
     (<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee
      <span class="kw">WHERE</span> salary &lt; (<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee)) <span class="kw">AS</span> second_sal;
 
 <span class="cmt">-- Alternative (MySQL LIMIT/OFFSET wrapped in SELECT to return NULL if missing):</span>
-<span class="kw">SELECT</span> (<span class="kw">SELECT DISTINCT</span> salary <span class="kw">FROM</span> employee <span class="kw">ORDER BY</span> salary <span class="kw">DESC LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">1</span>) <span class="kw">AS</span> second_sal;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Inner <code>MAX(salary)</code> = <code>120000</code>. Outer filters salaries <code>&lt; 120000</code> &rarr; <code>{100k, 95k, 80k, 75k, 60k, 50k}</code>. Its <code>MAX()</code> = <code>100000</code> (Omar).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>1-row table or all-equal salaries &rarr; returns <code>NULL</code> (unlike bare <code>LIMIT 1 OFFSET 1</code> which returns 0 rows). <code>NULL</code> salaries are ignored by <code>MAX()</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Omitting <code>DISTINCT</code> with <code>LIMIT 1 OFFSET 1</code> (fails when two employees tie at <code>120000</code>).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p><code>MAX(s) WHERE s &lt; (SELECT MAX(s))</code> works in every SQL dialect and handles ties &amp; empty 2nd-rank cleanly.</p></div>
-      </div></details>
+<span class="kw">SELECT</span> (<span class="kw">SELECT DISTINCT</span> salary <span class="kw">FROM</span> employee <span class="kw">ORDER BY</span> salary <span class="kw">DESC LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">1</span>) <span class="kw">AS</span> second_sal;</code></pre></div>
+<p>Inner <code>MAX(salary)</code> = <code>120000</code>. Outer filters salaries <code>&lt; 120000</code> &rarr; <code>{100k, 95k, 80k, 75k, 60k, 50k}</code>. Its <code>MAX()</code> = <code>100000</code> (Omar).</p>
+<p>1-row table or all-equal salaries &rarr; returns <code>NULL</code> (unlike bare <code>LIMIT 1 OFFSET 1</code> which returns 0 rows). <code>NULL</code> salaries are ignored by <code>MAX()</code>.</p>
+<p><strong>Watch out:</strong> Omitting <code>DISTINCT</code> with <code>LIMIT 1 OFFSET 1</code> (fails when two employees tie at <code>120000</code>).</p>
+<p><strong>In short:</strong> <code>MAX(s) WHERE s &lt; (SELECT MAX(s))</code> works in every SQL dialect and handles ties &amp; empty 2nd-rank cleanly.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What does the query return if every employee has the exact same salary?</div><p class="fu-a"><code>MAX(salary)</code> returns that salary, and the subquery for 2nd highest returns <code>NULL</code> cleanly (no error).</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q02" data-tiers="digital prime" data-search="q02 nth highest salary dense_rank correlated subquery">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q02</span><h3>Find the Nth Highest Distinct Salary (Dynamic Pattern for N = 3)</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; Reddit &bull; PrepInsta</span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>salary (N = 3 distinct)</th></tr></thead><tbody><tr><td>95000</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p><code>MAX &lt; MAX</code> does not generalize neatly past N=2. Use <strong><code>DENSE_RANK()</code></strong> (preferred in MySQL 8.4) or a classic correlated distinct-count subquery if window functions are disallowed.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solutions (N = 3)</span><div class="code-wrap"><div class="code-bar"><span>DENSE_RANK() CTE + Classic Correlated Alternative</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Preferred (O(n log n), MySQL 8.0+/8.4):</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>MAX &lt; MAX</code> does not generalize neatly past N=2. Use <strong><code>DENSE_RANK()</code></strong> (preferred in MySQL 8.4) or a classic correlated distinct-count subquery if window functions are disallowed.</p>
+<div class="code-wrap"><div class="code-bar"><span>DENSE_RANK() CTE + Classic Correlated Alternative</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Preferred (O(n log n), MySQL 8.0+/8.4):</span>
 <span class="kw">WITH</span> ranked <span class="kw">AS</span> (
     <span class="kw">SELECT</span> salary, <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
     <span class="kw">FROM</span> employee <span class="kw">WHERE</span> salary <span class="kw">IS NOT NULL</span>
@@ -730,12 +758,17 @@
 
 <span class="cmt">-- Correlated fallback (no window functions, no LIMIT/OFFSET):</span>
 <span class="kw">SELECT DISTINCT</span> e1.salary <span class="kw">FROM</span> employee e1
-<span class="kw">WHERE</span> <span class="num">2</span> = (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e2.salary) <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.salary &gt; e1.salary);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Distinct descending salaries: <code>120000 (rnk 1)</code>, <code>100000 (rnk 2)</code>, <code>95000 (rnk 3, Meera &amp; Rohan)</code> &rarr; <code>DISTINCT</code> returns <strong><code>95000</code></strong> once.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Filter <code>salary IS NOT NULL</code> so <code>NULL</code> never ranks first in engines sorting NULLs first (like PostgreSQL). Always remember <code>DISTINCT</code> if returning only the salary value.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>N</code> instead of <code>N - 1</code> in the correlated <code>COUNT(DISTINCT ...)</code> subquery.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Use <strong><code>DENSE_RANK()</code></strong> for any "Nth highest distinct" question; keep the <code>N-1</code> correlated query ready as fallback.</p></div>
-      </div></details>
+<span class="kw">WHERE</span> <span class="num">2</span> = (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e2.salary) <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.salary &gt; e1.salary);</code></pre></div>
+<p>Distinct descending salaries: <code>120000 (rnk 1)</code>, <code>100000 (rnk 2)</code>, <code>95000 (rnk 3, Meera &amp; Rohan)</code> &rarr; <code>DISTINCT</code> returns <strong><code>95000</code></strong> once.</p>
+<p>Filter <code>salary IS NOT NULL</code> so <code>NULL</code> never ranks first in engines sorting NULLs first (like PostgreSQL). Always remember <code>DISTINCT</code> if returning only the salary value.</p>
+<p><strong>Watch out:</strong> Using <code>N</code> instead of <code>N - 1</code> in the correlated <code>COUNT(DISTINCT ...)</code> subquery.</p>
+<p><strong>In short:</strong> Use <strong><code>DENSE_RANK()</code></strong> for any "Nth highest distinct" question; keep the <code>N-1</code> correlated query ready as fallback.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if you want ties kept vs ignored when finding Nth highest?</div><p class="fu-a">Use <code>DENSE_RANK() = N</code> (or <code>COUNT(DISTINCT ...) = N - 1</code>) for distinct salary levels; use <code>ROW_NUMBER()</code> only when you want exactly one row.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q03" data-tiers="digital prime" data-search="q03 department highest salary ties dense_rank partition by">
@@ -744,21 +777,27 @@
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>dept_name</th><th>emp_name</th><th>salary</th></tr></thead><tbody>
         <tr><td>Engineering</td><td>Aarav</td><td>120000</td></tr><tr><td>Data</td><td>Ananya</td><td>80000</td></tr><tr><td>HR</td><td>Kavya</td><td>75000</td></tr><tr><td>Sales</td><td>Omar</td><td>100000</td></tr>
       </tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>A plain <code>GROUP BY dept_id, MAX(salary)</code> cannot safely attach <code>emp_name</code> (violates <code>ONLY_FULL_GROUP_BY</code>). Partition by <code>dept_id</code> using <code>DENSE_RANK()</code> and keep <code>rnk = 1</code> so tied top earners are all returned.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Partitioned DENSE_RANK()</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">WITH</span> dept_ranked <span class="kw">AS</span> (
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A plain <code>GROUP BY dept_id, MAX(salary)</code> cannot safely attach <code>emp_name</code> (violates <code>ONLY_FULL_GROUP_BY</code>). Partition by <code>dept_id</code> using <code>DENSE_RANK()</code> and keep <code>rnk = 1</code> so tied top earners are all returned.</p>
+<div class="code-wrap"><div class="code-bar"><span>Partitioned DENSE_RANK()</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">WITH</span> dept_ranked <span class="kw">AS</span> (
     <span class="kw">SELECT</span> dept_id, emp_name, salary,
            <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_id <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
     <span class="kw">FROM</span> employee <span class="kw">WHERE</span> salary <span class="kw">IS NOT NULL</span>
 )
 <span class="kw">SELECT</span> d.dept_name, r.emp_name, r.salary
 <span class="kw">FROM</span> dept_ranked r <span class="kw">JOIN</span> department d <span class="kw">ON</span> r.dept_id = d.dept_id
-<span class="kw">WHERE</span> r.rnk = <span class="num">1</span> <span class="kw">ORDER BY</span> d.dept_id, r.emp_name;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Within Engineering: Aarav=120k (1), Meera=95k (2), Rohan=95k (2). Filtering <code>rnk = 1</code> returns Aarav (and would return both if two tied at 120k).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Department <code>50 (Legal)</code> has 0 employees so <code>INNER JOIN</code> omits it — switch to <code>department LEFT JOIN dept_ranked</code> if interviewers want empty departments shown with <code>NULL</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>ROW_NUMBER()</code> instead of <code>DENSE_RANK()</code> (arbitrarily drops tied top earners).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p><code>PARTITION BY dept_id ORDER BY salary DESC</code> + <code>DENSE_RANK() = 1</code> handles ties cleanly.</p></div>
-      </div></details>
+<span class="kw">WHERE</span> r.rnk = <span class="num">1</span> <span class="kw">ORDER BY</span> d.dept_id, r.emp_name;</code></pre></div>
+<p>Within Engineering: Aarav=120k (1), Meera=95k (2), Rohan=95k (2). Filtering <code>rnk = 1</code> returns Aarav (and would return both if two tied at 120k).</p>
+<p>Department <code>50 (Legal)</code> has 0 employees so <code>INNER JOIN</code> omits it — switch to <code>department LEFT JOIN dept_ranked</code> if interviewers want empty departments shown with <code>NULL</code>.</p>
+<p><strong>Watch out:</strong> Using <code>ROW_NUMBER()</code> instead of <code>DENSE_RANK()</code> (arbitrarily drops tied top earners).</p>
+<p><strong>In short:</strong> <code>PARTITION BY dept_id ORDER BY salary DESC</code> + <code>DENSE_RANK() = 1</code> handles ties cleanly.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does WHERE (dept_id, salary) IN (SELECT dept_id, MAX(salary) ...) handle ties automatically?</div><p class="fu-a">Because if two employees in the same department share that max salary, both rows match the tuple and appear in the result.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q04" data-tiers="ninja digital" data-search="q04 department employee count zero left join count(e.emp_id)">
@@ -767,54 +806,72 @@
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>dept_name</th><th>emp_count</th></tr></thead><tbody>
         <tr><td>Engineering</td><td>3</td></tr><tr><td>Data</td><td>3</td></tr><tr><td>HR</td><td>1</td></tr><tr><td>Sales</td><td>2</td></tr><tr><td class="ok-cell">Legal</td><td class="ok-cell">0</td></tr>
       </tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Start from <code>department</code> with a <code>LEFT JOIN</code> so <code>Legal</code> stays in the result, then count a <strong>non-null employee column</strong> (<code>COUNT(e.emp_id)</code>) instead of <code>COUNT(*)</code>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>LEFT JOIN + COUNT(e.emp_id)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> d.dept_name, <span class="fn">COUNT</span>(e.emp_id) <span class="kw">AS</span> emp_count
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Start from <code>department</code> with a <code>LEFT JOIN</code> so <code>Legal</code> stays in the result, then count a <strong>non-null employee column</strong> (<code>COUNT(e.emp_id)</code>) instead of <code>COUNT(*)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>LEFT JOIN + COUNT(e.emp_id)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> d.dept_name, <span class="fn">COUNT</span>(e.emp_id) <span class="kw">AS</span> emp_count
 <span class="kw">FROM</span> department d
 <span class="kw">LEFT JOIN</span> employee e <span class="kw">ON</span> d.dept_id = e.dept_id
 <span class="kw">GROUP BY</span> d.dept_id, d.dept_name
-<span class="kw">ORDER BY</span> d.dept_id;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>For <code>Legal (50)</code>, the <code>LEFT JOIN</code> emits <code>(50, 'Legal', NULL)</code>. <code>COUNT(e.emp_id)</code> ignores <code>NULL</code> and produces <strong><code>0</code></strong>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Grouping by <code>(d.dept_id, d.dept_name)</code> prevents merging two distinct departments that share the same name.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>COUNT(*)</code> (wrongly returns <code>1</code> for <code>Legal</code>!) or <code>INNER JOIN</code> (drops <code>Legal</code> entirely).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p><strong><code>LEFT JOIN</code> + <code>COUNT(right_table.pk)</code></strong> is the gold rule for zero-count reporting.</p></div>
-      </div></details>
+<span class="kw">ORDER BY</span> d.dept_id;</code></pre></div>
+<p>For <code>Legal (50)</code>, the <code>LEFT JOIN</code> emits <code>(50, 'Legal', NULL)</code>. <code>COUNT(e.emp_id)</code> ignores <code>NULL</code> and produces <strong><code>0</code></strong>.</p>
+<p>Grouping by <code>(d.dept_id, d.dept_name)</code> prevents merging two distinct departments that share the same name.</p>
+<p><strong>Watch out:</strong> Using <code>COUNT(*)</code> (wrongly returns <code>1</code> for <code>Legal</code>!) or <code>INNER JOIN</code> (drops <code>Legal</code> entirely).</p>
+<p><strong>In short:</strong> <strong><code>LEFT JOIN</code> + <code>COUNT(right_table.pk)</code></strong> is the gold rule for zero-count reporting.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What goes wrong if you use COUNT(*) instead of COUNT(e.emp_id) on a LEFT JOIN?</div><p class="fu-a">Empty departments have 1 padded row with <code>NULL</code> employee columns — so <code>COUNT(*)</code> wrongly returns <code>1</code> instead of <code>0</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q05" data-tiers="ninja digital" data-search="q05 departments more than n employees group by having">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q05</span><h3>Find Departments Having More Than 2 Employees</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">LinkedIn &bull; Reddit &bull; GfG</span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>dept_name</th><th>emp_count</th></tr></thead><tbody><tr><td>Engineering</td><td>3</td></tr><tr><td>Data</td><td>3</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Filter group sizes using <strong><code>HAVING COUNT(e.emp_id) &gt; 2</code></strong> (never <code>WHERE</code> — see S02). Since only groups &gt; 2 pass, <code>INNER JOIN</code> is fine.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>GROUP BY + HAVING</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> d.dept_name, <span class="fn">COUNT</span>(e.emp_id) <span class="kw">AS</span> emp_count
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Filter group sizes using <strong><code>HAVING COUNT(e.emp_id) &gt; 2</code></strong> (never <code>WHERE</code> — see S02). Since only groups &gt; 2 pass, <code>INNER JOIN</code> is fine.</p>
+<div class="code-wrap"><div class="code-bar"><span>GROUP BY + HAVING</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> d.dept_name, <span class="fn">COUNT</span>(e.emp_id) <span class="kw">AS</span> emp_count
 <span class="kw">FROM</span> department d <span class="kw">JOIN</span> employee e <span class="kw">ON</span> d.dept_id = e.dept_id
 <span class="kw">GROUP BY</span> d.dept_id, d.dept_name
 <span class="kw">HAVING</span> <span class="fn">COUNT</span>(e.emp_id) &gt; <span class="num">2</span>
-<span class="kw">ORDER BY</span> emp_count <span class="kw">DESC</span>;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Counts: Engineering=3 (&gt;2 keep), Data=3 (&gt;2 keep), HR=1 (drop), Sales=2 (not &gt;2, drop).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Change <code>&gt; 2</code> to <code>&gt;= 2</code> carefully when interviewers say "at least 2".</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Writing <code>WHERE COUNT(*) &gt; 2</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Group counts always filter in <code>HAVING</code>.</p></div>
-      </div></details>
+<span class="kw">ORDER BY</span> emp_count <span class="kw">DESC</span>;</code></pre></div>
+<p>Counts: Engineering=3 (&gt;2 keep), Data=3 (&gt;2 keep), HR=1 (drop), Sales=2 (not &gt;2, drop).</p>
+<p>Change <code>&gt; 2</code> to <code>&gt;= 2</code> carefully when interviewers say "at least 2".</p>
+<p><strong>Watch out:</strong> Writing <code>WHERE COUNT(*) &gt; 2</code>.</p>
+<p><strong>In short:</strong> Group counts always filter in <code>HAVING</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why put COUNT(*) > 2 in HAVING instead of WHERE?</div><p class="fu-a">Because <code>WHERE</code> runs before <code>GROUP BY</code> and can't evaluate aggregates.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q06" data-tiers="ninja digital" data-search="q06 duplicate emails records group by having count">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q06</span><h3>Find Duplicate Emails in a Table (Excluding <code>NULL</code>)</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">LinkedIn &bull; Medium &bull; PrepInsta</span></div><div class="meta-group"><span class="tag"><a href="chapter_13_part_1_of_5_leetcode_tcs_infosys_sql_interview_questions_q01_q10.html#q02">Also Ch 13 Q02</a></span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>email</th><th>cnt</th></tr></thead><tbody><tr><td>rohan@tcs.com</td><td>2</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Drop <code>NULL</code> emails first (missing emails are not duplicates!), then group by <code>email</code> and keep counts &gt; 1.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Find Duplicate Emails</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Drop <code>NULL</code> emails first (missing emails are not duplicates!), then group by <code>email</code> and keep counts &gt; 1.</p>
+<div class="code-wrap"><div class="code-bar"><span>Find Duplicate Emails</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt
 <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> email <span class="kw">IS NOT NULL</span>
 <span class="kw">GROUP BY</span> email
-<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">1</span>;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Rohan (id=3) and Ishaan (id=6) share <code>rohan@tcs.com</code> &rarr; count 2.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>In <code>emp_dups</code>, two rows have <code>email = NULL</code>; omitting <code>WHERE email IS NOT NULL</code> would falsely report <code>NULL</code> as a duplicate email.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Forgetting <code>WHERE email IS NOT NULL</code> or case-sensitivity differences in PostgreSQL (MySQL default collation is case-insensitive <code>_ai_ci</code>).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Filter <code>IS NOT NULL</code> before <code>GROUP BY ... HAVING COUNT(*) &gt; 1</code>.</p></div>
-      </div></details>
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">1</span>;</code></pre></div>
+<p>Rohan (id=3) and Ishaan (id=6) share <code>rohan@tcs.com</code> &rarr; count 2.</p>
+<p>In <code>emp_dups</code>, two rows have <code>email = NULL</code>; omitting <code>WHERE email IS NOT NULL</code> would falsely report <code>NULL</code> as a duplicate email.</p>
+<p><strong>Watch out:</strong> Forgetting <code>WHERE email IS NOT NULL</code> or case-sensitivity differences in PostgreSQL (MySQL default collation is case-insensitive <code>_ai_ci</code>).</p>
+<p><strong>In short:</strong> Filter <code>IS NOT NULL</code> before <code>GROUP BY ... HAVING COUNT(*) &gt; 1</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why add WHERE email IS NOT NULL before grouping duplicates?</div><p class="fu-a">Otherwise multiple rows with <code>email = NULL</code> get grouped together and falsely reported as duplicate emails.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q07" data-tiers="digital prime" data-search="q07 delete duplicate rows keep minimum id error 1093 mysql self join">
@@ -823,17 +880,23 @@
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>id (remaining in emp_dups)</th><th>email</th></tr></thead><tbody>
         <tr><td>1</td><td>a@tcs.com</td></tr><tr><td>2</td><td>b@tcs.com</td></tr><tr><td>4</td><td>c@tcs.com</td></tr><tr><td>6</td><td class="null-cell">NULL</td></tr><tr><td>7</td><td class="null-cell">NULL</td></tr>
       </tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>In MySQL, writing <code>DELETE FROM emp_dups WHERE id NOT IN (SELECT MIN(id) FROM emp_dups GROUP BY email)</code> throws <strong>Error 1093</strong> ("You can't specify target table for update in FROM clause"). Use a clean <strong>self-join <code>DELETE</code></strong> instead.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution (Error 1093-Free!)</span><div class="code-wrap"><div class="code-bar"><span>Self-Join DELETE (Preserves NULL Rows &amp; Lowest ID)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">DELETE</span> e1 <span class="kw">FROM</span> emp_dups e1
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>In MySQL, writing <code>DELETE FROM emp_dups WHERE id NOT IN (SELECT MIN(id) FROM emp_dups GROUP BY email)</code> throws <strong>Error 1093</strong> ("You can't specify target table for update in FROM clause"). Use a clean <strong>self-join <code>DELETE</code></strong> instead.</p>
+<div class="code-wrap"><div class="code-bar"><span>Self-Join DELETE (Preserves NULL Rows &amp; Lowest ID)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">DELETE</span> e1 <span class="kw">FROM</span> emp_dups e1
 <span class="kw">JOIN</span> emp_dups e2
   <span class="kw">ON</span> e1.email = e2.email <span class="kw">AND</span> e1.id &gt; e2.id;
-<span class="cmt">-- NULL = NULL is UNKNOWN, so rows 6 &amp; 7 are automatically preserved!</span></code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>For <code>'a@tcs.com'</code> (ids 1, 3, 5): row 3 matches row 1 (<code>3 &gt; 1</code>) &rarr; deleted; row 5 matches row 1 &rarr; deleted; row 1 has no smaller match &rarr; kept. Rows 6 &amp; 7 (<code>NULL</code>) have no <code>=</code> match &rarr; kept.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>If <code>NULL</code> duplicates <em>should</em> also be collapsed, use MySQL's null-safe equal <code>e1.email &lt;=&gt; e2.email</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Writing the un-aliased subquery form in MySQL (triggers Error 1093) or accidentally deleting rows with <code>email = NULL</code> via <code>NOT IN</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Use <strong><code>DELETE e1 FROM t e1 JOIN t e2 ON e1.email = e2.email AND e1.id &gt; e2.id</code></strong> in MySQL 8.4.</p></div>
-      </div></details>
+<span class="cmt">-- NULL = NULL is UNKNOWN, so rows 6 &amp; 7 are automatically preserved!</span></code></pre></div>
+<p>For <code>'a@tcs.com'</code> (ids 1, 3, 5): row 3 matches row 1 (<code>3 &gt; 1</code>) &rarr; deleted; row 5 matches row 1 &rarr; deleted; row 1 has no smaller match &rarr; kept. Rows 6 &amp; 7 (<code>NULL</code>) have no <code>=</code> match &rarr; kept.</p>
+<p>If <code>NULL</code> duplicates <em>should</em> also be collapsed, use MySQL's null-safe equal <code>e1.email &lt;=&gt; e2.email</code>.</p>
+<p><strong>Watch out:</strong> Writing the un-aliased subquery form in MySQL (triggers Error 1093) or accidentally deleting rows with <code>email = NULL</code> via <code>NOT IN</code>.</p>
+<p><strong>In short:</strong> Use <strong><code>DELETE e1 FROM t e1 JOIN t e2 ON e1.email = e2.email AND e1.id &gt; e2.id</code></strong> in MySQL 8.4.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Always preview a deduplication DELETE as what first?</div><p class="fu-a">Run the exact same condition as a <code>SELECT</code> first so you verify which rows will be removed before running <code>DELETE</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q08" data-tiers="ninja digital prime" data-search="q08 self join employee manager name left join ceo null">
@@ -842,69 +905,93 @@
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>employee</th><th>manager</th></tr></thead><tbody>
         <tr><td>Aarav</td><td class="null-cell">NULL</td></tr><tr><td>Meera</td><td>Aarav</td></tr><tr><td>Rohan</td><td>Aarav</td></tr><tr><td>Ananya</td><td>Aarav</td></tr><tr><td>Dinesh K</td><td>Ananya</td></tr><tr><td>Ishaan</td><td>Ananya</td></tr><tr><td>Kavya</td><td>Aarav</td></tr><tr><td>Dinesh R</td><td>Kavya</td></tr><tr><td>Omar</td><td>Kavya</td></tr>
       </tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Join <code>employee</code> to itself with two aliases: <code>e</code> (employee) and <code>m</code> (manager). Use <strong><code>LEFT JOIN</code></strong> so Aarav (<code>manager_id IS NULL</code>) is not lost.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Self-Join (Employee &rarr; Manager)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> e.emp_name <span class="kw">AS</span> employee, m.emp_name <span class="kw">AS</span> manager
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Join <code>employee</code> to itself with two aliases: <code>e</code> (employee) and <code>m</code> (manager). Use <strong><code>LEFT JOIN</code></strong> so Aarav (<code>manager_id IS NULL</code>) is not lost.</p>
+<div class="code-wrap"><div class="code-bar"><span>Self-Join (Employee &rarr; Manager)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> e.emp_name <span class="kw">AS</span> employee, m.emp_name <span class="kw">AS</span> manager
 <span class="kw">FROM</span> employee e
 <span class="kw">LEFT JOIN</span> employee m <span class="kw">ON</span> e.manager_id = m.emp_id
-<span class="kw">ORDER BY</span> e.emp_id;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p><code>e.manager_id</code> (foreign-key-like pointer) matches <code>m.emp_id</code> (PK in the same table). For Aarav, <code>NULL</code> matches nothing so <code>m.emp_name</code> is <code>NULL</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Wrap <code>COALESCE(m.emp_name, 'CEO / None')</code> if interviewers ask for a display label instead of <code>NULL</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>INNER JOIN</code> (silently drops the CEO / top-level employees).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Always use <strong><code>LEFT JOIN</code></strong> + distinct aliases (<code>e</code>, <code>m</code>) for org-hierarchy self-joins.</p></div>
-      </div></details>
+<span class="kw">ORDER BY</span> e.emp_id;</code></pre></div>
+<p><code>e.manager_id</code> (foreign-key-like pointer) matches <code>m.emp_id</code> (PK in the same table). For Aarav, <code>NULL</code> matches nothing so <code>m.emp_name</code> is <code>NULL</code>.</p>
+<p>Wrap <code>COALESCE(m.emp_name, 'CEO / None')</code> if interviewers ask for a display label instead of <code>NULL</code>.</p>
+<p><strong>Watch out:</strong> Using <code>INNER JOIN</code> (silently drops the CEO / top-level employees).</p>
+<p><strong>In short:</strong> Always use <strong><code>LEFT JOIN</code></strong> + distinct aliases (<code>e</code>, <code>m</code>) for org-hierarchy self-joins.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use LEFT JOIN instead of INNER JOIN when listing employees with their manager?</div><p class="fu-a">Because the CEO (whose <code>manager_id</code> is <code>NULL</code>) would vanish under an <code>INNER JOIN</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q09" data-tiers="ninja digital" data-search="q09 employees earning more than manager self join">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q09</span><h3>Find Employees Earning More Than Their Manager</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">LinkedIn &bull; Medium &bull; GfG</span></div><div class="meta-group"><span class="tag"><a href="chapter_13_part_1_of_5_leetcode_tcs_infosys_sql_interview_questions_q01_q10.html#q04">Also Ch 13 Q04</a></span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>emp_name</th><th>salary</th><th>mgr_name</th><th>mgr_salary</th></tr></thead><tbody><tr><td>Omar</td><td>100000</td><td>Kavya</td><td>75000</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>An employee with no manager cannot earn more than a manager, so <code>INNER JOIN</code> self-join + <code>WHERE e.salary &gt; m.salary</code> is exact.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Earn More Than Manager</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> e.emp_name, e.salary, m.emp_name <span class="kw">AS</span> mgr_name, m.salary <span class="kw">AS</span> mgr_salary
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>An employee with no manager cannot earn more than a manager, so <code>INNER JOIN</code> self-join + <code>WHERE e.salary &gt; m.salary</code> is exact.</p>
+<div class="code-wrap"><div class="code-bar"><span>Earn More Than Manager</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> e.emp_name, e.salary, m.emp_name <span class="kw">AS</span> mgr_name, m.salary <span class="kw">AS</span> mgr_salary
 <span class="kw">FROM</span> employee e <span class="kw">JOIN</span> employee m <span class="kw">ON</span> e.manager_id = m.emp_id
-<span class="kw">WHERE</span> e.salary &gt; m.salary;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Omar (100000) reports to Kavya (75000) &rarr; <code>100000 &gt; 75000</code> matches! No other employee exceeds their manager.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>If either salary is <code>NULL</code>, <code>&gt;</code> yields UNKNOWN and safely excludes the row.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Reversing the join condition (<code>e.emp_id = m.manager_id</code> returns managers earning more than reports!).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Double-check alias direction: <code>e.manager_id = m.emp_id</code> &rArr; <code>e</code> reports to <code>m</code>.</p></div>
-      </div></details>
+<span class="kw">WHERE</span> e.salary &gt; m.salary;</code></pre></div>
+<p>Omar (100000) reports to Kavya (75000) &rarr; <code>100000 &gt; 75000</code> matches! No other employee exceeds their manager.</p>
+<p>If either salary is <code>NULL</code>, <code>&gt;</code> yields UNKNOWN and safely excludes the row.</p>
+<p><strong>Watch out:</strong> Reversing the join condition (<code>e.emp_id = m.manager_id</code> returns managers earning more than reports!).</p>
+<p><strong>In short:</strong> Double-check alias direction: <code>e.manager_id = m.emp_id</code> &rArr; <code>e</code> reports to <code>m</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does an employee with manager_id = NULL appear in 'earning more than their manager'?</div><p class="fu-a">No — there's no manager salary to compare against, so <code>INNER JOIN</code> is actually what you want here.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q10" data-tiers="ninja digital" data-search="q10 employees same salary pairs self join distinct">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q10</span><h3>Find Employees Sharing the Same Salary (Group &amp; Unique Pairs)</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">Medium &bull; GfG</span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>emp_1</th><th>emp_2</th><th>salary</th></tr></thead><tbody><tr><td>Meera</td><td>Rohan</td><td>95000</td></tr><tr><td>Dinesh K</td><td>Ishaan</td><td>60000</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Use <strong><code>e1.emp_id &lt; e2.emp_id</code></strong> (not <code>&lt;&gt;</code>!) in a self-join so you avoid both self-matches and mirror duplicate pairs <code>(Rohan, Meera)</code>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Unique Same-Salary Pairs</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> e1.emp_name <span class="kw">AS</span> emp_1, e2.emp_name <span class="kw">AS</span> emp_2, e1.salary
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Use <strong><code>e1.emp_id &lt; e2.emp_id</code></strong> (not <code>&lt;&gt;</code>!) in a self-join so you avoid both self-matches and mirror duplicate pairs <code>(Rohan, Meera)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Unique Same-Salary Pairs</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> e1.emp_name <span class="kw">AS</span> emp_1, e2.emp_name <span class="kw">AS</span> emp_2, e1.salary
 <span class="kw">FROM</span> employee e1 <span class="kw">JOIN</span> employee e2
   <span class="kw">ON</span> e1.salary = e2.salary <span class="kw">AND</span> e1.emp_id &lt; e2.emp_id
-<span class="kw">ORDER BY</span> e1.salary <span class="kw">DESC</span>;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Meera (2) &amp; Rohan (3) both earn 95000; <code>2 &lt; 3</code> keeps one pair. Dinesh K (5) &amp; Ishaan (6) both earn 60000.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>For 3+ employees sharing a salary (listing employees rather than pairs), use a CTE with <code>GROUP BY salary HAVING COUNT(*) &gt; 1</code> and join back.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>e1.emp_id &lt;&gt; e2.emp_id</code> (produces reversed duplicates).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p><strong><code>&lt;</code> removes both self-pairs and mirror pairs</strong> in symmetric self-joins.</p></div>
-      </div></details>
+<span class="kw">ORDER BY</span> e1.salary <span class="kw">DESC</span>;</code></pre></div>
+<p>Meera (2) &amp; Rohan (3) both earn 95000; <code>2 &lt; 3</code> keeps one pair. Dinesh K (5) &amp; Ishaan (6) both earn 60000.</p>
+<p>For 3+ employees sharing a salary (listing employees rather than pairs), use a CTE with <code>GROUP BY salary HAVING COUNT(*) &gt; 1</code> and join back.</p>
+<p><strong>Watch out:</strong> Using <code>e1.emp_id &lt;&gt; e2.emp_id</code> (produces reversed duplicates).</p>
+<p><strong>In short:</strong> <strong><code>&lt;</code> removes both self-pairs and mirror pairs</strong> in symmetric self-joins.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use e1.id < e2.id when listing unique pairs sharing a salary?</div><p class="fu-a">So you avoid pairing someone with themselves and avoid outputting both <code>(A, B)</code> and <code>(B, A)</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q11" data-tiers="ninja digital prime" data-search="q11 without manager empty department anti join not exists left join is null not in">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q11</span><h3>Employees Without a Manager &amp; Departments With Zero Employees (Safe Anti-Join)</h3><span class="diff-badge diff-ninja">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; Medium &bull; GfG</span></div><div class="meta-group"><span class="tag"><a href="chapter_13_part_1_of_5_leetcode_tcs_infosys_sql_interview_questions_q01_q10.html#q05">Also Ch 13 Q05</a></span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>Query</th><th>Output</th></tr></thead><tbody><tr><td>No Manager</td><td>(1, Aarav)</td></tr><tr><td>Empty Dept</td><td>(50, Legal)</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Check missing references using <code>IS NULL</code> for direct columns and <strong><code>NOT EXISTS</code></strong> (or <code>LEFT JOIN ... IS NULL</code>) across tables — never bare <code>NOT IN</code> when nullable (see S10).</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solutions</span><div class="code-wrap"><div class="code-bar"><span>IS NULL + Safe NOT EXISTS Anti-Join</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- (a) Employees without a manager:</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Check missing references using <code>IS NULL</code> for direct columns and <strong><code>NOT EXISTS</code></strong> (or <code>LEFT JOIN ... IS NULL</code>) across tables — never bare <code>NOT IN</code> when nullable (see S10).</p>
+<div class="code-wrap"><div class="code-bar"><span>IS NULL + Safe NOT EXISTS Anti-Join</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- (a) Employees without a manager:</span>
 <span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> employee <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>;
 
 <span class="cmt">-- (b) Departments with zero employees (NULL-safe anti-join):</span>
 <span class="kw">SELECT</span> d.dept_id, d.dept_name <span class="kw">FROM</span> department d
-<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_id = d.dept_id);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>For <code>Legal (50)</code>, no employee row has <code>dept_id = 50</code>, so <code>NOT EXISTS</code> evaluates to TRUE.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>If an employee has <code>dept_id = NULL</code>, <code>NOT IN (SELECT dept_id FROM employee)</code> returns 0 rows! <code>NOT EXISTS</code> stays immune.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Writing <code>WHERE manager_id = NULL</code> or bare <code>NOT IN</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Use <strong><code>NOT EXISTS</code></strong> or <strong><code>LEFT JOIN ... IS NULL</code></strong> for every anti-join.</p></div>
-      </div></details>
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_id = d.dept_id);</code></pre></div>
+<p>For <code>Legal (50)</code>, no employee row has <code>dept_id = 50</code>, so <code>NOT EXISTS</code> evaluates to TRUE.</p>
+<p>If an employee has <code>dept_id = NULL</code>, <code>NOT IN (SELECT dept_id FROM employee)</code> returns 0 rows! <code>NOT EXISTS</code> stays immune.</p>
+<p><strong>Watch out:</strong> Writing <code>WHERE manager_id = NULL</code> or bare <code>NOT IN</code>.</p>
+<p><strong>In short:</strong> Use <strong><code>NOT EXISTS</code></strong> or <strong><code>LEFT JOIN ... IS NULL</code></strong> for every anti-join.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why check WHERE d.dept_id IS NULL on a LEFT JOIN anti-join?</div><p class="fu-a">Because unmatched left rows pad all right-table columns with <code>NULL</code> — and checking the right table's non-null primary key finds exactly the unmatched rows.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q12" data-tiers="ninja digital" data-search="q12 odd even rows row_number mod gap trap">
@@ -914,18 +1001,24 @@
         <tr><td>Odd rows (1,3,5,7,9)</td><td>1 (Aarav), 3 (Rohan), 5 (Dinesh K), 7 (Kavya), 9 (Omar)</td></tr>
         <tr><td>Even rows (2,4,6,8)</td><td>2 (Meera), 4 (Ananya), 6 (Ishaan), 8 (Dinesh R)</td></tr>
       </tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Using <code>emp_id % 2 = 0</code> fails whenever rows are deleted leaving ID gaps (e.g., IDs <code>1, 3, 4</code>). Use <strong><code>ROW_NUMBER()</code></strong> over a deterministic sort order instead.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Gap-Safe Odd &amp; Even Rows</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">WITH</span> numbered <span class="kw">AS</span> (
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Using <code>emp_id % 2 = 0</code> fails whenever rows are deleted leaving ID gaps (e.g., IDs <code>1, 3, 4</code>). Use <strong><code>ROW_NUMBER()</code></strong> over a deterministic sort order instead.</p>
+<div class="code-wrap"><div class="code-bar"><span>Gap-Safe Odd &amp; Even Rows</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">WITH</span> numbered <span class="kw">AS</span> (
     <span class="kw">SELECT</span> emp_id, emp_name, <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> emp_id) <span class="kw">AS</span> rn
     <span class="kw">FROM</span> employee
 )
-<span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> numbered <span class="kw">WHERE</span> rn % <span class="num">2</span> = <span class="num">1</span>;  <span class="cmt">-- odd (use = 0 for even)</span></code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p><code>ROW_NUMBER()</code> assigns contiguous <code>1..9</code> regardless of ID gaps; <code>rn % 2 = 1</code> keeps positions 1, 3, 5, 7, 9.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Tables have no inherent order without <code>ORDER BY</code>; always pass a unique key inside <code>OVER (ORDER BY emp_id)</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Filtering <code>WHERE emp_id % 2 = 0</code> when the question asks for <em>even-numbered rows</em> (positions, not IDs).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Position-based row numbering always uses <strong><code>ROW_NUMBER()</code></strong>, not raw PK modulo.</p></div>
-      </div></details>
+<span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> numbered <span class="kw">WHERE</span> rn % <span class="num">2</span> = <span class="num">1</span>;  <span class="cmt">-- odd (use = 0 for even)</span></code></pre></div>
+<p><code>ROW_NUMBER()</code> assigns contiguous <code>1..9</code> regardless of ID gaps; <code>rn % 2 = 1</code> keeps positions 1, 3, 5, 7, 9.</p>
+<p>Tables have no inherent order without <code>ORDER BY</code>; always pass a unique key inside <code>OVER (ORDER BY emp_id)</code>.</p>
+<p><strong>Watch out:</strong> Filtering <code>WHERE emp_id % 2 = 0</code> when the question asks for <em>even-numbered rows</em> (positions, not IDs).</p>
+<p><strong>In short:</strong> Position-based row numbering always uses <strong><code>ROW_NUMBER()</code></strong>, not raw PK modulo.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does id % 2 = 1 break once rows get deleted?</div><p class="fu-a">Deletions leave gaps in <code>id</code>; numbering rows dynamically with <code>ROW_NUMBER() OVER (ORDER BY id)</code> stays gap-safe.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q13" data-tiers="ninja digital" data-search="q13 like wildcard vowel regexp dinesh min salary reddit">
@@ -936,9 +1029,10 @@
         <tr><td>Starts with vowel</td><td>Aarav, Ananya, Ishaan, Omar</td></tr>
         <tr><td>Min salary for <code>'%Dinesh%'</code> by dept</td><td>dept 20 &rarr; 60000, dept 40 &rarr; 50000</td></tr>
       </tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Prefix <code>LIKE 'A%'</code> is index-friendly (B+ Tree range scan). Leading wildcard <code>LIKE '%Dinesh%'</code> (literally reported in a Reddit TCS debrief!) forces a scan but matches anywhere inside the string.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solutions</span><div class="code-wrap"><div class="code-bar"><span>Prefix LIKE, Vowel REGEXP, &amp; Substring Aggregate</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- (a) Starts with 'A' (index-friendly):</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Prefix <code>LIKE 'A%'</code> is index-friendly (B+ Tree range scan). Leading wildcard <code>LIKE '%Dinesh%'</code> (literally reported in a Reddit TCS debrief!) forces a scan but matches anywhere inside the string.</p>
+<div class="code-wrap"><div class="code-bar"><span>Prefix LIKE, Vowel REGEXP, &amp; Substring Aggregate</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- (a) Starts with 'A' (index-friendly):</span>
 <span class="kw">SELECT</span> emp_id, emp_name <span class="kw">FROM</span> employee <span class="kw">WHERE</span> emp_name <span class="kw">LIKE</span> <span class="str">'A%'</span>;
 
 <span class="cmt">-- (b) Starts with vowel (MySQL 8.4 REGEXP; portable: LOWER(LEFT(emp_name,1)) IN ('a','e','i','o','u')):</span>
@@ -946,79 +1040,103 @@
 
 <span class="cmt">-- (c) Min salary of employees containing 'Dinesh', per department:</span>
 <span class="kw">SELECT</span> dept_id, <span class="fn">MIN</span>(salary) <span class="kw">AS</span> min_sal <span class="kw">FROM</span> employee
-<span class="kw">WHERE</span> emp_name <span class="kw">LIKE</span> <span class="str">'%Dinesh%'</span> <span class="kw">GROUP BY</span> dept_id;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p><code>%Dinesh%</code> matches <code>Dinesh K</code> (dept 20, 60000) and <code>Dinesh R</code> (dept 40, 50000).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>To match literal <code>%</code> or <code>_</code> inside a <code>LIKE</code> pattern, escape with <code>ESCAPE '\'</code> (e.g., <code>LIKE '50\%%'</code>).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Claiming <code>LIKE '%Dinesh%'</code> uses a standard B+ Tree index (it cannot — see S16).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Know both <code>LIKE</code> wildcards (<code>%</code> = 0+ chars, <code>_</code> = exactly 1 char) and <code>REGEXP</code>.</p></div>
-      </div></details>
+<span class="kw">WHERE</span> emp_name <span class="kw">LIKE</span> <span class="str">'%Dinesh%'</span> <span class="kw">GROUP BY</span> dept_id;</code></pre></div>
+<p><code>%Dinesh%</code> matches <code>Dinesh K</code> (dept 20, 60000) and <code>Dinesh R</code> (dept 40, 50000).</p>
+<p>To match literal <code>%</code> or <code>_</code> inside a <code>LIKE</code> pattern, escape with <code>ESCAPE '\'</code> (e.g., <code>LIKE '50\%%'</code>).</p>
+<p><strong>Watch out:</strong> Claiming <code>LIKE '%Dinesh%'</code> uses a standard B+ Tree index (it cannot — see S16).</p>
+<p><strong>In short:</strong> Know both <code>LIKE</code> wildcards (<code>%</code> = 0+ chars, <code>_</code> = exactly 1 char) and <code>REGEXP</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Is LIKE '%Dinesh%' able to use a normal B+ Tree index seek?</div><p class="fu-a">No — a leading wildcard (<code>%</code>) forces scanning index/table rows; trailing wildcards like <code>'A%'</code> can use a range seek.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q14" data-tiers="ninja digital" data-search="q14 swap gender m f single update case when">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q14</span><h3>Swap Values (<code>'M'</code> &harr; <code>'F'</code>) in a Single Atomic <code>UPDATE</code></h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">LeetCode 627 &bull; Reddit &bull; GfG</span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>emp_id</th><th>emp_name</th><th>gender (after swap)</th></tr></thead><tbody><tr><td>1</td><td>Aarav</td><td>F</td></tr><tr><td>2</td><td>Meera</td><td>M</td></tr><tr><td>3</td><td>Rohan</td><td>F</td></tr><tr><td>4</td><td>Ananya</td><td>M</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Two separate <code>UPDATE</code> statements fail (the second flips everything back!). A single <code>CASE WHEN</code> evaluates the original row value atomically before writing.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution</span><div class="code-wrap"><div class="code-bar"><span>Single Atomic CASE Swap</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">UPDATE</span> employee
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Two separate <code>UPDATE</code> statements fail (the second flips everything back!). A single <code>CASE WHEN</code> evaluates the original row value atomically before writing.</p>
+<div class="code-wrap"><div class="code-bar"><span>Single Atomic CASE Swap</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">UPDATE</span> employee
 <span class="kw">SET</span> gender = <span class="kw">CASE</span>
     <span class="kw">WHEN</span> gender = <span class="str">'M'</span> <span class="kw">THEN</span> <span class="str">'F'</span>
     <span class="kw">WHEN</span> gender = <span class="str">'F'</span> <span class="kw">THEN</span> <span class="str">'M'</span>
     <span class="kw">ELSE</span> gender
-<span class="kw">END</span>;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p><code>'M' &rarr; 'F'</code> and <code>'F' &rarr; 'M'</code> happen in one pass; any <code>NULL</code> or <code>'O'</code> stays untouched because of <code>ELSE gender</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Omitting <code>ELSE gender</code> silently converts unexpected/other values to <code>NULL</code>!</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>ELSE 'M'</code> (accidentally turns <code>NULL</code> into <code>'M'</code>).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Always include an explicit <code>ELSE col</code> in conditional <code>UPDATE</code>s.</p></div>
-      </div></details>
+<span class="kw">END</span>;</code></pre></div>
+<p><code>'M' &rarr; 'F'</code> and <code>'F' &rarr; 'M'</code> happen in one pass; any <code>NULL</code> or <code>'O'</code> stays untouched because of <code>ELSE gender</code>.</p>
+<p>Omitting <code>ELSE gender</code> silently converts unexpected/other values to <code>NULL</code>!</p>
+<p><strong>Watch out:</strong> Using <code>ELSE 'M'</code> (accidentally turns <code>NULL</code> into <code>'M'</code>).</p>
+<p><strong>In short:</strong> Always include an explicit <code>ELSE col</code> in conditional <code>UPDATE</code>s.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does the single CASE UPDATE swap M and F atomically without a temp value?</div><p class="fu-a">Because each row evaluates the <code>CASE</code> expression against its original value before updating in place.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q15" data-tiers="digital prime" data-search="q15 hired year last n months sargable index date_sub">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q15</span><h3>Employees Hired in a Given Year / Last 6 Months (Index-Friendly Date Filter)</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">GfG &bull; PrepInsta</span></div></div></div>
       <div class="table-scroll"><table class="out-tbl"><thead><tr><th>emp_id</th><th>emp_name</th><th>hire_date (2026)</th></tr></thead><tbody><tr><td>5</td><td>Dinesh K</td><td>2026-08-05</td></tr><tr><td>6</td><td>Ishaan</td><td>2026-10-12</td></tr><tr><td>8</td><td>Dinesh R</td><td>2026-11-28</td></tr></tbody></table></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Wrapping <code>hire_date</code> inside <code>YEAR(hire_date) = 2026</code> prevents a normal B+ Tree range seek (<em>non-sargable</em>). Prefer a half-open range <code>&gt;= start AND &lt; next_start</code>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Solution (Sargable!)</span><div class="code-wrap"><div class="code-bar"><span>Index-Friendly Date Range &amp; Rolling Window</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Hired in 2026 (sargable; works for DATE and DATETIME even with timestamps!):</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Wrapping <code>hire_date</code> inside <code>YEAR(hire_date) = 2026</code> prevents a normal B+ Tree range seek (<em>non-sargable</em>). Prefer a half-open range <code>&gt;= start AND &lt; next_start</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Index-Friendly Date Range &amp; Rolling Window</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Hired in 2026 (sargable; works for DATE and DATETIME even with timestamps!):</span>
 <span class="kw">SELECT</span> emp_id, emp_name, hire_date <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> hire_date &gt;= <span class="str">'2026-01-01'</span> <span class="kw">AND</span> hire_date &lt; <span class="str">'2027-01-01'</span>
 <span class="kw">ORDER BY</span> hire_date;
 
 <span class="cmt">-- Hired in the last 6 months (MySQL 8.4 syntax, not executed on SQLite):</span>
 <span class="kw">SELECT</span> emp_id, emp_name, hire_date <span class="kw">FROM</span> employee
-<span class="kw">WHERE</span> hire_date &gt;= <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="num">6</span> <span class="kw">MONTH</span>);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Rows with dates from <code>2026-01-01</code> up to <code>2026-12-31 23:59:59</code> match cleanly without skipping late-night timestamps on Dec 31.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p><code>BETWEEN '2026-01-01' AND '2026-12-31'</code> misses <code>'2026-12-31 15:30:00'</code> on <code>DATETIME</code> columns — half-open <code>&lt; '2027-01-01'</code> is exact.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>YEAR(hire_date) = 2026</code> on a 50-million-row indexed table (triggers full table scan).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p><strong>Keep indexed columns bare</strong> on one side of <code>&gt;=</code> / <code>&lt;</code> (sargable predicates).</p></div>
-      </div></details>
+<span class="kw">WHERE</span> hire_date &gt;= <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="num">6</span> <span class="kw">MONTH</span>);</code></pre></div>
+<p>Rows with dates from <code>2026-01-01</code> up to <code>2026-12-31 23:59:59</code> match cleanly without skipping late-night timestamps on Dec 31.</p>
+<p><code>BETWEEN '2026-01-01' AND '2026-12-31'</code> misses <code>'2026-12-31 15:30:00'</code> on <code>DATETIME</code> columns — half-open <code>&lt; '2027-01-01'</code> is exact.</p>
+<p><strong>Watch out:</strong> Using <code>YEAR(hire_date) = 2026</code> on a 50-million-row indexed table (triggers full table scan).</p>
+<p><strong>In short:</strong> <strong>Keep indexed columns bare</strong> on one side of <code>&gt;=</code> / <code>&lt;</code> (sargable predicates).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why write hire_date >= '2026-01-01' AND hire_date < '2027-01-01' instead of YEAR(hire_date) = 2026?</div><p class="fu-a">Keeping the column unwrapped (SARGable) lets MySQL use an index on <code>hire_date</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q16" data-tiers="ninja digital" data-search="q16 create view specific records gfg tcs security">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q16</span><h3>Create a View Exposing Only Safe High-Earner Engineering Records</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">GeeksforGeeks TCS Archive</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Reported directly in GeeksforGeeks TCS interview archives: expose filtered rows/columns through a virtual table without copying data or leaking sensitive fields like personal <code>email</code>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 DDL (Syntax-Checked)</span><div class="code-wrap"><div class="code-bar"><span>CREATE OR REPLACE VIEW + Read-Only Access Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">CREATE OR REPLACE VIEW</span> v_eng_high_earners <span class="kw">AS</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Reported directly in GeeksforGeeks TCS interview archives: expose filtered rows/columns through a virtual table without copying data or leaking sensitive fields like personal <code>email</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>CREATE OR REPLACE VIEW + Read-Only Access Pattern</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">CREATE OR REPLACE VIEW</span> v_eng_high_earners <span class="kw">AS</span>
 <span class="kw">SELECT</span> emp_id, emp_name, salary
 <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> dept_id = <span class="num">10</span> <span class="kw">AND</span> salary &gt;= <span class="num">90000</span>
 <span class="kw">WITH CHECK OPTION</span>;   <span class="cmt">-- prevents INSERT/UPDATE via view outside filter</span>
 
-<span class="kw">SELECT</span> * <span class="kw">FROM</span> v_eng_high_earners;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Expected Result</span><p>Returns Aarav (120000), Meera (95000), and Rohan (95000) — hiding email, gender, and other departments.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p><code>WITH CHECK OPTION</code> rejects inserting a row with <code>dept_id = 20</code> through the view.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Using <code>SELECT *</code> inside a View (leaks newly added sensitive columns later).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Always list explicit columns in Views and use <code>WITH CHECK OPTION</code> when updatable.</p></div>
-      </div></details>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> v_eng_high_earners;</code></pre></div>
+<p>Returns Aarav (120000), Meera (95000), and Rohan (95000) — hiding email, gender, and other departments.</p>
+<p><code>WITH CHECK OPTION</code> rejects inserting a row with <code>dept_id = 20</code> through the view.</p>
+<p><strong>Watch out:</strong> Using <code>SELECT *</code> inside a View (leaks newly added sensitive columns later).</p>
+<p><strong>In short:</strong> Always list explicit columns in Views and use <code>WITH CHECK OPTION</code> when updatable.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a user insert a non-engineering row through that view?</div><p class="fu-a">Not if you add <code>WITH CHECK OPTION</code> at the end of the view definition.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q17" data-tiers="digital prime" data-search="q17 trigger after insert audit stored procedure delimiter mysql">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q17</span><h3>Write a MySQL 8.4 <code>AFTER INSERT</code> Audit Trigger &amp; a Department Stored Procedure</h3><span class="diff-badge diff-prime">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; Code360</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Compare implicit automation (<strong>Trigger</strong> using <code>NEW.col</code>) with explicit parameterized reuse (<strong>Stored Procedure</strong> invoked with <code>CALL</code>). In MySQL CLI/Workbench, temporarily switch <code>DELIMITER //</code> so inner semicolons don't end the definition prematurely.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Syntax (Syntax-Checked, Not Run on Live Server)</span><div class="code-wrap"><div class="code-bar"><span>Audit Trigger + Stored Procedure</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">DELIMITER</span> //
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Compare implicit automation (<strong>Trigger</strong> using <code>NEW.col</code>) with explicit parameterized reuse (<strong>Stored Procedure</strong> invoked with <code>CALL</code>). In MySQL CLI/Workbench, temporarily switch <code>DELIMITER //</code> so inner semicolons don't end the definition prematurely.</p>
+<div class="code-wrap"><div class="code-bar"><span>Audit Trigger + Stored Procedure</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">DELIMITER</span> //
 
 <span class="kw">CREATE TRIGGER</span> trg_emp_after_insert
 <span class="kw">AFTER INSERT ON</span> employee
@@ -1037,20 +1155,26 @@
 <span class="kw">END</span> //
 
 <span class="kw">DELIMITER</span> ;
-<span class="kw">CALL</span> GetEmployeesByDept(<span class="num">10</span>);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>Every new <code>INSERT INTO employee</code> automatically writes an audit entry using <code>NEW.emp_id</code> / <code>NEW.emp_name</code>. Note: SQL Server uses pseudo-table <code>inserted</code> instead of <code>NEW</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>If an <code>AFTER INSERT</code> trigger fails inside a transactional InnoDB table, the triggering <code>INSERT</code> rolls back atomically too.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Forgetting <code>DELIMITER //</code> in MySQL or mixing SQL Server <code>@param</code> / <code>EXEC</code> syntax with MySQL <code>IN</code> / <code>CALL</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Use <strong><code>NEW</code></strong> (INSERT/UPDATE) and <strong><code>OLD</code></strong> (UPDATE/DELETE) in MySQL row triggers; invoke procedures with <code>CALL</code>.</p></div>
-      </div></details>
+<span class="kw">CALL</span> GetEmployeesByDept(<span class="num">10</span>);</code></pre></div>
+<p>Every new <code>INSERT INTO employee</code> automatically writes an audit entry using <code>NEW.emp_id</code> / <code>NEW.emp_name</code>. Note: SQL Server uses pseudo-table <code>inserted</code> instead of <code>NEW</code>.</p>
+<p>If an <code>AFTER INSERT</code> trigger fails inside a transactional InnoDB table, the triggering <code>INSERT</code> rolls back atomically too.</p>
+<p><strong>Watch out:</strong> Forgetting <code>DELIMITER //</code> in MySQL or mixing SQL Server <code>@param</code> / <code>EXEC</code> syntax with MySQL <code>IN</code> / <code>CALL</code>.</p>
+<p><strong>In short:</strong> Use <strong><code>NEW</code></strong> (INSERT/UPDATE) and <strong><code>OLD</code></strong> (UPDATE/DELETE) in MySQL row triggers; invoke procedures with <code>CALL</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why is there no UPDATE on the same table inside an AFTER INSERT audit trigger?</div><p class="fu-a">Writing to the triggering table itself causes MySQL Error 1442; auditing writes to a separate <code>audit_log</code> table cleanly.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="q18" data-tiers="digital prime" data-search="q18 double booking last flight seat select for update atomic conditional update concurrency">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">Q18</span><h3>Live Scenario: Two Users Try to Book the Last Flight Seat Simultaneously — Prevent Double-Booking</h3><span class="diff-badge diff-prime">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; InterviewBit</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Thinking</span><p>Naive check-then-act (<code>SELECT seats_left</code> in app &rarr; <code>if &gt; 0</code> &rarr; <code>UPDATE seats_left - 1</code>) has a classic lost-update race! Two options solve it cleanly inside InnoDB: (1) <strong>atomic conditional <code>UPDATE</code></strong> (zero read lock wait) or (2) <strong>pessimistic row lock <code>SELECT ... FOR UPDATE</code></strong>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 Production Patterns (Syntax-Checked)</span><div class="code-wrap"><div class="code-bar"><span>Option A: Atomic Conditional UPDATE (Fastest) | Option B: FOR UPDATE</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Option A (Best for simple counter decrement; check affected rows == 1!):</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Naive check-then-act (<code>SELECT seats_left</code> in app &rarr; <code>if &gt; 0</code> &rarr; <code>UPDATE seats_left - 1</code>) has a classic lost-update race! Two options solve it cleanly inside InnoDB: (1) <strong>atomic conditional <code>UPDATE</code></strong> (zero read lock wait) or (2) <strong>pessimistic row lock <code>SELECT ... FOR UPDATE</code></strong>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Option A: Atomic Conditional UPDATE (Fastest) | Option B: FOR UPDATE</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Option A (Best for simple counter decrement; check affected rows == 1!):</span>
 <span class="kw">START TRANSACTION</span>;
 <span class="kw">UPDATE</span> flights
 <span class="kw">SET</span> seats_left = seats_left - <span class="num">1</span>
@@ -1061,12 +1185,17 @@
 <span class="kw">START TRANSACTION</span>;
 <span class="kw">SELECT</span> seats_left <span class="kw">FROM</span> flights <span class="kw">WHERE</span> flight_id = <span class="num">101</span> <span class="kw">FOR UPDATE</span>;
 <span class="cmt">-- Second concurrent txn waits here until first commits or rolls back.</span>
-<span class="kw">COMMIT</span>;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Trace</span><p>T1 and T2 hit Flight <code>101</code> (<code>seats_left = 1</code>) simultaneously. InnoDB acquires an X-lock on row <code>101</code> for T1, decrements to <code>0</code> (<code>affected_rows = 1</code>), commits. T2 then re-evaluates <code>seats_left &gt; 0</code> against <code>0</code> &rarr; <code>affected_rows = 0</code> (sold out). Combined with <code>CHECK (seats_left &gt;= 0)</code> as a safety net, negative inventory is impossible.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Edge Cases</span><p>Always add an <em>idempotency key</em> (<code>UNIQUE</code>) on the <code>bookings</code> table so network retries from the <em>winning</em> user never charge twice. Use <code>FOR UPDATE SKIP LOCKED</code> (MySQL 8.0+) when assigning any available seat from a pool.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Mistakes</span><p>Relying on plain <code>SELECT</code> followed by Java <code>if (seats &gt; 0)</code> without row locking or an atomic <code>WHERE seats_left &gt; 0</code> predicate.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Takeaway</span><p>Combine <strong><code>UPDATE ... WHERE seats_left &gt; 0</code></strong> (check <code>affected_rows = 1</code>) or <strong><code>SELECT ... FOR UPDATE</code></strong> + DB <code>CHECK</code> constraint.</p></div>
-      </div></details>
+<span class="kw">COMMIT</span>;</code></pre></div>
+<p>T1 and T2 hit Flight <code>101</code> (<code>seats_left = 1</code>) simultaneously. InnoDB acquires an X-lock on row <code>101</code> for T1, decrements to <code>0</code> (<code>affected_rows = 1</code>), commits. T2 then re-evaluates <code>seats_left &gt; 0</code> against <code>0</code> &rarr; <code>affected_rows = 0</code> (sold out). Combined with <code>CHECK (seats_left &gt;= 0)</code> as a safety net, negative inventory is impossible.</p>
+<p>Always add an <em>idempotency key</em> (<code>UNIQUE</code>) on the <code>bookings</code> table so network retries from the <em>winning</em> user never charge twice. Use <code>FOR UPDATE SKIP LOCKED</code> (MySQL 8.0+) when assigning any available seat from a pool.</p>
+<p><strong>Watch out:</strong> Relying on plain <code>SELECT</code> followed by Java <code>if (seats &gt; 0)</code> without row locking or an atomic <code>WHERE seats_left &gt; 0</code> predicate.</p>
+<p><strong>In short:</strong> Combine <strong><code>UPDATE ... WHERE seats_left &gt; 0</code></strong> (check <code>affected_rows = 1</code>) or <strong><code>SELECT ... FOR UPDATE</code></strong> + DB <code>CHECK</code> constraint.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if User A and User B both skip FOR UPDATE and read seats_left = 1 at the same time?</div><p class="fu-a">Both see <code>1</code>, both insert a booking, and you oversell the seat — locking the row with <code>SELECT ... FOR UPDATE</code> (or an atomic conditional <code>UPDATE ... WHERE seats_left &gt; 0</code> + checking affected rows) stops double-booking.</p></div>
+</div>
+</div></details>
     </article>
   </section>
 </main>

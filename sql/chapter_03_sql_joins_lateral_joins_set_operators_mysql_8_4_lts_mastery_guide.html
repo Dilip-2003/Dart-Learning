@@ -722,6 +722,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1691,13 +1712,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>WHERE</code> runs <em>after</em> <code>LEFT JOIN</code>. For non-IT and orphan employees, <code>d.dept_name</code> is either <code>'HR'</code> or <code>NULL</code>—both fail <code>d.dept_name = 'IT'</code> and get dropped, destroying the outer join.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>WHERE</code> runs <em>after</em> <code>LEFT JOIN</code>. For non-IT and orphan employees, <code>d.dept_name</code> is either <code>'HR'</code> or <code>NULL</code>—both fail <code>d.dept_name = 'IT'</code> and get dropped, destroying the outer join.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Move Right-Table Filter Into ON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name
 <span class="kw">FROM</span>   employee e
@@ -1705,20 +1722,15 @@
   <span class="kw">ON</span>  e.dept_id = d.dept_id
   <span class="kw">AND</span> d.dept_name = <span class="str">'IT'</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Returns all <strong>6 rows</strong>: Rahul &amp; Manoj show <code>'IT'</code>; James, Michael, Ali, and Robin show <code>NULL</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>WHERE d.dept_name = 'IT'</code> returns only 2 rows instead of 6.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Right-table filters on a <code>LEFT JOIN</code> belong in <strong><code>ON</code></strong>; left-table filters belong in <strong><code>WHERE</code></strong>.</p>
-            </div>
-          </div>
+<p>Returns all <strong>6 rows</strong>: Rahul &amp; Manoj show <code>'IT'</code>; James, Michael, Ali, and Robin show <code>NULL</code>.</p>
+<p><strong>Watch out:</strong> Writing <code>WHERE d.dept_name = 'IT'</code> returns only 2 rows instead of 6.</p>
+<p><strong>In short:</strong> Right-table filters on a <code>LEFT JOIN</code> belong in <strong><code>ON</code></strong>; left-table filters belong in <strong><code>WHERE</code></strong>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Where should you put a filter on the right-hand table of a LEFT JOIN so unmatched left rows survive?</div><p class="fu-a">Inside the <code>ON</code> clause — putting <code>right.status = 'ACTIVE'</code> in <code>WHERE</code> throws away rows where <code>right</code> is <code>NULL</code>, turning it back into an <code>INNER JOIN</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1729,33 +1741,24 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>LEFT JOIN UNION RIGHT JOIN</code> forces MySQL to sort/hash the entire combined output to remove duplicate matched rows—which is slower ($O(N \log N)$) AND accidentally collapses two legitimate employees who share the same <code>emp_name</code> and <code>dept_name</code>. Filtering the right branch with <code>WHERE e.dept_id IS NULL</code> makes both branches strictly disjoint so <code>UNION ALL</code> streams in $O(N)$ without losing legitimate duplicates.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>LEFT JOIN UNION RIGHT JOIN</code> forces MySQL to sort/hash the entire combined output to remove duplicate matched rows—which is slower ($O(N \log N)$) AND accidentally collapses two legitimate employees who share the same <code>emp_name</code> and <code>dept_name</code>. Filtering the right branch with <code>WHERE e.dept_id IS NULL</code> makes both branches strictly disjoint so <code>UNION ALL</code> streams in $O(N)$ without losing legitimate duplicates.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Optimal FULL OUTER JOIN Emulation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
 <span class="kw">UNION ALL</span>
 <span class="kw">SELECT</span> e.emp_name, d.dept_name <span class="kw">FROM</span> employee e <span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
 <span class="kw">WHERE</span>  e.dept_id <span class="kw">IS NULL</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Returns all <strong>8 rows</strong> (6 from <code>LEFT JOIN</code> + 2 unmatched empty departments <code>Finance</code> &amp; <code>Admin</code>).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>UNION ALL</code> without <code>WHERE e.dept_id IS NULL</code> duplicates every matched row (returns 11 rows instead of 8!).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always use <code>LEFT JOIN UNION ALL RIGHT JOIN WHERE left_key IS NULL</code> for production MySQL Full Outer Joins.</p>
-            </div>
-          </div>
+<p>Returns all <strong>8 rows</strong> (6 from <code>LEFT JOIN</code> + 2 unmatched empty departments <code>Finance</code> &amp; <code>Admin</code>).</p>
+<p><strong>Watch out:</strong> Using <code>UNION ALL</code> without <code>WHERE e.dept_id IS NULL</code> duplicates every matched row (returns 11 rows instead of 8!).</p>
+<p><strong>In short:</strong> Always use <code>LEFT JOIN UNION ALL RIGHT JOIN WHERE left_key IS NULL</code> for production MySQL Full Outer Joins.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When emulating FULL OUTER JOIN with UNION ALL, why add WHERE left_col IS NULL on the second query?</div><p class="fu-a">Because matched rows already appeared in the first <code>LEFT JOIN</code>; filtering for unmatched right-only rows avoids duplicates without paying for <code>UNION</code>'s global deduplication sort.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1766,32 +1769,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>NATURAL JOIN</code> automatically joins on <strong>every</strong> column name shared by both tables. Adding <code>location</code> to <code>employee</code> silently changes the join condition from <code>e.dept_id = d.dept_id</code> to <code>e.dept_id = d.dept_id AND e.location = d.location</code>—dropping every employee whose home city differs from their department's office city, with zero error!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Refactor</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>NATURAL JOIN</code> automatically joins on <strong>every</strong> column name shared by both tables. Adding <code>location</code> to <code>employee</code> silently changes the join condition from <code>e.dept_id = d.dept_id</code> to <code>e.dept_id = d.dept_id AND e.location = d.location</code>—dropping every employee whose home city differs from their department's office city, with zero error!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Schema-Safe Explicit INNER JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name, d.location
 <span class="kw">FROM</span>   employee e
 <span class="kw">INNER JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Impact Trace</span>
-              <p>Explicit <code>ON e.dept_id = d.dept_id</code> remains 100% immune when new columns like <code>location</code> or <code>updated_at</code> are added later.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>NATURAL JOIN</code> to save typing 15 characters—creating a ticking time bomb for future schema migrations.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Never use <code>NATURAL JOIN</code> in production; always write explicit <code>JOIN ... ON</code>.</p>
-            </div>
-          </div>
+<p>Explicit <code>ON e.dept_id = d.dept_id</code> remains 100% immune when new columns like <code>location</code> or <code>updated_at</code> are added later.</p>
+<p><strong>Watch out:</strong> Using <code>NATURAL JOIN</code> to save typing 15 characters—creating a ticking time bomb for future schema migrations.</p>
+<p><strong>In short:</strong> Never use <code>NATURAL JOIN</code> in production; always write explicit <code>JOIN ... ON</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why can adding a harmless column like updated_at break a NATURAL JOIN months later?</div><p class="fu-a">Because <code>NATURAL JOIN</code> quietly adds every matching column name into the join condition automatically — suddenly requiring <code>a.updated_at = b.updated_at</code> too.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1802,13 +1796,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>e1.emp_id != e2.emp_id</code> removes self-pairs (<code>Rahul, Rahul</code>) but still emits <strong>mirror duplicates</strong>: both <code>(Rahul, Manoj)</code> and <code>(Manoj, Rahul)</code>! Using strict inequality <code>e1.emp_id &lt; e2.emp_id</code> eliminates both self-pairs and mirror duplicates in one condition.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>e1.emp_id != e2.emp_id</code> removes self-pairs (<code>Rahul, Rahul</code>) but still emits <strong>mirror duplicates</strong>: both <code>(Rahul, Manoj)</code> and <code>(Manoj, Rahul)</code>! Using strict inequality <code>e1.emp_id &lt; e2.emp_id</code> eliminates both self-pairs and mirror duplicates in one condition.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Unique Same-Department Peer Pairs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> e1.emp_name <span class="kw">AS</span> emp_1, e2.emp_name <span class="kw">AS</span> emp_2, e1.dept_id
 <span class="kw">FROM</span>   employee e1
@@ -1816,20 +1806,15 @@
   <span class="kw">ON</span>   e1.dept_id = e2.dept_id
   <span class="kw">AND</span>  e1.emp_id &lt; e2.emp_id;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Returns exactly <strong>4 unique pairs</strong>: <code>(Rahul, Manoj)</code> in D1, plus <code>(Michael, Ali)</code>, <code>(Michael, Robin)</code>, and <code>(Ali, Robin)</code> in D10.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>!=</code> doubles the result set to 8 rows with reversed duplicates.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>For unordered pair-generation self-joins, always use <code>a.id &lt; b.id</code>.</p>
-            </div>
-          </div>
+<p>Returns exactly <strong>4 unique pairs</strong>: <code>(Rahul, Manoj)</code> in D1, plus <code>(Michael, Ali)</code>, <code>(Michael, Robin)</code>, and <code>(Ali, Robin)</code> in D10.</p>
+<p><strong>Watch out:</strong> Using <code>!=</code> doubles the result set to 8 rows with reversed duplicates.</p>
+<p><strong>In short:</strong> For unordered pair-generation self-joins, always use <code>a.id &lt; b.id</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you use != instead of < in a self-join pairing query?</div><p class="fu-a">You get every pair twice (both <code>(A, B)</code> and <code>(B, A)</code>) instead of each unique unordered pair once.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1840,13 +1825,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>In MySQL 8.4 syntax, every <code>LEFT JOIN</code> requires an <code>ON</code> clause. Because the correlation predicate (<code>e.dept_id = d.dept_id</code>) is already evaluated inside the <code>LATERAL</code> subquery's <code>WHERE</code> clause, we write <code>ON TRUE</code> so every returned row from <code>top_emp</code> attaches to <code>d</code>, while empty departments still survive with <code>NULL</code>s.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>In MySQL 8.4 syntax, every <code>LEFT JOIN</code> requires an <code>ON</code> clause. Because the correlation predicate (<code>e.dept_id = d.dept_id</code>) is already evaluated inside the <code>LATERAL</code> subquery's <code>WHERE</code> clause, we write <code>ON TRUE</code> so every returned row from <code>top_emp</code> attaches to <code>d</code>, while empty departments still survive with <code>NULL</code>s.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — LEFT JOIN LATERAL ... ON TRUE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> d.dept_name, top_emp.emp_name, top_emp.salary
 <span class="kw">FROM</span>   department d
@@ -1858,20 +1839,15 @@
     <span class="kw">LIMIT</span> <span class="num">2</span>
 ) <span class="kw">AS</span> top_emp <span class="kw">ON TRUE</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Returns <strong>5 rows</strong>: IT (Rahul, Manoj), HR (James), Finance (<code>NULL</code>), Admin (<code>NULL</code>).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>ON TRUE</code> after <code>LEFT JOIN LATERAL (...) AS top_emp</code> throws <strong>MySQL Error 1064</strong>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Pair <code>LEFT JOIN LATERAL (...) AS alias</code> with <code>ON TRUE</code> in MySQL 8.4 for clean correlated Top-N per group.</p>
-            </div>
-          </div>
+<p>Returns <strong>5 rows</strong>: IT (Rahul, Manoj), HR (James), Finance (<code>NULL</code>), Admin (<code>NULL</code>).</p>
+<p><strong>Watch out:</strong> Omitting <code>ON TRUE</code> after <code>LEFT JOIN LATERAL (...) AS top_emp</code> throws <strong>MySQL Error 1064</strong>.</p>
+<p><strong>In short:</strong> Pair <code>LEFT JOIN LATERAL (...) AS alias</code> with <code>ON TRUE</code> in MySQL 8.4 for clean correlated Top-N per group.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a regular correlated subquery in FROM work without LATERAL?</div><p class="fu-a">No — normal derived tables in <code>FROM</code> can't reference columns from preceding tables; <code>LATERAL</code> explicitly enables that per-row dependency.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1882,13 +1858,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>(a) <code>UNION ALL</code> preserves all 3 ₹500 transactions (total = <code>1500</code>), whereas <code>UNION</code> deduplicates them to 1 row (<code>500</code>). (b) <code>EXCEPT</code> computes <code>2025 - 2026</code> (churned) and <code>INTERSECT</code> computes <code>2025 &cap; 2026</code> (retained), with <code>ORDER BY</code> placed once at the very end.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>(a) <code>UNION ALL</code> preserves all 3 ₹500 transactions (total = <code>1500</code>), whereas <code>UNION</code> deduplicates them to 1 row (<code>500</code>). (b) <code>EXCEPT</code> computes <code>2025 - 2026</code> (churned) and <code>INTERSECT</code> computes <code>2025 &cap; 2026</code> (retained), with <code>ORDER BY</code> placed once at the very end.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Safe Revenue Sum &amp; Churn/Retention Queries</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- (a) Total revenue across both stores (1500, NOT 500!)</span>
 <span class="kw">SELECT</span> <span class="fn">SUM</span>(amt) <span class="kw">AS</span> total_revenue
@@ -1902,20 +1874,15 @@
 <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2025 <span class="kw">EXCEPT</span>    <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2026 <span class="kw">ORDER BY</span> customer_id;
 <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2025 <span class="kw">INTERSECT</span> <span class="kw">SELECT</span> customer_id <span class="kw">FROM</span> orders_2026 <span class="kw">ORDER BY</span> customer_id;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>(a) <code>total_revenue = 1500</code>. (b) Churned = <code>C1</code>; Retained = <code>C2</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Putting <code>ORDER BY</code> inside the first <code>SELECT</code> branch without parentheses, or swapping <code>orders_2026 EXCEPT orders_2025</code> (which returns new customers <code>C3</code> instead of churned <code>C1</code>).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always default to <code>UNION ALL</code> for financial/event data, and remember <code>EXCEPT</code> is non-commutative.</p>
-            </div>
-          </div>
+<p>(a) <code>total_revenue = 1500</code>. (b) Churned = <code>C1</code>; Retained = <code>C2</code>.</p>
+<p><strong>Watch out:</strong> Putting <code>ORDER BY</code> inside the first <code>SELECT</code> branch without parentheses, or swapping <code>orders_2026 EXCEPT orders_2025</code> (which returns new customers <code>C3</code> instead of churned <code>C1</code>).</p>
+<p><strong>In short:</strong> Always default to <code>UNION ALL</code> for financial/event data, and remember <code>EXCEPT</code> is non-commutative.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When is UNION ALL faster than UNION?</div><p class="fu-a">Almost always when duplicates are impossible or you want to keep them — <code>UNION</code> sorts/hashes the combined result to remove duplicates.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

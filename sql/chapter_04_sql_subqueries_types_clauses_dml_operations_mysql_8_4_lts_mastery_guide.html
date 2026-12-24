@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1455,33 +1476,24 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Splitting into two separate <code>IN</code> lists breaks the pairing between a department and its own maximum salary! The salary list becomes <code>(4000, 6500, 7000, 10000)</code>—so IT employees <code>Akbar (4000)</code>, <code>Sanjay (6500)</code>, and <code>Vasudha (7000)</code> falsely match because their salaries happen to equal Admin's, Finance's, and HR's maximums!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Splitting into two separate <code>IN</code> lists breaks the pairing between a department and its own maximum salary! The salary list becomes <code>(4000, 6500, 7000, 10000)</code>—so IT employees <code>Akbar (4000)</code>, <code>Sanjay (6500)</code>, and <code>Vasudha (7000)</code> falsely match because their salaries happen to equal Admin's, Finance's, and HR's maximums!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Paired Multi-Column Tuple IN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> (dept_name, salary) <span class="kw">IN</span> (
     <span class="kw">SELECT</span> dept_name, <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_name
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Comparison Trace</span>
-              <p>Tuple <code>IN</code> returns the exact <strong>5</strong> department top earners; separate <code>IN</code> clauses wrongly return <strong>8</strong> rows (leaking Akbar, Sanjay, and Vasudha).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming two independent <code>IN</code> predicates stay row-aligned—they never do; they evaluate independently.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Whenever two columns must match <em>as a pair</em>, use tuple syntax <code>(col1, col2) IN (...)</code> or a <code>JOIN</code> on both columns.</p>
-            </div>
-          </div>
+<p>Tuple <code>IN</code> returns the exact <strong>5</strong> department top earners; separate <code>IN</code> clauses wrongly return <strong>8</strong> rows (leaking Akbar, Sanjay, and Vasudha).</p>
+<p><strong>Watch out:</strong> Assuming two independent <code>IN</code> predicates stay row-aligned—they never do; they evaluate independently.</p>
+<p><strong>In short:</strong> Whenever two columns must match <em>as a pair</em>, use tuple syntax <code>(col1, col2) IN (...)</code> or a <code>JOIN</code> on both columns.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What bug happens if you filter WHERE dept_id IN (...) AND salary IN (...) separately?</div><p class="fu-a">A row can match the department from row 1 and the salary from row 2 even though no single pair matched — use tuple matching <code>(dept_id, salary) IN (...)</code> instead.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1492,13 +1504,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL 8.4 explicitly forbids <code>LIMIT</code> directly inside an <code>IN / ALL / ANY / SOME</code> subquery (throwing <strong>Error 1235: This version of MySQL doesn't yet support 'LIMIT &amp; IN/ALL/ANY/SOME subquery'</strong>). Wrapping the <code>LIMIT</code> query inside a derived table (or joining it) bypasses the restriction cleanly.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solutions</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL 8.4 explicitly forbids <code>LIMIT</code> directly inside an <code>IN / ALL / ANY / SOME</code> subquery (throwing <strong>Error 1235: This version of MySQL doesn't yet support 'LIMIT &amp; IN/ALL/ANY/SOME subquery'</strong>). Wrapping the <code>LIMIT</code> query inside a derived table (or joining it) bypasses the restriction cleanly.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Derived Table Wrapper &amp; Portable 2nd Highest Salary</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Fix A: Wrap LIMIT subquery in a derived table (Top 2 distinct salaries -> 10000, 8000)</span>
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> employee
@@ -1511,20 +1519,15 @@
 <span class="kw">FROM</span>   employee
 <span class="kw">WHERE</span>  salary &lt; (<span class="kw">SELECT</span> <span class="fn">MAX</span>(salary) <span class="kw">FROM</span> employee);</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Fix A returns <strong>111 Melinda (8000)</strong> and <strong>112 Komal (10000)</strong>. Fix B returns <strong><code>8000</code></strong>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>LIMIT</code> directly inside <code>IN (...)</code> without a derived table wrapper.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>For Top-N filtering in MySQL, prefer <code>JOIN (SELECT ... LIMIT N)</code> or Window <code>DENSE_RANK()</code> (Chapter 6).</p>
-            </div>
-          </div>
+<p>Fix A returns <strong>111 Melinda (8000)</strong> and <strong>112 Komal (10000)</strong>. Fix B returns <strong><code>8000</code></strong>.</p>
+<p><strong>Watch out:</strong> Writing <code>LIMIT</code> directly inside <code>IN (...)</code> without a derived table wrapper.</p>
+<p><strong>In short:</strong> For Top-N filtering in MySQL, prefer <code>JOIN (SELECT ... LIMIT N)</code> or Window <code>DENSE_RANK()</code> (Chapter 6).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you find the 2nd highest salary cleanly when there are ties at the top?</div><p class="fu-a">Use <code>SELECT DISTINCT salary ...</code> (or <code>DENSE_RANK() = 2</code>) so two employees tied at the top don't hide the real second highest salary.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1535,33 +1538,24 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>UPDATE employee SET salary = salary + 500 WHERE salary &lt; (SELECT AVG(salary) FROM employee);</code> crashes with <strong>Error 1093</strong> because it reads from <code>employee</code> inside a direct subquery while updating <code>employee</code>. Wrapping the scalar average in a derived table (or joining it) materializes <code>5666.67</code> first.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>UPDATE employee SET salary = salary + 500 WHERE salary &lt; (SELECT AVG(salary) FROM employee);</code> crashes with <strong>Error 1093</strong> because it reads from <code>employee</code> inside a direct subquery while updating <code>employee</code>. Wrapping the scalar average in a derived table (or joining it) materializes <code>5666.67</code> first.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Error 1093-Safe Self-Referencing UPDATE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">UPDATE</span> employee e
 <span class="kw">JOIN</span>  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal <span class="kw">FROM</span> employee) <span class="kw">AS</span> tmp
 <span class="kw">SET</span>    e.salary = e.salary + <span class="num">500</span>
 <span class="kw">WHERE</span>  e.salary &lt; tmp.avg_sal;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Updates the 6 employees earning below <code>5666.67</code> (101, 102, 103, 105, 106, 108) cleanly with 0 errors.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Forgetting the derived-table alias (<code>AS tmp</code>), which causes Error 1248.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>In MySQL 8.4, <code>UPDATE tbl JOIN (SELECT ... FROM tbl) AS tmp</code> is the cleanest, fastest way to avoid Error 1093.</p>
-            </div>
-          </div>
+<p>Updates the 6 employees earning below <code>5666.67</code> (101, 102, 103, 105, 106, 108) cleanly with 0 errors.</p>
+<p><strong>Watch out:</strong> Forgetting the derived-table alias (<code>AS tmp</code>), which causes Error 1248.</p>
+<p><strong>In short:</strong> In MySQL 8.4, <code>UPDATE tbl JOIN (SELECT ... FROM tbl) AS tmp</code> is the cleanest, fastest way to avoid Error 1093.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does MySQL throw Error 1093 when updating a table using a subquery on the same table?</div><p class="fu-a">MySQL forbids reading directly from the exact target table being modified in the same statement — wrapping the subquery inside an extra derived table materializes it first.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1572,13 +1566,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>project_assignments</code> contains <code>('P3', NULL)</code>. <code>emp_id NOT IN (101, 103, NULL)</code> expands to <code>emp_id &lt;&gt; 101 AND emp_id &lt;&gt; 103 AND emp_id &lt;&gt; NULL</code>. Since <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, <code>WHERE</code> drops every row!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>project_assignments</code> contains <code>('P3', NULL)</code>. <code>emp_id NOT IN (101, 103, NULL)</code> expands to <code>emp_id &lt;&gt; 101 AND emp_id &lt;&gt; 103 AND emp_id &lt;&gt; NULL</code>. Since <code>emp_id &lt;&gt; NULL</code> is always <code>UNKNOWN</code>, <code>WHERE</code> drops every row!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — NULL-Safe NOT EXISTS</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> e.emp_id, e.emp_name
 <span class="kw">FROM</span>   employee e
@@ -1586,20 +1576,15 @@
     <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> project_assignments p <span class="kw">WHERE</span> p.emp_id = e.emp_id
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Returns all <strong>10 unassigned employees</strong> (102, 104, 105, 106, 107, 108, 109, 110, 111, 112).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>NOT IN</code> on any nullable foreign key column without <code>WHERE col IS NOT NULL</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always default to <code>NOT EXISTS</code> for anti-joins in production SQL.</p>
-            </div>
-          </div>
+<p>Returns all <strong>10 unassigned employees</strong> (102, 104, 105, 106, 107, 108, 109, 110, 111, 112).</p>
+<p><strong>Watch out:</strong> Using <code>NOT IN</code> on any nullable foreign key column without <code>WHERE col IS NOT NULL</code>.</p>
+<p><strong>In short:</strong> Always default to <code>NOT EXISTS</code> for anti-joins in production SQL.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the safest drop-in fix for NOT IN when the subquery column is nullable?</div><p class="fu-a">Rewrite it with <code>NOT EXISTS</code> (or add <code>WHERE col IS NOT NULL</code> inside the <code>IN</code> subquery).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1610,13 +1595,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Comparing a store's <code>SUM(price)</code> against <code>AVG(price)</code> compares apples (store totals) to oranges (single line-item prices = <code>1605.00</code>). You must aggregate per store inside the subquery first, then take <code>AVG()</code> of those store totals (<code>4012.50</code>).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Comparing a store's <code>SUM(price)</code> against <code>AVG(price)</code> compares apples (store totals) to oranges (single line-item prices = <code>1605.00</code>). You must aggregate per store inside the subquery first, then take <code>AVG()</code> of those store totals (<code>4012.50</code>).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Correct Per-Store Average in HAVING</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> store_name, <span class="fn">SUM</span>(price) <span class="kw">AS</span> total_sales
 <span class="kw">FROM</span>   sales
@@ -1626,20 +1607,15 @@
     <span class="kw">FROM</span>  (<span class="kw">SELECT</span> <span class="fn">SUM</span>(price) <span class="kw">AS</span> s_total <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> store_name) <span class="kw">AS</span> t
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Returns <strong>Apple Store 1 (7500)</strong> and <strong>Apple Store 3 (5400)</strong>; correctly excludes Apple Store 2 (2250) and Apple Store 4 (900).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>HAVING SUM(price) &gt; (SELECT AVG(price) FROM sales)</code> wrongly returns Store 2 (<code>2250 &gt; 1605</code>)!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always verify that both sides of a <code>HAVING</code> comparison operate at the exact same grain (store-level vs. store-level).</p>
-            </div>
-          </div>
+<p>Returns <strong>Apple Store 1 (7500)</strong> and <strong>Apple Store 3 (5400)</strong>; correctly excludes Apple Store 2 (2250) and Apple Store 4 (900).</p>
+<p><strong>Watch out:</strong> Writing <code>HAVING SUM(price) &gt; (SELECT AVG(price) FROM sales)</code> wrongly returns Store 2 (<code>2250 &gt; 1605</code>)!</p>
+<p><strong>In short:</strong> Always verify that both sides of a <code>HAVING</code> comparison operate at the exact same grain (store-level vs. store-level).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why do transaction-level averages and store-level averages disagree?</div><p class="fu-a">A transaction-level average weights large busy stores more heavily; a store-level average aggregates per store first and gives every store equal weight (Simpson's-style grouping trap).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1650,13 +1626,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>HR salaries are <code>{3000, 3000, 7000}</code>. <code>&gt; ANY</code> means <code>&gt; 3000</code> (10 employees); <code>&gt; ALL</code> means <code>&gt; 7000</code> (2 employees: Melinda 8000, Komal 10000). For an <strong>empty</strong> subquery (Marketing has 0 rows), <code>&gt; ALL (empty)</code> is vacuously <strong><code>TRUE</code></strong> (returns all 12 employees!), whereas <code>&gt; ANY (empty)</code> is <strong><code>FALSE</code></strong> (returns 0 rows).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Queries</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>HR salaries are <code>{3000, 3000, 7000}</code>. <code>&gt; ANY</code> means <code>&gt; 3000</code> (10 employees); <code>&gt; ALL</code> means <code>&gt; 7000</code> (2 employees: Melinda 8000, Komal 10000). For an <strong>empty</strong> subquery (Marketing has 0 rows), <code>&gt; ALL (empty)</code> is vacuously <strong><code>TRUE</code></strong> (returns all 12 employees!), whereas <code>&gt; ANY (empty)</code> is <strong><code>FALSE</code></strong> (returns 0 rows).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Testing ANY, ALL &amp; Empty-Set Behavior</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> emp_id, emp_name, salary <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span>  salary &gt; <span class="kw">ANY</span> (<span class="kw">SELECT</span> salary <span class="kw">FROM</span> employee <span class="kw">WHERE</span> dept_name = <span class="str">'HR'</span>); <span class="cmt">-- 10 rows (&gt; 3000)</span>
@@ -1664,20 +1636,15 @@
 <span class="kw">SELECT</span> emp_id, emp_name, salary <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span>  salary &gt; <span class="kw">ALL</span> (<span class="kw">SELECT</span> salary <span class="kw">FROM</span> employee <span class="kw">WHERE</span> dept_name = <span class="str">'HR'</span>); <span class="cmt">-- 2 rows (&gt; 7000)</span></code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>&gt; ANY</code> = 10 rows; <code>&gt; ALL</code> = 2 rows (111 Melinda, 112 Komal); <code>&gt; ALL (Marketing)</code> = all 12 rows.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming <code>&gt; ALL (empty set)</code> returns 0 rows—in mathematical logic and SQL, universal quantification over an empty set is always <code>TRUE</code>!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p><code>&gt; ANY</code> = <code>&gt; MIN</code>; <code>&gt; ALL</code> = <code>&gt; MAX</code>; and always guard <code>&gt; ALL</code> if the inner set can be empty.</p>
-            </div>
-          </div>
+<p><code>&gt; ANY</code> = 10 rows; <code>&gt; ALL</code> = 2 rows (111 Melinda, 112 Komal); <code>&gt; ALL (Marketing)</code> = all 12 rows.</p>
+<p><strong>Watch out:</strong> Assuming <code>&gt; ALL (empty set)</code> returns 0 rows—in mathematical logic and SQL, universal quantification over an empty set is always <code>TRUE</code>!</p>
+<p><strong>In short:</strong> <code>&gt; ANY</code> = <code>&gt; MIN</code>; <code>&gt; ALL</code> = <code>&gt; MAX</code>; and always guard <code>&gt; ALL</code> if the inner set can be empty.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What does x > ALL (empty_set) return in SQL?</div><p class="fu-a"><code>TRUE</code> (vacuously true because nothing in the empty set beats <code>x</code>), whereas <code>x &gt; ANY (empty_set)</code> returns <code>FALSE</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

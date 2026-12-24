@@ -530,6 +530,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -649,46 +670,59 @@
     <article class="lc-card" id="s01" data-tiers="ninja digital prime" data-search="s01 delete truncate drop rollback ddl dml triggers auto_increment">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S01</span><h3><code>DELETE</code> vs. <code>TRUNCATE</code> vs. <code>DROP</code> (including the exact rollback nuance across engines).</h3><span class="diff-badge diff-ninja">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; Reddit &bull; Medium &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
-      <details class="sol-details" open><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>DELETE</code></strong> (DML) removes selected rows one by one (supports <code>WHERE</code>). <strong><code>TRUNCATE</code></strong> (DDL) quickly clears all rows and resets <code>AUTO_INCREMENT</code>. <strong><code>DROP</code></strong> (DDL) removes the table data, structure, indexes, triggers, and grants entirely.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Exact Comparison Matrix</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Feature</th><th><code>DELETE</code></th><th><code>TRUNCATE</code></th><th><code>DROP</code></th></tr></thead><tbody>
+      <details class="sol-details" open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong><code>DELETE</code></strong> (DML) removes selected rows one by one (supports <code>WHERE</code>). <strong><code>TRUNCATE</code></strong> (DDL) quickly clears all rows and resets <code>AUTO_INCREMENT</code>. <strong><code>DROP</code></strong> (DDL) removes the table data, structure, indexes, triggers, and grants entirely.</p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Feature</th><th><code>DELETE</code></th><th><code>TRUNCATE</code></th><th><code>DROP</code></th></tr></thead><tbody>
           <tr><td>Command Type</td><td>DML</td><td>DDL</td><td>DDL</td></tr>
           <tr><td>Supports <code>WHERE</code>?</td><td class="ok-cell">Yes</td><td class="drop-cell">No (all rows)</td><td class="drop-cell">No (whole table)</td></tr>
           <tr><td>Table schema kept?</td><td>Yes</td><td>Yes</td><td>No (removed)</td></tr>
           <tr><td>Fires row triggers?</td><td>Yes (<code>DELETE</code> triggers)</td><td>No</td><td>No</td></tr>
           <tr><td>Resets <code>AUTO_INCREMENT</code>?</td><td>No (in InnoDB)</td><td>Yes (resets counter)</td><td>N/A (table gone)</td></tr>
           <tr><td>Rollback?</td><td class="ok-cell">Yes (inside transaction)</td><td><strong>No in MySQL/Oracle*</strong></td><td><strong>No in MySQL/Oracle*</strong></td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Crucial Cross-DB Nuance (*)</span><p>In <strong>MySQL 8.4</strong> and <strong>Oracle</strong>, <code>TRUNCATE</code> and <code>DROP</code> trigger an <em>implicit commit</em> and cannot be rolled back. In <strong>SQL Server</strong> and <strong>PostgreSQL</strong>, <code>TRUNCATE</code> and <code>DROP</code> <em>can</em> be rolled back when executed inside an explicit transaction.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In MySQL InnoDB, <code>TRUNCATE</code> fails if another table has an active <code>FOREIGN KEY</code> referencing it (even if child table is empty — unless disabled deliberately).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying "TRUNCATE can never be rolled back in any database" — mention MySQL/Oracle vs. PostgreSQL/SQL Server to stand out.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>DELETE = filtered DML rows &bull; TRUNCATE = fast empty + reset &bull; DROP = erase schema too.</strong></p></div>
-      </div></details>
+        </tbody></table></div>
+<p>In <strong>MySQL 8.4</strong> and <strong>Oracle</strong>, <code>TRUNCATE</code> and <code>DROP</code> trigger an <em>implicit commit</em> and cannot be rolled back. In <strong>SQL Server</strong> and <strong>PostgreSQL</strong>, <code>TRUNCATE</code> and <code>DROP</code> <em>can</em> be rolled back when executed inside an explicit transaction.</p>
+<p>In MySQL InnoDB, <code>TRUNCATE</code> fails if another table has an active <code>FOREIGN KEY</code> referencing it (even if child table is empty — unless disabled deliberately).</p>
+<p><strong>Watch out:</strong> Saying "TRUNCATE can never be rolled back in any database" — mention MySQL/Oracle vs. PostgreSQL/SQL Server to stand out.</p>
+<p><strong>In short:</strong> <strong>DELETE = filtered DML rows &bull; TRUNCATE = fast empty + reset &bull; DROP = erase schema too.</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can DELETE have a WHERE clause while TRUNCATE cannot?</div><p class="fu-a">Yes — <code>DELETE</code> removes matching rows one by one (firing triggers), whereas <code>TRUNCATE</code> resets the entire table cleanly.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s02" data-tiers="ninja digital" data-search="s02 where having group by aggregate filter">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S02</span><h3><code>WHERE</code> vs. <code>HAVING</code> — and why can't aggregates appear inside <code>WHERE</code>?</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">LinkedIn &bull; GfG &bull; Reddit &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>WHERE</code> filters <strong>individual rows before grouping</strong>; <code>HAVING</code> filters <strong>aggregated groups after <code>GROUP BY</code></strong>. Because aggregates like <code>COUNT(*)</code> or <code>AVG(salary)</code> do not exist until groups are formed (step 3 of Figure 14.5), they cannot appear in <code>WHERE</code> (step 2).</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Using Both Together (Best Practice)</span><div class="code-wrap"><div class="code-bar"><span>Filter rows early with WHERE, groups with HAVING</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>WHERE</code> filters <strong>individual rows before grouping</strong>; <code>HAVING</code> filters <strong>aggregated groups after <code>GROUP BY</code></strong>. Because aggregates like <code>COUNT(*)</code> or <code>AVG(salary)</code> do not exist until groups are formed (step 3 of Figure 14.5), they cannot appear in <code>WHERE</code> (step 2).</p>
+<div class="code-wrap"><div class="code-bar"><span>Filter rows early with WHERE, groups with HAVING</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
 <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> salary &gt;= <span class="num">50000</span>          <span class="cmt">-- row-level filter BEFORE grouping (can use index!)</span>
 <span class="kw">GROUP BY</span> dept_id
-<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">2</span>;          <span class="cmt">-- group-level filter AFTER grouping</span></code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Why Putting Row Filters in WHERE Wins</span><p>Filtering <code>dept_id = 10</code> in <code>WHERE</code> discards 90% of rows early (often via an index) before hashing/sorting groups. Putting it in <code>HAVING</code> forces the engine to group the entire table first.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>HAVING</code> can technically be used <em>without</em> <code>GROUP BY</code> (treating the whole table as 1 group, e.g., <code>SELECT COUNT(*) FROM employee HAVING COUNT(*) &gt; 5;</code>).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Writing <code>WHERE COUNT(*) &gt; 2</code> (raises SQL error: invalid use of group function) or filtering plain columns lazily in <code>HAVING</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>WHERE = before GROUP BY (rows); HAVING = after GROUP BY (groups/aggregates).</strong></p></div>
-      </div></details>
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">2</span>;          <span class="cmt">-- group-level filter AFTER grouping</span></code></pre></div>
+<p>Filtering <code>dept_id = 10</code> in <code>WHERE</code> discards 90% of rows early (often via an index) before hashing/sorting groups. Putting it in <code>HAVING</code> forces the engine to group the entire table first.</p>
+<p><code>HAVING</code> can technically be used <em>without</em> <code>GROUP BY</code> (treating the whole table as 1 group, e.g., <code>SELECT COUNT(*) FROM employee HAVING COUNT(*) &gt; 5;</code>).</p>
+<p><strong>Watch out:</strong> Writing <code>WHERE COUNT(*) &gt; 2</code> (raises SQL error: invalid use of group function) or filtering plain columns lazily in <code>HAVING</code>.</p>
+<p><strong>In short:</strong> <strong>WHERE = before GROUP BY (rows); HAVING = after GROUP BY (groups/aggregates).</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a query use both WHERE and HAVING together?</div><p class="fu-a">Yes! <code>WHERE</code> filters individual rows <em>before</em> grouping; <code>HAVING</code> filters whole groups <em>after</em> <code>GROUP BY</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s03" data-tiers="ninja digital prime" data-search="s03 execution order from join where group by having select distinct order by limit alias">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S03</span><h3>What is the logical execution order of a SQL query, and why do aliases fail in <code>WHERE</code>?</h3><span class="diff-badge diff-digital">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; Medium &bull; GfG</span></div><div class="meta-group"><span class="tag">Core SQL</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>SQL executes logically in this sequence (Figure 14.5): <strong><code>FROM / JOIN</code> &rarr; <code>WHERE</code> &rarr; <code>GROUP BY</code> &rarr; <code>HAVING</code> &rarr; Window Functions &amp; <code>SELECT</code> &rarr; <code>DISTINCT</code> &rarr; <code>ORDER BY</code> &rarr; <code>LIMIT / OFFSET</code></strong>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Alias Trap Example</span><div class="code-wrap"><div class="code-bar"><span>Why WHERE Sees No SELECT Alias</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- FAILS: Unknown column 'annual_sal' in 'where clause'</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>SQL executes logically in this sequence (Figure 14.5): <strong><code>FROM / JOIN</code> &rarr; <code>WHERE</code> &rarr; <code>GROUP BY</code> &rarr; <code>HAVING</code> &rarr; Window Functions &amp; <code>SELECT</code> &rarr; <code>DISTINCT</code> &rarr; <code>ORDER BY</code> &rarr; <code>LIMIT / OFFSET</code></strong>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Why WHERE Sees No SELECT Alias</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- FAILS: Unknown column 'annual_sal' in 'where clause'</span>
 <span class="kw">SELECT</span> emp_name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_sal
 <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> annual_sal &gt; <span class="num">1000000</span>;
@@ -697,112 +731,148 @@
 <span class="kw">SELECT</span> emp_name, salary * <span class="num">12</span> <span class="kw">AS</span> annual_sal
 <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> salary * <span class="num">12</span> &gt; <span class="num">1000000</span>
-<span class="kw">ORDER BY</span> annual_sal <span class="kw">DESC</span>;      <span class="cmt">-- ORDER BY runs AFTER SELECT, so alias WORKS!</span></code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Window Function Link</span><p>Window functions (like <code>DENSE_RANK()</code>) evaluate right before <code>ORDER BY</code>/<code>LIMIT</code>, so you cannot filter <code>WHERE rnk = 2</code> directly — wrap it in a CTE or subquery (see Q02 in Part 4).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>MySQL permits <code>SELECT</code> aliases inside <code>GROUP BY</code>/<code>HAVING</code> as a non-standard extension, but standard ANSI SQL, PostgreSQL, Oracle, and SQL Server reject them there. Prefer explicit expressions or CTEs.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying <code>SELECT</code> executes first simply because it appears on line 1.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Logical order differs from written order</strong> — that single diagram explains <code>WHERE</code> vs. <code>HAVING</code>, alias errors, and why window filters need CTEs.</p></div>
-      </div></details>
+<span class="kw">ORDER BY</span> annual_sal <span class="kw">DESC</span>;      <span class="cmt">-- ORDER BY runs AFTER SELECT, so alias WORKS!</span></code></pre></div>
+<p>Window functions (like <code>DENSE_RANK()</code>) evaluate right before <code>ORDER BY</code>/<code>LIMIT</code>, so you cannot filter <code>WHERE rnk = 2</code> directly — wrap it in a CTE or subquery (see Q02 in Part 4).</p>
+<p>MySQL permits <code>SELECT</code> aliases inside <code>GROUP BY</code>/<code>HAVING</code> as a non-standard extension, but standard ANSI SQL, PostgreSQL, Oracle, and SQL Server reject them there. Prefer explicit expressions or CTEs.</p>
+<p><strong>Watch out:</strong> Saying <code>SELECT</code> executes first simply because it appears on line 1.</p>
+<p><strong>In short:</strong> <strong>Logical order differs from written order</strong> — that single diagram explains <code>WHERE</code> vs. <code>HAVING</code>, alias errors, and why window filters need CTEs.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">In what logical step does DISTINCT run?</div><p class="fu-a">After <code>SELECT</code> computes columns and aliases, and before <code>ORDER BY</code> sorts the final output.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s04" data-tiers="ninja digital" data-search="s04 constraints not null unique primary key foreign key check default on delete cascade set null restrict">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S04</span><h3>List SQL Constraints and explain Referential Integrity actions (<code>ON DELETE CASCADE</code>, <code>SET NULL</code>, <code>RESTRICT</code>).</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">PrepInsta &bull; GfG</span></div><div class="meta-group"><span class="tag">DDL</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Constraints enforce business and integrity rules inside the database itself: <code>NOT NULL</code>, <code>UNIQUE</code>, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>CHECK</code> (enforced in MySQL 8.0.16+ / 8.4!), and <code>DEFAULT</code>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. MySQL 8.4 DDL Example</span><div class="code-wrap"><div class="code-bar"><span>All 6 Constraints + ON DELETE Action</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">CREATE TABLE</span> orders (
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Constraints enforce business and integrity rules inside the database itself: <code>NOT NULL</code>, <code>UNIQUE</code>, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>CHECK</code> (enforced in MySQL 8.0.16+ / 8.4!), and <code>DEFAULT</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>All 6 Constraints + ON DELETE Action</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">CREATE TABLE</span> orders (
     order_id <span class="kw">INT PRIMARY KEY</span>,
     user_id  <span class="kw">INT</span>,
     code     <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">UNIQUE NOT NULL</span>,
     amount   <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">CHECK</span> (amount &gt; <span class="num">0</span>),
     status   <span class="kw">VARCHAR</span>(<span class="num">15</span>) <span class="kw">DEFAULT</span> <span class="str">'PENDING'</span>,
     <span class="kw">FOREIGN KEY</span> (user_id) <span class="kw">REFERENCES</span> users(user_id) <span class="kw">ON DELETE SET NULL</span>
-);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. <code>ON DELETE</code> Actions When a Parent Row Is Deleted</span><ul><li><strong><code>RESTRICT</code> / <code>NO ACTION</code> (InnoDB default):</strong> Rejects deleting parent while child rows exist.</li><li><strong><code>CASCADE</code>:</strong> Automatically deletes all matching child rows (great for weak entities like <code>order_items</code>, dangerous on financial audit logs!).</li><li><strong><code>SET NULL</code>:</strong> Keeps child rows and sets FK column to <code>NULL</code> (requires FK column to be nullable).</li></ul></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Old MySQL 5.7 silently <em>ignored</em> <code>CHECK</code> constraints; MySQL 8.0.16+ and <strong>MySQL 8.4 LTS</strong> strictly enforce them.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Putting <code>ON DELETE CASCADE</code> on <code>users &rarr; payments</code> in an interview schema design (accidentally wipes tax/accounting history).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Choose <code>RESTRICT</code> by default for audit safety; use <code>CASCADE</code> only for tightly owned dependent records.</p></div>
-      </div></details>
+);</code></pre></div>
+<ul><li><strong><code>RESTRICT</code> / <code>NO ACTION</code> (InnoDB default):</strong> Rejects deleting parent while child rows exist.</li><li><strong><code>CASCADE</code>:</strong> Automatically deletes all matching child rows (great for weak entities like <code>order_items</code>, dangerous on financial audit logs!).</li><li><strong><code>SET NULL</code>:</strong> Keeps child rows and sets FK column to <code>NULL</code> (requires FK column to be nullable).</li></ul>
+<p>Old MySQL 5.7 silently <em>ignored</em> <code>CHECK</code> constraints; MySQL 8.0.16+ and <strong>MySQL 8.4 LTS</strong> strictly enforce them.</p>
+<p><strong>Watch out:</strong> Putting <code>ON DELETE CASCADE</code> on <code>users &rarr; payments</code> in an interview schema design (accidentally wipes tax/accounting history).</p>
+<p><strong>In short:</strong> Choose <code>RESTRICT</code> by default for audit safety; use <code>CASCADE</code> only for tightly owned dependent records.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if a child column is NOT NULL and its FK uses ON DELETE SET NULL?</div><p class="fu-a">Schema creation fails (or deleting fails) because the two constraints directly contradict each other.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s05" data-tiers="ninja digital prime" data-search="s05 joins inner left right full outer cross self join mysql emulation">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S05</span><h3>Explain all SQL Join types (<code>INNER</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>FULL OUTER</code>, <code>CROSS</code>, <code>SELF</code>) &amp; MySQL <code>FULL OUTER</code> emulation.</h3><span class="diff-badge diff-digital">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; Reddit &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Joins combine rows from two tables horizontally based on a related condition (Figure 14.6): <code>INNER</code> (matching only), <code>LEFT</code> (all left + matching right), <code>RIGHT</code> (all right + matching left), <code>FULL OUTER</code> (all from both sides), <code>CROSS</code> (Cartesian product <code>M &times; N</code>), and <code>SELF</code> (a table joined to itself using aliases).</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Emulating <code>FULL OUTER JOIN</code> in MySQL 8.4</span><div class="code-wrap"><div class="code-bar"><span>MySQL Has No FULL OUTER JOIN Keyword</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Safe emulation (preserves genuine duplicate rows, unlike UNION alone):</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Joins combine rows from two tables horizontally based on a related condition (Figure 14.6): <code>INNER</code> (matching only), <code>LEFT</code> (all left + matching right), <code>RIGHT</code> (all right + matching left), <code>FULL OUTER</code> (all from both sides), <code>CROSS</code> (Cartesian product <code>M &times; N</code>), and <code>SELF</code> (a table joined to itself using aliases).</p>
+<div class="code-wrap"><div class="code-bar"><span>MySQL Has No FULL OUTER JOIN Keyword</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Safe emulation (preserves genuine duplicate rows, unlike UNION alone):</span>
 <span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name
 <span class="kw">FROM</span> employee e <span class="kw">LEFT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
 <span class="kw">UNION ALL</span>
 <span class="kw">SELECT</span> e.emp_id, e.emp_name, d.dept_name
 <span class="kw">FROM</span> employee e <span class="kw">RIGHT JOIN</span> department d <span class="kw">ON</span> e.dept_id = d.dept_id
-<span class="kw">WHERE</span> e.emp_id <span class="kw">IS NULL</span>;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Crucial Filter Placement Trap (<code>ON</code> vs. <code>WHERE</code>)</span><p>For a <code>LEFT JOIN</code>, putting a right-table filter like <code>AND d.dept_name = 'Legal'</code> inside <strong><code>ON</code></strong> keeps unmatched left rows (with <code>NULL</code> right cols). Putting it inside <strong><code>WHERE</code></strong> discards those <code>NULL</code> rows and silently turns the <code>LEFT JOIN</code> into an <code>INNER JOIN</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>LEFT JOIN UNION RIGHT JOIN</code> deduplicates rows that are <em>legitimately identical</em> across both tables. The <code>UNION ALL ... WHERE left_pk IS NULL</code> pattern above is exact and faster.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Writing <code>FULL OUTER JOIN</code> directly in a MySQL interview (syntax error 1064) or omitting table aliases in a Self Join.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Know all 6 joins, emulate <code>FULL OUTER JOIN</code> safely in MySQL, and remember <strong>right-table filter in <code>WHERE</code> kills <code>LEFT JOIN</code></strong>.</p></div>
-      </div></details>
+<span class="kw">WHERE</span> e.emp_id <span class="kw">IS NULL</span>;</code></pre></div>
+<p>For a <code>LEFT JOIN</code>, putting a right-table filter like <code>AND d.dept_name = 'Legal'</code> inside <strong><code>ON</code></strong> keeps unmatched left rows (with <code>NULL</code> right cols). Putting it inside <strong><code>WHERE</code></strong> discards those <code>NULL</code> rows and silently turns the <code>LEFT JOIN</code> into an <code>INNER JOIN</code>.</p>
+<p><code>LEFT JOIN UNION RIGHT JOIN</code> deduplicates rows that are <em>legitimately identical</em> across both tables. The <code>UNION ALL ... WHERE left_pk IS NULL</code> pattern above is exact and faster.</p>
+<p><strong>Watch out:</strong> Writing <code>FULL OUTER JOIN</code> directly in a MySQL interview (syntax error 1064) or omitting table aliases in a Self Join.</p>
+<p><strong>In short:</strong> Know all 6 joins, emulate <code>FULL OUTER JOIN</code> safely in MySQL, and remember <strong>right-table filter in <code>WHERE</code> kills <code>LEFT JOIN</code></strong>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How many rows does a CROSS JOIN of a 4-row table and a 5-row table return?</div><p class="fu-a"><code>4 &times; 5 = 20</code> rows (every combination).</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s06" data-tiers="ninja digital" data-search="s06 union union all intersect except set operators mysql 8.4">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S06</span><h3>Compare <code>UNION</code>, <code>UNION ALL</code>, <code>INTERSECT</code>, and <code>EXCEPT</code> (vertical set operations).</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">Reddit &bull; GfG &bull; InterviewBit</span></div><div class="meta-group"><span class="tag">Set Ops</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Set operators stack result sets <strong>vertically</strong> (both queries must have the same number of columns and compatible types). <code>UNION</code> removes duplicates (sort/hash cost); <code>UNION ALL</code> keeps all rows (faster). <code>INTERSECT</code> returns common rows; <code>EXCEPT</code> (Oracle: <code>MINUS</code>) returns rows in the first query not in the second.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Set Operators Matrix (MySQL 8.0.31+ / 8.4 LTS)</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Operator</th><th>Result (A={1,2,2}, B={2,3})</th><th>Duplicates?</th><th>MySQL 8.4 Support</th></tr></thead><tbody>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Set operators stack result sets <strong>vertically</strong> (both queries must have the same number of columns and compatible types). <code>UNION</code> removes duplicates (sort/hash cost); <code>UNION ALL</code> keeps all rows (faster). <code>INTERSECT</code> returns common rows; <code>EXCEPT</code> (Oracle: <code>MINUS</code>) returns rows in the first query not in the second.</p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Operator</th><th>Result (A={1,2,2}, B={2,3})</th><th>Duplicates?</th><th>MySQL 8.4 Support</th></tr></thead><tbody>
           <tr><td><code>UNION</code></td><td><code>{1, 2, 3}</code></td><td>Removed</td><td class="ok-cell">Yes</td></tr>
           <tr><td><code>UNION ALL</code></td><td><code>{1, 2, 2, 2, 3}</code></td><td>Kept (faster)</td><td class="ok-cell">Yes</td></tr>
           <tr><td><code>INTERSECT</code></td><td><code>{2}</code></td><td>Removed (unless <code>ALL</code>)</td><td class="ok-cell">Yes (8.0.31+)</td></tr>
           <tr><td><code>EXCEPT</code></td><td><code>{1}</code></td><td>Removed (unless <code>ALL</code>)</td><td class="ok-cell">Yes (8.0.31+)</td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Column Name &amp; ORDER BY Rule</span><p>Output column names always come from the <strong>first <code>SELECT</code></strong>. A single <code>ORDER BY</code> goes at the very end of the combined query.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Unlike SQL equality (where <code>NULL = NULL</code> is UNKNOWN), set operators treat two <code>NULL</code> values as <strong>matching duplicates</strong> for deduplication.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>UNION</code> by default when inputs are guaranteed disjoint (pays unnecessary deduplication overhead — prefer <code>UNION ALL</code>).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Joins merge columns horizontally; Set operators stack rows vertically.</strong> Prefer <code>UNION ALL</code> unless deduplication is required.</p></div>
-      </div></details>
+        </tbody></table></div>
+<p>Output column names always come from the <strong>first <code>SELECT</code></strong>. A single <code>ORDER BY</code> goes at the very end of the combined query.</p>
+<p>Unlike SQL equality (where <code>NULL = NULL</code> is UNKNOWN), set operators treat two <code>NULL</code> values as <strong>matching duplicates</strong> for deduplication.</p>
+<p><strong>Watch out:</strong> Using <code>UNION</code> by default when inputs are guaranteed disjoint (pays unnecessary deduplication overhead — prefer <code>UNION ALL</code>).</p>
+<p><strong>In short:</strong> <strong>Joins merge columns horizontally; Set operators stack rows vertically.</strong> Prefer <code>UNION ALL</code> unless deduplication is required.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Do both queries in a UNION need the same column names?</div><p class="fu-a">No — they need the same <em>number</em> of columns with compatible types; the first query supplies the output column names.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s07" data-tiers="ninja digital" data-search="s07 char varchar text blob storage fixed variable trailing spaces">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S07</span><h3><code>CHAR</code> vs. <code>VARCHAR</code> (plus <code>TEXT</code> &amp; <code>BLOB</code> overview).</h3><span class="diff-badge diff-ninja">Ninja / Digital</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja &amp; Digital</span><span class="src-pill">PrepInsta &bull; GfG</span></div><div class="meta-group"><span class="tag">Data Types</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>CHAR(n)</code> stores fixed-length strings (pads shorter values with spaces on storage in MySQL; strips trailing spaces on retrieval). <code>VARCHAR(n)</code> stores variable-length strings using only actual character bytes plus a 1- or 2-byte length prefix.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Comparison Matrix (MySQL 8.4)</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Property</th><th><code>CHAR(n)</code></th><th><code>VARCHAR(n)</code></th><th><code>TEXT</code> / <code>BLOB</code></th></tr></thead><tbody>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>CHAR(n)</code> stores fixed-length strings (pads shorter values with spaces on storage in MySQL; strips trailing spaces on retrieval). <code>VARCHAR(n)</code> stores variable-length strings using only actual character bytes plus a 1- or 2-byte length prefix.</p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Property</th><th><code>CHAR(n)</code></th><th><code>VARCHAR(n)</code></th><th><code>TEXT</code> / <code>BLOB</code></th></tr></thead><tbody>
           <tr><td>Length</td><td>Fixed (0&ndash;255 chars)</td><td>Variable (max 65,535 bytes/row)</td><td>Large text / binary (up to 4 GB)</td></tr>
           <tr><td>Storage for <code>'IN'</code> (<code>n=10</code>)</td><td>10 chars worth of bytes</td><td>2 chars + 1B length</td><td>Stored off-page (pointer in row)</td></tr>
           <tr><td>Best Use Case</td><td><code>'IN'</code>, <code>'US'</code>, <code>'Y'/'N'</code>, SHA hash</td><td>Names, emails, cities</td><td>Articles, logs, images (prefer object store)</td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. UTF-8 (<code>utf8mb4</code>) Note</span><p>In MySQL 8.4 default <code>utf8mb4</code>, one character takes 1&ndash;4 bytes, so <code>VARCHAR(100)</code> holds up to 100 characters (up to 400 bytes max).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>CHAR(36)</code> for UUIDs wastes space if the app only stores ASCII; <code>BINARY(16)</code> is less than half the size.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>CHAR(50)</code> for variable-length addresses or emails (bloats memory/index pages with padding).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Fixed known length &rarr; <code>CHAR</code>; variable length &rarr; <code>VARCHAR</code>.</strong></p></div>
-      </div></details>
+        </tbody></table></div>
+<p>In MySQL 8.4 default <code>utf8mb4</code>, one character takes 1&ndash;4 bytes, so <code>VARCHAR(100)</code> holds up to 100 characters (up to 400 bytes max).</p>
+<p><code>CHAR(36)</code> for UUIDs wastes space if the app only stores ASCII; <code>BINARY(16)</code> is less than half the size.</p>
+<p><strong>Watch out:</strong> Using <code>CHAR(50)</code> for variable-length addresses or emails (bloats memory/index pages with padding).</p>
+<p><strong>In short:</strong> <strong>Fixed known length &rarr; <code>CHAR</code>; variable length &rarr; <code>VARCHAR</code>.</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When would you still pick CHAR(2) over VARCHAR(2)?</div><p class="fu-a">For fixed-length codes like ISO country codes (<code>'IN'</code>, <code>'US'</code>) or <code>CHAR(36)</code> UUID strings — zero length-prefix overhead.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s08" data-tiers="ninja digital prime" data-search="s08 count(*) count(1) count(col) count(distinct) null">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S08</span><h3><code>COUNT(*)</code> vs. <code>COUNT(1)</code> vs. <code>COUNT(column_name)</code> vs. <code>COUNT(DISTINCT col)</code>.</h3><span class="diff-badge diff-digital">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">GfG &bull; InterviewBit &bull; Medium</span></div><div class="meta-group"><span class="tag">Aggregates</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>COUNT(*)</code> and <code>COUNT(1)</code> count <strong>every row</strong> (including rows containing <code>NULL</code>s). <code>COUNT(col)</code> counts only rows where <code>col IS NOT NULL</code>. <code>COUNT(DISTINCT col)</code> counts unique non-NULL values.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Trace on <code>emails = ['a', 'a', NULL, 'b', NULL]</code></span><div class="table-scroll"><table class="out-tbl"><thead><tr><th>Expression</th><th>Output</th><th>Why</th></tr></thead><tbody>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>COUNT(*)</code> and <code>COUNT(1)</code> count <strong>every row</strong> (including rows containing <code>NULL</code>s). <code>COUNT(col)</code> counts only rows where <code>col IS NOT NULL</code>. <code>COUNT(DISTINCT col)</code> counts unique non-NULL values.</p>
+<div class="table-scroll"><table class="out-tbl"><thead><tr><th>Expression</th><th>Output</th><th>Why</th></tr></thead><tbody>
           <tr><td><code>COUNT(*)</code></td><td><strong>5</strong></td><td>All 5 rows counted</td></tr>
           <tr><td><code>COUNT(1)</code></td><td><strong>5</strong></td><td>Constant <code>1</code> is non-NULL for all 5 rows</td></tr>
           <tr><td><code>COUNT(email)</code></td><td><strong>3</strong></td><td>Skips both <code>NULL</code>s; keeps duplicate <code>'a'</code></td></tr>
           <tr><td><code>COUNT(DISTINCT email)</code></td><td><strong>2</strong></td><td>Unique non-NULL values: <code>'a'</code>, <code>'b'</code></td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Crucial <code>LEFT JOIN</code> Connection</span><p>In Q04 (department employee count including 0-employee departments), using <code>COUNT(*)</code> wrongly outputs <strong>1</strong> for empty department <code>Legal</code> because the unmatched row has <code>NULL</code> employee columns. Using <strong><code>COUNT(e.emp_id)</code></strong> correctly outputs <strong>0</strong>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In MySQL InnoDB, <code>COUNT(*)</code> and <code>COUNT(1)</code> execute with identical performance (explicitly documented by MySQL — neither reads unnecessary column values). Use idiomatic <code>COUNT(*)</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Repeating the myth that "<code>COUNT(1)</code> is faster than <code>COUNT(*)</code> because <code>*</code> fetches all columns" — false in modern optimizers.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong><code>COUNT(*)</code> = <code>COUNT(1)</code> (all rows); <code>COUNT(col)</code> skips <code>NULL</code>s</strong> — critical inside <code>LEFT JOIN</code>s.</p></div>
-      </div></details>
+        </tbody></table></div>
+<p>In Q04 (department employee count including 0-employee departments), using <code>COUNT(*)</code> wrongly outputs <strong>1</strong> for empty department <code>Legal</code> because the unmatched row has <code>NULL</code> employee columns. Using <strong><code>COUNT(e.emp_id)</code></strong> correctly outputs <strong>0</strong>.</p>
+<p>In MySQL InnoDB, <code>COUNT(*)</code> and <code>COUNT(1)</code> execute with identical performance (explicitly documented by MySQL — neither reads unnecessary column values). Use idiomatic <code>COUNT(*)</code>.</p>
+<p><strong>Watch out:</strong> Repeating the myth that "<code>COUNT(1)</code> is faster than <code>COUNT(*)</code> because <code>*</code> fetches all columns" — false in modern optimizers.</p>
+<p><strong>In short:</strong> <strong><code>COUNT(*)</code> = <code>COUNT(1)</code> (all rows); <code>COUNT(col)</code> skips <code>NULL</code>s</strong> — critical inside <code>LEFT JOIN</code>s.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What does COUNT(col) skip that COUNT(*) includes?</div><p class="fu-a">Rows where <code>col</code> is <code>NULL</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s09" data-tiers="digital prime" data-search="s09 null 3vl three valued logic is null coalesce ifnull nullif unknown">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S09</span><h3>Explain <code>NULL</code>, Three-Valued Logic (3VL), <code>COALESCE</code>, <code>IFNULL</code>, and <code>NULLIF</code>.</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; LeetCode Discuss</span></div><div class="meta-group"><span class="tag">3VL Trap</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>NULL</code> means <em>missing / unknown</em> — it is <strong>not</strong> <code>0</code>, <code>''</code>, or <code>false</code>. Any comparison with <code>NULL</code> using <code>=</code>, <code>!=</code>, <code>&lt;</code>, or <code>&gt;</code> yields <strong><code>UNKNOWN</code></strong> (Three-Valued Logic: TRUE / FALSE / UNKNOWN). <code>WHERE</code> only keeps rows where the condition evaluates to <strong><code>TRUE</code></strong>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Essential NULL-Handling Functions (MySQL 8.4)</span><div class="code-wrap"><div class="code-bar"><span>IS NULL, Null-Safe Equal &lt;=&gt;, COALESCE, IFNULL, NULLIF</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> emp_name
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>NULL</code> means <em>missing / unknown</em> — it is <strong>not</strong> <code>0</code>, <code>''</code>, or <code>false</code>. Any comparison with <code>NULL</code> using <code>=</code>, <code>!=</code>, <code>&lt;</code>, or <code>&gt;</code> yields <strong><code>UNKNOWN</code></strong> (Three-Valued Logic: TRUE / FALSE / UNKNOWN). <code>WHERE</code> only keeps rows where the condition evaluates to <strong><code>TRUE</code></strong>.</p>
+<div class="code-wrap"><div class="code-bar"><span>IS NULL, Null-Safe Equal &lt;=&gt;, COALESCE, IFNULL, NULLIF</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="kw">SELECT</span> emp_name
 <span class="kw">FROM</span> employee
 <span class="kw">WHERE</span> email <span class="kw">IS NULL</span>;                         <span class="cmt">-- email = NULL ALWAYS returns 0 rows!</span>
 
@@ -810,40 +880,52 @@
   <span class="fn">COALESCE</span>(email, <span class="str">'missing@tcs.com'</span>) <span class="kw">AS</span> e1,  <span class="cmt">-- ANSI: first non-NULL arg (variadic)</span>
   <span class="fn">IFNULL</span>(email, <span class="str">'missing@tcs.com'</span>)   <span class="kw">AS</span> e2,  <span class="cmt">-- MySQL 2-arg shortcut</span>
   total / <span class="fn">NULLIF</span>(cnt, <span class="num">0</span>)             <span class="kw">AS</span> avg_x <span class="cmt">-- returns NULL if cnt=0 (avoids /0)</span>
-<span class="kw">FROM</span> summary;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Classic TCS/LeetCode Trap</span><p><code>WHERE referee_id != 2</code> silently drops rows where <code>referee_id IS NULL</code> (because <code>NULL != 2</code> is UNKNOWN). Fix: <code>WHERE referee_id != 2 OR referee_id IS NULL</code> (or MySQL null-safe <code>NOT (referee_id &lt;=&gt; 2)</code>). See Ch 13 Q09.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In arithmetic, <code>10 + NULL</code> evaluates to <code>NULL</code>. In <code>GROUP BY</code> and <code>DISTINCT</code>, multiple <code>NULL</code>s are grouped together into one bucket.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Writing <code>col = NULL</code> or <code>col &lt;&gt; NULL</code> instead of <code>IS NULL</code> / <code>IS NOT NULL</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Use <strong><code>IS NULL</code></strong> for checks, <strong><code>COALESCE</code></strong> (ANSI) for defaults, and <strong><code>NULLIF(denom, 0)</code></strong> to guard division by zero.</p></div>
-      </div></details>
+<span class="kw">FROM</span> summary;</code></pre></div>
+<p><code>WHERE referee_id != 2</code> silently drops rows where <code>referee_id IS NULL</code> (because <code>NULL != 2</code> is UNKNOWN). Fix: <code>WHERE referee_id != 2 OR referee_id IS NULL</code> (or MySQL null-safe <code>NOT (referee_id &lt;=&gt; 2)</code>). See Ch 13 Q09.</p>
+<p>In arithmetic, <code>10 + NULL</code> evaluates to <code>NULL</code>. In <code>GROUP BY</code> and <code>DISTINCT</code>, multiple <code>NULL</code>s are grouped together into one bucket.</p>
+<p><strong>Watch out:</strong> Writing <code>col = NULL</code> or <code>col &lt;&gt; NULL</code> instead of <code>IS NULL</code> / <code>IS NOT NULL</code>.</p>
+<p><strong>In short:</strong> Use <strong><code>IS NULL</code></strong> for checks, <strong><code>COALESCE</code></strong> (ANSI) for defaults, and <strong><code>NULLIF(denom, 0)</code></strong> to guard division by zero.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What does NULLIF(a, b) return when a equals b?</div><p class="fu-a"><code>NULL</code> — super handy to avoid divide-by-zero: <code>total / NULLIF(count, 0)</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s10" data-tiers="digital prime" data-search="s10 in exists not in not exists null trap semi-join anti-join">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S10</span><h3><code>IN</code> vs. <code>EXISTS</code> vs. <code>JOIN</code> — and the infamous <code>NOT IN</code> + <code>NULL</code> Zero-Row Trap.</h3><span class="diff-badge diff-prime">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">Medium &bull; InterviewBit &bull; GfG</span></div><div class="meta-group"><span class="tag">Trap Question</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>IN</code> checks membership against a list/subquery; <code>EXISTS</code> tests whether a correlated subquery returns <em>at least one row</em> (stops at first match — semi-join); <code>JOIN</code> merges columns from both tables (and can multiply rows on 1:M matches unless deduplicated).</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Why <code>NOT IN</code> Breaks on a Single <code>NULL</code></span><div class="code-wrap"><div class="code-bar"><span>Expand NOT IN Algebraically:</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- If subquery returns (1, 2, NULL):</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>IN</code> checks membership against a list/subquery; <code>EXISTS</code> tests whether a correlated subquery returns <em>at least one row</em> (stops at first match — semi-join); <code>JOIN</code> merges columns from both tables (and can multiply rows on 1:M matches unless deduplicated).</p>
+<div class="code-wrap"><div class="code-bar"><span>Expand NOT IN Algebraically:</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- If subquery returns (1, 2, NULL):</span>
 x <span class="kw">NOT IN</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="kw">NULL</span>)
 <span class="cmt">-- Expands to: (x != 1) AND (x != 2) AND (x != NULL)</span>
 <span class="cmt">-- For x = 5:  TRUE AND TRUE AND UNKNOWN  =  UNKNOWN  -&gt; ZERO ROWS RETURNED!</span>
 
 <span class="cmt">-- SAFE anti-join alternative: NOT EXISTS (immune to NULLs)</span>
 <span class="kw">SELECT</span> d.dept_name <span class="kw">FROM</span> department d
-<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_id = d.dept_id);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. When to Prefer Which</span><ul><li><strong>Small static list:</strong> <code>WHERE status IN ('OPEN', 'PENDING')</code>.</li><li><strong>Anti-join / presence check with nullable FK:</strong> <code>EXISTS</code> / <code>NOT EXISTS</code> (or <code>LEFT JOIN ... WHERE right.id IS NULL</code>).</li><li><strong>Need columns from both tables:</strong> <code>JOIN</code>.</li></ul></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Modern MySQL 8.4 optimizers rewrite many simple <code>IN</code> and <code>EXISTS</code> subqueries into semi-joins automatically, so readability and <strong>NULL safety</strong> are often just as important as speed.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>NOT IN (SELECT manager_id FROM employee)</code> without adding <code>WHERE manager_id IS NOT NULL</code> (returns 0 rows because the CEO has <code>manager_id = NULL</code>!).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p>Prefer <strong><code>NOT EXISTS</code></strong> or <strong><code>LEFT JOIN ... IS NULL</code></strong> over <code>NOT IN</code> whenever the subquery column can be <code>NULL</code>.</p></div>
-      </div></details>
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> employee e <span class="kw">WHERE</span> e.dept_id = d.dept_id);</code></pre></div>
+<ul><li><strong>Small static list:</strong> <code>WHERE status IN ('OPEN', 'PENDING')</code>.</li><li><strong>Anti-join / presence check with nullable FK:</strong> <code>EXISTS</code> / <code>NOT EXISTS</code> (or <code>LEFT JOIN ... WHERE right.id IS NULL</code>).</li><li><strong>Need columns from both tables:</strong> <code>JOIN</code>.</li></ul>
+<p>Modern MySQL 8.4 optimizers rewrite many simple <code>IN</code> and <code>EXISTS</code> subqueries into semi-joins automatically, so readability and <strong>NULL safety</strong> are often just as important as speed.</p>
+<p><strong>Watch out:</strong> Using <code>NOT IN (SELECT manager_id FROM employee)</code> without adding <code>WHERE manager_id IS NOT NULL</code> (returns 0 rows because the CEO has <code>manager_id = NULL</code>!).</p>
+<p><strong>In short:</strong> Prefer <strong><code>NOT EXISTS</code></strong> or <strong><code>LEFT JOIN ... IS NULL</code></strong> over <code>NOT IN</code> whenever the subquery column can be <code>NULL</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why is EXISTS often nicer than IN for large correlated subqueries?</div><p class="fu-a"><code>EXISTS</code> can stop scanning as soon as it finds the first matching row — and avoids the <code>NOT IN</code> + <code>NULL</code> wipeout bug.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s11" data-tiers="digital prime" data-search="s11 correlated subquery non-correlated cte with recursive readability">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S11</span><h3>Non-Correlated Subquery vs. Correlated Subquery vs. CTE (<code>WITH</code>).</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">Medium &bull; GfG &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Query Design</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>non-correlated subquery</strong> runs independently once and passes its result to the outer query. A <strong>correlated subquery</strong> references a column from the outer query, conceptually evaluating once per outer row. A <strong>CTE (Common Table Expression)</strong> names a temporary result set using <code>WITH</code> for readability, reuse inside a query, and recursion (<code>WITH RECURSIVE</code>).</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Side-by-Side Example</span><div class="code-wrap"><div class="code-bar"><span>Correlated vs. CTE Rewrite (Employees Above Dept Average)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Correlated subquery (references outer e.dept_id)</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A <strong>non-correlated subquery</strong> runs independently once and passes its result to the outer query. A <strong>correlated subquery</strong> references a column from the outer query, conceptually evaluating once per outer row. A <strong>CTE (Common Table Expression)</strong> names a temporary result set using <code>WITH</code> for readability, reuse inside a query, and recursion (<code>WITH RECURSIVE</code>).</p>
+<div class="code-wrap"><div class="code-bar"><span>Correlated vs. CTE Rewrite (Employees Above Dept Average)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Correlated subquery (references outer e.dept_id)</span>
 <span class="kw">SELECT</span> e.emp_name, e.salary <span class="kw">FROM</span> employee e
 <span class="kw">WHERE</span> e.salary &gt; (<span class="kw">SELECT</span> <span class="fn">AVG</span>(e2.salary) <span class="kw">FROM</span> employee e2 <span class="kw">WHERE</span> e2.dept_id = e.dept_id);
 
@@ -852,104 +934,139 @@ x <span class="kw">NOT IN</span> (<span class="num">1</span>, <span class="num">
     <span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_id
 )
 <span class="kw">SELECT</span> e.emp_name, e.salary <span class="kw">FROM</span> employee e
-<span class="kw">JOIN</span> dept_avg d <span class="kw">ON</span> e.dept_id = d.dept_id <span class="kw">WHERE</span> e.salary &gt; d.avg_sal;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Bonus: Recursive CTEs</span><p>Only <code>WITH RECURSIVE</code> can traverse arbitrary-depth hierarchies like org charts (CEO &rarr; VP &rarr; Manager &rarr; Engineer) or generate date series directly in SQL (see Ch 05).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>CTEs exist only for the duration of that single SQL statement (unlike temporary tables or views). In MySQL 8.4, non-recursive CTEs can be merged or materialized by the optimizer automatically.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Calling a CTE "always materialized and faster than a subquery" — in MySQL 8.4 it is primarily a <em>readability/reuse/recursion</em> tool; check <code>EXPLAIN</code> to verify plan.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Non-correlated = independent; Correlated = per outer row; CTE = clean named block &amp; recursion.</strong></p></div>
-      </div></details>
+<span class="kw">JOIN</span> dept_avg d <span class="kw">ON</span> e.dept_id = d.dept_id <span class="kw">WHERE</span> e.salary &gt; d.avg_sal;</code></pre></div>
+<p>Only <code>WITH RECURSIVE</code> can traverse arbitrary-depth hierarchies like org charts (CEO &rarr; VP &rarr; Manager &rarr; Engineer) or generate date series directly in SQL (see Ch 05).</p>
+<p>CTEs exist only for the duration of that single SQL statement (unlike temporary tables or views). In MySQL 8.4, non-recursive CTEs can be merged or materialized by the optimizer automatically.</p>
+<p><strong>Watch out:</strong> Calling a CTE "always materialized and faster than a subquery" — in MySQL 8.4 it is primarily a <em>readability/reuse/recursion</em> tool; check <code>EXPLAIN</code> to verify plan.</p>
+<p><strong>In short:</strong> <strong>Non-correlated = independent; Correlated = per outer row; CTE = clean named block &amp; recursion.</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does a correlated subquery depend on the outer query?</div><p class="fu-a">Yes — it references a column from the outer query, conceptually evaluated per outer row (though optimizers can rewrite some into semi-joins).</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s12" data-tiers="digital prime" data-search="s12 row_number rank dense_rank window functions ties nth highest">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S12</span><h3><code>ROW_NUMBER()</code> vs. <code>RANK()</code> vs. <code>DENSE_RANK()</code> (Tie-Handling Trace).</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; Reddit &bull; Medium</span></div><div class="meta-group"><span class="tag">Top Asked</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>All three assign ordered numbers inside a window partition (<code>OVER (PARTITION BY ... ORDER BY ...)</code>), differing strictly in how they handle <strong>ties</strong>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Exact Output on Salaries <code>[120k, 95k, 95k, 80k]</code></span><div class="table-scroll"><table class="out-tbl"><thead><tr><th>Salary</th><th><code>ROW_NUMBER()</code></th><th><code>RANK()</code></th><th><code>DENSE_RANK()</code></th></tr></thead><tbody>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>All three assign ordered numbers inside a window partition (<code>OVER (PARTITION BY ... ORDER BY ...)</code>), differing strictly in how they handle <strong>ties</strong>.</p>
+<div class="table-scroll"><table class="out-tbl"><thead><tr><th>Salary</th><th><code>ROW_NUMBER()</code></th><th><code>RANK()</code></th><th><code>DENSE_RANK()</code></th></tr></thead><tbody>
           <tr><td>120000</td><td>1</td><td>1</td><td>1</td></tr>
           <tr><td>95000</td><td>2</td><td class="hl-cell">2</td><td class="ok-cell">2</td></tr>
           <tr><td>95000</td><td>3</td><td class="hl-cell">2</td><td class="ok-cell">2</td></tr>
           <tr><td>80000</td><td>4</td><td><strong>4</strong> (skips 3!)</td><td><strong>3</strong> (no gap!)</td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. When to Pick Each</span><ul><li><strong><code>ROW_NUMBER()</code>:</strong> Pagination, deduplicating keeping exactly 1 row per group, odd/even row numbering.</li><li><strong><code>RANK()</code>:</strong> Olympic medals (two silvers &rarr; next is 4th place, no bronze).</li><li><strong><code>DENSE_RANK()</code>:</strong> <strong>"Nth highest distinct salary"</strong> and "Top-N earners per department including ties" (always no gap!).</li></ul></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p><code>ROW_NUMBER()</code> is non-deterministic for tied values unless you add a unique tie-breaker column in <code>ORDER BY</code> (e.g., <code>ORDER BY salary DESC, emp_id ASC</code>).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Using <code>ROW_NUMBER() = 2</code> for "2nd highest salary" — fails when two employees share the highest salary!</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>ROW_NUMBER = 1,2,3,4 &bull; RANK = 1,2,2,4 (gaps) &bull; DENSE_RANK = 1,2,2,3 (no gaps).</strong></p></div>
-      </div></details>
+        </tbody></table></div>
+<ul><li><strong><code>ROW_NUMBER()</code>:</strong> Pagination, deduplicating keeping exactly 1 row per group, odd/even row numbering.</li><li><strong><code>RANK()</code>:</strong> Olympic medals (two silvers &rarr; next is 4th place, no bronze).</li><li><strong><code>DENSE_RANK()</code>:</strong> <strong>"Nth highest distinct salary"</strong> and "Top-N earners per department including ties" (always no gap!).</li></ul>
+<p><code>ROW_NUMBER()</code> is non-deterministic for tied values unless you add a unique tie-breaker column in <code>ORDER BY</code> (e.g., <code>ORDER BY salary DESC, emp_id ASC</code>).</p>
+<p><strong>Watch out:</strong> Using <code>ROW_NUMBER() = 2</code> for "2nd highest salary" — fails when two employees share the highest salary!</p>
+<p><strong>In short:</strong> <strong>ROW_NUMBER = 1,2,3,4 &bull; RANK = 1,2,2,4 (gaps) &bull; DENSE_RANK = 1,2,2,3 (no gaps).</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">For scores 100, 100, 90, what do ROW_NUMBER, RANK, and DENSE_RANK return?</div><p class="fu-a"><code>ROW_NUMBER</code>: 1, 2, 3 &bull; <code>RANK</code>: 1, 1, 3 &bull; <code>DENSE_RANK</code>: 1, 1, 2.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s13" data-tiers="ninja digital prime" data-search="s13 scalar aggregate window function group by over partition">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S13</span><h3>Scalar vs. Aggregate vs. Window Functions (<code>GROUP BY</code> vs. <code>OVER()</code>).</h3><span class="diff-badge diff-ninja">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; PrepInsta &bull; GfG</span></div><div class="meta-group"><span class="tag">Functions</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Scalar functions</strong> take 1 row and return 1 value per row (<code>UPPER</code>, <code>LOWER</code>, <code>ROUND</code>, <code>LENGTH</code>, <code>DATEDIFF</code>). <strong>Aggregate functions</strong> (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>, <code>MIN</code>, <code>MAX</code>) collapse multiple rows into 1 summary row per group. <strong>Window functions</strong> compute across related rows (<code>OVER(...)</code>) while <strong>keeping every individual row intact</strong>.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Side-by-Side Comparison</span><div class="code-wrap"><div class="code-bar"><span>GROUP BY Collapses Rows vs. Window Function Keeps Every Row</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Aggregate + GROUP BY: 1 row per department</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Scalar functions</strong> take 1 row and return 1 value per row (<code>UPPER</code>, <code>LOWER</code>, <code>ROUND</code>, <code>LENGTH</code>, <code>DATEDIFF</code>). <strong>Aggregate functions</strong> (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>, <code>MIN</code>, <code>MAX</code>) collapse multiple rows into 1 summary row per group. <strong>Window functions</strong> compute across related rows (<code>OVER(...)</code>) while <strong>keeping every individual row intact</strong>.</p>
+<div class="code-wrap"><div class="code-bar"><span>GROUP BY Collapses Rows vs. Window Function Keeps Every Row</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div><pre><code><span class="cmt">-- Aggregate + GROUP BY: 1 row per department</span>
 <span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> employee <span class="kw">GROUP BY</span> dept_id;
 
 <span class="cmt">-- Window function: ALL employee rows kept + each dept's average attached!</span>
 <span class="kw">SELECT</span> emp_name, dept_id, salary,
        <span class="fn">AVG</span>(salary) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_id) <span class="kw">AS</span> dept_avg
-<span class="kw">FROM</span> employee;</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Extra Popular Window Functions</span><p>Besides ranks (S12), know <code>LAG()</code> / <code>LEAD()</code> (compare row to previous/next day, Ch 13 Q08) and running totals via <code>SUM(x) OVER (ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Avoid wrapping an indexed column in a scalar function inside <code>WHERE</code> (e.g., <code>WHERE YEAR(hire_date) = 2026</code>) — it prevents normal B+ Tree range seek (non-sargable!). Use a range instead (see Q15).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Selecting non-grouped columns alongside <code>GROUP BY</code> without aggregating them (fails in MySQL 8.4 default <code>ONLY_FULL_GROUP_BY</code>).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Scalar = 1&rarr;1 &bull; Aggregate = N&rarr;1 (collapses) &bull; Window = N&rarr;N (keeps rows + group context).</strong></p></div>
-      </div></details>
+<span class="kw">FROM</span> employee;</code></pre></div>
+<p>Besides ranks (S12), know <code>LAG()</code> / <code>LEAD()</code> (compare row to previous/next day, Ch 13 Q08) and running totals via <code>SUM(x) OVER (ORDER BY dt ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p>
+<p>Avoid wrapping an indexed column in a scalar function inside <code>WHERE</code> (e.g., <code>WHERE YEAR(hire_date) = 2026</code>) — it prevents normal B+ Tree range seek (non-sargable!). Use a range instead (see Q15).</p>
+<p><strong>Watch out:</strong> Selecting non-grouped columns alongside <code>GROUP BY</code> without aggregating them (fails in MySQL 8.4 default <code>ONLY_FULL_GROUP_BY</code>).</p>
+<p><strong>In short:</strong> <strong>Scalar = 1&rarr;1 &bull; Aggregate = N&rarr;1 (collapses) &bull; Window = N&rarr;N (keeps rows + group context).</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does OVER () collapse rows like GROUP BY does?</div><p class="fu-a">No — window functions keep every individual row and simply attach the computed value alongside it.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s14" data-tiers="ninja digital prime" data-search="s14 view materialized view virtual table updatable security mysql">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S14</span><h3>Views vs. Materialized Views (security, updatability &amp; MySQL 8.4 workaround).</h3><span class="diff-badge diff-digital">All Tiers</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Ninja / Digital / Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; PrepInsta</span></div><div class="meta-group"><span class="tag">Views</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A standard <strong>View</strong> is a <em>virtual table</em> storing only the SQL query definition (no data copy on disk) — used to hide sensitive columns, simplify repeated joins, and shield apps from schema changes. A <strong>Materialized View</strong> physically stores the precomputed result set on disk for fast reads at the cost of periodic refreshes (potential staleness).</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Comparison Matrix</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Feature</th><th>Standard View</th><th>Materialized View</th></tr></thead><tbody>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A standard <strong>View</strong> is a <em>virtual table</em> storing only the SQL query definition (no data copy on disk) — used to hide sensitive columns, simplify repeated joins, and shield apps from schema changes. A <strong>Materialized View</strong> physically stores the precomputed result set on disk for fast reads at the cost of periodic refreshes (potential staleness).</p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Feature</th><th>Standard View</th><th>Materialized View</th></tr></thead><tbody>
           <tr><td>Stores data on disk?</td><td>No (runs query fresh on read)</td><td>Yes (precomputed table snapshot)</td></tr>
           <tr><td>Data freshness</td><td class="ok-cell">Always live</td><td class="hl-cell">Can be stale until refresh</td></tr>
           <tr><td>Read speed on heavy joins</td><td>Same as underlying query</td><td class="ok-cell">Very fast (can even index it!)</td></tr>
           <tr><td>Native in MySQL 8.4?</td><td class="ok-cell">Yes</td><td class="drop-cell">No (use summary table + Event/Trigger)</td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Updatability Rule</span><p>Simple 1-table views containing the PK without aggregates, <code>DISTINCT</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>UNION</code>, or window functions can often accept <code>UPDATE</code>/<code>INSERT</code>; views with joins/aggregates usually cannot.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>PostgreSQL and Oracle support native <code>CREATE MATERIALIZED VIEW</code> + <code>REFRESH MATERIALIZED VIEW</code>. In MySQL 8.4, emulate it with a summary table refreshed by a scheduled <code>EVENT</code> or ETL job (see Ch 08).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Claiming "standard Views cache data and make queries faster automatically" — they are a logical abstraction, <em>not</em> a cache.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>View = saved virtual query (security/simplicity); Materialized View = stored snapshot (speed vs. freshness).</strong></p></div>
-      </div></details>
+        </tbody></table></div>
+<p>Simple 1-table views containing the PK without aggregates, <code>DISTINCT</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>UNION</code>, or window functions can often accept <code>UPDATE</code>/<code>INSERT</code>; views with joins/aggregates usually cannot.</p>
+<p>PostgreSQL and Oracle support native <code>CREATE MATERIALIZED VIEW</code> + <code>REFRESH MATERIALIZED VIEW</code>. In MySQL 8.4, emulate it with a summary table refreshed by a scheduled <code>EVENT</code> or ETL job (see Ch 08).</p>
+<p><strong>Watch out:</strong> Claiming "standard Views cache data and make queries faster automatically" — they are a logical abstraction, <em>not</em> a cache.</p>
+<p><strong>In short:</strong> <strong>View = saved virtual query (security/simplicity); Materialized View = stored snapshot (speed vs. freshness).</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If someone drops a base table, what happens to a regular view built on it?</div><p class="fu-a">The view becomes invalid and throws an error the next time you query it.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s15" data-tiers="digital prime" data-search="s15 stored procedure function trigger cursor implicit explicit set-based row-by-row">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S15</span><h3>Stored Procedure vs. User-Defined Function vs. Trigger vs. Cursor.</h3><span class="diff-badge diff-prime">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">LinkedIn &bull; GfG &bull; Code360</span></div><div class="meta-group"><span class="tag">Programmability</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Stored Procedures</strong> bundle reusable SQL + control flow invoked via <code>CALL</code>. <strong>Functions (UDFs)</strong> compute and return a single value usable inside <code>SELECT</code>/<code>WHERE</code>. <strong>Triggers</strong> fire <em>implicitly</em> on DML events (<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>). <strong>Cursors</strong> iterate a result set <em>one row at a time</em> inside procedural code.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. 4-Way Comparison Table</span><div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Property</th><th>Stored Procedure</th><th>Function (UDF)</th><th>Trigger</th><th>Cursor</th></tr></thead><tbody>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Stored Procedures</strong> bundle reusable SQL + control flow invoked via <code>CALL</code>. <strong>Functions (UDFs)</strong> compute and return a single value usable inside <code>SELECT</code>/<code>WHERE</code>. <strong>Triggers</strong> fire <em>implicitly</em> on DML events (<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>). <strong>Cursors</strong> iterate a result set <em>one row at a time</em> inside procedural code.</p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Property</th><th>Stored Procedure</th><th>Function (UDF)</th><th>Trigger</th><th>Cursor</th></tr></thead><tbody>
           <tr><td>How invoked?</td><td>Explicit (<code>CALL</code>)</td><td>Inside SQL expr (<code>SELECT fn(x)</code>)</td><td>Implicit on table DML</td><td>Opened/fetched in proc</td></tr>
           <tr><td>Return value</td><td>0, 1, or many (OUT/result sets)</td><td>Must return 1 scalar value</td><td>None (side effects)</td><td>1 row per <code>FETCH</code></td></tr>
           <tr><td>Inside <code>SELECT</code>?</td><td>No</td><td class="ok-cell">Yes</td><td>No</td><td>No</td></tr>
           <tr><td><code>COMMIT</code>/<code>ROLLBACK</code>?</td><td>Yes (MySQL)</td><td>No</td><td>No</td><td>Follows enclosing proc</td></tr>
-        </tbody></table></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Set-Based vs. Cursor Performance</span><p>SQL engines are optimized for <strong>set-based operations</strong> (updating 100,000 rows in one <code>UPDATE</code> statement). Cursors force row-by-row procedural loops (higher overhead and locks) — use cursors only when sequential stateful logic genuinely cannot be expressed with window functions or joins.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>In MySQL 8.4, triggers cannot modify the same table that fired them (prevents infinite recursion), and only <code>ROW</code>-level DML triggers exist (no DDL triggers like SQL Server).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying "stored procedures always fire automatically" (that is a <strong>Trigger</strong>) or forgetting to mention cursors are slow compared to set-based SQL.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Proc = CALL &bull; Func = returns value in SELECT &bull; Trigger = auto on DML &bull; Cursor = row-by-row iterator.</strong></p></div>
-      </div></details>
+        </tbody></table></div>
+<p>SQL engines are optimized for <strong>set-based operations</strong> (updating 100,000 rows in one <code>UPDATE</code> statement). Cursors force row-by-row procedural loops (higher overhead and locks) — use cursors only when sequential stateful logic genuinely cannot be expressed with window functions or joins.</p>
+<p>In MySQL 8.4, triggers cannot modify the same table that fired them (prevents infinite recursion), and only <code>ROW</code>-level DML triggers exist (no DDL triggers like SQL Server).</p>
+<p><strong>Watch out:</strong> Saying "stored procedures always fire automatically" (that is a <strong>Trigger</strong>) or forgetting to mention cursors are slow compared to set-based SQL.</p>
+<p><strong>In short:</strong> <strong>Proc = CALL &bull; Func = returns value in SELECT &bull; Trigger = auto on DML &bull; Cursor = row-by-row iterator.</strong></p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a trigger accept parameters like a stored procedure?</div><p class="fu-a">No — triggers fire automatically on DML events and inspect rows via <code>OLD</code> and <code>NEW</code>.</p></div>
+</div>
+</div></details>
     </article>
 
     <article class="lc-card" id="s16" data-tiers="digital prime" data-search="s16 sql injection sqli prepared statement parameterized query like wildcard % index">
       <div class="lc-header"><div class="lc-title-row"><span class="q-num">S16</span><h3>What is SQL Injection (SQLi) &amp; how do <code>LIKE 'abc%'</code> vs. <code>LIKE '%abc'</code> affect index performance?</h3><span class="diff-badge diff-digital">Digital / Prime</span></div>
       <div class="lc-meta-row"><div class="meta-group"><span class="comp-pill">TCS Digital &amp; Prime</span><span class="src-pill">Reddit &bull; GfG &bull; InterviewBit</span></div><div class="meta-group"><span class="tag">Security &amp; Perf</span></div></div></div>
-      <details class="sol-details"><summary>View 6-Part Pro-Trainer Answer</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>SQL Injection</strong> occurs when untrusted input is concatenated directly into a SQL string so the attacker alters the query's logic (e.g., entering <code>' OR '1'='1</code>). Fix it primarily with <strong>parameterized queries / prepared statements</strong>. On wildcards: <code>LIKE 'abc%'</code> can use a B+ Tree index range scan; <code>LIKE '%abc'</code> or <code>'%abc%'</code> usually cannot.</p></div>
-        <div class="sol-part sol-sql"><span class="sol-label">2. Vulnerable vs. Safe Parameterized Query (Java JDBC)</span><div class="code-wrap"><div class="code-bar"><span>Never Concatenate User Input Into SQL!</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code><span class="cmt">// VULNERABLE: ' OR '1'='1 -- bypasses password check!</span>
+      <details class="sol-details"><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>SQL Injection</strong> occurs when untrusted input is concatenated directly into a SQL string so the attacker alters the query's logic (e.g., entering <code>' OR '1'='1</code>). Fix it primarily with <strong>parameterized queries / prepared statements</strong>. On wildcards: <code>LIKE 'abc%'</code> can use a B+ Tree index range scan; <code>LIKE '%abc'</code> or <code>'%abc%'</code> usually cannot.</p>
+<div class="code-wrap"><div class="code-bar"><span>Never Concatenate User Input Into SQL!</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Java</button></div><pre><code><span class="cmt">// VULNERABLE: ' OR '1'='1 -- bypasses password check!</span>
 String bad = <span class="str">"SELECT id FROM users WHERE email = '"</span> + email + <span class="str">"'"</span>;
 
 <span class="cmt">// SAFE: PreparedStatement binds input strictly as DATA, never SQL syntax</span>
 PreparedStatement ps = conn.prepareStatement(
     <span class="str">"SELECT id FROM users WHERE email = ? AND active = 1"</span>);
-ps.setString(<span class="num">1</span>, email);</code></pre></div></div>
-        <div class="sol-part sol-trace"><span class="sol-label">3. Defense-in-Depth &amp; Wildcard Trace</span><ul><li><strong>SQLi Defense:</strong> Prepared statements + ORM binding + strict input allow-listing + least-privilege DB user (no <code>root</code> in app config!).</li><li><strong><code>LIKE 'abc%'</code> vs. <code>'%abc'</code>:</strong> A B+ Tree sorts keys left-to-right like a phonebook. You can jump straight to names starting with <code>'Din'</code> (<code>range</code> scan), but finding names <em>ending</em> in <code>'esh'</code> requires scanning every entry (or using a <code>FULLTEXT</code> index / trigram search engine).</li></ul></div>
-        <div class="sol-part sol-edge"><span class="sol-label">4. Subtle Nuance</span><p>Even a Stored Procedure is vulnerable to SQLi if it builds dynamic SQL strings with concatenation (<code>CONCAT('SELECT ... ', user_input)</code>) instead of binding parameters.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">5. Common Interview Mistakes</span><p>Saying "escaping quotes on the frontend prevents SQLi" — attackers call the API directly, bypassing frontend JavaScript completely.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">6. Interview Takeaway</span><p><strong>Prepared statements stop SQLi</strong>; prefix wildcards (<code>'abc%'</code>) use B+ Trees, leading wildcards (<code>'%abc'</code>) force scans.</p></div>
-      </div></details>
+ps.setString(<span class="num">1</span>, email);</code></pre></div>
+<ul><li><strong>SQLi Defense:</strong> Prepared statements + ORM binding + strict input allow-listing + least-privilege DB user (no <code>root</code> in app config!).</li><li><strong><code>LIKE 'abc%'</code> vs. <code>'%abc'</code>:</strong> A B+ Tree sorts keys left-to-right like a phonebook. You can jump straight to names starting with <code>'Din'</code> (<code>range</code> scan), but finding names <em>ending</em> in <code>'esh'</code> requires scanning every entry (or using a <code>FULLTEXT</code> index / trigram search engine).</li></ul>
+<p>Even a Stored Procedure is vulnerable to SQLi if it builds dynamic SQL strings with concatenation (<code>CONCAT('SELECT ... ', user_input)</code>) instead of binding parameters.</p>
+<p><strong>Watch out:</strong> Saying "escaping quotes on the frontend prevents SQLi" — attackers call the API directly, bypassing frontend JavaScript completely.</p>
+<p><strong>In short:</strong> <strong>Prepared statements stop SQLi</strong>; prefix wildcards (<code>'abc%'</code>) use B+ Trees, leading wildcards (<code>'%abc'</code>) force scans.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What is the single best defense against SQL Injection in Java/JDBC?</div><p class="fu-a">Use <strong><code>PreparedStatement</code> parameterized queries</strong> (<code>?</code> placeholders) so user input is always treated as data, never executable SQL.</p></div>
+</div>
+</div></details>
     </article>
   </section>
 </main>

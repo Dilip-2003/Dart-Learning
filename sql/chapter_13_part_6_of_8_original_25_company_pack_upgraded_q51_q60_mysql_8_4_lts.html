@@ -519,6 +519,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -845,23 +866,26 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li>Filter to only the 3 required skills in <code>WHERE</code> (ignoring Spark, R, PowerBI).</li><li>Group by <code>candidate_id</code> and enforce <code>HAVING COUNT(DISTINCT skill) = 3</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q51</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li>Filter to only the 3 required skills in <code>WHERE</code> (ignoring Spark, R, PowerBI).</li><li>Group by <code>candidate_id</code> and enforce <code>HAVING COUNT(DISTINCT skill) = 3</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q51</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> candidate_id
 <span class="kw">FROM</span>   q51_candidates
 <span class="kw">WHERE</span>  skill <span class="kw">IN</span> (<span class="str">'Python'</span>, <span class="str">'Tableau'</span>, <span class="str">'PostgreSQL'</span>)
 <span class="kw">GROUP BY</span> candidate_id
 <span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> skill) = <span class="num">3</span>
 <span class="kw">ORDER BY</span> candidate_id <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>123: distinct {Python, Tableau, PostgreSQL} = 3 (Keep). 456: distinct {Python, Tableau} = 2 (Drop!). 567: distinct {Python, Tableau, PostgreSQL} = 3 (Keep).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Duplicate Skill Row (456)</strong></td><td><code>HAVING COUNT(*) = 3</code> falsely returns 456!</td><td>Use <code>COUNT(DISTINCT skill) = 3</code>.</td></tr><tr><td><strong>Extra Skills (567 has Spark)</strong></td><td>Filtering after grouping breaks if Spark is counted.</td><td><code>WHERE skill IN (...)</code> strips Spark before counting.</td></tr><tr><td><strong>Case/Whitespace Dirt</strong></td><td><code>' python '</code> missed in case-sensitive DBs.</td><td>Normalize with <code>LOWER(TRIM(skill))</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Writing <code>WHERE skill = 'Python' AND skill = 'Tableau'</code> always returns 0 rows because one row cannot hold two values simultaneously.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>WHERE col IN (...) + GROUP BY entity + HAVING COUNT(DISTINCT col) = N</code> is the cleanest exact-set matching pattern.</p></div>
-        </div>
+<p>123: distinct {Python, Tableau, PostgreSQL} = 3 (Keep). 456: distinct {Python, Tableau} = 2 (Drop!). 567: distinct {Python, Tableau, PostgreSQL} = 3 (Keep).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Duplicate Skill Row (456)</strong></td><td><code>HAVING COUNT(*) = 3</code> falsely returns 456!</td><td>Use <code>COUNT(DISTINCT skill) = 3</code>.</td></tr><tr><td><strong>Extra Skills (567 has Spark)</strong></td><td>Filtering after grouping breaks if Spark is counted.</td><td><code>WHERE skill IN (...)</code> strips Spark before counting.</td></tr><tr><td><strong>Case/Whitespace Dirt</strong></td><td><code>' python '</code> missed in case-sensitive DBs.</td><td>Normalize with <code>LOWER(TRIM(skill))</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Writing <code>WHERE skill = 'Python' AND skill = 'Tableau'</code> always returns 0 rows because one row cannot hold two values simultaneously.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>WHERE col IN (...) + GROUP BY entity + HAVING COUNT(DISTINCT col) = N</code> is the cleanest exact-set matching pattern.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -919,9 +943,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Use <code>LEFT JOIN ... WHERE l.page_id IS NULL</code>, <code>NOT EXISTS</code>, or MySQL 8.0.31+/8.4 native <code>EXCEPT</code>—all three are 100% immune to the planted <code>NULL</code> row!</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building (All 3 NULL-Safe Methods)</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q52</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Use <code>LEFT JOIN ... WHERE l.page_id IS NULL</code>, <code>NOT EXISTS</code>, or MySQL 8.0.31+/8.4 native <code>EXCEPT</code>—all three are 100% immune to the planted <code>NULL</code> row!</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q52</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Method 1: LEFT Anti-Join</span>
 <span class="kw">SELECT</span> p.page_id
 <span class="kw">FROM</span>   q52_pages p
@@ -939,14 +963,17 @@
 <span class="kw">EXCEPT</span>
 <span class="kw">SELECT</span> page_id <span class="kw">FROM</span> q52_page_likes
 <span class="kw">ORDER BY</span> page_id <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>20001 &amp; 20045 match &rarr; dropped. 20701 &amp; 20999 have <code>l.page_id = NULL</code> &rarr; kept!</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>NULL</code> in <code>q52_page_likes</code></strong></td><td><code>NOT IN</code> returns 0 rows!</td><td>Use <code>LEFT JOIN ... IS NULL</code>, <code>NOT EXISTS</code>, or <code>EXCEPT</code>.</td></tr><tr><td><strong>Empty Likes Table</strong></td><td>Returns all 4 pages cleanly.</td><td>All 3 methods handle empty right table safely.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Testing <code>WHERE l.liked_date IS NULL</code> instead of <code>l.page_id IS NULL</code> fails if a real like has a <code>NULL</code> timestamp.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Never use unfiltered <code>NOT IN</code> on a nullable foreign key column.</p></div>
-        </div>
+<p>20001 &amp; 20045 match &rarr; dropped. 20701 &amp; 20999 have <code>l.page_id = NULL</code> &rarr; kept!</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>NULL</code> in <code>q52_page_likes</code></strong></td><td><code>NOT IN</code> returns 0 rows!</td><td>Use <code>LEFT JOIN ... IS NULL</code>, <code>NOT EXISTS</code>, or <code>EXCEPT</code>.</td></tr><tr><td><strong>Empty Likes Table</strong></td><td>Returns all 4 pages cleanly.</td><td>All 3 methods handle empty right table safely.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Testing <code>WHERE l.liked_date IS NULL</code> instead of <code>l.page_id IS NULL</code> fails if a real like has a <code>NULL</code> timestamp.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Never use unfiltered <code>NOT IN</code> on a nullable foreign key column.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1008,21 +1035,24 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Filter <code>WHERE finish_date IS NULL</code> and sort deterministically by <code>part ASC, assembly_step ASC</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q53</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Filter <code>WHERE finish_date IS NULL</code> and sort deterministically by <code>part ASC, assembly_step ASC</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q53</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> part, assembly_step
 <span class="kw">FROM</span>   q53_parts_assembly
 <span class="kw">WHERE</span>  finish_date <span class="kw">IS NULL</span>
 <span class="kw">ORDER BY</span> part <span class="kw">ASC</span>, assembly_step <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>All 5 completed rows dropped; 3 <code>NULL</code> rows kept: <code>(bumper,3), (bumper,4), (door,1)</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong><code>= NULL</code> Trap</strong></td><td>Returns 0 rows; always use <code>IS NULL</code>.</td></tr><tr><td><strong>Future Scheduled Finish Dates</strong></td><td>If table stores planned future dates, filter <code>WHERE finish_date IS NULL OR finish_date &gt; CURRENT_DATE</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>SELECT DISTINCT part</code> when the prompt explicitly asks for <code>(part, assembly_step)</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always verify output grain—row-level steps vs. deduplicated part names.</p></div>
-        </div>
+<p>All 5 completed rows dropped; 3 <code>NULL</code> rows kept: <code>(bumper,3), (bumper,4), (door,1)</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong><code>= NULL</code> Trap</strong></td><td>Returns 0 rows; always use <code>IS NULL</code>.</td></tr><tr><td><strong>Future Scheduled Finish Dates</strong></td><td>If table stores planned future dates, filter <code>WHERE finish_date IS NULL OR finish_date &gt; CURRENT_DATE</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>SELECT DISTINCT part</code> when the prompt explicitly asks for <code>(part, assembly_step)</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always verify output grain—row-level steps vs. deduplicated part names.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1081,21 +1111,24 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Use explicit <code>SUM(CASE WHEN ...)</code> for each bucket, wrapped in <code>COALESCE(..., 0)</code> so an empty table returns <code>0, 0</code> instead of <code>NULL, NULL</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q54</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Use explicit <code>SUM(CASE WHEN ...)</code> for each bucket, wrapped in <code>COALESCE(..., 0)</code> so an empty table returns <code>0, 0</code> instead of <code>NULL, NULL</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q54</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span>
     <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> device_type = <span class="str">'laptop'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>), <span class="num">0</span>) <span class="kw">AS</span> laptop_views,
     <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> device_type <span class="kw">IN</span> (<span class="str">'tablet'</span>, <span class="str">'phone'</span>) <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>), <span class="num">0</span>) <span class="kw">AS</span> mobile_views
 <span class="kw">FROM</span> q54_viewership;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>laptop = 2 (users 125, 128); mobile = 3 (123, 129, 145); smart_tv (150) contributes 0 to both.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Noise Device (<code>'smart_tv'</code>)</strong></td><td><code>device_type &lt;&gt; 'laptop'</code> counts smart_tv as mobile (4)!</td><td>Explicitly list <code>IN ('tablet', 'phone')</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td><code>SUM()</code> returns <code>NULL</code>.</td><td>Wrap in <code>COALESCE(..., 0)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Writing <code>COUNT(CASE ... ELSE 0)</code> counts every row including 0s!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Never use negation (<code>&lt;&gt;</code>) as a catch-all when new enum categories can appear later.</p></div>
-        </div>
+<p>laptop = 2 (users 125, 128); mobile = 3 (123, 129, 145); smart_tv (150) contributes 0 to both.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Noise Device (<code>'smart_tv'</code>)</strong></td><td><code>device_type &lt;&gt; 'laptop'</code> counts smart_tv as mobile (4)!</td><td>Explicitly list <code>IN ('tablet', 'phone')</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td><code>SUM()</code> returns <code>NULL</code>.</td><td>Wrap in <code>COALESCE(..., 0)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Writing <code>COUNT(CASE ... ELSE 0)</code> counts every row including 0s!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Never use negation (<code>&lt;&gt;</code>) as a catch-all when new enum categories can appear later.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1159,9 +1192,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Filter 2026 via SARGable half-open range, group by <code>user_id</code>, enforce <code>HAVING COUNT(post_id) &gt;= 2</code>, and compute <code>DATEDIFF(MAX(post_date), MIN(post_date))</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q55</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Filter 2026 via SARGable half-open range, group by <code>user_id</code>, enforce <code>HAVING COUNT(post_id) &gt;= 2</code>, and compute <code>DATEDIFF(MAX(post_date), MIN(post_date))</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q55</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> user_id,
        <span class="fn">DATEDIFF</span>(<span class="fn">MAX</span>(post_date), <span class="fn">MIN</span>(post_date)) <span class="kw">AS</span> days_between
 <span class="kw">FROM</span>   q55_posts
@@ -1170,14 +1203,17 @@
 <span class="kw">GROUP BY</span> user_id
 <span class="kw">HAVING</span> <span class="fn">COUNT</span>(post_id) &gt;= <span class="num">2</span>
 <span class="kw">ORDER BY</span> user_id <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>151652: Jul 12 - Jul 10 = <code>2</code>; 661093: Jul 29 - Jul 08 = <code>21</code>; 990001: Aug 05 - Aug 05 = <code>0</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Same-Day 2 Posts (990001)</strong></td><td><code>HAVING days_between &gt; 0</code> wrongly drops 990001!</td><td>Filter <code>HAVING COUNT(post_id) &gt;= 2</code>.</td></tr><tr><td><strong>MySQL <code>DATEDIFF</code> Argument Order</strong></td><td><code>DATEDIFF(MIN, MAX)</code> returns negative numbers!</td><td>Always pass <code>DATEDIFF(newer, older)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>YEAR(post_date) = 2026</code> disables B-Tree indexes on <code>post_date</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> In MySQL, <code>DATEDIFF(MAX(dt), MIN(dt))</code> cleanly ignores the time component and returns exact calendar days.</p></div>
-        </div>
+<p>151652: Jul 12 - Jul 10 = <code>2</code>; 661093: Jul 29 - Jul 08 = <code>21</code>; 990001: Aug 05 - Aug 05 = <code>0</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Same-Day 2 Posts (990001)</strong></td><td><code>HAVING days_between &gt; 0</code> wrongly drops 990001!</td><td>Filter <code>HAVING COUNT(post_id) &gt;= 2</code>.</td></tr><tr><td><strong>MySQL <code>DATEDIFF</code> Argument Order</strong></td><td><code>DATEDIFF(MIN, MAX)</code> returns negative numbers!</td><td>Always pass <code>DATEDIFF(newer, older)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>YEAR(post_date) = 2026</code> disables B-Tree indexes on <code>post_date</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> In MySQL, <code>DATEDIFF(MAX(dt), MIN(dt))</code> cleanly ignores the time component and returns exact calendar days.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1236,9 +1272,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Filter August 2026 with a half-open range, group by <code>sender_id</code>, sort by <code>message_count DESC, sender_id ASC</code>, and cap with <code>LIMIT 2</code> (or <code>DENSE_RANK() &lt;= 2</code> for ties).</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q56 (+ Tie-Safe DENSE_RANK Bonus)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Filter August 2026 with a half-open range, group by <code>sender_id</code>, sort by <code>message_count DESC, sender_id ASC</code>, and cap with <code>LIMIT 2</code> (or <code>DENSE_RANK() &lt;= 2</code> for ties).</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q56 (+ Tie-Safe DENSE_RANK Bonus)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> sender_id, <span class="fn">COUNT</span>(message_id) <span class="kw">AS</span> message_count
 <span class="kw">FROM</span>   q56_messages
 <span class="kw">WHERE</span>  sent_date &gt;= <span class="str">'2026-08-01 00:00:00'</span>
@@ -1246,14 +1282,17 @@
 <span class="kw">GROUP BY</span> sender_id
 <span class="kw">ORDER BY</span> message_count <span class="kw">DESC</span>, sender_id <span class="kw">ASC</span>
 <span class="kw">LIMIT</span> <span class="num">2</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Aug counts: 3601 (3), 4500 (2), 8752 (1) &rarr; Top 2: <code>(3601, 3)</code> and <code>(4500, 2)</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Midnight Boundary</strong></td><td><code>BETWEEN '2026-08-01' AND '2026-08-31'</code> drops Aug 31 PM!</td><td>Use <code>&gt;= '2026-08-01' AND &lt; '2026-09-01'</code>.</td></tr><tr><td><strong>Self-Messages (3601&rarr;3601)</strong></td><td>Clarify business rule!</td><td>Add <code>AND sender_id &lt;&gt; receiver_id</code> if excluded.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>YEAR(sent_date)=2026 AND MONTH(sent_date)=8</code> kills indexes on <code>sent_date</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always use half-open <code>&gt;= start AND &lt; next_month</code> on <code>DATETIME</code> columns.</p></div>
-        </div>
+<p>Aug counts: 3601 (3), 4500 (2), 8752 (1) &rarr; Top 2: <code>(3601, 3)</code> and <code>(4500, 2)</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Midnight Boundary</strong></td><td><code>BETWEEN '2026-08-01' AND '2026-08-31'</code> drops Aug 31 PM!</td><td>Use <code>&gt;= '2026-08-01' AND &lt; '2026-09-01'</code>.</td></tr><tr><td><strong>Self-Messages (3601&rarr;3601)</strong></td><td>Clarify business rule!</td><td>Add <code>AND sender_id &lt;&gt; receiver_id</code> if excluded.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>YEAR(sent_date)=2026 AND MONTH(sent_date)=8</code> kills indexes on <code>sent_date</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always use half-open <code>&gt;= start AND &lt; next_month</code> on <code>DATETIME</code> columns.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1313,9 +1352,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>CTE 1 groups by <code>(company_id, title, description)</code> keeping <code>HAVING COUNT(job_id) &gt; 1</code>; outer query counts <code>COUNT(DISTINCT company_id)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q57</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>CTE 1 groups by <code>(company_id, title, description)</code> keeping <code>HAVING COUNT(job_id) &gt; 1</code>; outer query counts <code>COUNT(DISTINCT company_id)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q57</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> dup_jobs <span class="kw">AS</span> (
     <span class="kw">SELECT</span> company_id, title, description
     <span class="kw">FROM</span>   q57_job_listings
@@ -1324,14 +1363,17 @@
 )
 <span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> company_id) <span class="kw">AS</span> duplicate_companies
 <span class="kw">FROM</span>   dup_jobs;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p><code>dup_jobs</code> emits 2 rows for Company 345 (Data Analyst &amp; SQL Engineer) &rarr; <code>COUNT(DISTINCT company_id) = 1</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>1 Company With 2 Dup Roles (345)</strong></td><td><code>COUNT(*)</code> returns <code>2</code> instead of <code>1</code>!</td><td>Use <code>COUNT(DISTINCT company_id)</code>.</td></tr><tr><td><strong>Same Title, Diff Description (244)</strong></td><td>Grouping only by <code>(company_id, title)</code> falsely flags 244!</td><td>Include <code>description</code> in <code>GROUP BY</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>HAVING COUNT(job_id) = 2</code> misses 3x postings (945, 164, 172).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always count <code>DISTINCT</code> parent entity IDs when rolling up child-level duplicates.</p></div>
-        </div>
+<p><code>dup_jobs</code> emits 2 rows for Company 345 (Data Analyst &amp; SQL Engineer) &rarr; <code>COUNT(DISTINCT company_id) = 1</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>1 Company With 2 Dup Roles (345)</strong></td><td><code>COUNT(*)</code> returns <code>2</code> instead of <code>1</code>!</td><td>Use <code>COUNT(DISTINCT company_id)</code>.</td></tr><tr><td><strong>Same Title, Diff Description (244)</strong></td><td>Grouping only by <code>(company_id, title)</code> falsely flags 244!</td><td>Include <code>description</code> in <code>GROUP BY</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>HAVING COUNT(job_id) = 2</code> misses 3x postings (945, 164, 172).</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always count <code>DISTINCT</code> parent entity IDs when rolling up child-level duplicates.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1393,9 +1435,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Join <code>q58_trades</code> to <code>q58_users</code>, filter <code>t.status = 'Completed'</code>, group by <code>u.city</code>, count <code>COUNT(t.order_id)</code>, and take Top 3.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q58</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Join <code>q58_trades</code> to <code>q58_users</code>, filter <code>t.status = 'Completed'</code>, group by <code>u.city</code>, count <code>COUNT(t.order_id)</code>, and take Top 3.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q58</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> u.city, <span class="fn">COUNT</span>(t.order_id) <span class="kw">AS</span> total_orders
 <span class="kw">FROM</span>   q58_trades t
 <span class="kw">INNER JOIN</span> q58_users u <span class="kw">ON</span> t.user_id = u.user_id
@@ -1403,14 +1445,17 @@
 <span class="kw">GROUP BY</span> u.city
 <span class="kw">ORDER BY</span> total_orders <span class="kw">DESC</span>, u.city <span class="kw">ASC</span>
 <span class="kw">LIMIT</span> <span class="num">3</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>San Francisco (3), Boston (2), Denver (1); Kolkata has 0 completed trades and is excluded.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Tie at Rank #3</strong></td><td>Wrap in CTE with <code>DENSE_RANK() OVER (ORDER BY total_orders DESC) &lt;= 3</code> if ties must be included.</td></tr><tr><td><strong><code>SUM(quantity)</code> Trap</strong></td><td>Prompt asks for number of orders (<code>COUNT</code>), not total shares (<code>SUM</code>).</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Grouping by <code>u.user_id</code> splits San Francisco into 3 separate rows of 1 order each!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always match <code>GROUP BY</code> strictly to the requested output grain (<code>u.city</code>).</p></div>
-        </div>
+<p>San Francisco (3), Boston (2), Denver (1); Kolkata has 0 completed trades and is excluded.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Tie at Rank #3</strong></td><td>Wrap in CTE with <code>DENSE_RANK() OVER (ORDER BY total_orders DESC) &lt;= 3</code> if ties must be included.</td></tr><tr><td><strong><code>SUM(quantity)</code> Trap</strong></td><td>Prompt asks for number of orders (<code>COUNT</code>), not total shares (<code>SUM</code>).</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Grouping by <code>u.user_id</code> splits San Francisco into 3 separate rows of 1 order each!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always match <code>GROUP BY</code> strictly to the requested output grain (<code>u.city</code>).</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1473,9 +1518,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Extract <code>MONTH(submit_date)</code>, filter <code>WHERE stars IS NOT NULL</code> (so all-NULL months don't emit a <code>NULL</code> average row), and compute <code>ROUND(AVG(stars), 2)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q59</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Extract <code>MONTH(submit_date)</code>, filter <code>WHERE stars IS NOT NULL</code> (so all-NULL months don't emit a <code>NULL</code> average row), and compute <code>ROUND(AVG(stars), 2)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q59</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> <span class="fn">MONTH</span>(submit_date) <span class="kw">AS</span> mth,
        product_id <span class="kw">AS</span> product,
        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(stars), <span class="num">2</span>) <span class="kw">AS</span> avg_stars
@@ -1483,14 +1528,17 @@
 <span class="kw">WHERE</span>  stars <span class="kw">IS NOT NULL</span>
 <span class="kw">GROUP BY</span> <span class="fn">MONTH</span>(submit_date), product_id
 <span class="kw">ORDER BY</span> mth <span class="kw">ASC</span>, product <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Jun/50001: <code>(4+3)/2 = 3.50</code>; Jun/69852: <code>4.00</code>; Jul/69852: <code>(3+2)/2 = 2.50</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>NULL</code> Stars</strong></td><td><code>AVG(COALESCE(stars, 0))</code> drags 3.50 down to <code>2.33</code>!</td><td>Let <code>AVG(stars)</code> ignore NULLs (or filter <code>IS NOT NULL</code>).</td></tr><tr><td><strong>Multi-Year Collision</strong></td><td><code>MONTH()</code> alone merges Jun 2025 + Jun 2026!</td><td>In multi-year tables, use <code>DATE_FORMAT(submit_date, '%Y-%m')</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Wrapping <code>stars</code> in <code>COALESCE(stars, 0)</code> treats an unrated text review as a 0-star penalty!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always call out the multi-year <code>DATE_FORMAT('%Y-%m')</code> caveat aloud when an interviewer asks for monthly grouping.</p></div>
-        </div>
+<p>Jun/50001: <code>(4+3)/2 = 3.50</code>; Jun/69852: <code>4.00</code>; Jul/69852: <code>(3+2)/2 = 2.50</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>NULL</code> Stars</strong></td><td><code>AVG(COALESCE(stars, 0))</code> drags 3.50 down to <code>2.33</code>!</td><td>Let <code>AVG(stars)</code> ignore NULLs (or filter <code>IS NOT NULL</code>).</td></tr><tr><td><strong>Multi-Year Collision</strong></td><td><code>MONTH()</code> alone merges Jun 2025 + Jun 2026!</td><td>In multi-year tables, use <code>DATE_FORMAT(submit_date, '%Y-%m')</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Wrapping <code>stars</code> in <code>COALESCE(stars, 0)</code> treats an unrated text review as a 0-star penalty!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always call out the multi-year <code>DATE_FORMAT('%Y-%m')</code> caveat aloud when an interviewer asks for monthly grouping.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1555,9 +1603,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Filter 2026 SARGably, compute clicks and impressions in one pass with <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code>, multiply numerator by <code>100.0</code>, and guard denominator with <code>NULLIF(..., 0)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q60</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Filter 2026 SARGably, compute clicks and impressions in one pass with <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code>, multiply numerator by <code>100.0</code>, and guard denominator with <code>NULLIF(..., 0)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q60</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span>
     app_id,
     <span class="fn">ROUND</span>(
@@ -1569,14 +1617,17 @@
   <span class="kw">AND</span>  event_ts &lt;  <span class="str">'2027-01-01 00:00:00'</span>
 <span class="kw">GROUP BY</span> app_id
 <span class="kw">ORDER BY</span> app_id <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>123: <code>100.0 * 1 / 2 = 50.00</code>; 234: <code>100.0 * 2 / 3 = 66.67</code>; 345: <code>0 / 1 = 0.00</code>; 456: <code>100 / NULLIF(0, 0) = NULL</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>0 Impressions (App 456)</strong></td><td>Crashes with Division-by-Zero in strict mode / PG!</td><td>Guard denominator with <code>NULLIF(..., 0)</code>.</td></tr><tr><td><strong>0 Clicks (App 345)</strong></td><td>Omitting <code>ELSE 0</code> yields <code>NULL</code> instead of <code>0.00</code>.</td><td>Include <code>ELSE 0</code> inside <code>SUM(CASE ...)</code>.</td></tr><tr><td><strong>Integer Division (PG/SQL Server)</strong></td><td><code>100 * 1 / 2</code> vs <code>(1 / 2) * 100 = 0</code>!</td><td>Always multiply by decimal <code>100.0 *</code> first.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting <code>NULLIF(..., 0)</code> or using <code>YEAR(event_ts) = 2026</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>100.0 * SUM(CASE ...) / NULLIF(SUM(CASE ...), 0)</code> is the bullet-proof conversion-rate formula across every SQL engine.</p></div>
-        </div>
+<p>123: <code>100.0 * 1 / 2 = 50.00</code>; 234: <code>100.0 * 2 / 3 = 66.67</code>; 345: <code>0 / 1 = 0.00</code>; 456: <code>100 / NULLIF(0, 0) = NULL</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>0 Impressions (App 456)</strong></td><td>Crashes with Division-by-Zero in strict mode / PG!</td><td>Guard denominator with <code>NULLIF(..., 0)</code>.</td></tr><tr><td><strong>0 Clicks (App 345)</strong></td><td>Omitting <code>ELSE 0</code> yields <code>NULL</code> instead of <code>0.00</code>.</td><td>Include <code>ELSE 0</code> inside <code>SUM(CASE ...)</code>.</td></tr><tr><td><strong>Integer Division (PG/SQL Server)</strong></td><td><code>100 * 1 / 2</code> vs <code>(1 / 2) * 100 = 0</code>!</td><td>Always multiply by decimal <code>100.0 *</code> first.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting <code>NULLIF(..., 0)</code> or using <code>YEAR(event_ts) = 2026</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>100.0 * SUM(CASE ...) / NULLIF(SUM(CASE ...), 0)</code> is the bullet-proof conversion-rate formula across every SQL engine.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 

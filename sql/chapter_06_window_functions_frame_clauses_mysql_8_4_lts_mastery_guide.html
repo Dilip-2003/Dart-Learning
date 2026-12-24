@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1374,13 +1395,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Filtering a window function directly in <code>WHERE</code> throws <strong>Error 3593</strong> because <code>WHERE</code> runs at Step 2 before Window Functions (Step 5). Wrapping in a CTE solves this. On Finance (<code>6500, 5000, 5000, 3000</code>), <code>DENSE_RANK() &lt;= 2</code> returns <strong>both</strong> tied 5000 earners (Rajesh &amp; Cory), whereas <code>ROW_NUMBER() &lt;= 2</code> arbitrarily drops one of them.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Filtering a window function directly in <code>WHERE</code> throws <strong>Error 3593</strong> because <code>WHERE</code> runs at Step 2 before Window Functions (Step 5). Wrapping in a CTE solves this. On Finance (<code>6500, 5000, 5000, 3000</code>), <code>DENSE_RANK() &lt;= 2</code> returns <strong>both</strong> tied 5000 earners (Rajesh &amp; Cory), whereas <code>ROW_NUMBER() &lt;= 2</code> arbitrarily drops one of them.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Top 2 Salary Tiers Per Department</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
     <span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary,
@@ -1389,20 +1406,15 @@
 )
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> ranked <span class="kw">WHERE</span> drnk &lt;= <span class="num">2</span> <span class="kw">ORDER BY</span> dept_name, drnk, emp_id;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><strong>Finance:</strong> Sanjay (6500, #1), Rajesh (5000, #2), Cory (5000, #2). <strong>HR:</strong> Dorvin (6500, #1), Arvind (4000, #2), Preet (4000, #2). <strong>IT:</strong> Vasudha (7000, #1), Robin (6000, #2).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>WHERE DENSE_RANK() OVER(...) &lt;= 2</code> directly in the same query (Error 3593).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Use <code>DENSE_RANK()</code> for Top-N <em>tiers</em> (keeps ties); use <code>ROW_NUMBER()</code> for strict Top-N <em>rows</em>.</p>
-            </div>
-          </div>
+<p><strong>Finance:</strong> Sanjay (6500, #1), Rajesh (5000, #2), Cory (5000, #2). <strong>HR:</strong> Dorvin (6500, #1), Arvind (4000, #2), Preet (4000, #2). <strong>IT:</strong> Vasudha (7000, #1), Robin (6000, #2).</p>
+<p><strong>Watch out:</strong> Writing <code>WHERE DENSE_RANK() OVER(...) &lt;= 2</code> directly in the same query (Error 3593).</p>
+<p><strong>In short:</strong> Use <code>DENSE_RANK()</code> for Top-N <em>tiers</em> (keeps ties); use <code>ROW_NUMBER()</code> for strict Top-N <em>rows</em>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why can't you write WHERE ROW_NUMBER() OVER (...) <= 2 directly?</div><p class="fu-a">Because <code>WHERE</code> runs before window functions are evaluated (MySQL Error 3593). Wrap the query in a CTE or subquery and filter outside it.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1413,13 +1425,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Adding <code>ORDER BY</code> without a frame clause activates <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. The frame ends at the current row (or last tied peer), so <code>LAST_VALUE</code> never sees the end of the partition.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Adding <code>ORDER BY</code> without a frame clause activates <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. The frame ends at the current row (or last tied peer), so <code>LAST_VALUE</code> never sees the end of the partition.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Full-Partition Frame for LAST_VALUE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> product_category, product_name, price,
        <span class="fn">LAST_VALUE</span>(product_name) <span class="kw">OVER</span> (
@@ -1428,20 +1436,15 @@
        ) <span class="kw">AS</span> cheapest_in_category
 <span class="kw">FROM</span>   product;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Every Phone row shows <code>Google Pixel 6</code>; every Laptop row shows <code>Apple MacBook Air</code>; every Earphone row shows <code>Samsung Galaxy Buds Pro</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>UNBOUNDED FOLLOWING</code>—or forgetting that you can also get the cheapest item cleanly via <code>FIRST_VALUE(product_name) OVER(PARTITION BY product_category ORDER BY price ASC)</code>!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always pair <code>LAST_VALUE()</code> and <code>NTH_VALUE()</code> with <code>BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>.</p>
-            </div>
-          </div>
+<p>Every Phone row shows <code>Google Pixel 6</code>; every Laptop row shows <code>Apple MacBook Air</code>; every Earphone row shows <code>Samsung Galaxy Buds Pro</code>.</p>
+<p><strong>Watch out:</strong> Omitting <code>UNBOUNDED FOLLOWING</code>—or forgetting that you can also get the cheapest item cleanly via <code>FIRST_VALUE(product_name) OVER(PARTITION BY product_category ORDER BY price ASC)</code>!</p>
+<p><strong>In short:</strong> Always pair <code>LAST_VALUE()</code> and <code>NTH_VALUE()</code> with <code>BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What is the default frame clause inside OVER (ORDER BY col)?</div><p class="fu-a"><code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> — which stops at the current row, making <code>LAST_VALUE()</code> return the current row (or peer tie) instead of the partition's last row.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1452,13 +1455,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>On Row 1 of each partition, <code>LAG(salary)</code> returns <code>NULL</code>. Every comparison (<code>salary &gt; NULL</code>, <code>&lt; NULL</code>, <code>= NULL</code>) evaluates to <code>UNKNOWN</code>, falling safely into the <code>ELSE</code> branch. If you passed <code>LAG(salary, 1, 0)</code> instead, Row 1 would falsely evaluate <code>4000 &gt; 0</code> and print <code>'Higher than previous employee'</code>!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>On Row 1 of each partition, <code>LAG(salary)</code> returns <code>NULL</code>. Every comparison (<code>salary &gt; NULL</code>, <code>&lt; NULL</code>, <code>= NULL</code>) evaluates to <code>UNKNOWN</code>, falling safely into the <code>ELSE</code> branch. If you passed <code>LAG(salary, 1, 0)</code> instead, Row 1 would falsely evaluate <code>4000 &gt; 0</code> and print <code>'Higher than previous employee'</code>!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — LAG() + CASE WHEN With Clean NULL Boundary</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> lagged <span class="kw">AS</span> (
     <span class="kw">SELECT</span> emp_id, emp_name, dept_name, salary,
@@ -1473,20 +1472,15 @@
        <span class="kw">END AS</span> sal_status
 <span class="kw">FROM</span>   lagged;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace (IT)</span>
-              <p>103 Mohan &rarr; <code>No previous employee</code>; 105 Rohit (3000) &rarr; <code>Lower</code>; 108 Maryam (4000) &rarr; <code>Higher</code>; 110 Vasudha (7000) &rarr; <code>Higher</code>; 111 Robin (6000) &rarr; <code>Lower</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>LAG(salary, 1, 0)</code> before a <code>&gt;</code> comparison—makes the first row falsely appear "higher than previous".</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Keep <code>LAG()</code>'s default <code>NULL</code> when distinguishing "no previous row" from a real <code>0</code> value.</p>
-            </div>
-          </div>
+<p>103 Mohan &rarr; <code>No previous employee</code>; 105 Rohit (3000) &rarr; <code>Lower</code>; 108 Maryam (4000) &rarr; <code>Higher</code>; 110 Vasudha (7000) &rarr; <code>Higher</code>; 111 Robin (6000) &rarr; <code>Lower</code>.</p>
+<p><strong>Watch out:</strong> Using <code>LAG(salary, 1, 0)</code> before a <code>&gt;</code> comparison—makes the first row falsely appear "higher than previous".</p>
+<p><strong>In short:</strong> Keep <code>LAG()</code>'s default <code>NULL</code> when distinguishing "no previous row" from a real <code>0</code> value.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the difference between the 2nd and 3rd arguments of LAG(sal, 1, 0)?</div><p class="fu-a">The 2nd argument is how many rows back to look; the 3rd is the default value returned when no prior row exists (instead of <code>NULL</code>).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1497,13 +1491,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Without <code>UNBOUNDED FOLLOWING</code>, Row 1's frame contains only 1 row, so <code>NTH_VALUE(product_name, 2)</code> returns <code>NULL</code> on Row 1. Extending the frame to <code>UNBOUNDED FOLLOWING</code> inside a named <code>WINDOW w</code> ensures Row 1 sees all rows in its category.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Without <code>UNBOUNDED FOLLOWING</code>, Row 1's frame contains only 1 row, so <code>NTH_VALUE(product_name, 2)</code> returns <code>NULL</code> on Row 1. Extending the frame to <code>UNBOUNDED FOLLOWING</code> inside a named <code>WINDOW w</code> ensures Row 1 sees all rows in its category.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — NTH_VALUE(2) With Named WINDOW w</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> product_category, product_name, price,
        <span class="fn">NTH_VALUE</span>(product_name, <span class="num">2</span>) <span class="kw">OVER</span> w <span class="kw">AS</span> second_most_exp
@@ -1513,20 +1503,15 @@
     <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Phone &rarr; <code>Apple iPhone 13 Pro Max</code>; Laptop &rarr; <code>Apple MacBook Pro 13</code>; Earphone &rarr; <code>Sony WF-1000XM4</code> (on every single row including Row 1!).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>UNBOUNDED FOLLOWING</code> leaves Row 1 of every category as <code>NULL</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always combine <code>NTH_VALUE()</code> with a full-partition frame and a deterministic tie-breaker in <code>ORDER BY</code>.</p>
-            </div>
-          </div>
+<p>Phone &rarr; <code>Apple iPhone 13 Pro Max</code>; Laptop &rarr; <code>Apple MacBook Pro 13</code>; Earphone &rarr; <code>Sony WF-1000XM4</code> (on every single row including Row 1!).</p>
+<p><strong>Watch out:</strong> Omitting <code>UNBOUNDED FOLLOWING</code> leaves Row 1 of every category as <code>NULL</code>.</p>
+<p><strong>In short:</strong> Always combine <code>NTH_VALUE()</code> with a full-partition frame and a deterministic tie-breaker in <code>ORDER BY</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Do you still need UNBOUNDED FOLLOWING when using NTH_VALUE(..., 2) over a partition?</div><p class="fu-a">Yes! Otherwise row 1 has no 2nd row inside its default frame yet and returns <code>NULL</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1537,13 +1522,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL 8.4 rejects <code>::numeric</code> and treats <code>||</code> as logical <code>OR</code>. Use <code>CAST(... AS DECIMAL(10,4))</code> and <code>CONCAT(..., '%')</code>. Across 14 total products, the top 4 rows have <code>CUME_DIST</code> values <code>1/14 (7.14%)</code>, <code>3/14 (21.43% — tied 2000s)</code>, and <code>4/14 (28.57%)</code>—all &le; 30%!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL 8.4 rejects <code>::numeric</code> and treats <code>||</code> as logical <code>OR</code>. Use <code>CAST(... AS DECIMAL(10,4))</code> and <code>CONCAT(..., '%')</code>. Across 14 total products, the top 4 rows have <code>CUME_DIST</code> values <code>1/14 (7.14%)</code>, <code>3/14 (21.43% — tied 2000s)</code>, and <code>4/14 (28.57%)</code>—all &le; 30%!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Top 30% Products via CUME_DIST()</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> dist <span class="kw">AS</span> (
     <span class="kw">SELECT</span> product_name, price,
@@ -1553,20 +1534,15 @@
 <span class="kw">SELECT</span> product_name, price, <span class="fn">CONCAT</span>(pct, <span class="str">'%'</span>) <span class="kw">AS</span> cume_dist_percentage
 <span class="kw">FROM</span>   dist <span class="kw">WHERE</span> pct &lt;= <span class="num">30</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Exact 4-Row Output</span>
-              <p><code>Dell XPS 17 (2500, 7.14%)</code>, <code>Apple MacBook Pro 13 (2000, 21.43%)</code>, <code>Dell XPS 13 (2000, 21.43%)</code>, <code>Samsung Galaxy Z Fold 3 (1800, 28.57%)</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Pasting PostgreSQL's <code>::numeric</code> or <code>|| '%'</code> directly into MySQL Workbench.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>In MySQL 8.4, always use <code>CAST(... AS DECIMAL(10,4))</code> + <code>CONCAT(..., '%')</code> for percentage window metrics.</p>
-            </div>
-          </div>
+<p><code>Dell XPS 17 (2500, 7.14%)</code>, <code>Apple MacBook Pro 13 (2000, 21.43%)</code>, <code>Dell XPS 13 (2000, 21.43%)</code>, <code>Samsung Galaxy Z Fold 3 (1800, 28.57%)</code>.</p>
+<p><strong>Watch out:</strong> Pasting PostgreSQL's <code>::numeric</code> or <code>|| '%'</code> directly into MySQL Workbench.</p>
+<p><strong>In short:</strong> In MySQL 8.4, always use <code>CAST(... AS DECIMAL(10,4))</code> + <code>CONCAT(..., '%')</code> for percentage window metrics.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the range of CUME_DIST()?</div><p class="fu-a">Strictly greater than <code>0</code> up to and including <code>1.0</code> — representing the fraction of rows with values less than or equal to the current row.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1577,13 +1553,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> computes the exact running total; <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> computes the rolling 3-day moving average (current day + 2 prior days); and <code>LAG(revenue)</code> paired with <code>NULLIF(..., 0)</code> computes safe DoD % growth.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> computes the exact running total; <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> computes the rolling 3-day moving average (current day + 2 prior days); and <code>LAG(revenue)</code> paired with <code>NULLIF(..., 0)</code> computes safe DoD % growth.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Complete Financial Time-Series Dashboard</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> sale_date, revenue,
        <span class="fn">SUM</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> running_total,
@@ -1592,20 +1564,15 @@
              / <span class="fn">NULLIF</span>(<span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date), <span class="num">0</span>) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> dod_growth_pct
 <span class="kw">FROM</span>   daily_sales;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Sample Output Trace (Days 1–4)</span>
-              <p>Mar 1: <code>1000 | 1000 | 1000.00 | NULL</code>; Mar 2: <code>1200 | 2200 | 1100.00 | 20.00%</code>; Mar 3: <code>900 | 3100 | 1033.33 | -25.00%</code>; Mar 4: <code>1500 | 4600 | 1200.00 | 66.67%</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>3 PRECEDING AND CURRENT ROW</code> for a 3-day moving average—that actually includes <strong>4 rows</strong> (3 preceding + 1 current)! Use <code>2 PRECEDING AND CURRENT ROW</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>An N-row trailing moving average always uses <code>ROWS BETWEEN (N-1) PRECEDING AND CURRENT ROW</code>.</p>
-            </div>
-          </div>
+<p>Mar 1: <code>1000 | 1000 | 1000.00 | NULL</code>; Mar 2: <code>1200 | 2200 | 1100.00 | 20.00%</code>; Mar 3: <code>900 | 3100 | 1033.33 | -25.00%</code>; Mar 4: <code>1500 | 4600 | 1200.00 | 66.67%</code>.</p>
+<p><strong>Watch out:</strong> Writing <code>3 PRECEDING AND CURRENT ROW</code> for a 3-day moving average—that actually includes <strong>4 rows</strong> (3 preceding + 1 current)! Use <code>2 PRECEDING AND CURRENT ROW</code>.</p>
+<p><strong>In short:</strong> An N-row trailing moving average always uses <code>ROWS BETWEEN (N-1) PRECEDING AND CURRENT ROW</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why specify ROWS BETWEEN 2 PRECEDING AND CURRENT ROW for a 3-day moving average?</div><p class="fu-a"><code>ROWS</code> counts physical rows; if dates can be missing, consider filling calendar dates first or using <code>RANGE INTERVAL</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

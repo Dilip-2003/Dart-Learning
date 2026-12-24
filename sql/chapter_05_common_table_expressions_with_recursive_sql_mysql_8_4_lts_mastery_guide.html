@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1484,13 +1505,9 @@ final_result  = working_table
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Grouping <code>daily_orders</code> directly omits Jan 2 and Jan 4 because no rows exist for those dates. Building a continuous 5-day date spine via <code>WITH RECURSIVE</code> and <code>LEFT JOIN</code>ing <code>daily_orders</code> preserves every date, while <code>COALESCE(SUM(revenue), 0)</code> converts <code>NULL</code> gaps into <code>0</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Grouping <code>daily_orders</code> directly omits Jan 2 and Jan 4 because no rows exist for those dates. Building a continuous 5-day date spine via <code>WITH RECURSIVE</code> and <code>LEFT JOIN</code>ing <code>daily_orders</code> preserves every date, while <code>COALESCE(SUM(revenue), 0)</code> converts <code>NULL</code> gaps into <code>0</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Recursive Date Spine + LEFT JOIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH RECURSIVE</span> cal <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="kw">DATE</span>(<span class="str">'2026-01-01'</span>) <span class="kw">AS</span> dt
@@ -1503,10 +1520,7 @@ final_result  = working_table
 <span class="kw">GROUP BY</span> c.dt
 <span class="kw">ORDER BY</span> c.dt;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Exact 5-Row Output Table</span>
-              <div class="table-scroll"><table class="out-tbl">
+<div class="table-scroll"><table class="out-tbl">
                 <thead><tr><th>order_date</th><th>daily_revenue</th></tr></thead>
                 <tbody>
                   <tr><td>2026-01-01</td><td>2000</td></tr>
@@ -1516,16 +1530,14 @@ final_result  = working_table
                   <tr><td>2026-01-05</td><td>2100</td></tr>
                 </tbody>
               </table></div>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>INNER JOIN</code> instead of <code>LEFT JOIN</code> (drops Jan 2 and Jan 4 again!) or forgetting <code>COALESCE</code> (leaves <code>NULL</code> instead of <code>0</code>).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Recursive date spine + <code>LEFT JOIN</code> + <code>COALESCE(SUM(...), 0)</code> is the #1 BI/Analytics SQL pattern for zero-sales reporting.</p>
-            </div>
-          </div>
+<p><strong>Watch out:</strong> Using <code>INNER JOIN</code> instead of <code>LEFT JOIN</code> (drops Jan 2 and Jan 4 again!) or forgetting <code>COALESCE</code> (leaves <code>NULL</code> instead of <code>0</code>).</p>
+<p><strong>In short:</strong> Recursive date spine + <code>LEFT JOIN</code> + <code>COALESCE(SUM(...), 0)</code> is the #1 BI/Analytics SQL pattern for zero-sales reporting.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use LEFT JOIN from the generated calendar CTE onto daily_orders instead of INNER JOIN?</div><p class="fu-a">An <code>INNER JOIN</code> would drop dates with zero orders again; <code>LEFT JOIN</code> + <code>COALESCE(total, 0)</code> keeps every date on the calendar.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1536,13 +1548,9 @@ final_result  = working_table
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL locks the <code>path</code> column's max length to the Anchor Query's type. Casting the anchor's <code>cat_name</code> with <code>CAST(cat_name AS CHAR(255))</code> gives plenty of room for recursive <code>CONCAT()</code> growth.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL locks the <code>path</code> column's max length to the Anchor Query's type. Casting the anchor's <code>cat_name</code> with <code>CAST(cat_name AS CHAR(255))</code> gives plenty of room for recursive <code>CONCAT()</code> growth.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Breadcrumb Path with CAST(... AS CHAR(255))</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH RECURSIVE</span> cat_path <span class="kw">AS</span> (
     <span class="kw">SELECT</span> cat_id, cat_name, <span class="fn">CAST</span>(cat_name <span class="kw">AS CHAR</span>(<span class="num">255</span>)) <span class="kw">AS</span> breadcrumb
@@ -1553,10 +1561,7 @@ final_result  = working_table
 )
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> cat_path <span class="kw">ORDER BY</span> cat_id;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Exact 6-Row Output Table</span>
-              <div class="table-scroll"><table class="out-tbl">
+<div class="table-scroll"><table class="out-tbl">
                 <thead><tr><th>cat_id</th><th>cat_name</th><th>breadcrumb</th></tr></thead>
                 <tbody>
                   <tr><td>1</td><td>Electronics</td><td>Electronics</td></tr>
@@ -1567,16 +1572,14 @@ final_result  = working_table
                   <tr><td>6</td><td>Smartphones</td><td>Electronics &gt; Phones &gt; Smartphones</td></tr>
                 </tbody>
               </table></div>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>CAST(... AS CHAR(255))</code> in the anchor throws <strong>Error 1406: Data too long for column 'breadcrumb'</strong>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Whenever concatenating strings in a MySQL recursive CTE, always widen the anchor column with <code>CAST(col AS CHAR(255))</code>.</p>
-            </div>
-          </div>
+<p><strong>Watch out:</strong> Omitting <code>CAST(... AS CHAR(255))</code> in the anchor throws <strong>Error 1406: Data too long for column 'breadcrumb'</strong>.</p>
+<p><strong>In short:</strong> Whenever concatenating strings in a MySQL recursive CTE, always widen the anchor column with <code>CAST(col AS CHAR(255))</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does MySQL throw Error 1406 when concatenating breadcrumb paths in a recursive CTE?</div><p class="fu-a">Because the anchor row fixes the column's max length (e.g., <code>CAST(name AS CHAR(500))</code>) — without widening it, deeper paths overflow the column width.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1587,13 +1590,9 @@ final_result  = working_table
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Since aggregates are forbidden inside the recursive member, collect Asha's entire subtree rows first (including <code>salary</code> and <code>lvl</code>), then run <code>COUNT(*)</code> and <code>SUM(salary)</code> in the outer <code>SELECT</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Since aggregates are forbidden inside the recursive member, collect Asha's entire subtree rows first (including <code>salary</code> and <code>lvl</code>), then run <code>COUNT(*)</code> and <code>SUM(salary)</code> in the outer <code>SELECT</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Recursive Subtree Payroll Rollup</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH RECURSIVE</span> team <span class="kw">AS</span> (
     <span class="kw">SELECT</span> id, name, salary, <span class="num">1</span> <span class="kw">AS</span> lvl <span class="kw">FROM</span> emp_details <span class="kw">WHERE</span> name = <span class="str">'Asha'</span>
@@ -1607,20 +1606,15 @@ final_result  = working_table
        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> lvl &gt; <span class="num">1</span> <span class="kw">THEN</span> salary <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> reports_only_payroll
 <span class="kw">FROM</span>   team;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Exact Math Trace</span>
-              <p>Including Asha (6 staff): <code>4200 + 3000 + 2400 + 1400 + 500 + 1800 = 13,300</code>.<br>Reports only (<code>lvl &gt; 1</code>, 5 staff): <code>13300 - 4200 = 9,100</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Trying to write <code>SELECT SUM(e.salary)</code> inside the recursive branch—throws MySQL syntax/grouping error.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Traverse rows inside <code>WITH RECURSIVE</code>; aggregate them in the outer <code>SELECT</code>.</p>
-            </div>
-          </div>
+<p>Including Asha (6 staff): <code>4200 + 3000 + 2400 + 1400 + 500 + 1800 = 13,300</code>.<br>Reports only (<code>lvl &gt; 1</code>, 5 staff): <code>13300 - 4200 = 9,100</code>.</p>
+<p><strong>Watch out:</strong> Trying to write <code>SELECT SUM(e.salary)</code> inside the recursive branch—throws MySQL syntax/grouping error.</p>
+<p><strong>In short:</strong> Traverse rows inside <code>WITH RECURSIVE</code>; aggregate them in the outer <code>SELECT</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a recursive CTE run downward from a manager and aggregate salaries upward?</div><p class="fu-a">Yes — collect the manager's entire subtree first, then run <code>SUM(salary)</code> / <code>COUNT(*)</code> outside the recursive CTE.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1631,33 +1625,24 @@ final_result  = working_table
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>WHERE</code> tests the previous round's <code>n</code> before computing <code>n + 1</code>. When <code>n = 10</code>, <code>10 &lt;= 10</code> is TRUE, so it generates <code>11</code>. Omitting <code>WHERE</code> entirely causes an infinite loop until MySQL's guardrail <code>cte_max_recursion_depth = 1000</code> aborts it with <strong>Error 3636</strong>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>WHERE</code> tests the previous round's <code>n</code> before computing <code>n + 1</code>. When <code>n = 10</code>, <code>10 &lt;= 10</code> is TRUE, so it generates <code>11</code>. Omitting <code>WHERE</code> entirely causes an infinite loop until MySQL's guardrail <code>cte_max_recursion_depth = 1000</code> aborts it with <strong>Error 3636</strong>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Strict &lt; 10 Bound &amp; Guardrail Check</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH RECURSIVE</span> t <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">AS</span> n <span class="kw">UNION ALL SELECT</span> n + <span class="num">1</span> <span class="kw">FROM</span> t <span class="kw">WHERE</span> n &lt; <span class="num">10</span>
 )
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> t;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p>Returns exactly 10 rows (1..10).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Writing <code>&lt;= target</code> instead of <code>&lt; target</code> on additive counters.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always trace the final boundary iteration by hand: when <code>n = 10</code>, should <code>n + 1</code> be emitted? No &rarr; use <code>n &lt; 10</code>.</p>
-            </div>
-          </div>
+<p>Returns exactly 10 rows (1..10).</p>
+<p><strong>Watch out:</strong> Writing <code>&lt;= target</code> instead of <code>&lt; target</code> on additive counters.</p>
+<p><strong>In short:</strong> Always trace the final boundary iteration by hand: when <code>n = 10</code>, should <code>n + 1</code> be emitted? No &rarr; use <code>n &lt; 10</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What controls the default maximum recursion depth in MySQL 8.4?</div><p class="fu-a"><code>cte_max_recursion_depth</code> (defaults to <code>1000</code>), throwing Error 3636 if exceeded — raise it cautiously or fix the missing termination guard.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1668,13 +1653,9 @@ final_result  = working_table
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>With <code>UNION ALL</code>, <code>A &rarr; B &rarr; C &rarr; A &rarr; B...</code> spins forever until Error 3636. For simple node reachability, <code>UNION</code> drops already-seen nodes and stops. For full <strong>path tracking</strong>, maintain a comma-separated <code>visited</code> string and guard with <code>FIND_IN_SET(r.dst, p.visited) = 0</code>!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution (Path-Tracking Cycle Guard)</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>With <code>UNION ALL</code>, <code>A &rarr; B &rarr; C &rarr; A &rarr; B...</code> spins forever until Error 3636. For simple node reachability, <code>UNION</code> drops already-seen nodes and stops. For full <strong>path tracking</strong>, maintain a comma-separated <code>visited</code> string and guard with <code>FIND_IN_SET(r.dst, p.visited) = 0</code>!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Acyclic Path Traversal with FIND_IN_SET()</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH RECURSIVE</span> paths <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'A'</span> <span class="kw">AS CHAR</span>(<span class="num">200</span>)) <span class="kw">AS</span> node, <span class="fn">CAST</span>(<span class="str">'A'</span> <span class="kw">AS CHAR</span>(<span class="num">200</span>)) <span class="kw">AS</span> visited
@@ -1686,20 +1667,15 @@ final_result  = working_table
 )
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> paths;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Exact 4-Row Output</span>
-              <p><code>A | A</code>, <code>B | A,B</code>, <code>C | A,B,C</code>, <code>D | A,B,D</code> — cleanly stops before <code>C &rarr; A</code>!</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>UNION</code> when selecting the growing <code>visited</code> path string—every cycle produces a longer unique string (<code>A,B,C,A</code>), so <code>UNION</code> cannot stop it! You need <code>FIND_IN_SET()</code>.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>For cyclic graphs with path strings in MySQL 8.4, track visited nodes and filter with <code>FIND_IN_SET(next_node, visited) = 0</code>.</p>
-            </div>
-          </div>
+<p><code>A | A</code>, <code>B | A,B</code>, <code>C | A,B,C</code>, <code>D | A,B,D</code> — cleanly stops before <code>C &rarr; A</code>!</p>
+<p><strong>Watch out:</strong> Using <code>UNION</code> when selecting the growing <code>visited</code> path string—every cycle produces a longer unique string (<code>A,B,C,A</code>), so <code>UNION</code> cannot stop it! You need <code>FIND_IN_SET()</code>.</p>
+<p><strong>In short:</strong> For cyclic graphs with path strings in MySQL 8.4, track visited nodes and filter with <code>FIND_IN_SET(next_node, visited) = 0</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you stop a graph cycle A -> B -> C -> A from looping forever in SQL?</div><p class="fu-a">Track the visited path string (or array) and filter out any next node already present in the current path (or use <code>CYCLE</code> where supported; MySQL tracks paths manually).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1710,13 +1686,9 @@ final_result  = working_table
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>A CTE is scoped strictly to the <strong>single SQL statement</strong> immediately following it. The moment the semicolon <code>;</code> ends the first <code>SELECT</code>, the CTE is destroyed.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Alternatives</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>A CTE is scoped strictly to the <strong>single SQL statement</strong> immediately following it. The moment the semicolon <code>;</code> ends the first <code>SELECT</code>, the CTE is destroyed.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Temporary Table for Multi-Statement Reuse</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">CREATE TEMPORARY TABLE</span> tmp_store_totals <span class="kw">AS</span>
 <span class="kw">SELECT</span> store_id, <span class="fn">SUM</span>(cost) <span class="kw">AS</span> total_sales <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> store_id;
@@ -1724,20 +1696,15 @@ final_result  = working_table
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> tmp_store_totals;                <span class="cmt">-- Statement 1: works!</span>
 <span class="kw">SELECT</span> <span class="fn">AVG</span>(total_sales) <span class="kw">FROM</span> tmp_store_totals; <span class="cmt">-- Statement 2: works!</span></code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Decision Guide</span>
-              <p>1 statement &rarr; <strong>CTE</strong>; multiple statements in 1 session &rarr; <strong>Temporary Table</strong>; shared across all users/apps &rarr; <strong>View</strong>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming a CTE persists for the whole script like a temporary table.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>One <code>WITH</code> = one statement. Use <code>CREATE TEMPORARY TABLE</code> when multiple separate queries need the same intermediate dataset.</p>
-            </div>
-          </div>
+<p>1 statement &rarr; <strong>CTE</strong>; multiple statements in 1 session &rarr; <strong>Temporary Table</strong>; shared across all users/apps &rarr; <strong>View</strong>.</p>
+<p><strong>Watch out:</strong> Assuming a CTE persists for the whole script like a temporary table.</p>
+<p><strong>In short:</strong> One <code>WITH</code> = one statement. Use <code>CREATE TEMPORARY TABLE</code> when multiple separate queries need the same intermediate dataset.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can you reference a CTE in a second separate SELECT statement below a semicolon?</div><p class="fu-a">No — a CTE exists only for the single statement it's attached to. Use a temporary table or view when multiple statements need to reuse it.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

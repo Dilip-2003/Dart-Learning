@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1464,13 +1485,9 @@ islands <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL 8.4 lacks PostgreSQL's <code>PERCENTILE_CONT(0.5)</code>. The universal formula uses <code>ROW_NUMBER()</code> (<code>rn</code>) and <code>COUNT(*) OVER()</code> (<code>cnt</code>): the middle row(s) always satisfy <code>rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2))</code>! For odd <code>cnt = 5</code>, both equal <code>3</code>; for even <code>cnt = 2</code>, they equal <code>1</code> and <code>2</code>, and <code>AVG(salary)</code> averages them!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL 8.4 lacks PostgreSQL's <code>PERCENTILE_CONT(0.5)</code>. The universal formula uses <code>ROW_NUMBER()</code> (<code>rn</code>) and <code>COUNT(*) OVER()</code> (<code>cnt</code>): the middle row(s) always satisfy <code>rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2))</code>! For odd <code>cnt = 5</code>, both equal <code>3</code>; for even <code>cnt = 2</code>, they equal <code>1</code> and <code>2</code>, and <code>AVG(salary)</code> averages them!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Exact Median Per Department (Odd &amp; Even)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> ordered <span class="kw">AS</span> (
     <span class="kw">SELECT</span> dept_name, salary,
@@ -1483,20 +1500,15 @@ islands <span class="kw">AS</span> (
 <span class="kw">WHERE</span>  rn <span class="kw">IN</span> (<span class="fn">FLOOR</span>((cnt + <span class="num">1</span>) / <span class="num">2</span>), <span class="fn">CEIL</span>((cnt + <span class="num">1</span>) / <span class="num">2</span>))
 <span class="kw">GROUP BY</span> dept_name;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><strong>IT</strong> (75k, 90k, <strong>90k</strong>, 95k, 120k) &rarr; <code>90000.00</code>; <strong>HR</strong> (50k, <strong>60k</strong>, 80k) &rarr; <code>60000.00</code>; <strong>Finance</strong> (<strong>65k, 85k</strong>) &rarr; <code>75000.00</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>PERCENTILE_CONT(0.5)</code> in MySQL throws Error 1064.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Memorize <code>rn IN (FLOOR((cnt+1)/2), CEIL((cnt+1)/2))</code>—it handles both odd and even counts in one clean expression.</p>
-            </div>
-          </div>
+<p><strong>IT</strong> (75k, 90k, <strong>90k</strong>, 95k, 120k) &rarr; <code>90000.00</code>; <strong>HR</strong> (50k, <strong>60k</strong>, 80k) &rarr; <code>60000.00</code>; <strong>Finance</strong> (<strong>65k, 85k</strong>) &rarr; <code>75000.00</code>.</p>
+<p><strong>Watch out:</strong> Using <code>PERCENTILE_CONT(0.5)</code> in MySQL throws Error 1064.</p>
+<p><strong>In short:</strong> Memorize <code>rn IN (FLOOR((cnt+1)/2), CEIL((cnt+1)/2))</code>—it handles both odd and even counts in one clean expression.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you find the median when a department has an EVEN number of employees?</div><p class="fu-a">Average the two middle values — filtering rows where <code>ROW_NUMBER()</code> sits in <code>FLOOR((cnt+1)/2)</code> and <code>CEIL((cnt+1)/2)</code> handles both odd and even counts in one query.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1507,13 +1519,9 @@ islands <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Compute both <code>ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY start_date DESC)</code> and <code>COUNT(*) OVER(PARTITION BY user_id)</code> in one CTE, then filter <code>WHERE rn = 2 OR total_cnt = 1</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Compute both <code>ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY start_date DESC)</code> and <code>COUNT(*) OVER(PARTITION BY user_id)</code> in one CTE, then filter <code>WHERE rn = 2 OR total_cnt = 1</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — 2nd Most Recent or Sole Activity</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> act <span class="kw">AS</span> (
     <span class="kw">SELECT</span> *,
@@ -1524,20 +1532,15 @@ islands <span class="kw">AS</span> (
 <span class="kw">SELECT</span> user_id, activity, start_date, end_date
 <span class="kw">FROM</span>   act <span class="kw">WHERE</span> rn = <span class="num">2</span> <span class="kw">OR</span> total_cnt = <span class="num">1</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>User 1 &rarr; <code>Dancing</code> (2nd most recent); User 2 &rarr; <code>Hiking</code> (sole activity).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Filtering only <code>WHERE rn = 2</code> silently drops User 2!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Pairing <code>ROW_NUMBER()</code> with <code>COUNT(*) OVER(PARTITION BY ...)</code> handles fallback edge cases in a single pass.</p>
-            </div>
-          </div>
+<p>User 1 &rarr; <code>Dancing</code> (2nd most recent); User 2 &rarr; <code>Hiking</code> (sole activity).</p>
+<p><strong>Watch out:</strong> Filtering only <code>WHERE rn = 2</code> silently drops User 2!</p>
+<p><strong>In short:</strong> Pairing <code>ROW_NUMBER()</code> with <code>COUNT(*) OVER(PARTITION BY ...)</code> handles fallback edge cases in a single pass.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">In second-most recent activity, what if a user only has 1 activity row?</div><p class="fu-a">Filter <code>WHERE rn = 2 OR cnt = 1</code> (computing both <code>ROW_NUMBER()</code> and <code>COUNT(*) OVER (PARTITION BY user_id)</code>) so single-activity users aren't dropped.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1548,27 +1551,18 @@ islands <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Without <code>DISTINCT</code>, the two <code>Dec 2</code> rows get <code>rn = 2</code> and <code>rn = 3</code>! That shifts the island anchor on the second <code>Dec 2</code> from <code>Nov 30</code> to <code>Nov 29</code>—splitting a real 3-day streak into two 2-day streaks and dropping User 102 from <code>HAVING COUNT(*) &gt;= 3</code>!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 Fix</span>
-              <p>Always deduplicate via <code>WITH distinct_logins AS (SELECT DISTINCT user_id, login_date FROM user_logins)</code> (Pattern 4 above).</p>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p>Without <code>DISTINCT</code>: <code>(Dec 1 - 1 = Nov 30)</code>, <code>(Dec 2 - 2 = Nov 30)</code>, <code>(Dec 2 - 3 = Nov 29)</code>, <code>(Dec 3 - 4 = Nov 29)</code> &rarr; 2 islands of 2 rows (0 streaks &ge; 3!). With <code>DISTINCT</code>: 1 island of 3 days.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming login tables have at most 1 row per user per day—in production, users log in multiple times daily.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Step 1 of every date-streak interview problem is <code>SELECT DISTINCT user_id, login_date</code>.</p>
-            </div>
-          </div>
+<div class="human-ans">
+<p>Without <code>DISTINCT</code>, the two <code>Dec 2</code> rows get <code>rn = 2</code> and <code>rn = 3</code>! That shifts the island anchor on the second <code>Dec 2</code> from <code>Nov 30</code> to <code>Nov 29</code>—splitting a real 3-day streak into two 2-day streaks and dropping User 102 from <code>HAVING COUNT(*) &gt;= 3</code>!</p>
+<p>Always deduplicate via <code>WITH distinct_logins AS (SELECT DISTINCT user_id, login_date FROM user_logins)</code> (Pattern 4 above).</p>
+<p>Without <code>DISTINCT</code>: <code>(Dec 1 - 1 = Nov 30)</code>, <code>(Dec 2 - 2 = Nov 30)</code>, <code>(Dec 2 - 3 = Nov 29)</code>, <code>(Dec 3 - 4 = Nov 29)</code> &rarr; 2 islands of 2 rows (0 streaks &ge; 3!). With <code>DISTINCT</code>: 1 island of 3 days.</p>
+<p><strong>Watch out:</strong> Assuming login tables have at most 1 row per user per day—in production, users log in multiple times daily.</p>
+<p><strong>In short:</strong> Step 1 of every date-streak interview problem is <code>SELECT DISTINCT user_id, login_date</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does forgetting DISTINCT break login-streak gaps-and-islands queries?</div><p class="fu-a">If a user logs in twice on the same date, <code>ROW_NUMBER()</code> jumps by 2 while the calendar date doesn't advance — shifting <code>login_date - rn</code> and splitting one real streak into two.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1579,27 +1573,18 @@ islands <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL treats a CTE with a window function as non-updatable (<strong>Error 1288: target table is not updatable</strong>), and blocks direct self-referencing subqueries in <code>DELETE</code> (<strong>Error 1093</strong>). Joining <code>dup_users</code> to a derived table in <code>DELETE d FROM dup_users d JOIN (...)</code> solves both cleanly.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <p>See Pattern 1 above: <code>DELETE d FROM dup_users d JOIN (SELECT user_id, ROW_NUMBER() OVER (...) AS rn FROM dup_users) t ON d.user_id = t.user_id WHERE t.rn &gt; 1;</code></p>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p>Deletes <code>user_id</code> 2, 5, and 6 cleanly with 0 errors.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Memorizing SQL Server's <code>DELETE FROM cte</code> syntax and running it in MySQL.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>In MySQL 8.4, always use multi-table <code>DELETE d FROM tbl d JOIN (...)</code> for window-based deduplication.</p>
-            </div>
-          </div>
+<div class="human-ans">
+<p>MySQL treats a CTE with a window function as non-updatable (<strong>Error 1288: target table is not updatable</strong>), and blocks direct self-referencing subqueries in <code>DELETE</code> (<strong>Error 1093</strong>). Joining <code>dup_users</code> to a derived table in <code>DELETE d FROM dup_users d JOIN (...)</code> solves both cleanly.</p>
+<p>See Pattern 1 above: <code>DELETE d FROM dup_users d JOIN (SELECT user_id, ROW_NUMBER() OVER (...) AS rn FROM dup_users) t ON d.user_id = t.user_id WHERE t.rn &gt; 1;</code></p>
+<p>Deletes <code>user_id</code> 2, 5, and 6 cleanly with 0 errors.</p>
+<p><strong>Watch out:</strong> Memorizing SQL Server's <code>DELETE FROM cte</code> syntax and running it in MySQL.</p>
+<p><strong>In short:</strong> In MySQL 8.4, always use multi-table <code>DELETE d FROM tbl d JOIN (...)</code> for window-based deduplication.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does DELETE e1 FROM emp e1 JOIN emp e2 ... work without Error 1093?</div><p class="fu-a">MySQL allows multi-table <code>DELETE</code> syntax to self-join and delete the duplicate alias directly, keeping the row with the smallest <code>id</code>.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1610,13 +1595,9 @@ islands <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Self-join <code>order_items</code> on <code>a.order_id = b.order_id</code> with <code>a.product_id &lt; b.product_id</code> to eliminate self-pairs (Laptop+Laptop) and mirror duplicates (Mouse+Laptop).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Self-join <code>order_items</code> on <code>a.order_id = b.order_id</code> with <code>a.product_id &lt; b.product_id</code> to eliminate self-pairs (Laptop+Laptop) and mirror duplicates (Mouse+Laptop).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Market Basket Co-Purchased Pairs</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> a.product_name <span class="kw">AS</span> prod_1, b.product_name <span class="kw">AS</span> prod_2, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> times_bought_together
 <span class="kw">FROM</span>   order_items a
@@ -1625,20 +1606,15 @@ islands <span class="kw">AS</span> (
 <span class="kw">GROUP BY</span> a.product_name, b.product_name
 <span class="kw">ORDER BY</span> times_bought_together <span class="kw">DESC</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>Laptop + Mouse (2 orders)</code>, <code>Mouse + Keyboard (1 order)</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>a.product_id != b.product_id</code> doubles every pair with reversed duplicates.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Self-join + <code>a.id &lt; b.id</code> is the universal SQL Market Basket pattern.</p>
-            </div>
-          </div>
+<p><code>Laptop + Mouse (2 orders)</code>, <code>Mouse + Keyboard (1 order)</code>.</p>
+<p><strong>Watch out:</strong> Using <code>a.product_id != b.product_id</code> doubles every pair with reversed duplicates.</p>
+<p><strong>In short:</strong> Self-join + <code>a.id &lt; b.id</code> is the universal SQL Market Basket pattern.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use a.product_id < b.product_id in market basket analysis?</div><p class="fu-a">It prevents pairing a product with itself and prevents counting both <code>(Milk, Bread)</code> and <code>(Bread, Milk)</code> as two separate pairs.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1649,13 +1625,9 @@ islands <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Aggregate revenue per product first in CTE 1, then compute cumulative <code>SUM(prod_rev) OVER (ORDER BY prod_rev DESC)</code> divided by grand total <code>SUM(prod_rev) OVER ()</code> in CTE 2.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Aggregate revenue per product first in CTE 1, then compute cumulative <code>SUM(prod_rev) OVER (ORDER BY prod_rev DESC)</code> divided by grand total <code>SUM(prod_rev) OVER ()</code> in CTE 2.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Pareto 80/20 Cumulative Revenue Contribution</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> prod_rev <span class="kw">AS</span> (
     <span class="kw">SELECT</span> product_name, <span class="fn">SUM</span>(line_total) <span class="kw">AS</span> rev <span class="kw">FROM</span> order_items <span class="kw">GROUP BY</span> product_name
@@ -1668,20 +1640,15 @@ pareto <span class="kw">AS</span> (
 )
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> pareto <span class="kw">WHERE</span> cum_pct &lt;= <span class="num">80.00</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><strong>Laptop</strong> = <code>8000 / 10000 = 80.00%</code> (hits 80% alone!), Mouse = <code>92.00%</code>, Keyboard = <code>98.00%</code>, Cable = <code>100.00%</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>If the first product is 85%, <code>WHERE cum_pct &lt;= 80</code> returns 0 rows—in strict Pareto reports, check <code>prev_cum_pct &lt; 80</code> (via <code>LAG</code>) to include the boundary row that crosses 80%!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Cumulative <code>SUM() OVER(ORDER BY rev DESC) / SUM() OVER()</code> is the standard SQL Pareto 80/20 formula.</p>
-            </div>
-          </div>
+<p><strong>Laptop</strong> = <code>8000 / 10000 = 80.00%</code> (hits 80% alone!), Mouse = <code>92.00%</code>, Keyboard = <code>98.00%</code>, Cable = <code>100.00%</code>.</p>
+<p><strong>Watch out:</strong> If the first product is 85%, <code>WHERE cum_pct &lt;= 80</code> returns 0 rows—in strict Pareto reports, check <code>prev_cum_pct &lt; 80</code> (via <code>LAG</code>) to include the boundary row that crosses 80%!</p>
+<p><strong>In short:</strong> Cumulative <code>SUM() OVER(ORDER BY rev DESC) / SUM() OVER()</code> is the standard SQL Pareto 80/20 formula.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why compute running_rev / total_rev using window SUM() rather than a GROUP BY subquery?</div><p class="fu-a">Window functions keep every product row intact while giving you both the cumulative running revenue and the overall grand total in one clean pass.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

@@ -719,6 +719,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1514,13 +1535,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>In SQL Three-Valued Logic, <code>NULL</code> is unknown, so <code>NULL = NULL</code> is never <code>TRUE</code>. MySQL 8.4 follows ANSI SQL by treating every <code>NULL</code> as distinct inside a <code>UNIQUE</code> index—allowing unlimited <code>NULL</code> rows. In a composite <code>UNIQUE(dept_id, project_code)</code>, two rows <code>('D1', NULL)</code> and <code>('D1', NULL)</code> are both permitted!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution (Generated Column Workaround)</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>In SQL Three-Valued Logic, <code>NULL</code> is unknown, so <code>NULL = NULL</code> is never <code>TRUE</code>. MySQL 8.4 follows ANSI SQL by treating every <code>NULL</code> as distinct inside a <code>UNIQUE</code> index—allowing unlimited <code>NULL</code> rows. In a composite <code>UNIQUE(dept_id, project_code)</code>, two rows <code>('D1', NULL)</code> and <code>('D1', NULL)</code> are both permitted!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Enforcing Single NULL Per Dept via Virtual Generated Column</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">CREATE TABLE</span> dept_projects_strict (
     id           <span class="kw">INT AUTO_INCREMENT PRIMARY KEY</span>,
@@ -1530,20 +1547,15 @@
     <span class="kw">UNIQUE KEY</span> uq_dept_proj (dept_id, proj_norm)
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Step-by-Step Trace</span>
-              <p>First insert <code>('D1', NULL)</code> computes <code>proj_norm = '__NONE__'</code> &rarr; succeeds. Second insert <code>('D1', NULL)</code> also computes <code>('D1', '__NONE__')</code> &rarr; rejected with <strong>Error 1062 (Duplicate entry)</strong>!</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming MySQL behaves like SQL Server (where <code>UNIQUE</code> allows only one <code>NULL</code>) or trying PostgreSQL 15's <code>UNIQUE NULLS NOT DISTINCT</code> syntax (not supported in MySQL 8.4).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>MySQL <code>UNIQUE</code> allows multiple <code>NULL</code>s; use <code>NOT NULL</code> or a <code>VIRTUAL</code> generated column with <code>IFNULL()</code> to prevent duplicate NULL combinations.</p>
-            </div>
-          </div>
+<p>First insert <code>('D1', NULL)</code> computes <code>proj_norm = '__NONE__'</code> &rarr; succeeds. Second insert <code>('D1', NULL)</code> also computes <code>('D1', '__NONE__')</code> &rarr; rejected with <strong>Error 1062 (Duplicate entry)</strong>!</p>
+<p><strong>Watch out:</strong> Assuming MySQL behaves like SQL Server (where <code>UNIQUE</code> allows only one <code>NULL</code>) or trying PostgreSQL 15's <code>UNIQUE NULLS NOT DISTINCT</code> syntax (not supported in MySQL 8.4).</p>
+<p><strong>In short:</strong> MySQL <code>UNIQUE</code> allows multiple <code>NULL</code>s; use <code>NOT NULL</code> or a <code>VIRTUAL</code> generated column with <code>IFNULL()</code> to prevent duplicate NULL combinations.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does SQL Server treat multiple NULLs in a UNIQUE column the same way as MySQL?</div><p class="fu-a">No — MySQL and PostgreSQL allow multiple <code>NULL</code>s in a <code>UNIQUE</code> column by default, whereas classic SQL Server treats two <code>NULL</code>s as a duplicate (unless you use a filtered unique index).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1554,13 +1566,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>NOT NULL</code> forbids the column from ever holding <code>NULL</code>, while <code>ON DELETE SET NULL</code> instructs InnoDB to write <code>NULL</code> into that exact column whenever a parent row is deleted. Because the two rules directly contradict each other, MySQL 8.4 rejects the DDL at table creation time.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>NOT NULL</code> forbids the column from ever holding <code>NULL</code>, while <code>ON DELETE SET NULL</code> instructs InnoDB to write <code>NULL</code> into that exact column whenever a parent row is deleted. Because the two rules directly contradict each other, MySQL 8.4 rejects the DDL at table creation time.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Make FK Nullable for SET NULL, OR Switch to RESTRICT / CASCADE</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Fix A: Allow NULL on dept_id if children can become unassigned</span>
 <span class="kw">CREATE TABLE</span> emp_nullable (
@@ -1574,20 +1582,15 @@
     <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> dept_lab(dept_id) <span class="kw">ON DELETE RESTRICT</span>
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Comparison Trace</span>
-              <p><code>RESTRICT</code> &rarr; Error 1451 (parent protected); <code>SET NULL</code> &rarr; child survives with <code>NULL</code>; <code>CASCADE</code> &rarr; child auto-deleted.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Blindly putting <code>ON DELETE CASCADE</code> on financial/audit tables—deleting one customer accidentally wipes out years of legal tax invoices!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p><code>ON DELETE SET NULL</code> requires a nullable FK column; for critical records, prefer <code>RESTRICT</code> or soft deletes (<code>is_deleted = 1</code>).</p>
-            </div>
-          </div>
+<p><code>RESTRICT</code> &rarr; Error 1451 (parent protected); <code>SET NULL</code> &rarr; child survives with <code>NULL</code>; <code>CASCADE</code> &rarr; child auto-deleted.</p>
+<p><strong>Watch out:</strong> Blindly putting <code>ON DELETE CASCADE</code> on financial/audit tables—deleting one customer accidentally wipes out years of legal tax invoices!</p>
+<p><strong>In short:</strong> <code>ON DELETE SET NULL</code> requires a nullable FK column; for critical records, prefer <code>RESTRICT</code> or soft deletes (<code>is_deleted = 1</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if a parent row is deleted under ON DELETE RESTRICT vs ON DELETE CASCADE?</div><p class="fu-a"><code>RESTRICT</code> blocks deleting the parent while child rows still point to it; <code>CASCADE</code> automatically deletes all dependent child rows too.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1598,14 +1601,10 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><strong>2NF Violations (Partial Dependencies):</strong> <code>stud_id &rarr; stud_name</code> (depends only on <code>stud_id</code>); <code>course_id &rarr; course_title, instructor_id, instructor_office</code> (depends only on <code>course_id</code>). Only <code>grade</code> depends on the full key <code>(stud_id, course_id)</code>.<br>
+<div class="human-ans">
+<p><strong>2NF Violations (Partial Dependencies):</strong> <code>stud_id &rarr; stud_name</code> (depends only on <code>stud_id</code>); <code>course_id &rarr; course_title, instructor_id, instructor_office</code> (depends only on <code>course_id</code>). Only <code>grade</code> depends on the full key <code>(stud_id, course_id)</code>.<br>
               <strong>3NF Violation (Transitive Dependency):</strong> Inside courses, <code>course_id &rarr; instructor_id &rarr; instructor_office</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS 3NF Decomposition</span>
-              <div class="code-wrap">
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — 4 Clean 3NF Tables</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">CREATE TABLE</span> students_3nf (stud_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, stud_name <span class="kw">VARCHAR</span>(<span class="num">60</span>) <span class="kw">NOT NULL</span>);
 <span class="kw">CREATE TABLE</span> instructors_3nf (instructor_id <span class="kw">VARCHAR</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, instructor_office <span class="kw">VARCHAR</span>(<span class="num">30</span>));
@@ -1620,20 +1619,15 @@
     <span class="kw">FOREIGN KEY</span> (course_id) <span class="kw">REFERENCES</span> courses_3nf(course_id)
 );</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Dependency Verification Trace</span>
-              <p>Every non-key column now depends on the key, the whole key, and nothing but the key—0 partial dependencies and 0 transitive dependencies.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Stopping at 2NF and leaving <code>instructor_office</code> inside <code>courses_3nf</code>—if an instructor teaches 4 courses and moves offices, you still hit an update anomaly!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always list all Functional Dependencies first—2NF splits partial dependencies on composite keys; 3NF splits non-key &rarr; non-key chains.</p>
-            </div>
-          </div>
+<p>Every non-key column now depends on the key, the whole key, and nothing but the key—0 partial dependencies and 0 transitive dependencies.</p>
+<p><strong>Watch out:</strong> Stopping at 2NF and leaving <code>instructor_office</code> inside <code>courses_3nf</code>—if an instructor teaches 4 courses and moves offices, you still hit an update anomaly!</p>
+<p><strong>In short:</strong> Always list all Functional Dependencies first—2NF splits partial dependencies on composite keys; 3NF splits non-key &rarr; non-key chains.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — is a table with no transitive dependencies already in 3NF?</div><p class="fu-a">Yes, as long as it's also in 2NF (no partial dependency on part of a composite primary key) and 1NF (atomic values).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1644,32 +1638,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Candidate Key is <code>(student_id, subject)</code>. In <code>professor &rarr; subject</code>, <code>subject</code> is a prime attribute (part of the CK), so 3NF permits it. BCNF requires <code>professor</code> itself to be a superkey, which it is not—causing a deletion anomaly when the last student drops Prof. Sen.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Verification</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Candidate Key is <code>(student_id, subject)</code>. In <code>professor &rarr; subject</code>, <code>subject</code> is a prime attribute (part of the CK), so 3NF permits it. BCNF requires <code>professor</code> itself to be a superkey, which it is not—causing a deletion anomaly when the last student drops Prof. Sen.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Safe Delete in BCNF &amp; Lossless Join Check</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- Deleting S2's enrollment does NOT erase Prof. Sen's subject!</span>
 <span class="kw">DELETE FROM</span> bcnf_student_prof <span class="kw">WHERE</span> student_id = <span class="str">'S2'</span> <span class="kw">AND</span> professor = <span class="str">'Prof. Sen'</span>;
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> bcnf_prof_subject; <span class="cmt">-- ('Prof. Sen', 'DBMS') is STILL safely preserved!</span></code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>bcnf_prof_subject</code> still retains all 3 rows (<code>Prof. Roy | DBMS</code>, <code>Prof. Das | OS</code>, <code>Prof. Sen | DBMS</code>).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Claiming "3NF and BCNF are the same." They are identical <em>only</em> when there are no overlapping candidate keys or non-superkey determinants of prime attributes.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>BCNF = "Every determinant must be a superkey"—zero loopholes for prime attributes.</p>
-            </div>
-          </div>
+<p><code>bcnf_prof_subject</code> still retains all 3 rows (<code>Prof. Roy | DBMS</code>, <code>Prof. Das | OS</code>, <code>Prof. Sen | DBMS</code>).</p>
+<p><strong>Watch out:</strong> Claiming "3NF and BCNF are the same." They are identical <em>only</em> when there are no overlapping candidate keys or non-superkey determinants of prime attributes.</p>
+<p><strong>In short:</strong> BCNF = "Every determinant must be a superkey"—zero loopholes for prime attributes.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If every BCNF decomposition is lossless, what's the trade-off?</div><p class="fu-a">Occasionally a BCNF split fails to preserve every functional dependency inside a single table — forcing a join just to validate a rule, which is why people sometimes settle for 3NF.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1680,32 +1665,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Product catalog prices change over time (inflation, promotions). An invoice is an immutable historical legal record. Relying solely on a live join to <code>tb_product_info.price</code> retroactively rewrites past revenue every time a product's price is updated.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Query Using Price Snapshot</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Product catalog prices change over time (inflation, promotions). An invoice is an immutable historical legal record. Relying solely on a live join to <code>tb_product_info.price</code> retroactively rewrites past revenue every time a product's price is updated.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Audit-Safe Historical Revenue Calculation</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> invoice_id, prod_id, qty, unit_price_at_purchase,
        (qty * unit_price_at_purchase) <span class="kw">AS</span> historical_line_total
 <span class="kw">FROM</span>   order_invoice_items;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Invoice 501 remains permanently locked at <code>2 * 150.00 = 300.00</code> regardless of future catalog price changes.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Treating 3NF as a blind religion—forgetting that temporal/historical attributes (price at checkout, shipping address at delivery) are distinct facts from current master data.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Normalize by default to 3NF/BCNF, and denormalize intentionally for <strong>historical immutability</strong> (price/address snapshots) or <strong>verified OLAP read bottlenecks</strong>.</p>
-            </div>
-          </div>
+<p>Invoice 501 remains permanently locked at <code>2 * 150.00 = 300.00</code> regardless of future catalog price changes.</p>
+<p><strong>Watch out:</strong> Treating 3NF as a blind religion—forgetting that temporal/historical attributes (price at checkout, shipping address at delivery) are distinct facts from current master data.</p>
+<p><strong>In short:</strong> Normalize by default to 3NF/BCNF, and denormalize intentionally for <strong>historical immutability</strong> (price/address snapshots) or <strong>verified OLAP read bottlenecks</strong>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If you snapshot unit_price on an invoice row, what bug does that prevent?</div><p class="fu-a">Later catalog price updates won't silently rewrite the historical total of past paid invoices.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

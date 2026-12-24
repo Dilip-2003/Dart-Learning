@@ -720,6 +720,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1398,32 +1419,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>::float</code> is PostgreSQL-only cast syntax (throws MySQL Error 1064). Replacing it with <code>CAST(... AS DECIMAL(10,2))</code> makes it runnable and avoids floating-point rounding errors. Updating a base product's price immediately changes the view's output, proving zero data is cached.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>::float</code> is PostgreSQL-only cast syntax (throws MySQL Error 1064). Replacing it with <code>CAST(... AS DECIMAL(10,2))</code> makes it runnable and avoids floating-point rounding errors. Updating a base product's price immediately changes the view's output, proving zero data is cached.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Live Update Proof</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">UPDATE</span> tb_product_info <span class="kw">SET</span> price = <span class="num">160.00</span> <span class="kw">WHERE</span> prod_id = <span class="str">'P1'</span>;
 <span class="kw">SELECT</span> ord_id, prod_name, cost <span class="kw">FROM</span> order_summary <span class="kw">WHERE</span> ord_id = <span class="str">'ORD101'</span>;
 <span class="cmt">-- Reset back: UPDATE tb_product_info SET price = 150.00 WHERE prod_id = 'P1';</span></code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>ORD101</code> instantly recalculates <code>(160 &times; 2) &minus; 10% = 288.00</code> without touching the view.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>FLOAT</code> instead of <code>DECIMAL</code> for currency math introduces binary rounding artifacts (e.g., <code>269.9999999</code>).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Standard views store only SQL metadata—every read computes live results from base tables.</p>
-            </div>
-          </div>
+<p><code>ORD101</code> instantly recalculates <code>(160 &times; 2) &minus; 10% = 288.00</code> without touching the view.</p>
+<p><strong>Watch out:</strong> Using <code>FLOAT</code> instead of <code>DECIMAL</code> for currency math introduces binary rounding artifacts (e.g., <code>269.9999999</code>).</p>
+<p><strong>In short:</strong> Standard views store only SQL metadata—every read computes live results from base tables.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does a regular SQL VIEW store a duplicate copy of the table rows on disk?</div><p class="fu-a">No — it stores only the query definition; every query against the view reads live data from the underlying tables.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1434,32 +1446,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>SQL SECURITY DEFINER</code> executes the view's underlying base-table joins using the <strong>creator's (admin's) privileges</strong>, while checking only that <code>vendor_ro</code> has <code>SELECT</code> on the view itself. If you changed it to <code>SQL SECURITY INVOKER</code>, <code>vendor_ro</code> would immediately hit <strong>Error 1142 (SELECT command denied)</strong>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Verification</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>SQL SECURITY DEFINER</code> executes the view's underlying base-table joins using the <strong>creator's (admin's) privileges</strong>, while checking only that <code>vendor_ro</code> has <code>SELECT</code> on the view itself. If you changed it to <code>SQL SECURITY INVOKER</code>, <code>vendor_ro</code> would immediately hit <strong>Error 1142 (SELECT command denied)</strong>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Verify View Security Type</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">SELECT</span> TABLE_NAME, DEFINER, SECURITY_TYPE
 <span class="kw">FROM</span>   INFORMATION_SCHEMA.VIEWS
 <span class="kw">WHERE</span>  TABLE_NAME = <span class="str">'vendor_order_summary'</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Shows <code>SECURITY_TYPE = 'DEFINER'</code>; <code>vendor_ro</code> sees 6 non-cancelled rows with 0 PII and 0 margin columns.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Granting <code>SELECT ON mysql_mastery_ch08.*</code> to the vendor—which exposes every base table and defeats the entire purpose of the view!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Combine <code>SQL SECURITY DEFINER</code> + revoked base tables + view-only <code>GRANT SELECT</code> for least-privilege data sharing.</p>
-            </div>
-          </div>
+<p>Shows <code>SECURITY_TYPE = 'DEFINER'</code>; <code>vendor_ro</code> sees 6 non-cancelled rows with 0 PII and 0 margin columns.</p>
+<p><strong>Watch out:</strong> Granting <code>SELECT ON mysql_mastery_ch08.*</code> to the vendor—which exposes every base table and defeats the entire purpose of the view!</p>
+<p><strong>In short:</strong> Combine <code>SQL SECURITY DEFINER</code> + revoked base tables + view-only <code>GRANT SELECT</code> for least-privilege data sharing.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When is SQL SECURITY DEFINER useful — and what's its security risk?</div><p class="fu-a">It lets restricted users read a filtered view without granting them base-table access; just audit the view query carefully so callers can't leak extra columns or bypass intended filters.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1470,30 +1473,21 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>MySQL does not block <code>ALTER VIEW</code> when downstream views depend on the old column name—instead, querying the downstream view fails later at runtime with <strong>Error 1356</strong>. Running <code>CHECK TABLE</code> immediately flags any invalid view.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Diagnostic</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>MySQL does not block <code>ALTER VIEW</code> when downstream views depend on the old column name—instead, querying the downstream view fails later at runtime with <strong>Error 1356</strong>. Running <code>CHECK TABLE</code> immediately flags any invalid view.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Proactively Validate All Views After Schema Changes</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">CHECK TABLE</span> vendor_order_summary, active_products;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>Healthy views return <code>Msg_type = status | Msg_text = OK</code>; broken views return an explicit error citing the missing column.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Assuming MySQL's successful <code>ALTER TABLE</code> / <code>ALTER VIEW</code> means all dependent views are still valid.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always run <code>CHECK TABLE</code> on dependent views as part of CI/CD database migration scripts.</p>
-            </div>
-          </div>
+<p>Healthy views return <code>Msg_type = status | Msg_text = OK</code>; broken views return an explicit error citing the missing column.</p>
+<p><strong>Watch out:</strong> Assuming MySQL's successful <code>ALTER TABLE</code> / <code>ALTER VIEW</code> means all dependent views are still valid.</p>
+<p><strong>In short:</strong> Always run <code>CHECK TABLE</code> on dependent views as part of CI/CD database migration scripts.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens to a view written with SELECT * if someone adds a column to the base table?</div><p class="fu-a">In MySQL, the view's column list was frozen at creation time — so the new column won't automatically appear (and reordering columns can break callers).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1504,32 +1498,23 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>WITH CASCADED CHECK OPTION</code> prevents any <code>INSERT</code>/<code>UPDATE</code> that would make the row violate the view's <code>WHERE is_active = 1</code> predicate (Error 1369). If View B (<code>price &gt; 100</code>) is built on View A (<code>is_active = 1</code>), <code>CASCADED</code> enforces <em>both</em> rules, whereas <code>LOCAL</code> checks only View B's <code>price &gt; 100</code>.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Nested View Demo</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>WITH CASCADED CHECK OPTION</code> prevents any <code>INSERT</code>/<code>UPDATE</code> that would make the row violate the view's <code>WHERE is_active = 1</code> predicate (Error 1369). If View B (<code>price &gt; 100</code>) is built on View A (<code>is_active = 1</code>), <code>CASCADED</code> enforces <em>both</em> rules, whereas <code>LOCAL</code> checks only View B's <code>price &gt; 100</code>.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Nested View With CASCADED Protection</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> premium_active_products <span class="kw">AS</span>
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> active_products <span class="kw">WHERE</span> price &gt;= <span class="num">200.00</span>
 <span class="kw">WITH CASCADED CHECK OPTION</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p>Setting <code>price = 50.00</code> OR <code>is_active = 0</code> through <code>premium_active_products</code> is blocked with Error 1369.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>WITH CHECK OPTION</code> allows users to insert/update rows through a filtered view that immediately vanish from the view.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always add <code>WITH CASCADED CHECK OPTION</code> if you must expose an updatable filtered view.</p>
-            </div>
-          </div>
+<p>Setting <code>price = 50.00</code> OR <code>is_active = 0</code> through <code>premium_active_products</code> is blocked with Error 1369.</p>
+<p><strong>Watch out:</strong> Omitting <code>WITH CHECK OPTION</code> allows users to insert/update rows through a filtered view that immediately vanish from the view.</p>
+<p><strong>In short:</strong> Always add <code>WITH CASCADED CHECK OPTION</code> if you must expose an updatable filtered view.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the difference between WITH LOCAL CHECK OPTION and WITH CASCADED CHECK OPTION?</div><p class="fu-a"><code>LOCAL</code> checks only the current view's <code>WHERE</code> condition on inserts/updates; <code>CASCADED</code> (the default) enforces every underlying view's conditions too.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1540,30 +1525,21 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>A view containing <code>GROUP BY</code> forces MySQL to use <code>ALGORITHM = TEMPTABLE</code>. Instead of filtering <code>Aarav Sharma</code> first via an index, MySQL aggregates <em>every customer in the entire database</em> into an internal temporary table, and only filters <code>Aarav Sharma</code> afterward!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Diagnostic</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>A view containing <code>GROUP BY</code> forces MySQL to use <code>ALGORITHM = TEMPTABLE</code>. Instead of filtering <code>Aarav Sharma</code> first via an index, MySQL aggregates <em>every customer in the entire database</em> into an internal temporary table, and only filters <code>Aarav Sharma</code> afterward!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Inspecting View Execution With EXPLAIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> vendor_order_summary <span class="kw">WHERE</span> cust_name = <span class="str">'Aarav Sharma'</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p><code>vendor_order_summary</code> has no <code>GROUP BY</code>, so <code>EXPLAIN</code> shows direct base-table joins (<code>MERGE</code>) rather than <code>&lt;derived2&gt;</code> materialization.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Stacking 3–4 aggregated views on top of each other—creating massive hidden temporary tables on every dashboard load.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Keep views flat and <code>MERGE</code>-able; when heavy <code>GROUP BY</code> views slow down, switch to a Materialized View summary table.</p>
-            </div>
-          </div>
+<p><code>vendor_order_summary</code> has no <code>GROUP BY</code>, so <code>EXPLAIN</code> shows direct base-table joins (<code>MERGE</code>) rather than <code>&lt;derived2&gt;</code> materialization.</p>
+<p><strong>Watch out:</strong> Stacking 3–4 aggregated views on top of each other—creating massive hidden temporary tables on every dashboard load.</p>
+<p><strong>In short:</strong> Keep views flat and <code>MERGE</code>-able; when heavy <code>GROUP BY</code> views slow down, switch to a Materialized View summary table.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why can TEMPTABLE views hurt performance on large tables?</div><p class="fu-a">MySQL has to materialize the entire view result into an internal temporary table before applying your outer <code>WHERE</code> filter — preventing index pushdown.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1574,13 +1550,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>In MySQL, <code>RENAME TABLE a TO b, c TO a</code> is <strong>strictly atomic</strong> and takes less than 1 millisecond! You build the fresh snapshot offline in a staging table (<code>mv_new</code>), then atomically swap it into place while live dashboards keep reading the old table with zero interruption.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Correct MySQL 8.4 LTS Atomic Swap Pattern</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>In MySQL, <code>RENAME TABLE a TO b, c TO a</code> is <strong>strictly atomic</strong> and takes less than 1 millisecond! You build the fresh snapshot offline in a staging table (<code>mv_new</code>), then atomically swap it into place while live dashboards keep reading the old table with zero interruption.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Zero-Downtime Atomic RENAME TABLE Swap</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">DROP TABLE IF EXISTS</span> mv_daily_sales_new, mv_daily_sales_old;
 <span class="kw">CREATE TABLE</span> mv_daily_sales_new <span class="kw">LIKE</span> mv_daily_sales_summary;
@@ -1598,20 +1570,15 @@
 
 <span class="kw">DROP TABLE</span> mv_daily_sales_old;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Trace</span>
-              <p>Dashboards never see 0 rows and never wait on long write locks during the heavy <code>INSERT ... SELECT</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Running <code>TRUNCATE TABLE</code> directly on the live summary table—<code>TRUNCATE</code> implicitly commits and leaves the table empty for concurrent BI queries until the <code>INSERT</code> finishes!</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p><code>CREATE TABLE ... LIKE</code> + populate offline + atomic <code>RENAME TABLE</code> is the gold-standard MySQL 8.4 Materialized View refresh pattern.</p>
-            </div>
-          </div>
+<p>Dashboards never see 0 rows and never wait on long write locks during the heavy <code>INSERT ... SELECT</code>.</p>
+<p><strong>Watch out:</strong> Running <code>TRUNCATE TABLE</code> directly on the live summary table—<code>TRUNCATE</code> implicitly commits and leaves the table empty for concurrent BI queries until the <code>INSERT</code> finishes!</p>
+<p><strong>In short:</strong> <code>CREATE TABLE ... LIKE</code> + populate offline + atomic <code>RENAME TABLE</code> is the gold-standard MySQL 8.4 Materialized View refresh pattern.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use RENAME TABLE mv_live TO mv_old, mv_new TO mv_live for refreshing a materialized table?</div><p class="fu-a">In MySQL, multi-table <code>RENAME TABLE</code> swaps pointers atomically in metadata, so readers never see an empty or half-loaded table during refresh.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>

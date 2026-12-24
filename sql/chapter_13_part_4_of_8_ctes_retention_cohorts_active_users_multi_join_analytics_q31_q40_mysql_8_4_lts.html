@@ -519,6 +519,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -833,9 +854,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li>Anchor on <code>q31_signups s</code> with <code>LEFT JOIN q31_confirmations c</code> so User 6 survives.</li><li>Convert each row to <code>1.0</code> if confirmed else <code>0.0</code>, then take <code>ROUND(AVG(...), 2)</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q31 (Method 1: AVG CASE + Explicit SUM/NULLIF Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li>Anchor on <code>q31_signups s</code> with <code>LEFT JOIN q31_confirmations c</code> so User 6 survives.</li><li>Convert each row to <code>1.0</code> if confirmed else <code>0.0</code>, then take <code>ROUND(AVG(...), 2)</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q31 (Method 1: AVG CASE + Explicit SUM/NULLIF Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Method 1 (Cleanest): AVG(CASE WHEN ... THEN 1.0 ELSE 0.0 END)</span>
 <span class="kw">SELECT</span> s.user_id,
        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="kw">CASE WHEN</span> c.action = <span class="str">'confirmed'</span> <span class="kw">THEN</span> <span class="num">1.0</span> <span class="kw">ELSE</span> <span class="num">0.0</span> <span class="kw">END</span>), <span class="num">2</span>) <span class="kw">AS</span> confirmation_rate
@@ -850,14 +871,17 @@
 <span class="kw">FROM</span>   q31_signups s
 <span class="kw">LEFT JOIN</span> q31_confirmations c <span class="kw">ON</span> s.user_id = c.user_id
 <span class="kw">GROUP BY</span> s.user_id;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>User 6 has 1 NULL-padded row &rarr; <code>CASE</code> yields <code>0.0</code> &rarr; <code>AVG(0.0) = 0.00</code>. User 2: <code>AVG(1.0, 0.0) = 0.50</code>. User 3: <code>AVG(0.0, 0.0) = 0.00</code>. User 7: <code>AVG(1.0, 1.0, 1.0) = 1.00</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>User 6 (0 Requests)</strong></td><td><code>INNER JOIN</code> drops User 6; <code>SUM/COUNT(c.action)</code> without <code>COALESCE</code> returns <code>NULL</code>.</td><td><code>LEFT JOIN</code> + <code>AVG(CASE ... ELSE 0.0)</code> yields <code>0.00</code>.</td></tr><tr><td><strong><code>COUNT(*)</code> vs <code>COUNT(c.action)</code></strong></td><td>For User 6, <code>COUNT(*) = 1</code> while <code>COUNT(c.action) = 0</code>.</td><td>Always use <code>COUNT(c.action)</code> with <code>NULLIF(..., 0)</code> in explicit ratios.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>INNER JOIN</code> silently drops every signed-up user who never requested confirmation.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>AVG(CASE WHEN cond THEN 1.0 ELSE 0.0 END)</code> handles 0-event users after a <code>LEFT JOIN</code> cleanly with zero division-by-zero code.</p></div>
-        </div>
+<p>User 6 has 1 NULL-padded row &rarr; <code>CASE</code> yields <code>0.0</code> &rarr; <code>AVG(0.0) = 0.00</code>. User 2: <code>AVG(1.0, 0.0) = 0.50</code>. User 3: <code>AVG(0.0, 0.0) = 0.00</code>. User 7: <code>AVG(1.0, 1.0, 1.0) = 1.00</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>User 6 (0 Requests)</strong></td><td><code>INNER JOIN</code> drops User 6; <code>SUM/COUNT(c.action)</code> without <code>COALESCE</code> returns <code>NULL</code>.</td><td><code>LEFT JOIN</code> + <code>AVG(CASE ... ELSE 0.0)</code> yields <code>0.00</code>.</td></tr><tr><td><strong><code>COUNT(*)</code> vs <code>COUNT(c.action)</code></strong></td><td>For User 6, <code>COUNT(*) = 1</code> while <code>COUNT(c.action) = 0</code>.</td><td>Always use <code>COUNT(c.action)</code> with <code>NULLIF(..., 0)</code> in explicit ratios.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>INNER JOIN</code> silently drops every signed-up user who never requested confirmation.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>AVG(CASE WHEN cond THEN 1.0 ELSE 0.0 END)</code> handles 0-event users after a <code>LEFT JOIN</code> cleanly with zero division-by-zero code.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -916,9 +940,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li>Isolate each customer's earliest order in a CTE via <code>ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date ASC)</code>.</li><li>Compute <code>ROUND(AVG(CASE WHEN order_date = customer_pref_delivery_date THEN 100.0 ELSE 0.0 END), 2)</code> on <code>WHERE rn = 1</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q32 (Method 1: ROW_NUMBER CTE + Tuple IN Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li>Isolate each customer's earliest order in a CTE via <code>ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date ASC)</code>.</li><li>Compute <code>ROUND(AVG(CASE WHEN order_date = customer_pref_delivery_date THEN 100.0 ELSE 0.0 END), 2)</code> on <code>WHERE rn = 1</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q32 (Method 1: ROW_NUMBER CTE + Tuple IN Alternative)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Method 1: ROW_NUMBER() CTE</span>
 <span class="kw">WITH</span> first_orders <span class="kw">AS</span> (
     <span class="kw">SELECT</span> order_date, customer_pref_delivery_date,
@@ -933,14 +957,17 @@
 <span class="kw">SELECT</span> <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="kw">CASE WHEN</span> order_date = customer_pref_delivery_date <span class="kw">THEN</span> <span class="num">100.0</span> <span class="kw">ELSE</span> <span class="num">0.0</span> <span class="kw">END</span>), <span class="num">2</span>) <span class="kw">AS</span> immediate_percentage
 <span class="kw">FROM</span>   q32_delivery
 <span class="kw">WHERE</span> (customer_id, order_date) <span class="kw">IN</span> (<span class="kw">SELECT</span> customer_id, <span class="fn">MIN</span>(order_date) <span class="kw">FROM</span> q32_delivery <span class="kw">GROUP BY</span> customer_id);</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>4 first orders: C1 (Sched), C2 (Immed), C3 (Aug 21 = Sched), C4 (Immed) &rarr; <code>2 / 4 * 100 = 50.00</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Out-of-Order <code>delivery_id</code></strong> (id 5 &lt; id 4)</td><td>Ordering by <code>delivery_id ASC</code> picks Aug 24 (Immed) &rarr; wrongly returns 75.00%!</td><td>Always order by <code>order_date ASC</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td><code>AVG()</code> returns <code>NULL</code>.</td><td>Wrap with <code>COALESCE(..., 0.00)</code> if 0.00 is required.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Computing immediate % across <em>all</em> 7 orders instead of filtering to first orders first.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> First-event cohort metrics always isolate <code>rn = 1</code> (or <code>MIN(date)</code>) in CTE 1 before aggregating in the outer query.</p></div>
-        </div>
+<p>4 first orders: C1 (Sched), C2 (Immed), C3 (Aug 21 = Sched), C4 (Immed) &rarr; <code>2 / 4 * 100 = 50.00</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Out-of-Order <code>delivery_id</code></strong> (id 5 &lt; id 4)</td><td>Ordering by <code>delivery_id ASC</code> picks Aug 24 (Immed) &rarr; wrongly returns 75.00%!</td><td>Always order by <code>order_date ASC</code>.</td></tr><tr><td><strong>Empty Table</strong></td><td><code>AVG()</code> returns <code>NULL</code>.</td><td>Wrap with <code>COALESCE(..., 0.00)</code> if 0.00 is required.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Computing immediate % across <em>all</em> 7 orders instead of filtering to first orders first.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> First-event cohort metrics always isolate <code>rn = 1</code> (or <code>MIN(date)</code>) in CTE 1 before aggregating in the outer query.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -998,9 +1025,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li><strong>CTE 1 (<code>first_login</code>):</strong> Find each player's cohort anchor <code>MIN(event_date) AS first_date</code>.</li><li><strong>Outer <code>LEFT JOIN</code>:</strong> Join back to <code>q33_activity</code> strictly on <code>a.event_date = DATE_ADD(f.first_date, INTERVAL 1 DAY)</code>.</li><li><strong>Ratio:</strong> <code>ROUND(COUNT(a.player_id) / NULLIF(COUNT(f.player_id), 0), 2)</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q33</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li><strong>CTE 1 (<code>first_login</code>):</strong> Find each player's cohort anchor <code>MIN(event_date) AS first_date</code>.</li><li><strong>Outer <code>LEFT JOIN</code>:</strong> Join back to <code>q33_activity</code> strictly on <code>a.event_date = DATE_ADD(f.first_date, INTERVAL 1 DAY)</code>.</li><li><strong>Ratio:</strong> <code>ROUND(COUNT(a.player_id) / NULLIF(COUNT(f.player_id), 0), 2)</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q33</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> first_login <span class="kw">AS</span> (
     <span class="kw">SELECT</span> player_id, <span class="fn">MIN</span>(event_date) <span class="kw">AS</span> first_date
     <span class="kw">FROM</span>   q33_activity
@@ -1011,14 +1038,17 @@
 <span class="kw">LEFT JOIN</span> q33_activity a
   <span class="kw">ON</span>   f.player_id = a.player_id
  <span class="kw">AND</span>   a.event_date = <span class="fn">DATE_ADD</span>(f.first_date, <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">DAY</span>);</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Total players <code>COUNT(f.player_id) = 4</code>; retained <code>COUNT(a.player_id) = 2</code> (Players 1 &amp; 4) &rarr; <code>2 / 4 = 0.50</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Later Consecutive Logins (Player 3)</strong></td><td>Bare <code>LAG()</code> matches Mar 04 &rarr; Mar 05 &rarr; returns <code>0.75</code>!</td><td>Anchor strictly to <code>MIN(event_date)</code>.</td></tr><tr><td><strong><code>games_played = 0</code></strong></td><td>Filtering <code>games_played &gt; 0</code> drops Player 3's true first login date!</td><td>Keep all login rows regardless of <code>games_played</code>.</td></tr><tr><td><strong>Month Boundary Date Math</strong></td><td><code>event_date - first_date = 1</code> fails on Mar 31 &rarr; Apr 01 (<code>20260401 - 20260331 = 70</code>)!</td><td>Always use <code>DATE_ADD(..., INTERVAL 1 DAY)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>If PK wasn't <code>(player_id, event_date)</code> and a user had 2 sessions on Day 1, use <code>COUNT(DISTINCT a.player_id)</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Day-N retention = <code>MIN(date)</code> CTE + <code>LEFT JOIN</code> on <code>DATE_ADD(first_date, INTERVAL N DAY)</code>.</p></div>
-        </div>
+<p>Total players <code>COUNT(f.player_id) = 4</code>; retained <code>COUNT(a.player_id) = 2</code> (Players 1 &amp; 4) &rarr; <code>2 / 4 = 0.50</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Later Consecutive Logins (Player 3)</strong></td><td>Bare <code>LAG()</code> matches Mar 04 &rarr; Mar 05 &rarr; returns <code>0.75</code>!</td><td>Anchor strictly to <code>MIN(event_date)</code>.</td></tr><tr><td><strong><code>games_played = 0</code></strong></td><td>Filtering <code>games_played &gt; 0</code> drops Player 3's true first login date!</td><td>Keep all login rows regardless of <code>games_played</code>.</td></tr><tr><td><strong>Month Boundary Date Math</strong></td><td><code>event_date - first_date = 1</code> fails on Mar 31 &rarr; Apr 01 (<code>20260401 - 20260331 = 70</code>)!</td><td>Always use <code>DATE_ADD(..., INTERVAL 1 DAY)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>If PK wasn't <code>(player_id, event_date)</code> and a user had 2 sessions on Day 1, use <code>COUNT(DISTINCT a.player_id)</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Day-N retention = <code>MIN(date)</code> CTE + <code>LEFT JOIN</code> on <code>DATE_ADD(first_date, INTERVAL N DAY)</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1084,9 +1114,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Use strict <code>&gt; DATE_SUB('2026-07-27', INTERVAL 30 DAY)</code> AND <code>&lt;= '2026-07-27'</code> (exact 30-day inclusive window Jun 28–Jul 27), then count <code>DISTINCT user_id</code> per day.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q34</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Use strict <code>&gt; DATE_SUB('2026-07-27', INTERVAL 30 DAY)</code> AND <code>&lt;= '2026-07-27'</code> (exact 30-day inclusive window Jun 28–Jul 27), then count <code>DISTINCT user_id</code> per day.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q34</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> activity_date <span class="kw">AS</span> day,
        <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> user_id) <span class="kw">AS</span> active_users
 <span class="kw">FROM</span>   q34_activity
@@ -1094,14 +1124,17 @@
   <span class="kw">AND</span>  activity_date &lt;= <span class="str">'2026-07-27'</span>
 <span class="kw">GROUP BY</span> activity_date
 <span class="kw">ORDER BY</span> activity_date;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p><code>DATE_SUB('2026-07-27', INTERVAL 30 DAY) = '2026-06-27'</code>. Strict <code>&gt;</code> drops Jun 27, keeps Jun 28..Jul 27, and <code>&lt;=</code> drops Jul 28.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Off-by-One 31 Days</strong></td><td><code>BETWEEN '2026-06-27' AND '2026-07-27'</code> includes 31 days!</td><td>Use <code>&gt; DATE_SUB(..., INTERVAL 30 DAY) AND &lt;= end</code>.</td></tr><tr><td><strong>Multiple Events Per User/Day</strong></td><td><code>COUNT(*)</code> counts 3 events on Jul 20 instead of 2 users!</td><td>Always use <code>COUNT(DISTINCT user_id)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>BETWEEN</code> with <code>INTERVAL 30 DAY</code> instead of <code>INTERVAL 29 DAY</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> For an inclusive $N$-day window ending on <code>D</code>, always write <code>date &gt; DATE_SUB(D, INTERVAL N DAY) AND date &lt;= D</code>.</p></div>
-        </div>
+<p><code>DATE_SUB('2026-07-27', INTERVAL 30 DAY) = '2026-06-27'</code>. Strict <code>&gt;</code> drops Jun 27, keeps Jun 28..Jul 27, and <code>&lt;=</code> drops Jul 28.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Off-by-One 31 Days</strong></td><td><code>BETWEEN '2026-06-27' AND '2026-07-27'</code> includes 31 days!</td><td>Use <code>&gt; DATE_SUB(..., INTERVAL 30 DAY) AND &lt;= end</code>.</td></tr><tr><td><strong>Multiple Events Per User/Day</strong></td><td><code>COUNT(*)</code> counts 3 events on Jul 20 instead of 2 users!</td><td>Always use <code>COUNT(DISTINCT user_id)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>BETWEEN</code> with <code>INTERVAL 30 DAY</code> instead of <code>INTERVAL 29 DAY</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> For an inclusive $N$-day window ending on <code>D</code>, always write <code>date &gt; DATE_SUB(D, INTERVAL N DAY) AND date &lt;= D</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1157,9 +1190,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Every edge <code>(u, v)</code> contributes +1 degree to <code>u</code> and +1 degree to <code>v</code>. Stack both columns with <code>UNION ALL</code>, then <code>GROUP BY id</code> and count.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q35 (Standard + Tie-Safe DENSE_RANK Follow-Up)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Every edge <code>(u, v)</code> contributes +1 degree to <code>u</code> and +1 degree to <code>v</code>. Stack both columns with <code>UNION ALL</code>, then <code>GROUP BY id</code> and count.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q35 (Standard + Tie-Safe DENSE_RANK Follow-Up)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Standard Solution</span>
 <span class="kw">WITH</span> all_friends <span class="kw">AS</span> (
     <span class="kw">SELECT</span> requester_id <span class="kw">AS</span> id <span class="kw">FROM</span> q35_request_accepted
@@ -1183,14 +1216,17 @@ counts <span class="kw">AS</span> (
     <span class="kw">FROM</span>   all_friends <span class="kw">GROUP BY</span> id
 )
 <span class="kw">SELECT</span> id, num <span class="kw">FROM</span> counts <span class="kw">WHERE</span> drnk = <span class="num">1</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Counts: User 3 = <code>3</code>, User 1 = <code>2</code>, User 2 = <code>2</code>, User 4 = <code>1</code> &rarr; Winner: <code>(3, 3)</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>UNION</code> vs <code>UNION ALL</code></strong></td><td><code>UNION</code> deduplicates IDs so everyone gets <code>num = 1</code>!</td><td>Always use <code>UNION ALL</code>.</td></tr><tr><td><strong>Reciprocal Duplicates <code>(1,2)</code> &amp; <code>(2,1)</code></strong></td><td>Double-counts friendship.</td><td>Deduplicate edges first via <code>SELECT DISTINCT LEAST(requester_id, accepter_id), GREATEST(requester_id, accepter_id)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>LIMIT 1</code> when the interviewer adds "What if two users tie for most friends?" &rarr; switch to <code>DENSE_RANK() = 1</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>UNION ALL</code> unpivoting of source + target columns is the fastest way to compute node degrees in any SQL graph.</p></div>
-        </div>
+<p>Counts: User 3 = <code>3</code>, User 1 = <code>2</code>, User 2 = <code>2</code>, User 4 = <code>1</code> &rarr; Winner: <code>(3, 3)</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>UNION</code> vs <code>UNION ALL</code></strong></td><td><code>UNION</code> deduplicates IDs so everyone gets <code>num = 1</code>!</td><td>Always use <code>UNION ALL</code>.</td></tr><tr><td><strong>Reciprocal Duplicates <code>(1,2)</code> &amp; <code>(2,1)</code></strong></td><td>Double-counts friendship.</td><td>Deduplicate edges first via <code>SELECT DISTINCT LEAST(requester_id, accepter_id), GREATEST(requester_id, accepter_id)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>LIMIT 1</code> when the interviewer adds "What if two users tie for most friends?" &rarr; switch to <code>DENSE_RANK() = 1</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>UNION ALL</code> unpivoting of source + target columns is the fastest way to compute node degrees in any SQL graph.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1246,9 +1282,9 @@ counts <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Tag each row with <code>tiv_cnt = COUNT(*) OVER (PARTITION BY tiv_2015)</code> and <code>loc_cnt = COUNT(*) OVER (PARTITION BY lat, lon)</code>, then sum <code>tiv_2016</code> where <code>tiv_cnt &gt; 1 AND loc_cnt = 1</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q36 (Single-Pass Window Champion)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Tag each row with <code>tiv_cnt = COUNT(*) OVER (PARTITION BY tiv_2015)</code> and <code>loc_cnt = COUNT(*) OVER (PARTITION BY lat, lon)</code>, then sum <code>tiv_2016</code> where <code>tiv_cnt &gt; 1 AND loc_cnt = 1</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q36 (Single-Pass Window Champion)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> stats <span class="kw">AS</span> (
     <span class="kw">SELECT</span> tiv_2016,
            <span class="fn">COUNT</span>(*) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> tiv_2015) <span class="kw">AS</span> tiv_cnt,
@@ -1258,14 +1294,17 @@ counts <span class="kw">AS</span> (
 <span class="kw">SELECT</span> <span class="fn">ROUND</span>(<span class="fn">SUM</span>(tiv_2016), <span class="num">2</span>) <span class="kw">AS</span> tiv_2016
 <span class="kw">FROM</span>   stats
 <span class="kw">WHERE</span>  tiv_cnt &gt; <span class="num">1</span> <span class="kw">AND</span> loc_cnt = <span class="num">1</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>pid 1: <code>tiv_cnt=3, loc_cnt=1</code> (Keep: 5); pid 2: <code>tiv_cnt=1</code> (Drop); pid 3: <code>loc_cnt=2</code> (Drop); pid 4: <code>tiv_cnt=3, loc_cnt=1</code> (Keep: 40) &rarr; <code>45.00</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Same <code>lat</code>, Different <code>lon</code></strong></td><td>Checking <code>lat</code> and <code>lon</code> in separate subqueries falsely marks distinct cities as duplicates!</td><td>Always partition by composite <code>(lat, lon)</code>.</td></tr><tr><td><strong>Zero Qualifying Rows</strong></td><td><code>SUM()</code> returns <code>NULL</code>.</td><td>Wrap with <code>COALESCE(..., 0.00)</code> if 0.00 is needed.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using 2 separate <code>IN</code> subqueries forces 3 full scans of the table instead of 1.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Dual <code>COUNT(*) OVER (PARTITION BY ...)</code> is the cleanest single-pass pattern for multi-condition frequency filtering.</p></div>
-        </div>
+<p>pid 1: <code>tiv_cnt=3, loc_cnt=1</code> (Keep: 5); pid 2: <code>tiv_cnt=1</code> (Drop); pid 3: <code>loc_cnt=2</code> (Drop); pid 4: <code>tiv_cnt=3, loc_cnt=1</code> (Keep: 40) &rarr; <code>45.00</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Same <code>lat</code>, Different <code>lon</code></strong></td><td>Checking <code>lat</code> and <code>lon</code> in separate subqueries falsely marks distinct cities as duplicates!</td><td>Always partition by composite <code>(lat, lon)</code>.</td></tr><tr><td><strong>Zero Qualifying Rows</strong></td><td><code>SUM()</code> returns <code>NULL</code>.</td><td>Wrap with <code>COALESCE(..., 0.00)</code> if 0.00 is needed.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using 2 separate <code>IN</code> subqueries forces 3 full scans of the table instead of 1.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Dual <code>COUNT(*) OVER (PARTITION BY ...)</code> is the cleanest single-pass pattern for multi-condition frequency filtering.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1326,9 +1365,9 @@ counts <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Write two independent top-1 queries wrapped in parentheses <code>(...) UNION ALL (...)</code>, using SARGable half-open Feb range <code>&gt;= '2026-02-01' AND &lt; '2026-03-01'</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q37</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Write two independent top-1 queries wrapped in parentheses <code>(...) UNION ALL (...)</code>, using SARGable half-open Feb range <code>&gt;= '2026-02-01' AND &lt; '2026-03-01'</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q37</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code>(<span class="kw">SELECT</span> u.name <span class="kw">AS</span> results
  <span class="kw">FROM</span>   q37_movie_rating mr
  <span class="kw">JOIN</span>   q37_users u <span class="kw">ON</span> mr.user_id = u.user_id
@@ -1343,14 +1382,17 @@ counts <span class="kw">AS</span> (
  <span class="kw">GROUP BY</span> m.movie_id, m.title
  <span class="kw">ORDER BY</span> <span class="fn">AVG</span>(mr.rating) <span class="kw">DESC</span>, m.title <span class="kw">ASC</span>
  <span class="kw">LIMIT</span> <span class="num">1</span>);</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Branch 1: Daniel (3) vs Monica (3) &rarr; <code>'Daniel'</code>. Branch 2: Daniel (3.50) vs Frozen 2 (3.50) &rarr; <code>'Daniel'</code>. <code>UNION ALL</code> emits both rows.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>User Name == Movie Title</strong></td><td><code>UNION</code> collapses 2 rows into 1!</td><td>Use <code>UNION ALL</code>.</td></tr><tr><td><strong>Missing Parentheses</strong></td><td><code>ORDER BY ... LIMIT 1 UNION ALL ...</code> throws MySQL Error 1221!</td><td>Wrap each branch in <code>(...)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>BETWEEN '2026-02-01' AND '2026-02-28'</code> breaks in leap years (2024, 2028)—always use <code>&lt; '2026-03-01'</code>!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always wrap per-branch <code>ORDER BY ... LIMIT</code> queries in parentheses and default to <code>UNION ALL</code>.</p></div>
-        </div>
+<p>Branch 1: Daniel (3) vs Monica (3) &rarr; <code>'Daniel'</code>. Branch 2: Daniel (3.50) vs Frozen 2 (3.50) &rarr; <code>'Daniel'</code>. <code>UNION ALL</code> emits both rows.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>User Name == Movie Title</strong></td><td><code>UNION</code> collapses 2 rows into 1!</td><td>Use <code>UNION ALL</code>.</td></tr><tr><td><strong>Missing Parentheses</strong></td><td><code>ORDER BY ... LIMIT 1 UNION ALL ...</code> throws MySQL Error 1221!</td><td>Wrap each branch in <code>(...)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>BETWEEN '2026-02-01' AND '2026-02-28'</code> breaks in leap years (2024, 2028)—always use <code>&lt; '2026-03-01'</code>!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always wrap per-branch <code>ORDER BY ... LIMIT</code> queries in parentheses and default to <code>UNION ALL</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1410,9 +1452,9 @@ counts <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Create a 3-row <code>categories</code> CTE spine, <code>LEFT JOIN</code> the bucketed accounts, and count <code>COUNT(b.category)</code> (NEVER <code>COUNT(*)</code>!).</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q38 (Method 1: Dimension CTE + Method 2: 3-Branch UNION ALL)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Create a 3-row <code>categories</code> CTE spine, <code>LEFT JOIN</code> the bucketed accounts, and count <code>COUNT(b.category)</code> (NEVER <code>COUNT(*)</code>!).</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q38 (Method 1: Dimension CTE + Method 2: 3-Branch UNION ALL)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="cmt">-- Method 1: Static Dimension CTE + LEFT JOIN</span>
 <span class="kw">WITH</span> categories <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="str">'Low Salary'</span> <span class="kw">AS</span> category
@@ -1436,14 +1478,17 @@ bucketed <span class="kw">AS</span> (
 <span class="kw">SELECT</span> <span class="str">'Low Salary'</span> <span class="kw">AS</span> category, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> accounts_count <span class="kw">FROM</span> q38_accounts <span class="kw">WHERE</span> income &lt; <span class="num">20000</span>
 <span class="kw">UNION ALL SELECT</span> <span class="str">'Average Salary'</span>, <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> q38_accounts <span class="kw">WHERE</span> income <span class="kw">BETWEEN</span> <span class="num">20000</span> <span class="kw">AND</span> <span class="num">50000</span>
 <span class="kw">UNION ALL SELECT</span> <span class="str">'High Salary'</span>,    <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> q38_accounts <span class="kw">WHERE</span> income &gt; <span class="num">50000</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Low = 1, Average = 0 (NULL-padded row counted as 0 by <code>COUNT(b.category)</code>), High = 3.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(*)</code> After <code>LEFT JOIN</code></strong></td><td>Returns <code>1</code> instead of <code>0</code> for Average Salary!</td><td>Count right-side column <code>COUNT(b.category)</code>.</td></tr><tr><td><strong>Boundaries 20000 &amp; 50000</strong></td><td>Using <code>&lt;= 20000</code> misclassifies 20000 as Low.</td><td>Use <code>&lt; 20000</code> and <code>&lt;= 50000</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using plain <code>GROUP BY CASE ...</code> drops any category with 0 matching rows.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever a report must display <code>0</code> for missing categories, anchor on a static dimension CTE + <code>LEFT JOIN</code>.</p></div>
-        </div>
+<p>Low = 1, Average = 0 (NULL-padded row counted as 0 by <code>COUNT(b.category)</code>), High = 3.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(*)</code> After <code>LEFT JOIN</code></strong></td><td>Returns <code>1</code> instead of <code>0</code> for Average Salary!</td><td>Count right-side column <code>COUNT(b.category)</code>.</td></tr><tr><td><strong>Boundaries 20000 &amp; 50000</strong></td><td>Using <code>&lt;= 20000</code> misclassifies 20000 as Low.</td><td>Use <code>&lt; 20000</code> and <code>&lt;= 50000</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using plain <code>GROUP BY CASE ...</code> drops any category with 0 matching rows.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Whenever a report must display <code>0</code> for missing categories, anchor on a static dimension CTE + <code>LEFT JOIN</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1508,9 +1553,9 @@ bucketed <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Anchor on <code>q39_users u</code>, put the 2026 SARGable range inside <code>LEFT JOIN ... ON</code>, and count <code>COUNT(o.order_id)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q39</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Anchor on <code>q39_users u</code>, put the 2026 SARGable range inside <code>LEFT JOIN ... ON</code>, and count <code>COUNT(o.order_id)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q39</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> u.user_id <span class="kw">AS</span> buyer_id,
        u.join_date,
        <span class="fn">COUNT</span>(o.order_id) <span class="kw">AS</span> orders_in_2026
@@ -1521,14 +1566,17 @@ bucketed <span class="kw">AS</span> (
  <span class="kw">AND</span>   o.order_date &lt;  <span class="str">'2027-01-01'</span>
 <span class="kw">GROUP BY</span> u.user_id, u.join_date
 <span class="kw">ORDER BY</span> u.user_id;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Users 3 &amp; 4 have no 2026 buyer orders &rarr; <code>o.order_id = NULL</code> &rarr; <code>COUNT(o.order_id) = 0</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>2026 Filter in <code>WHERE</code></strong></td><td>Drops Users 3 &amp; 4 completely!</td><td>Keep right-table filter inside <code>ON</code>.</td></tr><tr><td><strong><code>COUNT(*)</code></strong></td><td>Returns <code>1</code> instead of <code>0</code> for Users 3 &amp; 4!</td><td>Use <code>COUNT(o.order_id)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Joining on <code>o.seller_id</code> instead of <code>o.buyer_id</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Right-table filters on a <code>LEFT JOIN</code> ALWAYS belong in <code>ON</code>, never <code>WHERE</code>.</p></div>
-        </div>
+<p>Users 3 &amp; 4 have no 2026 buyer orders &rarr; <code>o.order_id = NULL</code> &rarr; <code>COUNT(o.order_id) = 0</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>2026 Filter in <code>WHERE</code></strong></td><td>Drops Users 3 &amp; 4 completely!</td><td>Keep right-table filter inside <code>ON</code>.</td></tr><tr><td><strong><code>COUNT(*)</code></strong></td><td>Returns <code>1</code> instead of <code>0</code> for Users 3 &amp; 4!</td><td>Use <code>COUNT(o.order_id)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Joining on <code>o.seller_id</code> instead of <code>o.buyer_id</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Right-table filters on a <code>LEFT JOIN</code> ALWAYS belong in <code>ON</code>, never <code>WHERE</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1596,9 +1644,9 @@ bucketed <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><ol><li><code>INNER JOIN q40_users c ON t.client_id = c.users_id AND c.banned = 'No'</code>.</li><li><code>INNER JOIN q40_users d ON t.driver_id = d.users_id AND d.banned = 'No'</code>.</li><li>Filter <code>t.request_at BETWEEN '2026-10-01' AND '2026-10-03'</code>, group by day, and compute <code>ROUND(AVG(CASE WHEN t.status &lt;&gt; 'completed' THEN 1.0 ELSE 0.0 END), 2)</code>.</li></ol></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q40</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<ol><li><code>INNER JOIN q40_users c ON t.client_id = c.users_id AND c.banned = 'No'</code>.</li><li><code>INNER JOIN q40_users d ON t.driver_id = d.users_id AND d.banned = 'No'</code>.</li><li>Filter <code>t.request_at BETWEEN '2026-10-01' AND '2026-10-03'</code>, group by day, and compute <code>ROUND(AVG(CASE WHEN t.status &lt;&gt; 'completed' THEN 1.0 ELSE 0.0 END), 2)</code>.</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q40</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> t.request_at <span class="kw">AS</span> Day,
        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="kw">CASE WHEN</span> t.status &lt;&gt; <span class="str">'completed'</span> <span class="kw">THEN</span> <span class="num">1.0</span> <span class="kw">ELSE</span> <span class="num">0.0</span> <span class="kw">END</span>), <span class="num">2</span>) <span class="kw">AS</span> `Cancellation Rate`
 <span class="kw">FROM</span>   q40_trips t
@@ -1607,14 +1655,17 @@ bucketed <span class="kw">AS</span> (
 <span class="kw">WHERE</span>  t.request_at <span class="kw">BETWEEN</span> <span class="str">'2026-10-01'</span> <span class="kw">AND</span> <span class="str">'2026-10-03'</span>
 <span class="kw">GROUP BY</span> t.request_at
 <span class="kw">ORDER BY</span> t.request_at;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Oct 01: 1/3 = <code>0.33</code>; Oct 02: 0/2 = <code>0.00</code>; Oct 03: 1/2 = <code>0.50</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Joining Users Only Once</strong></td><td>Fails to filter banned drivers!</td><td>Always join <code>q40_users</code> twice (<code>c</code> and <code>d</code>).</td></tr><tr><td><strong>Day With Only Banned Trips</strong></td><td>Must not appear in output.</td><td><code>INNER JOIN</code> drops all banned trips so the day naturally disappears.</td></tr><tr><td><strong>Spaced Alias</strong></td><td>Unquoted <code>AS Cancellation Rate</code> fails.</td><td>Quote with backticks: <code>AS `Cancellation Rate`</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Checking <code>t.client_id NOT IN (SELECT users_id FROM q40_users WHERE banned='Yes')</code> without checking <code>driver_id</code> too!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Whenever a fact table has two foreign keys pointing to the same dimension table (<code>client_id</code> &amp; <code>driver_id</code>), join the dimension table twice with distinct aliases.</p></div>
-        </div>
+<p>Oct 01: 1/3 = <code>0.33</code>; Oct 02: 0/2 = <code>0.00</code>; Oct 03: 1/2 = <code>0.50</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Joining Users Only Once</strong></td><td>Fails to filter banned drivers!</td><td>Always join <code>q40_users</code> twice (<code>c</code> and <code>d</code>).</td></tr><tr><td><strong>Day With Only Banned Trips</strong></td><td>Must not appear in output.</td><td><code>INNER JOIN</code> drops all banned trips so the day naturally disappears.</td></tr><tr><td><strong>Spaced Alias</strong></td><td>Unquoted <code>AS Cancellation Rate</code> fails.</td><td>Quote with backticks: <code>AS `Cancellation Rate`</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Checking <code>t.client_id NOT IN (SELECT users_id FROM q40_users WHERE banned='Yes')</code> without checking <code>driver_id</code> too!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Whenever a fact table has two foreign keys pointing to the same dimension table (<code>client_id</code> &amp; <code>driver_id</code>), join the dimension table twice with distinct aliases.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 

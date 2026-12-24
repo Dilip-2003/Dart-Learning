@@ -520,6 +520,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -852,22 +873,25 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Output grain is 1 row per <code>card_name</code>. Group by <code>card_name</code>, compute <code>MAX(issued_amount) - MIN(issued_amount)</code>, and sort by <code>difference DESC, card_name ASC</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q61</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Output grain is 1 row per <code>card_name</code>. Group by <code>card_name</code>, compute <code>MAX(issued_amount) - MIN(issued_amount)</code>, and sort by <code>difference DESC, card_name ASC</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q61</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> card_name,
        <span class="fn">MAX</span>(issued_amount) - <span class="fn">MIN</span>(issued_amount) <span class="kw">AS</span> difference
 <span class="kw">FROM</span>   q61_monthly_cards_issued
 <span class="kw">GROUP BY</span> card_name
 <span class="kw">ORDER BY</span> difference <span class="kw">DESC</span>, card_name <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Freedom Flex: <code>70000 - 55000 = 15000</code>; Sapphire Reserve: <code>180000 - 170000 = 10000</code>; Ink Business: <code>40000 - 40000 = 0</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Single-Month Card (Ink Business)</strong></td><td><code>MAX - MIN = 0</code> cleanly.</td></tr><tr><td><strong><code>NULL</code> issued_amount</strong></td><td><code>MAX</code> and <code>MIN</code> ignore NULLs; if all rows are NULL, returns <code>NULL</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Grouping by <code>(card_name, issue_month)</code> gives 0 for every row!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>JPMorgan Follow-Up (Card Launch Success):</strong> <em>"Find each card's issued amount in its launch month."</em> &rarr; Use <code>ROW_NUMBER() OVER (PARTITION BY card_name ORDER BY issue_year ASC, issue_month ASC) = 1</code>.</p></div>
-        </div>
+<p>Freedom Flex: <code>70000 - 55000 = 15000</code>; Sapphire Reserve: <code>180000 - 170000 = 10000</code>; Ink Business: <code>40000 - 40000 = 0</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Single-Month Card (Ink Business)</strong></td><td><code>MAX - MIN = 0</code> cleanly.</td></tr><tr><td><strong><code>NULL</code> issued_amount</strong></td><td><code>MAX</code> and <code>MIN</code> ignore NULLs; if all rows are NULL, returns <code>NULL</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Grouping by <code>(card_name, issue_month)</code> gives 0 for every row!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>JPMorgan Follow-Up (Card Launch Success):</strong> <em>"Find each card's issued amount in its launch month."</em> &rarr; Use <code>ROW_NUMBER() OVER (PARTITION BY card_name ORDER BY issue_year ASC, issue_month ASC) = 1</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -925,9 +949,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Join <code>q62_emails e</code> and <code>q62_texts t</code> on <code>email_id</code>, filter <code>t.signup_action = 'Confirmed'</code> and <code>DATEDIFF(t.action_date, e.signup_date) = 1</code> (which ignores time-of-day and checks exact calendar-day difference).</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q62 (Both Calendar-Safe Forms)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Join <code>q62_emails e</code> and <code>q62_texts t</code> on <code>email_id</code>, filter <code>t.signup_action = 'Confirmed'</code> and <code>DATEDIFF(t.action_date, e.signup_date) = 1</code> (which ignores time-of-day and checks exact calendar-day difference).</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q62 (Both Calendar-Safe Forms)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT DISTINCT</span> e.user_id
 <span class="kw">FROM</span>   q62_emails e
 <span class="kw">INNER JOIN</span> q62_texts t <span class="kw">ON</span> e.email_id = t.email_id
@@ -936,14 +960,17 @@
 <span class="kw">ORDER BY</span> e.user_id;
 
 <span class="cmt">-- Equivalent concise form: AND DATEDIFF(t.action_date, e.signup_date) = 1</span></code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>User 1052: <code>DATE('2026-07-10 01:00:00') = DATE_ADD('2026-07-09', INTERVAL 1 DAY)</code> &rarr; TRUE! (Whereas <code>TIMESTAMPDIFF(DAY, ...)</code> = 0 &rarr; FALSE!)</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Late-Night Signup (23:15 &rarr; 01:00)</strong></td><td><code>TIMESTAMPDIFF(DAY, ...) = 1</code> returns 0 &rarr; drops User 1052!</td><td>Use <code>DATEDIFF() = 1</code> or <code>DATE() = DATE_ADD(DATE(), 1 DAY)</code>.</td></tr><tr><td><strong>Duplicate Confirmation Rows</strong></td><td>Returns <code>1052</code> twice without <code>DISTINCT</code>.</td><td>Use <code>SELECT DISTINCT e.user_id</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting <code>t.signup_action = 'Confirmed'</code> wrongly includes User 8888 (<code>'Not Confirmed'</code> on Day 2).</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Use <code>DATEDIFF</code> for <em>calendar days</em>; use <code>TIMESTAMPDIFF(SECOND, ...)</code> for exact <em>elapsed clock time</em> (see Q70).</p></div>
-        </div>
+<p>User 1052: <code>DATE('2026-07-10 01:00:00') = DATE_ADD('2026-07-09', INTERVAL 1 DAY)</code> &rarr; TRUE! (Whereas <code>TIMESTAMPDIFF(DAY, ...)</code> = 0 &rarr; FALSE!)</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Late-Night Signup (23:15 &rarr; 01:00)</strong></td><td><code>TIMESTAMPDIFF(DAY, ...) = 1</code> returns 0 &rarr; drops User 1052!</td><td>Use <code>DATEDIFF() = 1</code> or <code>DATE() = DATE_ADD(DATE(), 1 DAY)</code>.</td></tr><tr><td><strong>Duplicate Confirmation Rows</strong></td><td>Returns <code>1052</code> twice without <code>DISTINCT</code>.</td><td>Use <code>SELECT DISTINCT e.user_id</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting <code>t.signup_action = 'Confirmed'</code> wrongly includes User 8888 (<code>'Not Confirmed'</code> on Day 2).</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Use <code>DATEDIFF</code> for <em>calendar days</em>; use <code>TIMESTAMPDIFF(SECOND, ...)</code> for exact <em>elapsed clock time</em> (see Q70).</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1004,9 +1031,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Assign sequential <code>rn = ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY transaction_date ASC)</code> in a CTE, then filter <code>WHERE rn = 3</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q63</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Assign sequential <code>rn = ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY transaction_date ASC)</code> in a CTE, then filter <code>WHERE rn = 3</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q63</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> numbered <span class="kw">AS</span> (
     <span class="kw">SELECT</span> user_id, spend, transaction_date,
            <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> transaction_date <span class="kw">ASC</span>) <span class="kw">AS</span> rn
@@ -1016,14 +1043,17 @@
 <span class="kw">FROM</span>   numbered
 <span class="kw">WHERE</span>  rn = <span class="num">3</span>
 <span class="kw">ORDER BY</span> user_id;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>User 111 rn=3 &rarr; Feb 05 (89.60); User 121 max rn=1 (dropped); User 145 rn=3 &rarr; Feb 15 (78.00).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Users With &lt; 3 Txns (121)</strong></td><td><code>WHERE rn = 3</code> cleanly drops them.</td></tr><tr><td><strong>Identical Timestamps</strong></td><td>Add a secondary tie-breaker (e.g., <code>transaction_id ASC</code>) for determinism.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Putting <code>ROW_NUMBER() OVER (...) = 3</code> inside <code>WHERE</code> throws MySQL Error 3593.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>ROW_NUMBER()</code> inside a CTE is the cleanest Nth-event-per-user pattern.</p></div>
-        </div>
+<p>User 111 rn=3 &rarr; Feb 05 (89.60); User 121 max rn=1 (dropped); User 145 rn=3 &rarr; Feb 15 (78.00).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Users With &lt; 3 Txns (121)</strong></td><td><code>WHERE rn = 3</code> cleanly drops them.</td></tr><tr><td><strong>Identical Timestamps</strong></td><td>Add a secondary tie-breaker (e.g., <code>transaction_id ASC</code>) for determinism.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Putting <code>ROW_NUMBER() OVER (...) = 3</code> inside <code>WHERE</code> throws MySQL Error 3593.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>ROW_NUMBER()</code> inside a CTE is the cleanest Nth-event-per-user pattern.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1087,9 +1117,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Partition by <code>user_id</code>, order by <code>tweet_date ASC</code>, and slide a 3-row frame (<code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>).</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q64 (+ Gap-Safe RANGE INTERVAL Bonus)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Partition by <code>user_id</code>, order by <code>tweet_date ASC</code>, and slide a 3-row frame (<code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>).</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q64 (+ Gap-Safe RANGE INTERVAL Bonus)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> user_id, tweet_date,
        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(tweet_count) <span class="kw">OVER</span> (
            <span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> tweet_date <span class="kw">ASC</span>
@@ -1100,14 +1130,17 @@
 
 <span class="cmt">-- Bonus: If calendar dates have missing gaps, use:</span>
 <span class="cmt">-- RANGE BETWEEN INTERVAL 2 DAY PRECEDING AND CURRENT ROW</span></code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>User 111 Jun 04: <code>(1+3+4)/3 = 2.67</code>; Jun 05: <code>(3+4+5)/3 = 4.00</code>; User 222 Jun 02: <code>(4+6)/2 = 5.00</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Partial Days 1 &amp; 2</strong></td><td><code>SUM(...) / 3</code> returns <code>0.67</code> on Day 1 instead of <code>2.00</code>!</td><td>Use <code>AVG(...)</code>.</td></tr><tr><td><strong>Missing Calendar Dates</strong></td><td><code>ROWS 2 PRECEDING</code> grabs rows weeks apart.</td><td>Switch to <code>RANGE BETWEEN INTERVAL 2 DAY PRECEDING AND CURRENT ROW</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Forgetting <code>PARTITION BY user_id</code> bleeds User 111's Jun 4–5 into User 222's Jun 1!</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always ask if the input can have missing dates (<code>RANGE INTERVAL</code>) or multiple rows per day (pre-aggregate first).</p></div>
-        </div>
+<p>User 111 Jun 04: <code>(1+3+4)/3 = 2.67</code>; Jun 05: <code>(3+4+5)/3 = 4.00</code>; User 222 Jun 02: <code>(4+6)/2 = 5.00</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Partial Days 1 &amp; 2</strong></td><td><code>SUM(...) / 3</code> returns <code>0.67</code> on Day 1 instead of <code>2.00</code>!</td><td>Use <code>AVG(...)</code>.</td></tr><tr><td><strong>Missing Calendar Dates</strong></td><td><code>ROWS 2 PRECEDING</code> grabs rows weeks apart.</td><td>Switch to <code>RANGE BETWEEN INTERVAL 2 DAY PRECEDING AND CURRENT ROW</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Forgetting <code>PARTITION BY user_id</code> bleeds User 111's Jun 4–5 into User 222's Jun 1!</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always ask if the input can have missing dates (<code>RANGE INTERVAL</code>) or multiple rows per day (pre-aggregate first).</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1175,9 +1208,9 @@
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>CTE 1 filters 2026 SARGably and computes <code>SUM(spend)</code> per <code>(category, product)</code>; CTE 2 ranks via <code>DENSE_RANK() OVER (PARTITION BY category ORDER BY total_spend DESC)</code>; outer query keeps <code>rnk &lt;= 2</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q65</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>CTE 1 filters 2026 SARGably and computes <code>SUM(spend)</code> per <code>(category, product)</code>; CTE 2 ranks via <code>DENSE_RANK() OVER (PARTITION BY category ORDER BY total_spend DESC)</code>; outer query keeps <code>rnk &lt;= 2</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q65</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> prod_totals <span class="kw">AS</span> (
     <span class="kw">SELECT</span> category, product, <span class="fn">SUM</span>(spend) <span class="kw">AS</span> total_spend
     <span class="kw">FROM</span>   q65_product_spend
@@ -1194,14 +1227,17 @@ ranked <span class="kw">AS</span> (
 <span class="kw">FROM</span>   ranked
 <span class="kw">WHERE</span>  rnk &lt;= <span class="num">2</span>
 <span class="kw">ORDER BY</span> category <span class="kw">ASC</span>, total_spend <span class="kw">DESC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>appliance: washing machine (439.80, #1), refrigerator (299.99, #2); electronics: vacuum (366.60, #1), wireless headset (249.90, #2).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Same Product Name Across Categories (<code>'vacuum'</code>)</strong></td><td>Grouping by <code>product</code> alone merges appliance + electronics vacuums!</td><td>Always <code>GROUP BY category, product</code>.</td></tr><tr><td><strong>2025 Dec 26 Row</strong></td><td>Omitting year filter adds $246 to refrigerator!</td><td>Filter 2026 in <code>WHERE</code> first.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Ranking raw transactions instead of aggregated <code>SUM(spend)</code> totals.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Filter &rarr; Aggregate &rarr; Rank is the cleanest 3-step pipeline for Top-N per group.</p></div>
-        </div>
+<p>appliance: washing machine (439.80, #1), refrigerator (299.99, #2); electronics: vacuum (366.60, #1), wireless headset (249.90, #2).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Same Product Name Across Categories (<code>'vacuum'</code>)</strong></td><td>Grouping by <code>product</code> alone merges appliance + electronics vacuums!</td><td>Always <code>GROUP BY category, product</code>.</td></tr><tr><td><strong>2025 Dec 26 Row</strong></td><td>Omitting year filter adds $246 to refrigerator!</td><td>Filter 2026 in <code>WHERE</code> first.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Ranking raw transactions instead of aggregated <code>SUM(spend)</code> totals.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Filter &rarr; Aggregate &rarr; Rank is the cleanest 3-step pipeline for Top-N per group.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1267,9 +1303,9 @@ ranked <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Join all 3 tables with <code>WHERE g.song_rank &lt;= 10</code>, group by <code>(a.artist_id, a.artist_name)</code> to count appearances, rank with <code>DENSE_RANK()</code>, and filter <code>WHERE artist_rank &lt;= 5</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q66</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Join all 3 tables with <code>WHERE g.song_rank &lt;= 10</code>, group by <code>(a.artist_id, a.artist_name)</code> to count appearances, rank with <code>DENSE_RANK()</code>, and filter <code>WHERE artist_rank &lt;= 5</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q66</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> top10_counts <span class="kw">AS</span> (
     <span class="kw">SELECT</span> a.artist_id, a.artist_name, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> appearances
     <span class="kw">FROM</span>   q66_artists a
@@ -1287,14 +1323,17 @@ ranked <span class="kw">AS</span> (
 <span class="kw">FROM</span>   ranked
 <span class="kw">WHERE</span>  artist_rank &lt;= <span class="num">5</span>
 <span class="kw">ORDER BY</span> artist_rank <span class="kw">ASC</span>, artist_name <span class="kw">ASC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Drake &amp; Ed Sheeran (3 &rarr; rank 1), Adele &amp; Taylor Swift (2 &rarr; rank 2), Arijit Singh (1 &rarr; rank 3).</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(DISTINCT s.song_id)</code></strong></td><td>Turns Drake's 3 chart days into 1!</td><td>Use <code>COUNT(*)</code> for total appearances.</td></tr><tr><td><strong><code>RANK()</code> vs <code>DENSE_RANK()</code></strong></td><td><code>RANK()</code> jumps <code>1, 1, 3, 3, 5</code> skipping 2 &amp; 4.</td><td>Use <code>DENSE_RANK()</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>LIMIT 5</code> drops tied #5 artists.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Always group by <code>(artist_id, artist_name)</code> and use <code>DENSE_RANK()</code> for tie-inclusive leaderboard charts.</p></div>
-        </div>
+<p>Drake &amp; Ed Sheeran (3 &rarr; rank 1), Adele &amp; Taylor Swift (2 &rarr; rank 2), Arijit Singh (1 &rarr; rank 3).</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong><code>COUNT(DISTINCT s.song_id)</code></strong></td><td>Turns Drake's 3 chart days into 1!</td><td>Use <code>COUNT(*)</code> for total appearances.</td></tr><tr><td><strong><code>RANK()</code> vs <code>DENSE_RANK()</code></strong></td><td><code>RANK()</code> jumps <code>1, 1, 3, 3, 5</code> skipping 2 &amp; 4.</td><td>Use <code>DENSE_RANK()</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>LIMIT 5</code> drops tied #5 artists.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Always group by <code>(artist_id, artist_name)</code> and use <code>DENSE_RANK()</code> for tie-inclusive leaderboard charts.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1356,9 +1395,9 @@ ranked <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>CTE assigns <code>rn = ROW_NUMBER() OVER (PARTITION BY DATE(measurement_time) ORDER BY measurement_time ASC, measurement_id ASC)</code>; outer query pivots <code>MOD(rn, 2) = 1</code> vs <code>0</code> with <code>ELSE 0</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q67</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>CTE assigns <code>rn = ROW_NUMBER() OVER (PARTITION BY DATE(measurement_time) ORDER BY measurement_time ASC, measurement_id ASC)</code>; outer query pivots <code>MOD(rn, 2) = 1</code> vs <code>0</code> with <code>ELSE 0</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q67</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> numbered <span class="kw">AS</span> (
     <span class="kw">SELECT</span> <span class="fn">DATE</span>(measurement_time) <span class="kw">AS</span> measurement_day,
            measurement_value,
@@ -1374,14 +1413,17 @@ ranked <span class="kw">AS</span> (
 <span class="kw">FROM</span>   numbered
 <span class="kw">GROUP BY</span> measurement_day
 <span class="kw">ORDER BY</span> measurement_day;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Jul 10 odd = <code>1109.51 + 1246.24 = 2355.75</code>; Jul 12 even = <code>0.00</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Single-Measurement Day (Jul 12)</strong></td><td>Omitting <code>ELSE 0</code> yields <code>NULL</code>!</td><td>Include <code>ELSE 0</code>.</td></tr><tr><td><strong><code>MOD(measurement_id, 2)</code></strong></td><td>Tests ID parity instead of chronological sequence!</td><td>Always test <code>MOD(rn, 2)</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Grouping by raw <code>measurement_time</code> instead of <code>DATE(measurement_time)</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> <code>ROW_NUMBER()</code> + <code>MOD(rn, 2)</code> + <code>SUM(CASE ... ELSE 0)</code> is the clean daily parity-bucketing template.</p></div>
-        </div>
+<p>Jul 10 odd = <code>1109.51 + 1246.24 = 2355.75</code>; Jul 12 even = <code>0.00</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Single-Measurement Day (Jul 12)</strong></td><td>Omitting <code>ELSE 0</code> yields <code>NULL</code>!</td><td>Include <code>ELSE 0</code>.</td></tr><tr><td><strong><code>MOD(measurement_id, 2)</code></strong></td><td>Tests ID parity instead of chronological sequence!</td><td>Always test <code>MOD(rn, 2)</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Grouping by raw <code>measurement_time</code> instead of <code>DATE(measurement_time)</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> <code>ROW_NUMBER()</code> + <code>MOD(rn, 2)</code> + <code>SUM(CASE ... ELSE 0)</code> is the clean daily parity-bucketing template.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1443,9 +1485,9 @@ ranked <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Isolate loss-making drugs in <code>WHERE cogs &gt; total_sales</code> first, then group by <code>manufacturer</code> and sum positive loss <code>SUM(cogs - total_sales)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q68</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Isolate loss-making drugs in <code>WHERE cogs &gt; total_sales</code> first, then group by <code>manufacturer</code> and sum positive loss <code>SUM(cogs - total_sales)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q68</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> manufacturer,
        <span class="fn">COUNT</span>(drug) <span class="kw">AS</span> drug_count,
        <span class="fn">ROUND</span>(<span class="fn">SUM</span>(cogs - total_sales), <span class="num">2</span>) <span class="kw">AS</span> total_loss
@@ -1453,14 +1495,17 @@ ranked <span class="kw">AS</span> (
 <span class="kw">WHERE</span>  cogs &gt; total_sales
 <span class="kw">GROUP BY</span> manufacturer
 <span class="kw">ORDER BY</span> total_loss <span class="kw">DESC</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>AbbVie: 2 drugs, <code>750000.00</code>; Biogen: 1 drug, <code>297324.73</code>; Pfizer dropped.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Profit Offsetting Loss</strong></td><td>Filtering in <code>HAVING</code> subtracts Metformin's profit from Acyclovir's loss!</td><td>Filter row-level <code>WHERE cogs &gt; total_sales</code>.</td></tr><tr><td><strong>Break-Even (<code>cogs = sales</code>)</strong></td><td><code>&gt;=</code> includes Pfizer with $0 loss.</td><td>Use strict <code>&gt;</code>.</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Reporting negative loss (<code>SUM(total_sales - cogs)</code>) instead of positive absolute loss.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>CVS Part 3 Follow-Up:</strong> Format total sales in millions using <code>CONCAT('$', ROUND(SUM(total_sales) / 1000000), ' million')</code>.</p></div>
-        </div>
+<p>AbbVie: 2 drugs, <code>750000.00</code>; Biogen: 1 drug, <code>297324.73</code>; Pfizer dropped.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody><tr><td><strong>Profit Offsetting Loss</strong></td><td>Filtering in <code>HAVING</code> subtracts Metformin's profit from Acyclovir's loss!</td><td>Filter row-level <code>WHERE cogs &gt; total_sales</code>.</td></tr><tr><td><strong>Break-Even (<code>cogs = sales</code>)</strong></td><td><code>&gt;=</code> includes Pfizer with $0 loss.</td><td>Use strict <code>&gt;</code>.</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Reporting negative loss (<code>SUM(total_sales - cogs)</code>) instead of positive absolute loss.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>CVS Part 3 Follow-Up:</strong> Format total sales in millions using <code>CONCAT('$', ROUND(SUM(total_sales) / 1000000), ' million')</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1516,9 +1561,9 @@ ranked <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Join <code>q69_phone_info</code> twice (<code>c</code> for caller, <code>r</code> for receiver) and compute <code>ROUND(100.0 * SUM(CASE WHEN c.country_id &lt;&gt; r.country_id THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1)</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q69</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Join <code>q69_phone_info</code> twice (<code>c</code> for caller, <code>r</code> for receiver) and compute <code>ROUND(100.0 * SUM(CASE WHEN c.country_id &lt;&gt; r.country_id THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1)</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q69</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">SELECT</span> <span class="fn">ROUND</span>(
            <span class="num">100.0</span> * <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> c.country_id &lt;&gt; r.country_id <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)
            / <span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(*), <span class="num">0</span>),
@@ -1526,14 +1571,17 @@ ranked <span class="kw">AS</span> (
 <span class="kw">FROM</span>   q69_phone_calls pc
 <span class="kw">INNER JOIN</span> q69_phone_info c <span class="kw">ON</span> pc.caller_id = c.caller_id
 <span class="kw">INNER JOIN</span> q69_phone_info r <span class="kw">ON</span> pc.receiver_id = r.caller_id;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p><code>100.0 * 3 / 5 = 60.0</code>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Empty Calls Table</strong></td><td><code>NULLIF(COUNT(*), 0)</code> prevents Div/0 crash.</td></tr><tr><td><strong>Duplicate Calls Between Same Pair</strong></td><td>Do NOT <code>DISTINCT</code>—every call is a billable event!</td></tr></tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Joining <code>q69_phone_info</code> only once makes it impossible to compare caller and receiver countries.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> Double-role dimension joins (<code>c</code> and <code>r</code>) are identical to Q40's Uber client/driver pattern.</p></div>
-        </div>
+<p><code>100.0 * 3 / 5 = 60.0</code>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Handling</th></tr></thead><tbody><tr><td><strong>Empty Calls Table</strong></td><td><code>NULLIF(COUNT(*), 0)</code> prevents Div/0 crash.</td></tr><tr><td><strong>Duplicate Calls Between Same Pair</strong></td><td>Do NOT <code>DISTINCT</code>—every call is a billable event!</td></tr></tbody></table></div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Joining <code>q69_phone_info</code> only once makes it impossible to compare caller and receiver countries.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> Double-role dimension joins (<code>c</code> and <code>r</code>) are identical to Q40's Uber client/driver pattern.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 
@@ -1594,9 +1642,9 @@ ranked <span class="kw">AS</span> (
       <details class="sol-details">
         <summary>Open 6-Part Pro-Trainer Solution</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">Part 1 &bull; Pro-Trainer Mental Model</span><p>Partition by <code>(merchant_id, credit_card_id, amount)</code>, peek at the immediately preceding payment with <code>LAG(transaction_timestamp)</code>, and check <code>TIMESTAMPDIFF(SECOND, prev_ts, transaction_timestamp) &lt;= 600</code>.</p></div>
-          <div class="sol-part sol-sql"><span class="sol-label">Part 2 &bull; Small Part-Wise Query Building</span>
-            <div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q70 (Exact Second-Level Precision)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
+<div class="human-ans">
+<p>Partition by <code>(merchant_id, credit_card_id, amount)</code>, peek at the immediately preceding payment with <code>LAG(transaction_timestamp)</code>, and check <code>TIMESTAMPDIFF(SECOND, prev_ts, transaction_timestamp) &lt;= 600</code>.</p>
+<div class="code-wrap"><div class="code-bar"><span>Final MySQL 8.4 LTS Code — Q70 (Exact Second-Level Precision)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy SQL</button></div>
             <pre><code><span class="kw">WITH</span> lagged <span class="kw">AS</span> (
     <span class="kw">SELECT</span> transaction_id, merchant_id, credit_card_id, amount, transaction_timestamp,
            <span class="fn">LAG</span>(transaction_timestamp) <span class="kw">OVER</span> (
@@ -1609,18 +1657,21 @@ ranked <span class="kw">AS</span> (
 <span class="kw">FROM</span>   lagged
 <span class="kw">WHERE</span>  prev_ts <span class="kw">IS NOT NULL</span>
   <span class="kw">AND</span>  <span class="fn">TIMESTAMPDIFF</span>(<span class="kw">SECOND</span>, prev_ts, transaction_timestamp) &lt;= <span class="num">600</span>;</code></pre></div>
-          </div>
-          <div class="sol-part sol-trace"><span class="sol-label">Part 3 &bull; Row-by-Row Visual Execution Trace</span><p>Row 2: 480s &le; 600 (Count #1); Row 7: 600s &le; 600 (Count #2); Row 9: 645s &gt; 600 (Excluded!) &rarr; Total = <strong>2</strong>.</p></div>
-          <div class="sol-part sol-edge"><span class="sol-label">Part 4 &bull; Deep-Dive Edge Cases Matrix</span>
-            <div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
+<p>Row 2: 480s &le; 600 (Count #1); Row 7: 600s &le; 600 (Count #2); Row 9: 645s &gt; 600 (Excluded!) &rarr; Total = <strong>2</strong>.</p>
+<p><strong>Edge cases to watch:</strong></p>
+<div class="table-scroll"><table class="cmp-tbl"><thead><tr><th>Edge Case</th><th>Naive Bug</th><th>Pro Fix</th></tr></thead><tbody>
               <tr><td><strong>10m 45s Truncation (Row 9)</strong></td><td><code>TIMESTAMPDIFF(MINUTE, ...) &lt;= 10</code> returns <code>10</code> &rarr; FALSE POSITIVE!</td><td>Always use <code>TIMESTAMPDIFF(SECOND, ...) &lt;= 600</code> (or <code>&lt;= DATE_ADD(prev_ts, INTERVAL 10 MINUTE)</code>).</td></tr>
               <tr><td><strong>Chained 3-in-a-Row Burst</strong> (12:00, 12:04, 12:08)</td><td>Self-join <code>t1 &lt; t2</code> double-counts 3 pairs <code>(1,2),(1,3),(2,3)</code> for only 2 repeats!</td><td><code>LAG()</code> counts cleanly without pair multiplication (2 repeats).</td></tr>
               <tr><td><strong>Reversed <code>TIMESTAMPDIFF</code> Args</strong></td><td><code>TIMESTAMPDIFF(SECOND, curr, prev)</code> returns <code>-1200 &lt;= 600</code> (TRUE for 20-min gap!).</td><td>Always put earlier timestamp FIRST: <code>TIMESTAMPDIFF(SECOND, prev_ts, curr_ts)</code>.</td></tr>
             </tbody></table></div>
-          </div>
-          <div class="sol-part sol-mistake"><span class="sol-label">Part 5 &bull; Common Mistakes</span><ul><li>Using <code>TIMESTAMPDIFF(MINUTE, ...)</code> or swapping argument order in <code>TIMESTAMPDIFF</code>.</li></ul></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">Part 6 &bull; Interviewer Follow-Up &amp; Pro Takeaway</span><p><strong>Pro Takeaway:</strong> For sub-minute SLA or fraud windows in MySQL 8.4, ALWAYS use <code>TIMESTAMPDIFF(SECOND, older, newer) &lt;= N * 60</code>.</p></div>
-        </div>
+<p><strong>Watch out:</strong></p>
+<ul><li>Using <code>TIMESTAMPDIFF(MINUTE, ...)</code> or swapping argument order in <code>TIMESTAMPDIFF</code>.</li></ul>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-a"><p><strong>Pro Takeaway:</strong> For sub-minute SLA or fraud windows in MySQL 8.4, ALWAYS use <code>TIMESTAMPDIFF(SECOND, older, newer) &lt;= N * 60</code>.</p></div></div>
+</div>
+</div>
       </details>
     </article>
 

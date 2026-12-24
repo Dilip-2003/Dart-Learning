@@ -764,6 +764,27 @@
     .portal-toc-list { grid-template-columns: 1fr; }
   }
 
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .human-ans .table-scroll { margin: 12px 0; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #1d4ed8; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
 </style>
 </head>
 <body>
@@ -1424,13 +1445,9 @@
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Combines Chapter 05 (CTE), Chapter 06 (<code>DENSE_RANK()</code> + unpartitioned <code>SUM() OVER()</code>), and Chapter 01 (<code>NULLIF</code> + <code>CASE WHEN</code>) in one clean, zero-duplication analytical pipeline.</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Runnable MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Combines Chapter 05 (CTE), Chapter 06 (<code>DENSE_RANK()</code> + unpartitioned <code>SUM() OVER()</code>), and Chapter 01 (<code>NULLIF</code> + <code>CASE WHEN</code>) in one clean, zero-duplication analytical pipeline.</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Store Ranking, Market Share % &amp; Tiering</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> store_rev <span class="kw">AS</span> (
     <span class="kw">SELECT</span> store_name, <span class="fn">SUM</span>(cost) <span class="kw">AS</span> rev <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> store_name
@@ -1448,20 +1465,15 @@ scored <span class="kw">AS</span> (
        <span class="kw">END AS</span> tier
 <span class="kw">FROM</span>   scored <span class="kw">ORDER BY</span> rnk;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Exact Output Trace (Grand Total = 18,150)</span>
-              <p>#1 Apple Store 3 (7700, 42.42%, <strong>Flagship</strong>), #2 Apple Store 1 (6500, 35.81%, <strong>Flagship</strong>), #3 Apple Store 2 (2650, 14.60%, <strong>Emerging</strong>), #4 Apple Store 4 (1300, 7.16%, <strong>Emerging</strong>).</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Using <code>SUM(cost) OVER()</code> before grouping by store mixes row-level and group-level grains.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always aggregate per entity in CTE 1, then apply Window Functions &amp; <code>CASE</code> bucketing in CTE 2.</p>
-            </div>
-          </div>
+<p>#1 Apple Store 3 (7700, 42.42%, <strong>Flagship</strong>), #2 Apple Store 1 (6500, 35.81%, <strong>Flagship</strong>), #3 Apple Store 2 (2650, 14.60%, <strong>Emerging</strong>), #4 Apple Store 4 (1300, 7.16%, <strong>Emerging</strong>).</p>
+<p><strong>Watch out:</strong> Using <code>SUM(cost) OVER()</code> before grouping by store mixes row-level and group-level grains.</p>
+<p><strong>In short:</strong> Always aggregate per entity in CTE 1, then apply Window Functions &amp; <code>CASE</code> bucketing in CTE 2.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the difference between RANK() and DENSE_RANK() when two stores tie for 1st?</div><p class="fu-a"><code>RANK()</code> gives <code>1, 1, 3</code> (skips 2); <code>DENSE_RANK()</code> gives <code>1, 1, 2</code> (no gaps).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1472,13 +1484,9 @@ scored <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Combines Chapter 05 (<code>WITH RECURSIVE</code> + <code>CAST(... AS CHAR(255))</code>) and Chapter 07 (<code>WITH ROLLUP</code> + <code>GROUPING()</code>).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Runnable MySQL 8.4 LTS Solutions</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Combines Chapter 05 (<code>WITH RECURSIVE</code> + <code>CAST(... AS CHAR(255))</code>) and Chapter 07 (<code>WITH ROLLUP</code> + <code>GROUPING()</code>).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Recursive Org Paths + Disambiguated Rollup</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="cmt">-- (a) Full Org Paths</span>
 <span class="kw">WITH RECURSIVE</span> org <span class="kw">AS</span> (
@@ -1496,20 +1504,15 @@ scored <span class="kw">AS</span> (
        <span class="fn">SUM</span>(revenue) <span class="kw">AS</span> total_rev
 <span class="kw">FROM</span>   regional_revenue <span class="kw">GROUP BY</span> region, category, subcategory <span class="kw">WITH ROLLUP</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>(a) 10 paths (e.g., <code>Shripadh &gt; Satya &gt; Jia &gt; David</code>). (b) East/Tech/Unassigned Subcat = <code>100</code>, East/Tech Subtotal = <code>1300</code>, East Total = <code>1600</code>, Grand Total = <code>3400</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Omitting <code>CAST(... AS CHAR(255))</code> (Error 1406) or using <code>IFNULL(subcategory, 'SUBTOTAL')</code> (mislabels the real NULL row).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p><code>CAST</code> in recursive anchors and <code>GROUPING()</code> in rollups are non-negotiable MySQL 8.4 habits.</p>
-            </div>
-          </div>
+<p>(a) 10 paths (e.g., <code>Shripadh &gt; Satya &gt; Jia &gt; David</code>). (b) East/Tech/Unassigned Subcat = <code>100</code>, East/Tech Subtotal = <code>1300</code>, East Total = <code>1600</code>, Grand Total = <code>3400</code>.</p>
+<p><strong>Watch out:</strong> Omitting <code>CAST(... AS CHAR(255))</code> (Error 1406) or using <code>IFNULL(subcategory, 'SUBTOTAL')</code> (mislabels the real NULL row).</p>
+<p><strong>In short:</strong> <code>CAST</code> in recursive anchors and <code>GROUPING()</code> in rollups are non-negotiable MySQL 8.4 habits.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If a query has both WITH ROLLUP and ORDER BY, why wrap it in an outer SELECT?</div><p class="fu-a">To keep <code>GROUPING(...)</code> flags clean and reliably pin the grand-total row at the bottom without conflicting with rollup's internal ordering.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1520,13 +1523,9 @@ scored <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Combines Chapter 09 (Stored Procedures + Triggers) and Chapter 10 (Deadlock-free deterministic <code>ORDER BY account_id ASC FOR UPDATE</code> locking).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Runnable MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Combines Chapter 09 (Stored Procedures + Triggers) and Chapter 10 (Deadlock-free deterministic <code>ORDER BY account_id ASC FOR UPDATE</code> locking).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Deadlock-Free Transfer + Audit Trigger Verification</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">DELIMITER</span> $$
 <span class="kw">DROP PROCEDURE IF EXISTS</span> sp_safe_transfer $$
@@ -1550,20 +1549,15 @@ scored <span class="kw">AS</span> (
 <span class="kw">CALL</span> sp_safe_transfer(<span class="str">'A1'</span>, <span class="str">'A2'</span>, <span class="num">5000.00</span>, @m); <span class="kw">SELECT</span> @m;
 <span class="kw">UPDATE</span> employee <span class="kw">SET</span> salary = <span class="num">60000</span> <span class="kw">WHERE</span> emp_id = <span class="str">'E1'</span>; <span class="kw">SELECT</span> * <span class="kw">FROM</span> salary_audit_log;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p><code>A1</code> becomes <code>45000.00</code>, <code>A2</code> becomes <code>25000.00</code>, and <code>salary_audit_log</code> automatically records <code>(E1, 55000, 60000)</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Locking <code>p_from</code> then <code>p_to</code> without sorting allows opposite transfers to deadlock (Error 1213).</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Deterministic lock ordering + <code>EXIT HANDLER FOR SQLEXCEPTION</code> = production-grade financial SQL.</p>
-            </div>
-          </div>
+<p><code>A1</code> becomes <code>45000.00</code>, <code>A2</code> becomes <code>25000.00</code>, and <code>salary_audit_log</code> automatically records <code>(E1, 55000, 60000)</code>.</p>
+<p><strong>Watch out:</strong> Locking <code>p_from</code> then <code>p_to</code> without sorting allows opposite transfers to deadlock (Error 1213).</p>
+<p><strong>In short:</strong> Deterministic lock ordering + <code>EXIT HANDLER FOR SQLEXCEPTION</code> = production-grade financial SQL.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does an AFTER UPDATE audit trigger roll back if the main transaction rolls back?</div><p class="fu-a">Yes — on transactional InnoDB tables, triggers run inside the same transaction as the statement that fired them.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1574,13 +1568,9 @@ scored <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p><code>YEAR(order_date) = 2026</code> is non-SARGable (prevents range seeking on <code>order_date</code>), and <code>idx_cust_date_status</code> puts the range column <code>order_date</code> before equality column <code>status</code> (violating ESR). Rewriting to a half-open range + indexing <code>(cust_id, status, order_date, total_amount)</code> achieves <code>type = range</code> and <code>Extra = Using index</code> with zero filesort!</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Runnable MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p><code>YEAR(order_date) = 2026</code> is non-SARGable (prevents range seeking on <code>order_date</code>), and <code>idx_cust_date_status</code> puts the range column <code>order_date</code> before equality column <code>status</code> (violating ESR). Rewriting to a half-open range + indexing <code>(cust_id, status, order_date, total_amount)</code> achieves <code>type = range</code> and <code>Extra = Using index</code> with zero filesort!</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — ESR Covering Index + SARGable Rewrite + EXPLAIN</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">CREATE INDEX</span> idx_perf_esr <span class="kw">ON</span> perf_orders (cust_id, status, order_date, total_amount);
 
@@ -1589,20 +1579,15 @@ scored <span class="kw">AS</span> (
   <span class="kw">AND</span>  order_date &gt;= <span class="str">'2026-01-01 00:00:00'</span> <span class="kw">AND</span> order_date &lt; <span class="str">'2027-01-01 00:00:00'</span>
 <span class="kw">ORDER BY</span> order_date <span class="kw">DESC</span>;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. EXPLAIN Trace</span>
-              <p><code>type = range</code>, <code>key = idx_perf_esr</code>, <code>Extra = Using where; Backward index scan; Using index</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Leaving <code>YEAR(order_date)</code> in <code>WHERE</code> or placing range columns ahead of equality columns.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>SARGable predicates + ESR Covering Index = fastest possible MySQL 8.4 read path.</p>
-            </div>
-          </div>
+<p><code>type = range</code>, <code>key = idx_perf_esr</code>, <code>Extra = Using where; Backward index scan; Using index</code>.</p>
+<p><strong>Watch out:</strong> Leaving <code>YEAR(order_date)</code> in <code>WHERE</code> or placing range columns ahead of equality columns.</p>
+<p><strong>In short:</strong> SARGable predicates + ESR Covering Index = fastest possible MySQL 8.4 read path.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the first thing you run before guessing why a SQL query is slow?</div><p class="fu-a"><code>EXPLAIN</code> (and <code>EXPLAIN ANALYZE</code> in MySQL 8+) to see actual row counts, index choices, and whether a full scan or filesort is happening.</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1613,13 +1598,9 @@ scored <span class="kw">AS</span> (
         <details>
           <summary>Show Detailed 5-Part Professor Solution</summary>
           <div class="sol-body">
-            <div class="sol-part sol-why">
-              <span class="sol-label">1. Conceptual Explanation (The "Why")</span>
-              <p>Combines Chapter 11 (Gaps &amp; Islands via <code>DATE_SUB(login_date, INTERVAL ROW_NUMBER() DAY)</code>) and Chapter 07 (Conditional <code>SUM(CASE WHEN ...)</code> pivot).</p>
-            </div>
-            <div class="sol-part sol-sql">
-              <span class="sol-label">2. Runnable MySQL 8.4 LTS Solution</span>
-              <div class="code-wrap">
+<div class="human-ans">
+<p>Combines Chapter 11 (Gaps &amp; Islands via <code>DATE_SUB(login_date, INTERVAL ROW_NUMBER() DAY)</code>) and Chapter 07 (Conditional <code>SUM(CASE WHEN ...)</code> pivot).</p>
+<div class="code-wrap">
                 <div class="code-bar"><span>MySQL 8.4 — Longest Streak Per User + Pivoted Summary</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 <pre><code><span class="kw">WITH</span> d <span class="kw">AS</span> (<span class="kw">SELECT DISTINCT</span> user_id, login_date <span class="kw">FROM</span> user_logins),
 isl <span class="kw">AS</span> (
@@ -1635,20 +1616,15 @@ best <span class="kw">AS</span> (
        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> longest_streak &lt;  <span class="num">3</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> casual_users
 <span class="kw">FROM</span>   best;</code></pre>
               </div>
-            </div>
-            <div class="sol-part sol-trace">
-              <span class="sol-label">3. Output Trace</span>
-              <p>User 101 = 4 days, User 102 = 3 days &rarr; <code>power_users_3plus = 2, casual_users = 0</code>.</p>
-            </div>
-            <div class="sol-part sol-mistake">
-              <span class="sol-label">4. Common Mistake &amp; Why It Fails</span>
-              <p>Skipping <code>SELECT DISTINCT</code> splits User 102's 3-day streak into two 2-day streaks.</p>
-            </div>
-            <div class="sol-part sol-takeaway">
-              <span class="sol-label">5. Exam / Interview Takeaway</span>
-              <p>Always deduplicate date events before running Gaps &amp; Islands.</p>
-            </div>
-          </div>
+<p>User 101 = 4 days, User 102 = 3 days &rarr; <code>power_users_3plus = 2, casual_users = 0</code>.</p>
+<p><strong>Watch out:</strong> Skipping <code>SELECT DISTINCT</code> splits User 102's 3-day streak into two 2-day streaks.</p>
+<p><strong>In short:</strong> Always deduplicate date events before running Gaps &amp; Islands.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you find the longest streak from grouped island IDs?</div><p class="fu-a">Group by <code>(user_id, island_id)</code>, count streak length (<code>COUNT(*)</code>), and take <code>MAX(streak_len)</code> (or rank per user).</p></div>
+</div>
+</div>
         </details>
       </div>
 
@@ -1659,9 +1635,8 @@ best <span class="kw">AS</span> (
         <details>
           <summary>Show All 8 Verified Answers</summary>
           <div class="sol-body">
-            <div class="sol-part sol-trace">
-              <span class="sol-label">8 Verified Rapid-Fire Answers</span>
-              <ol style="margin:4px 0 0;">
+<div class="human-ans">
+<ol style="margin:4px 0 0;">
                 <li><strong>How does InnoDB's default <code>REPEATABLE READ</code> prevent Phantom Reads?</strong> Plain <code>SELECT</code> uses frozen MVCC snapshots; locking reads (<code>FOR UPDATE</code>) use <strong>Next-Key Locks (Record + Gap Locks)</strong>.</li>
                 <li><strong>What is the default Window Frame when <code>ORDER BY</code> is present?</strong> <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> (which is why <code>LAST_VALUE()</code> breaks without <code>UNBOUNDED FOLLOWING</code>!).</li>
                 <li><strong>Why does <code>x NOT IN (1, 2, NULL)</code> return 0 rows?</strong> Expands to <code>x &lt;&gt; 1 AND x &lt;&gt; 2 AND x &lt;&gt; NULL</code> &rarr; <code>UNKNOWN</code> &rarr; blocked by <code>WHERE</code>. Use <code>NOT EXISTS</code>.</li>
@@ -1671,8 +1646,12 @@ best <span class="kw">AS</span> (
                 <li><strong><code>COUNT(*)</code> vs. <code>COUNT(col)</code> vs. <code>AVG(col)</code>:</strong> <code>COUNT(*)</code> counts all rows including <code>NULL</code>s; <code>COUNT(col)</code> and <code>AVG(col)</code> ignore <code>NULL</code>s from both numerator and denominator.</li>
                 <li><strong><code>SQL SECURITY DEFINER</code> vs. <code>INVOKER</code>:</strong> <code>DEFINER</code> executes a view using the creator's privileges (allowing external vendors to read views with 0 base-table access); <code>INVOKER</code> checks the caller's privileges.</li>
               </ol>
-            </div>
-          </div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the single quickest mental checklist when a SQL interview query returns 0 rows unexpectedly?</div><p class="fu-a">Check for: (1) <code>NOT IN</code> with a <code>NULL</code>, (2) a <code>WHERE</code> filter killing a <code>LEFT JOIN</code>, (3) <code>= NULL</code> instead of <code>IS NULL</code>, and (4) <code>BETWEEN</code> cutting off daytime timestamps.</p></div>
+</div>
+</div>
         </details>
       </div>
     </div>
