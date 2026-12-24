@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 39: Synchronization, volatile, JMM &amp; wait/notify — Java &amp; OOP Mastery</title>
+<title>Chapter 39: Synchronization, volatile, JMM &amp; wait/notify &mdash; Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,31 +619,118 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 39 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 6 &bull; Chapter 39</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 39 &middot; Sync, volatile &amp; JMM</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Sync, volatile &amp; JMM</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 39 sections...">
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search volatile, deadlock, wait..." aria-label="Search Chapter 39">
   <div class="nav-group-label">Module 6 &middot; Synchronization</div>
   <a href="#sec-39-1">39.1 Race Condition (count++) &amp; volatile</a>
   <a href="#sec-39-2">39.2 synchronized Locks &amp; Deadlock</a>
   <a href="#sec-39-3">39.3 wait/notifyAll Producer-Consumer</a>
   <a href="#sec-39-qa">39.4 Mastery Check (6 Q&amp;As)</a>
   <a href="#sec-39-rev">39.5 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
     <div class="hero-badge">Module 6 &middot; Chapter 39 &middot; Java Memory Model</div>
     <h1>Synchronization, <code>volatile</code>, JMM &amp; <code>wait</code>/<code>notify</code></h1>
-    <p class="subtitle">See why <code>count++</code> loses updates across threads, understand the Java Memory Model's happens-before guarantee (and why <code>volatile</code> gives visibility and ordering, not atomicity), compare instance vs. <code>static</code> monitor locks, eliminate deadlocks by breaking one of the four Coffman conditions (lock ordering), and build a safe <code>wait()</code>/<code>notifyAll()</code> producer-consumer inside a <code>while</code> loop.</p>
+    <p class="subtitle">See why <code>count++</code> loses updates across threads, understand the Java Memory Model's happens-before rule (and why <code>volatile</code> gives visibility and ordering, not atomicity), compare instance vs. <code>static</code> monitor locks, eliminate deadlocks by breaking one of the four Coffman conditions (lock ordering), and build a safe <code>wait()</code>/<code>notifyAll()</code> producer-consumer inside a <code>while</code> loop.</p>
     <div class="hero-pills">
       <span class="hero-pill">count++ Read-Modify-Write</span>
       <span class="hero-pill">volatile Happens-Before</span>
@@ -641,21 +746,35 @@
       <h2>39.1 Race Condition (<code>count++</code>) &amp; <code>volatile</code> Happens-Before</h2>
     </div>
 
-    <p><code>count++</code> is <strong>not atomic</strong>: it compiles to a 3-step <strong>read-modify-write</strong> sequence (read <code>count</code>, add <code>1</code>, write back). When two threads interleave those steps, one update overwrites the other &mdash; so incrementing 50,000 times per thread yields a result <strong>usually less than 100,000</strong> (exact value varies between runs; our run printed <code>74668</code>), while guarding with <code>synchronized</code> yields <code>100000</code>.</p>
+    <p><code>count++</code> is <strong>not atomic</strong>: it compiles to a 3-step <strong>read-modify-write</strong> sequence (read <code>count</code>, add <code>1</code>, write back). When two threads interleave those steps, one update overwrites the other &mdash; so incrementing 50,000 times per thread yields a result <strong>usually less than 100,000</strong> (exact value varies between runs; our JDK 21 run printed <code>58183</code>), while guarding with <code>synchronized</code> yields <code>100000</code>.</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="volatile write creating happens-before visibility edge to subsequent volatile read">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="volatile write creating happens-before visibility edge to subsequent volatile read">
         <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <text x="420" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Java Memory Model (JLS &sect;17.4): volatile Happens-Before</text>
         <rect x="44" y="52" width="280" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="184" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Thread A: data = 42; ready = true;</text><text x="184" y="90" text-anchor="middle" font-size="9.5" fill="#475569">volatile write flushes prior writes</text>
         <line x1="324" y1="76" x2="496" y2="76" stroke="#0d9488" stroke-width="2"/><polygon points="496,76 489,71 489,81" fill="#0d9488"/>
         <text x="410" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">happens-before</text>
-        <rect x="498" y="52" width="298" height="48" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="647" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Thread B: if (ready) use(data);</text><text x="647" y="90" text-anchor="middle" font-size="9.5" fill="#475569">guaranteed to observe data == 42</text>
+        <rect x="498" y="52" width="298" height="48" rx="8" fill="#f0fdf4" stroke="#0d9488"/><text x="647" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Thread B: if (ready) use(data);</text><text x="647" y="90" text-anchor="middle" font-size="9.5" fill="#475569">observes data == 42 per JLS &sect;17.4</text>
       </svg>
-      <div class="diagram-caption">Figure 39.1: volatile guarantees visibility and ordering (prevents reordering across the volatile access), NOT compound atomicity.</div>
+      <div class="diagram-caption">Figure 39.1: volatile provides visibility and ordering (prevents reordering across the volatile access), NOT compound atomicity.</div>
     </div>
 
-    <p>Making <code>count</code> <code>volatile</code> still loses updates for <code>count++</code> because read-modify-write remains three separate steps. Use <code>synchronized</code>, locks, or <code>AtomicInteger</code> (Ch 40) for compound updates.</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter39Verify.java &mdash; Fragment: Race Condition vs. synchronized (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">int</span> perThread = <span class="num">50_000</span>;
+<span class="cls">Thread</span> r1 = <span class="kw">new</span> <span class="cls">Thread</span>(() -&gt; { <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; perThread; i++) raceCount++; });
+<span class="cls">Thread</span> r2 = <span class="kw">new</span> <span class="cls">Thread</span>(() -&gt; { <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; perThread; i++) raceCount++; });
+r1.<span class="fn">start</span>(); r2.<span class="fn">start</span>(); r1.<span class="fn">join</span>(); r2.<span class="fn">join</span>();
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"raceCount (expected 100000, usually less): "</span> + raceCount); <span class="cmt">// e.g. 58183</span>
+
+<span class="cls">Thread</span> s1 = <span class="kw">new</span> <span class="cls">Thread</span>(() -&gt; { <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; perThread; i++) <span class="kw">synchronized</span> (lock) { syncCount++; } });
+<span class="cls">Thread</span> s2 = <span class="kw">new</span> <span class="cls">Thread</span>(() -&gt; { <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; perThread; i++) <span class="kw">synchronized</span> (lock) { syncCount++; } });
+s1.<span class="fn">start</span>(); s2.<span class="fn">start</span>(); s1.<span class="fn">join</span>(); s2.<span class="fn">join</span>();
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"syncCount: "</span> + syncCount); <span class="cmt">// 100000</span></code></pre>
+    </div>
+
+    <p>Making <code>count</code> <code>volatile</code> still loses updates for <code>count++</code> because read-modify-write remains three separate steps. Use <code>synchronized</code>, explicit locks, or <code>AtomicInteger</code> (see <a href="chapter_40_locks_and_atomic_cas_concurrency.html">Ch 40</a>) for compound updates.</p>
   </section>
 
   <section class="chapter" id="sec-39-2">
@@ -669,6 +788,20 @@
       <li><strong><code>static synchronized</code> method:</strong> Acquires the monitor lock on the <strong><code>Class</code> object</strong> (e.g., <code>Counter.class</code>), shared across all instances.</li>
       <li><strong>Deadlock (4 Coffman Conditions):</strong> Mutual exclusion, hold and wait, no preemption, and circular wait. Break <strong>circular wait</strong> with a consistent global <strong>lock ordering</strong> (every thread acquires <code>lockA</code> before <code>lockB</code>).</li>
     </ul>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Mechanism</th><th>Visibility</th><th>Ordering</th><th>Compound Atomicity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Plain field</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><td><code>volatile</code> field</td><td>Yes</td><td>Yes (happens-before)</td><td>No</td></tr>
+          <tr><td><code>synchronized</code> / <code>Lock</code></td><td>Yes</td><td>Yes (happens-before)</td><td>Yes</td></tr>
+          <tr><td><code>AtomicInteger</code> (CAS, Ch 40)</td><td>Yes</td><td>Yes</td><td>Yes (single-variable ops)</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="chapter" id="sec-39-3">
@@ -678,7 +811,7 @@
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 130" width="840" height="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Single-slot monitor with while loop wait and notifyAll">
+      <svg viewBox="0 0 840 130" width="840" height="130" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Single-slot monitor with while loop wait and notifyAll">
         <rect x="16" y="14" width="808" height="102" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Monitor Lock Rules for wait() / notifyAll()</text>
         <text x="420" y="68" text-anchor="middle" font-size="11.5" font-family="JetBrains Mono, monospace" fill="#0f766e">synchronized { while (!condition) wait(); updateState(); notifyAll(); }</text>
@@ -688,7 +821,7 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>SingleSlot.java &mdash; Safe Producer-Consumer Monitor</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter39Verify.java &mdash; Fragment: SingleSlot Monitor &amp; IllegalMonitorStateException (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">static class</span> <span class="cls">SingleSlot</span> {
     <span class="kw">private</span> <span class="cls">Integer</span> item = <span class="kw">null</span>;
 
@@ -706,54 +839,79 @@
         <span class="kw">return</span> res;
     }
 }
-<span class="cmt">// Verified: Producer puts 10, 20 -&gt; Consumer prints: Consumed: 10, 20</span></code></pre>
+<span class="cmt">// Verified: new Object().wait() outside synchronized -&gt; Caught: IllegalMonitorStateException</span>
+<span class="cmt">// Verified: Producer puts 10, 20 -&gt; Consumed: 10, 20</span></code></pre>
     </div>
   </section>
 
   <section class="chapter" id="sec-39-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>39.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does two threads doing <code>count++</code> 50,000 times each usually produce less than 100,000?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>count++</code> is a 3-step read-modify-write sequence, not an atomic operation. Interleaving lets both threads read the same old value and overwrite each other's increment.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Never predict an exact lost count: in one run on JDK 21 it printed <code>74668</code> (usually less than <code>100000</code>). Guarding with <code>synchronized</code> (or <code>AtomicInteger</code>, Ch 40) yields <code>100000</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Marking <code>count</code> as <code>volatile</code> expecting <code>count++</code> to become atomic.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>count++</code> needs mutual exclusion or atomic CAS, not just <code>volatile</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why do two threads doing <code>count++</code> 50,000 times each usually produce less than 100,000?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because <code>count++</code> isn't one atomic step — it's a 3-step <strong>read-modify-write</strong> sequence (read <code>count</code>, add 1, write the new value back). When two threads overlap, both can read the same old value (say <code>100</code>), both compute <code>101</code>, and both write <code>101</code> back — silently losing an increment.</p>
+            <p>Never quote an exact lost total, because thread scheduling varies every run — say &ldquo;usually less than 100,000&rdquo; (in our JDK 21 run, it printed <code>58183</code>). Guarding with <code>synchronized</code> (or <code>AtomicInteger</code>, Ch 40) brings it reliably to <code>100000</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does marking count as volatile fix count++?</div><p class="fu-a">No! <code>volatile</code> guarantees threads see fresh values, not that reading + adding + writing happen together as one unbreakable step.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What does <code>volatile</code> guarantee in the Java Memory Model?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Visibility</strong> and <strong>ordering</strong> (a happens-before edge from a <code>volatile</code> write to every subsequent <code>volatile</code> read of the same variable), but <strong>not atomicity</strong> for compound operations.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Ideal for status flags (<code>volatile boolean running = true;</code>) and Double-Checked Locking Singleton (Ch 23).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>volatile</code> as a substitute for <code>synchronized</code> on read-modify-write counters.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>volatile</code> = visibility + ordering; <code>synchronized</code>/<code>Atomic*</code> = also atomicity.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What does <code>volatile</code> provide in the Java Memory Model?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Under the Java Memory Model (JLS &sect;17.4), <code>volatile</code> gives you two guarantees: <strong>visibility</strong> (writes flush so other threads see the latest value instead of a stale cached copy) and <strong>ordering</strong> (a happens-before edge from a <code>volatile</code> write to every subsequent <code>volatile</code> read of that same variable, preventing instruction reordering across it). It does <strong>not</strong> give compound atomicity.</p>
+            <p>So <code>volatile</code> fits status flags (like <code>volatile boolean running = true;</code>) and Double-Checked Locking Singletons (Chapter 23), not read-modify-write counters.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">In data = 42; volatileReady = true;, can a reader thread that sees volatileReady == true ever still see stale data == 0?</div><p class="fu-a">No — because the write to <code>data</code> happens-before the volatile write to <code>volatileReady</code>, which happens-before the volatile read seeing <code>true</code>, which happens-before reading <code>data</code>. By transitivity, the reader must observe <code>data == 42</code>.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Can an instance <code>synchronized</code> method and a <code>static synchronized</code> method run concurrently?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> They lock different monitors: the instance method locks <code>this</code>, while the <code>static</code> method locks <code>MyClass.class</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because they acquire separate locks, they do not mutually exclude each other &mdash; which can introduce races if both touch the same <code>static</code> field.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming both methods share one lock simply because they live in the same class.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always identify <em>which object monitor</em> guards each shared variable.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Can an instance <code>synchronized</code> method and a <code>static synchronized</code> method run concurrently?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Yes — they can run right at the same time on two different threads because they lock <strong>two completely different monitors</strong>. An instance <code>synchronized</code> method locks <code>this</code> (that specific object), while a <code>static synchronized</code> method locks the <code>Class</code> object (like <code>MyClass.class</code>).</p>
+            <p>That turns into a subtle bug if both methods touch the same <code>static</code> variable, since they won't actually block each other.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What about two different instance synchronized methods on the SAME object?</div><p class="fu-a">Those <em>do</em> block each other, because both acquire the same <code>this</code> monitor lock.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">List the four Coffman conditions for deadlock and the simplest prevention fix.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>(1) Mutual exclusion, (2) Hold and wait, (3) No preemption, (4) Circular wait. The simplest fix in Java is enforcing a consistent <strong>lock ordering</strong> to break circular wait.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>If Thread 1 locks <code>A</code> then <code>B</code>, and Thread 2 locks <code>B</code> then <code>A</code>, they can deadlock. Making both acquire <code>A</code> before <code>B</code> (e.g., ordered by ID) eliminates the cycle.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Acquiring locks in caller-supplied argument order (e.g., <code>transfer(from, to)</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Canonical lock ordering breaks circular wait cleanly.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">List the four Coffman conditions for deadlock and the simplest prevention fix.</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Deadlock requires all four Coffman conditions at the same time: <strong>Mutual Exclusion</strong>, <strong>Hold and Wait</strong>, <strong>No Preemption</strong>, and <strong>Circular Wait</strong>. In Java, the simplest, most reliable fix is breaking <strong>Circular Wait</strong> by enforcing a strict global <strong>lock ordering</strong>.</p>
+            <p>For example, if Thread 1 locks account A then B while Thread 2 locks B then A, they can hang forever waiting on each other. Ordering locks consistently (say always lock the lower account ID first, even inside <code>transfer(from, to)</code>) makes a circular cycle impossible.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if two accounts happen to have the exact same hashCode when using System.identityHashCode() to order locks?</div><p class="fu-a">Acquire a third global tie-breaker lock when both hashes collide, so ordering stays completely deterministic.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why must <code>wait()</code> be called inside a <code>synchronized</code> block and inside a <code>while</code> loop?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Calling <code>wait()</code>/<code>notify()</code> without holding the object's monitor throws <code>IllegalMonitorStateException</code> (verified). Using <code>while</code> instead of <code>if</code> guards against <strong>spurious wakeups</strong> and stolen conditions when multiple threads wake up.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The OS/JVM is permitted to wake a waiting thread even without a notify; rechecking in <code>while</code> keeps the invariant intact.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Writing <code>if (queue.isEmpty()) wait();</code> instead of <code>while</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Hold the monitor, loop on <code>while (!cond) wait();</code>, and prefer <code>notifyAll()</code> when conditions vary.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why must <code>wait()</code> be called inside a <code>synchronized</code> block and inside a <code>while</code> loop?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Two separate rules here. First, calling <code>wait()</code> or <code>notify()</code> without already holding the object's monitor (inside <code>synchronized</code>) throws <code>IllegalMonitorStateException</code> immediately — because releasing and checking the monitor atomically requires owning it first.</p>
+            <p>Second, use <code>while (!condition) wait();</code> instead of <code>if</code> because of <strong>spurious wakeups</strong> (the OS/JVM can legally wake a waiting thread without any <code>notify</code>) and stolen conditions (another consumer might grab the item between the notification and this thread re-acquiring the lock). Re-checking in a <code>while</code> loop guarantees the condition is actually true before moving on.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does wait() release the lock while sleeping, unlike Thread.sleep()?</div><p class="fu-a">Yes! It releases that object's monitor atomically when entering wait, and re-acquires it before returning.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why prefer <code>notifyAll()</code> over <code>notify()</code> in multi-producer/multi-consumer monitors?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>notify()</code> wakes one arbitrary waiting thread; if a producer wakes another producer while the queue is full, all threads can end up blocked permanently (missed signal / liveness stall).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>notifyAll()</code> wakes all waiters so the right thread proceeds, while others recheck their <code>while</code> condition and wait again. For separate producer/consumer wait queues, use <code>ReentrantLock</code> with two <code>Condition</code> objects (Ch 40).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>notify()</code> when multiple distinct wait conditions share one monitor.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>notifyAll()</code> on shared monitors, or separate <code>Condition</code> queues on explicit locks.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why prefer <code>notifyAll()</code> over <code>notify()</code> in multi-producer/multi-consumer monitors?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>notify()</code> wakes up one arbitrary waiting thread. If you have multiple producers and consumers sharing the same single monitor, a producer filling the last slot might call <code>notify()</code> and accidentally wake up <em>another producer</em> instead of a consumer — that producer checks the full queue and goes back to sleep, leaving everyone stuck indefinitely (missed signal).</p>
+            <p><code>notifyAll()</code> wakes all waiting threads so an eligible consumer gets through while producers re-check their <code>while</code> loop and wait again. Even cleaner in modern code: use <code>ReentrantLock</code> with two separate <code>Condition</code> queues (<code>notFull</code> and <code>notEmpty</code>, see Chapter 40).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — doesn't notifyAll() cause unnecessary wakeups when there are 50 threads?</div><p class="fu-a">Yes, that's the trade-off (sometimes called the thundering herd). Using separate <code>Condition</code> queues on a <code>ReentrantLock</code> — or a ready-made <code>BlockingQueue</code> — avoids waking the wrong group altogether.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-39-rev">
@@ -764,7 +922,7 @@
         <li><strong><code>count++</code>:</strong> Non-atomic read-modify-write (usually less than expected total under race).</li>
         <li><strong><code>volatile</code>:</strong> Visibility + happens-before ordering, not compound atomicity.</li>
         <li><strong>Locks &amp; Deadlock:</strong> Instance locks <code>this</code>; <code>static</code> locks <code>MyClass.class</code>. Break circular wait via lock ordering (4 Coffman conditions).</li>
-        <li><strong><code>wait</code>/<code>notifyAll</code>:</strong> Must hold monitor (else <code>IllegalMonitorStateException</code>) and always recheck condition in a <code>while</code> loop.</li>
+        <li><strong><code>wait</code>/<code>notifyAll</code>:</strong> Hold the monitor (else <code>IllegalMonitorStateException</code>) and recheck the condition in a <code>while</code> loop.</li>
       </ul>
     </div>
   </section>
@@ -773,15 +931,6 @@
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -790,7 +939,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -815,34 +967,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -853,7 +1071,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

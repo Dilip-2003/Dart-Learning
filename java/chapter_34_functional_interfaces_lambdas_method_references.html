@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 34: Functional Interfaces, Lambdas &amp; Method References — Java &amp; OOP Mastery</title>
+<title>Chapter 34: Functional Interfaces, Lambdas &amp; Method References &mdash; Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,31 +619,119 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 34 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 6 &bull; Chapter 34</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 34 &middot; Lambdas &amp; ::</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Lambdas &amp; Method Refs</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 34 sections...">
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search Predicate, ::, SAM..." aria-label="Search Chapter 34">
   <div class="nav-group-label">Module 6 &middot; Functional Java</div>
-  <a href="#sec-34-1">34.1 Functional Interfaces &amp; SAM Rule</a>
+  <a href="#sec-34-1">34.1 SAM Rule, Capture &amp; this</a>
   <a href="#sec-34-2">34.2 Built-In java.util.function Types</a>
   <a href="#sec-34-3">34.3 The 4 Method Reference Kinds (::)</a>
-  <a href="#sec-34-qa">34.4 Mastery Check (5 Q&amp;As)</a>
-  <a href="#sec-34-rev">34.5 Quick Revision</a>
+  <a href="#sec-34-4">34.4 Output Prediction Check</a>
+  <a href="#sec-34-qa">34.5 Mastery Check (5 Q&amp;As)</a>
+  <a href="#sec-34-rev">34.6 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
     <div class="hero-badge">Module 6 &middot; Chapter 34 &middot; Functional Java</div>
     <h1>Functional Interfaces, Lambdas &amp; Method References</h1>
-    <p class="subtitle">Master Java 8's functional building blocks: the Single Abstract Method (SAM) rule with <code>@FunctionalInterface</code>, effectively final capture, how <code>this</code> behaves in a lambda vs. an anonymous class (see Ch 25), the core <code>java.util.function</code> interfaces, and all four method-reference forms (<code>::</code>) with compiling examples.</p>
+    <p class="subtitle">Master Java 8's functional building blocks: the Single Abstract Method (SAM) rule with <code>@FunctionalInterface</code>, effectively final capture, how <code>this</code> behaves in a lambda vs. an anonymous class (see Ch 25), the core <code>java.util.function</code> interfaces, and all four method-reference forms (<code>::</code>) with compiling JDK 21 examples.</p>
     <div class="hero-pills">
       <span class="hero-pill">SAM &amp; @FunctionalInterface</span>
       <span class="hero-pill">java.util.function</span>
@@ -641,8 +747,48 @@
       <h2>34.1 <code>@FunctionalInterface</code>, Effective Finality &amp; <code>this</code></h2>
     </div>
 
-    <p>A <strong>functional interface</strong> has exactly one abstract method (SAM &mdash; Single Abstract Method). It may still declare any number of <code>default</code>, <code>static</code>, or <code>private</code> methods, as well as abstract declarations matching <code>public</code> methods of <code>Object</code> (such as <code>Comparator.equals(Object)</code>). Annotate with <code>@FunctionalInterface</code> so <code>javac</code> catches accidentally adding a second abstract method.</p>
-    <p>As detailed in Chapter 25, lambdas capture only <code>final</code> or <strong>effectively final</strong> local variables (copied from the Stack frame), bind <code>this</code> to the <strong>enclosing class instance</strong> (unlike anonymous classes, where <code>this</code> is the anonymous object), and compile in OpenJDK via <code>invokedynamic</code> (<code>LambdaMetafactory</code>) rather than emitting one <code>Outer$N.class</code> file per lambda.</p>
+    <p>A <strong>functional interface</strong> declares one abstract method (SAM &mdash; Single Abstract Method). It may also declare any number of <code>default</code>, <code>static</code>, or <code>private</code> methods, plus abstract declarations that match <code>public</code> methods of <code>java.lang.Object</code> (such as <code>Comparator.equals(Object)</code>). Annotate with <code>@FunctionalInterface</code> so <code>javac</code> rejects adding a second abstract method.</p>
+    <p>As introduced in <a href="chapter_25_nested_and_inner_classes.html">Chapter 25</a>, lambdas capture <code>final</code> or <strong>effectively final</strong> local variables (copied by value from the Stack frame). Unlike anonymous classes, a lambda does not introduce a new object scope for <code>this</code>: inside a lambda, <code>this</code> refers to the enclosing class instance, whereas inside an anonymous class, <code>this</code> refers to the anonymous class instance.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar"><span>Chapter34ExtrasVerify.java &mdash; this Binding &amp; Functional Composition (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="kw">import</span> java.util.function.*;
+
+<span class="kw">public class</span> <span class="cls">Chapter34ExtrasVerify</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> label = <span class="str">"Enclosing"</span>;
+
+    <span class="kw">void</span> <span class="fn">showThis</span>() {
+        <span class="cls">Runnable</span> lambda = () -&gt; <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"lambda this: "</span> + <span class="kw">this</span>.label);
+        <span class="cls">Runnable</span> anon = <span class="kw">new</span> <span class="cls">Runnable</span>() {
+            <span class="kw">final</span> <span class="cls">String</span> label = <span class="str">"Anonymous"</span>;
+            <span class="ann">@Override</span> <span class="kw">public void</span> <span class="fn">run</span>() {
+                <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"anon this:   "</span> + <span class="kw">this</span>.label);
+            }
+        };
+        lambda.<span class="fn">run</span>(); <span class="cmt">// lambda this: Enclosing</span>
+        anon.<span class="fn">run</span>();   <span class="cmt">// anon this:   Anonymous</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="kw">new</span> <span class="cls">Chapter34ExtrasVerify</span>().<span class="fn">showThis</span>();
+        <span class="cls">Predicate</span>&lt;<span class="cls">Integer</span>&gt; positive = x -&gt; x &gt; <span class="num">0</span>;
+        <span class="cls">Predicate</span>&lt;<span class="cls">Integer</span>&gt; even = x -&gt; x % <span class="num">2</span> == <span class="num">0</span>;
+        <span class="cls">Predicate</span>&lt;<span class="cls">Integer</span>&gt; posEven = positive.<span class="fn">and</span>(even);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"posEven(4)="</span> + posEven.<span class="fn">test</span>(<span class="num">4</span>) + <span class="str">", posEven(-2)="</span> + posEven.<span class="fn">test</span>(-<span class="num">2</span>));
+        <span class="cmt">// posEven(4)=true, posEven(-2)=false</span>
+
+        <span class="cls">Function</span>&lt;<span class="cls">Integer</span>, <span class="cls">Integer</span>&gt; dbl = x -&gt; x * <span class="num">2</span>;
+        <span class="cls">Function</span>&lt;<span class="cls">Integer</span>, <span class="cls">Integer</span>&gt; inc = x -&gt; x + <span class="num">1</span>;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"andThen(3)="</span> + dbl.<span class="fn">andThen</span>(inc).<span class="fn">apply</span>(<span class="num">3</span>)); <span class="cmt">// (3*2)+1 = 7</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"compose(3)="</span> + dbl.<span class="fn">compose</span>(inc).<span class="fn">apply</span>(<span class="num">3</span>)); <span class="cmt">// (3+1)*2 = 8</span>
+    }
+}</code></pre>
+    </div>
+
+    <div class="box note">
+      <span class="box-title">Advanced / Optional &mdash; How OpenJDK Compiles Lambdas</span>
+      <p>Instead of emitting one separate <code>Outer$N.class</code> file per lambda at compile time, <code>javac</code> emits an <code>invokedynamic</code> call site referencing <code>LambdaMetafactory</code>. At runtime, the JVM links the call site dynamically, and non-capturing lambdas can typically be reused as a single instance (an OpenJDK optimization, not a JLS guarantee).</p>
+    </div>
   </section>
 
   <section class="chapter" id="sec-34-2">
@@ -652,7 +798,7 @@
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Input and output shapes of Predicate, Function, Consumer, Supplier, BiFunction, and UnaryOperator">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Input and output shapes of Predicate, Function, Consumer, Supplier, BiFunction, and UnaryOperator">
         <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <text x="420" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Shapes of Core java.util.function Interfaces</text>
         <text x="150" y="70" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="#1d4ed8">Predicate&lt;T&gt;: T &rarr; boolean</text>
@@ -680,6 +826,7 @@
         </tbody>
       </table>
     </div>
+    <p>Primitive specializations such as <code>IntPredicate</code>, <code>IntUnaryOperator</code>, and <code>ToIntFunction&lt;T&gt;</code> operate directly on primitive values to avoid autoboxing overhead (see <a href="chapter_24_wrapper_classes_and_autoboxing.html">Ch 24</a>).</p>
   </section>
 
   <section class="chapter" id="sec-34-3">
@@ -689,82 +836,133 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>MethodRefDemo.java &mdash; All 4 Forms Compiled &amp; Verified</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter34Verify.java &mdash; All 4 Method-Reference Forms &amp; Core Interfaces (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">import</span> java.util.*;
 <span class="kw">import</span> java.util.function.*;
 
-<span class="kw">class</span> <span class="cls">Greeter</span> {
-    <span class="kw">final</span> <span class="cls">String</span> prefix;
-    <span class="fn">Greeter</span>(<span class="cls">String</span> prefix) { <span class="kw">this</span>.prefix = prefix; }
-    <span class="cls">String</span> <span class="fn">greet</span>(<span class="cls">String</span> name) { <span class="kw">return</span> prefix + <span class="str">", "</span> + name; }
-}
+<span class="kw">public class</span> <span class="cls">Chapter34Verify</span> {
+    <span class="kw">static class</span> <span class="cls">Greeter</span> {
+        <span class="kw">final</span> <span class="cls">String</span> prefix;
+        <span class="fn">Greeter</span>(<span class="cls">String</span> prefix) { <span class="kw">this</span>.prefix = prefix; }
+        <span class="cls">String</span> <span class="fn">greet</span>(<span class="cls">String</span> name) { <span class="kw">return</span> prefix + <span class="str">", "</span> + name; }
+    }
 
-<span class="cmt">// 1. Static method reference: ClassName::staticMethod</span>
-<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; parse = <span class="cls">Integer</span>::parseInt;
-<span class="cls">System</span>.out.<span class="fn">println</span>(parse.<span class="fn">apply</span>(<span class="str">"42"</span>));          <span class="cmt">// 42</span>
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cmt">// 1. Static method reference: ClassName::staticMethod</span>
+        <span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; parse = <span class="cls">Integer</span>::parseInt;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"1. static: "</span> + parse.<span class="fn">apply</span>(<span class="str">"42"</span>));          <span class="cmt">// 1. static: 42</span>
 
-<span class="cmt">// 2. Bound instance method reference: instance::method</span>
-<span class="cls">Greeter</span> g = <span class="kw">new</span> <span class="cls">Greeter</span>(<span class="str">"Hello"</span>);
-<span class="cls">UnaryOperator</span>&lt;<span class="cls">String</span>&gt; hello = g::greet;
-<span class="cls">System</span>.out.<span class="fn">println</span>(hello.<span class="fn">apply</span>(<span class="str">"Asha"</span>));        <span class="cmt">// Hello, Asha</span>
+        <span class="cmt">// 2. Bound instance method reference: instance::method</span>
+        <span class="cls">Greeter</span> g = <span class="kw">new</span> <span class="cls">Greeter</span>(<span class="str">"Hello"</span>);
+        <span class="cls">UnaryOperator</span>&lt;<span class="cls">String</span>&gt; hello = g::greet;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"2. bound instance: "</span> + hello.<span class="fn">apply</span>(<span class="str">"Asha"</span>)); <span class="cmt">// 2. bound instance: Hello, Asha</span>
 
-<span class="cmt">// 3. Unbound instance method reference: ClassName::instanceMethod</span>
-<span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; upper = <span class="cls">String</span>::toUpperCase;
-<span class="cls">System</span>.out.<span class="fn">println</span>(upper.<span class="fn">apply</span>(<span class="str">"java"</span>));        <span class="cmt">// JAVA</span>
+        <span class="cmt">// 3. Unbound instance method reference: ClassName::instanceMethod</span>
+        <span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; upper = <span class="cls">String</span>::toUpperCase;
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"3. unbound instance: "</span> + upper.<span class="fn">apply</span>(<span class="str">"java"</span>)); <span class="cmt">// 3. unbound instance: JAVA</span>
 
-<span class="cmt">// 4. Constructor reference: ClassName::new</span>
-<span class="cls">Supplier</span>&lt;<span class="cls">List</span>&lt;<span class="cls">String</span>&gt;&gt; listMaker = <span class="cls">ArrayList</span>::<span class="kw">new</span>;
-<span class="cls">List</span>&lt;<span class="cls">String</span>&gt; created = listMaker.<span class="fn">get</span>();
-created.<span class="fn">add</span>(<span class="str">"ok"</span>);
-<span class="cls">System</span>.out.<span class="fn">println</span>(created);                    <span class="cmt">// [ok]</span></code></pre>
+        <span class="cmt">// 4. Constructor reference: ClassName::new</span>
+        <span class="cls">Supplier</span>&lt;<span class="cls">List</span>&lt;<span class="cls">String</span>&gt;&gt; listMaker = <span class="cls">ArrayList</span>::<span class="kw">new</span>;
+        <span class="cls">List</span>&lt;<span class="cls">String</span>&gt; created = listMaker.<span class="fn">get</span>();
+        created.<span class="fn">add</span>(<span class="str">"ok"</span>);
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"4. constructor: "</span> + created);              <span class="cmt">// 4. constructor: [ok]</span>
+
+        <span class="cls">Predicate</span>&lt;<span class="cls">Integer</span>&gt; isEven = n -&gt; n % <span class="num">2</span> == <span class="num">0</span>;
+        <span class="cls">Function</span>&lt;<span class="cls">String</span>, <span class="cls">Integer</span>&gt; len = <span class="cls">String</span>::length;
+        <span class="cls">Consumer</span>&lt;<span class="cls">String</span>&gt; printer = s -&gt; <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Consumer: "</span> + s);
+        <span class="cls">Supplier</span>&lt;<span class="cls">String</span>&gt; sup = () -&gt; <span class="str">"Supplied"</span>;
+        <span class="cls">BiFunction</span>&lt;<span class="cls">Integer</span>, <span class="cls">Integer</span>, <span class="cls">Integer</span>&gt; add = <span class="cls">Integer</span>::sum;
+        <span class="cls">UnaryOperator</span>&lt;<span class="cls">Integer</span>&gt; sq = x -&gt; x * x;
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Predicate(4)="</span> + isEven.<span class="fn">test</span>(<span class="num">4</span>));       <span class="cmt">// Predicate(4)=true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Function('Java')="</span> + len.<span class="fn">apply</span>(<span class="str">"Java"</span>)); <span class="cmt">// Function('Java')=4</span>
+        printer.<span class="fn">accept</span>(sup.<span class="fn">get</span>());                                  <span class="cmt">// Consumer: Supplied</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"BiFunction(3,5)="</span> + add.<span class="fn">apply</span>(<span class="num">3</span>, <span class="num">5</span>));  <span class="cmt">// BiFunction(3,5)=8</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"UnaryOperator(6)="</span> + sq.<span class="fn">apply</span>(<span class="num">6</span>));      <span class="cmt">// UnaryOperator(6)=36</span>
+    }
+}</code></pre>
     </div>
   </section>
 
+  <section class="chapter" id="sec-34-4">
+    <div class="chapter-header"><span class="chapter-num">Self-Check</span><h2>34.4 Output Prediction Check</h2></div>
+    <ol>
+      <li>Given <code>dbl = x -&gt; x * 2</code> and <code>inc = x -&gt; x + 1</code>, what do <code>dbl.andThen(inc).apply(3)</code> and <code>dbl.compose(inc).apply(3)</code> print? <em>(<code>7</code> and <code>8</code>.)</em></li>
+      <li>With enclosing field <code>label = "Enclosing"</code> and anonymous class field <code>label = "Anonymous"</code>, what does <code>this.label</code> print inside a lambda vs. inside an anonymous class? <em>(<code>Enclosing</code> vs. <code>Anonymous</code>.)</em></li>
+      <li>Which method-reference kind is <code>String::toUpperCase</code>? <em>(Unbound instance method reference — receiver is passed as the first argument.)</em></li>
+    </ol>
+  </section>
+
   <section class="chapter" id="sec-34-qa">
-    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>34.4 TCS &amp; Interview Questions (5 Solved)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>34.5 TCS &amp; Interview Questions (5 Solved)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Can a <code>@FunctionalInterface</code> contain <code>default</code> or <code>static</code> methods?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> Only abstract methods (excluding those matching <code>public</code> methods of <code>Object</code>) count toward the Single Abstract Method (SAM) rule.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>For instance, <code>Predicate&lt;T&gt;</code> provides <code>default</code> methods <code>and</code>, <code>or</code>, <code>negate</code> and <code>static</code> method <code>isEqual</code> alongside its single abstract method <code>test</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking a functional interface can have only one method in total.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>SAM counts only abstract non-<code>Object</code> methods.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Can a <code>@FunctionalInterface</code> contain <code>default</code> or <code>static</code> methods?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Yes — a <code>@FunctionalInterface</code> can have as many <code>default</code>, <code>static</code>, or <code>private</code> helper methods as it needs. The Single Abstract Method (SAM) rule only counts <strong>abstract methods</strong> that don't already match a <code>public</code> method of <code>java.lang.Object</code> (which is why <code>Comparator&lt;T&gt;</code> is still a functional interface even though it declares <code>boolean equals(Object obj)</code>).</p>
+            <p>Look at <code>Predicate&lt;T&gt;</code> in the standard library: it has one abstract method (<code>test</code>), alongside helpers like <code>and</code>, <code>or</code>, <code>negate</code>, and <code>static isEqual</code>. Putting <code>@FunctionalInterface</code> on top simply asks <code>javac</code> to fail compilation if someone accidentally adds a second abstract method later.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does a lambda still compile if the interface omits @FunctionalInterface?</div><p class="fu-a">Yes — any interface with one abstract method is usable as a lambda target. The annotation is a compile-time safety check, not a requirement.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does <code>this</code> differ between a lambda and an anonymous inner class?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Inside a lambda, <code>this</code> refers to the enclosing class instance; inside an anonymous class, <code>this</code> refers to the anonymous class instance itself (see Ch 25).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Because a lambda does not create a shadowing scope for <code>this</code>, it can directly reference enclosing instance members via <code>this</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>this</code> inside a lambda refers to the functional interface object.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Lambda <code>this</code> = enclosing object; anonymous class <code>this</code> = anonymous object.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">How does <code>this</code> differ between a lambda and an anonymous inner class?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Inside a <strong>lambda</strong>, <code>this</code> refers to the <strong>enclosing class instance</strong> — a lambda doesn't create its own shadowing scope. Inside an <strong>anonymous inner class</strong>, <code>this</code> refers to the <strong>anonymous object itself</strong>.</p><div class="code-wrap"><div class="code-bar"><span>LambdaThis.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>private final String label = "Enclosing";
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why must local variables used inside a lambda be effectively final?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because local variables live on the Stack frame (which disappears when the method returns), so <code>javac</code> captures a copy of the value rather than sharing the Stack slot (see Ch 25).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>If mutation were allowed, the enclosing method and the lambda could observe different values. Instance fields and <code>static</code> fields live on the Heap and may be mutated.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Trying to write <code>int sum = 0; list.forEach(x -&gt; sum += x);</code> (fails to compile; use <code>mapToInt(...).sum()</code> in Streams, Ch 35).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Prefer pure reductions over mutating captured state inside lambdas.</p></div>
-    </div></details></div>
+Runnable lambda = () -&gt; System.out.println(this.label); // Enclosing
+Runnable anon = new Runnable() {
+    final String label = "Anonymous";
+    @Override public void run() { System.out.println(this.label); } // Anonymous
+};</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can you call a lambda recursively using this inside it?</div><p class="fu-a">No — because <code>this</code> points to the enclosing class object, not the lambda itself.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Distinguish bound (<code>g::greet</code>) vs. unbound (<code>String::toUpperCase</code>) instance method references.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A <strong>bound</strong> reference locks the receiver object upfront (<code>g</code>); an <strong>unbound</strong> reference takes the receiver object as the first argument when invoked (<code>s -&gt; s.toUpperCase()</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>hello.apply("Asha")</code> invokes <code>g.greet("Asha")</code>; <code>upper.apply("java")</code> invokes <code>"java".toUpperCase()</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing unbound instance reference <code>String::toUpperCase</code> with a static method reference.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Check whether the receiver is fixed before <code>::</code> (bound) or passed as parameter 1 (unbound).</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why must local variables used inside a lambda be effectively final?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Local variables live inside the method's Stack frame, which vanishes the moment the method returns. Because a lambda might be stored in a field or run later on another thread, <code>javac</code> captures a <strong>copy</strong> of the local variable's value instead of sharing the Stack slot.</p>
+            <p>If Java allowed changing that local variable inside the method or inside the lambda, the two copies would disagree — so requiring the variable to be <code>final</code> or <strong>effectively final</strong> keeps both views consistent. Instance fields and <code>static</code> fields live on the Heap, so lambdas can mutate them (though shared mutation across threads still needs synchronization).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why doesn't int sum = 0; list.forEach(x -> sum += x); compile?</div><p class="fu-a">Because <code>sum += x</code> reassigns the local variable <code>sum</code>, breaking effective finality. Use a Stream reduction like <code>list.stream().mapToInt(Integer::intValue).sum()</code> instead.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the difference between <code>Function&lt;T, T&gt;</code> and <code>UnaryOperator&lt;T&gt;</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>UnaryOperator&lt;T&gt;</code> extends <code>Function&lt;T, T&gt;</code> as a clearer specialization when the input and output types are identical (such as <code>x -&gt; x * x</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Similarly, <code>BinaryOperator&lt;T&gt;</code> specializes <code>BiFunction&lt;T, T, T&gt;</code>. Primitive specializations (<code>IntPredicate</code>, <code>IntUnaryOperator</code>) avoid boxing (Ch 24).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using boxed <code>Function&lt;Integer, Integer&gt;</code> in performance-sensitive primitive pipelines.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>UnaryOperator&lt;T&gt;</code> for same-type transforms and primitive variants to skip boxing.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Distinguish bound (<code>g::greet</code>) vs. unbound (<code>String::toUpperCase</code>) instance method references.</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Both refer to instance methods, so people confuse them all the time. A <strong>bound</strong> method reference locks the target object right before <code>::</code> — like <code>g::greet</code>, where <code>g</code> is already created and calling <code>hello.apply("Asha")</code> executes <code>g.greet("Asha")</code>.</p>
+            <p>An <strong>unbound</strong> method reference puts the <em>class name</em> before <code>::</code> — like <code>String::toUpperCase</code>. There's no object captured yet; instead, the object you pass as the <em>first argument</em> becomes the receiver when invoked (so <code>upper.apply("java")</code> runs <code>"java".toUpperCase()</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you tell String::toUpperCase apart from a static method reference like Integer::parseInt?</div><p class="fu-a">Check whether the method itself is <code>static</code> or an instance method. <code>Integer.parseInt(String)</code> is <code>static</code> (takes no receiver); <code>toUpperCase()</code> is an instance method (so the first argument becomes <code>this</code>).</p></div>
+</div>
+        </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the difference between <code>Function&lt;T, T&gt;</code> and <code>UnaryOperator&lt;T&gt;</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>UnaryOperator&lt;T&gt;</code> simply extends <code>Function&lt;T, T&gt;</code> for the very common case where the input and output types are identical (like <code>x -&gt; x * x</code> or <code>String::trim</code>). Writing <code>UnaryOperator&lt;String&gt;</code> reads more cleanly than repeating <code>Function&lt;String, String&gt;</code>.</p>
+            <p>The same idea applies to <code>BinaryOperator&lt;T&gt;</code> extending <code>BiFunction&lt;T, T, T&gt;</code>. When working with numbers in hot code, prefer primitive variants like <code>IntUnaryOperator</code> or <code>IntPredicate</code> so you skip autoboxing.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What are the two methods on Function<T, R> that combine functions in opposite orders?</div><p class="fu-a"><code>f.andThen(g)</code> runs <code>f</code> first and feeds the result into <code>g</code>; <code>f.compose(g)</code> runs <code>g</code> first and feeds the result into <code>f</code>.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-34-rev">
-    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>34.5 Quick Revision</h2></div>
+    <div class="chapter-header"><span class="chapter-num blue">Summary</span><h2>34.6 Quick Revision</h2></div>
     <div class="box how">
       <span class="box-title">Chapter 34 Key Takeaways</span>
       <ul>
-        <li><strong>SAM Rule:</strong> One abstract non-<code>Object</code> method (any number of <code>default</code>/<code>static</code>/<code>private</code>).</li>
+        <li><strong>SAM Rule:</strong> One abstract non-<code>Object</code> method (plus any number of <code>default</code>/<code>static</code>/<code>private</code> methods).</li>
         <li><strong>Capture &amp; <code>this</code>:</strong> Effectively final local captures; <code>this</code> is enclosing object; OpenJDK compiles via <code>invokedynamic</code>.</li>
         <li><strong>4 Method Refs:</strong> <code>Integer::parseInt</code> (static), <code>g::greet</code> (bound instance), <code>String::toUpperCase</code> (unbound instance), <code>ArrayList::new</code> (constructor).</li>
         <li><strong><code>java.util.function</code>:</strong> <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code>, <code>BiFunction</code>, <code>UnaryOperator</code>.</li>
@@ -776,15 +974,6 @@ created.<span class="fn">add</span>(<span class="str">"ok"</span>);
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -793,7 +982,10 @@ created.<span class="fn">add</span>(<span class="str">"ok"</span>);
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -818,34 +1010,100 @@ created.<span class="fn">add</span>(<span class="str">"ok"</span>);
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -856,7 +1114,6 @@ created.<span class="fn">add</span>(<span class="str">"ok"</span>);
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

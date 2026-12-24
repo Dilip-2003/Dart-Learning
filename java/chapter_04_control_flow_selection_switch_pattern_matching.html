@@ -595,6 +595,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -857,12 +888,22 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">What does this classic <code>switch</code> statement print? <code>int x = 2; switch(x) { case 1: print(1); case 2: print(2); case 3: print(3); break; default: print(9); }</code></span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <code>23</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>x</code> matches <code>case 2</code> and runs <code>print(2)</code>. Because there is no <code>break;</code> after <code>case 2</code>, execution falls through into <code>case 3</code>, runs <code>print(3)</code>, and exits at <code>break;</code> before reaching <code>default</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming each <code>case</code> stops automatically in classic colon syntax, or printing <code>239</code> despite the <code>break;</code> after <code>case 3</code>.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Java 14+ arrow syntax (<code>case 2 -&gt; ...</code>) does not fall through.</p></div>
+<div class="human-ans">
+<p>It prints <code>23</code>. Classic <code>switch</code> uses fall-through: once <code>x</code> matches <code>case 2</code>, Java keeps running every line below it until it hits a <code>break</code> or the end of the block. Because there's no <code>break</code> after <code>case 2</code>, execution falls straight into <code>case 3</code>, prints <code>3</code>, and stops at the <code>break</code> there (so <code>default</code> doesn't run).</p><div class="code-wrap"><div class="code-bar"><span>FallThrough.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int x = 2;
+switch (x) {
+    case 1: System.out.print(1);
+    case 2: System.out.print(2);
+    case 3: System.out.print(3); break;
+    default: System.out.print(9);
+}
+// Output: 23</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How did modern Java remove accidental fall-through bugs?</div><p class="fu-a">With switch expressions using arrow labels (<code>case 2 -&gt; ...</code>, final in Java 14): there is no fall-through, multiple labels share one arm (<code>case 1, 2, 3 -&gt;</code>), and you can return a value straight out of the <code>switch</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -870,12 +911,16 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">When does <code>javac</code> compile a <code>switch</code> into <code>tableswitch</code> vs. <code>lookupswitch</code>, and what happens for <code>switch (String)</code>?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> (the compiler, not the JVM) chooses the instruction. Dense integer cases compile to <code>tableswitch</code> (<code>O(1)</code> indexed jump). Sparse integer cases compile to <code>lookupswitch</code> (sorted key-target pairs, typically searched in <code>O(log n)</code>, though the JVM spec does not mandate the search algorithm).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>For <code>switch (String)</code>, <code>javac</code> typically lowers it to a switch on <code>str.hashCode()</code> followed by <code>str.equals(...)</code> checks to resolve hash collisions (or an <code>if-else</code> for a single case). Passing <code>null</code> throws <code>NullPointerException</code> unless <code>case null</code> is handled (Java 21+).</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Crediting the JVM with choosing <code>tableswitch</code>/<code>lookupswitch</code>, or claiming the JVM specification guarantees <code>O(log n)</code> binary search for <code>lookupswitch</code>.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>javac</code> emits <code>tableswitch</code>/<code>lookupswitch</code>; <code>String</code> switch lowers to <code>hashCode()</code> + <code>equals()</code>.</p></div>
+<div class="human-ans">
+<p><code>javac</code> (the compiler, not the JVM) picks between two bytecode instructions for integer switches. When case values are <strong>dense</strong> (like <code>1, 2, 3, 4</code>), it emits <code>tableswitch</code> — basically an indexed array jump in O(1). When cases are <strong>sparse</strong> (like <code>1, 1000, 1000000</code>), building a giant table with empty slots would waste space, so it emits <code>lookupswitch</code>, which stores sorted key-target pairs (typically searched in O(log n)).</p>
+            <p>For <code>switch (String)</code>, the JVM itself still only switches on integers — so <code>javac</code> lowers it in two steps: first it switches on <code>str.hashCode()</code>, and inside each matching branch it checks <code>.equals()</code> to guard against hash collisions.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you pass null into a classic switch (String)?</div><p class="fu-a">Calling <code>str.hashCode()</code> throws a <code>NullPointerException</code> right away. In Java 21 pattern-matching <code>switch</code>, you can explicitly write <code>case null -&gt; ...</code> to handle it cleanly.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -883,12 +928,16 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>if (age &gt; 80) ... if (age &gt; 40) ... else ...</code> fail for <code>age = 50</code>, and what about <code>if (x = 5)</code>?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Separate <code>if</code> blocks are independent, so <code>age = 50</code> can trigger multiple blocks, and the trailing <code>else</code> attaches only to the last <code>if</code>. Meanwhile <code>if (x = 5)</code> fails to compile because <code>x = 5</code> evaluates to an <code>int</code>, not a <code>boolean</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Using <code>else if</code> chains mutually exclusive branches so execution stops at the first matching condition. In <code>if (cond)</code>, the JLS requires <code>cond</code> to have type <code>boolean</code> (or unboxable <code>Boolean</code>).</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>if (b = true)</code> also fails to compile — if <code>b</code> is a <code>boolean</code>, assigning <code>true</code> evaluates to <code>boolean</code>, so it compiles and always takes the <code>if</code> branch.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>if-else-if</code> for mutually exclusive checks, and watch for accidental <code>=</code> on <code>boolean</code> variables.</p></div>
+<div class="human-ans">
+<p>Two separate bugs show up here. In the age check, two back-to-back <code>if</code> statements are independent, and the final <code>else</code> attaches only to the second <code>if</code> — so if you wanted mutually exclusive bands, the second check needs to be <code>else if</code> (otherwise <code>age = 90</code> triggers both blocks).</p>
+            <p>As for <code>if (x = 5)</code>, that works as a notorious bug in C/C++, but in Java it won't even compile. The condition inside <code>if (...)</code> must be a <code>boolean</code>, and <code>x = 5</code> evaluates to the <code>int</code> value <code>5</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — is there any case where an assignment inside if(...) DOES compile in Java?</div><p class="fu-a">Yes! When the variable itself is a <code>boolean</code>: <code>if (flag = true)</code> compiles because the assignment expression evaluates to a <code>boolean</code> — which is why people still watch out for accidental single <code>=</code> on booleans.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -896,12 +945,19 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is "Dangling <code>else</code>" in nested <code>if</code> statements?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Without curly braces <code>{ }</code>, an <code>else</code> binds to the <strong>nearest preceding unmatched <code>if</code></strong>, regardless of indentation.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>In <code>if (a) if (b) x(); else y();</code>, indentation might visually align <code>else</code> with <code>if (a)</code>, but <code>javac</code> parses it as <code>if (a) { if (b) x(); else y(); }</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Trusting whitespace/indentation instead of explicit braces <code>{ }</code> when reading exam output-prediction questions.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Match each <code>else</code> to the closest unmatched <code>if</code>; wrap nested branches in braces.</p></div>
+<div class="human-ans">
+<p>Indentation means nothing to the Java compiler. If you omit curly braces in nested <code>if</code> statements, an <code>else</code> always pairs with the <strong>closest preceding unmatched <code>if</code></strong>.</p><div class="code-wrap"><div class="code-bar"><span>DanglingElse.java (fragment)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>if (a)
+    if (b)
+        x();
+else           // looks aligned with if (a),
+    y();       // but javac attaches it to if (b)!</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you avoid it completely?</div><p class="fu-a">Use braces <code>{ }</code> on every <code>if</code> and <code>else</code> block — even one-line bodies.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -909,12 +965,21 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">In a Java 21 pattern-matching <code>switch</code>, why does putting <code>case Integer i</code> before <code>case Integer i when i &gt; 0</code> fail to compile?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Pattern dominance:</strong> the unguarded <code>case Integer i</code> matches every <code>Integer</code>, making the guarded case below it unreachable, so <code>javac</code> rejects it at compile time.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Java checks pattern labels in order (JEP 441, final in Java 21). A more specific guarded pattern (<code>case Integer i when i &gt; 0</code>) must appear before the broader unguarded pattern (<code>case Integer i</code>).</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Putting general catch-all patterns above guarded or subtype patterns.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Order <code>switch</code> pattern labels from most specific to most general.</p></div>
+<div class="human-ans">
+<p>Because Java checks pattern labels strictly from top to bottom, and an unguarded <code>case Integer i</code> already matches <em>every</em> <code>Integer</code>. That makes a narrower guarded case like <code>case Integer i when i &gt; 0</code> below it unreachable — a rule called <strong>pattern dominance</strong> (JEP 441, final in Java 21) — so <code>javac</code> rejects it.</p><div class="code-wrap"><div class="code-bar"><span>PatternOrder.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>Object obj = 15;
+String result = switch (obj) {
+    case Integer k when k &gt; 0 -&gt; "positive " + k; // specific FIRST
+    case Integer k            -&gt; "non-positive " + k;
+    default                   -&gt; "other";
+};
+System.out.println(result); // positive 15</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What else does pattern matching switch require that statement switch doesn't?</div><p class="fu-a">Exhaustiveness — if it returns a value as a switch expression, all possible input types must be covered (via <code>default</code> or all permitted subtypes of a <code>sealed</code> hierarchy).</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -922,12 +987,20 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">TCS NQT Classic: Write a clean Leap Year check in one boolean expression.</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>boolean isLeap = (year % 400 == 0) || (year % 4 == 0 &amp;&amp; year % 100 != 0);</code></p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Century years like <code>1900</code> are divisible by 4 but not leap years because they are divisible by 100 and not 400; <code>2000</code> is a leap year because it is divisible by 400; <code>2024</code> is a leap year because it is divisible by 4 and not 100.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Checking only <code>year % 4 == 0</code>, which misclassifies century years like <code>1900</code> and <code>2100</code>.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always test leap-year logic on <code>1900</code> (false), <code>2000</code> (true), <code>2023</code> (false), and <code>2024</code> (true).</p></div>
+<div class="human-ans">
+<p>A year is a leap year if it's divisible by 400, OR divisible by 4 while not being a century year divisible by 100:</p><div class="code-wrap"><div class="code-bar"><span>LeapYear.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static boolean isLeap(int year) {
+    return (year % 400 == 0) || (year % 4 == 0 &amp;&amp; year % 100 != 0);
+}
+// isLeap(1900) -&gt; false
+// isLeap(2000) -&gt; true
+// isLeap(2024) -&gt; true</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why isn't year % 4 == 0 enough?</div><p class="fu-a">Because century years like <code>1900</code> are divisible by 4, yet they aren't leap years unless they're also divisible by 400 (like <code>2000</code>).</p></div>
+</div>
         </div>
       </details>
     </div>

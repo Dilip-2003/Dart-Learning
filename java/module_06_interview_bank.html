@@ -629,6 +629,30 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -661,50 +685,81 @@
   <section class="chapter" id="m6-theory">
     <div class="chapter-header"><span class="chapter-num">Part A &middot; Q1&ndash;Q5</span><h2>Functional Java, Exceptions, JVM GC &amp; Concurrency Theory</h2></div>
 
-    <div class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1 &middot; Lambdas</span><span class="q-title">Explain the SAM rule, effectively-final capture, <code>this</code> inside a lambda vs. anonymous class, and the four method-reference kinds.</span></div><details open><summary>View 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A functional interface has exactly one abstract method (SAM); <code>default</code>, <code>static</code>, and <code>Object</code> methods do not break SAM. Lambdas capture local variables only if they are <em>final or effectively final</em>, and <code>this</code> inside a lambda refers to the enclosing class instance (not the lambda itself), whereas inside an anonymous class <code>this</code> refers to the anonymous object (see Ch 25, Ch 34).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The four method-reference forms (<code>::</code>): (1) static method <code>Integer::parseInt</code>, (2) bound instance method <code>prefix::concat</code>, (3) unbound instance method of an arbitrary instance <code>String::toLowerCase</code>, and (4) constructor <code>ArrayList::new</code>. At compile time, <code>javac</code> emits <code>invokedynamic</code> for lambdas rather than generating a separate anonymous <code>.class</code> file per lambda.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming a lambda creates an inner-class <code>this</code> or attempting to mutate a captured local counter inside a lambda.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>SAM enables lambdas; lambdas capture values (effectively final) and keep enclosing <code>this</code>.</p></div>
-    </div></details></div>
+    <div class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1 &middot; Lambdas</span><span class="q-title">Explain the SAM rule, effectively-final capture, <code>this</code> inside a lambda vs. anonymous class, and the four method-reference kinds.</span></div><details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A functional interface has exactly one abstract method (SAM); <code>default</code>, <code>static</code>, and <code>Object</code> methods do not break SAM. Lambdas capture local variables only if they are <em>final or effectively final</em>, and <code>this</code> inside a lambda refers to the enclosing class instance (not the lambda itself), whereas inside an anonymous class <code>this</code> refers to the anonymous object (see Ch 25, Ch 34).</p>
+      <p>The four method-reference forms (<code>::</code>): (1) static method <code>Integer::parseInt</code>, (2) bound instance method <code>prefix::concat</code>, (3) unbound instance method of an arbitrary instance <code>String::toLowerCase</code>, and (4) constructor <code>ArrayList::new</code>. At compile time, <code>javac</code> emits <code>invokedynamic</code> for lambdas rather than generating a separate anonymous <code>.class</code> file per lambda.</p>
+      <p><strong>Watch out:</strong> Assuming a lambda creates an inner-class <code>this</code> or attempting to mutate a captured local counter inside a lambda.</p>
+      <p><strong>In short:</strong> SAM enables lambdas; lambdas capture values (effectively final) and keep enclosing <code>this</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a lambda mutate an instance field without it being effectively final?</div><p class="fu-a">Yes — instance fields live on the Heap rather than a temporary Stack frame (though concurrent access still needs synchronization).</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2 &middot; Streams &amp; Optional</span><span class="q-title">Explain lazy evaluation, <code>map</code> vs. <code>flatMap</code>, <code>orElse</code> vs. <code>orElseGet</code>, and real pitfalls of parallel streams.</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Intermediate stream operations (<code>filter</code>, <code>map</code>, <code>flatMap</code>) are lazy and execute only when a terminal operation runs. A stream can be consumed once (reusing throws <code>IllegalStateException</code>). <code>map</code> produces a 1-to-1 transform; <code>flatMap</code> flattens nested streams into one. <code>orElse(expr)</code> eagerly evaluates <code>expr</code> even when the <code>Optional</code> is present, whereas <code>orElseGet(supplier)</code> evaluates lazily (see Ch 35).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>Collectors.toMap</code> throws <code>IllegalStateException</code> on duplicate keys unless a merge function is provided. Parallel streams share <code>ForkJoinPool.commonPool()</code> by default; pitfalls include shared mutable state (race conditions), small dataset overhead, blocking I/O starving the common pool, and ordering cost.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling parallel streams automatically faster, or passing an expensive method call to <code>orElse(...)</code> instead of <code>orElseGet(...)</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Streams are single-use lazy pipelines; reserve <code>orElse</code> for constants and benchmark before using <code>parallel()</code>.</p></div>
-    </div></details></div>
+    <div class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2 &middot; Streams &amp; Optional</span><span class="q-title">Explain lazy evaluation, <code>map</code> vs. <code>flatMap</code>, <code>orElse</code> vs. <code>orElseGet</code>, and real pitfalls of parallel streams.</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Intermediate stream operations (<code>filter</code>, <code>map</code>, <code>flatMap</code>) are lazy and execute only when a terminal operation runs. A stream can be consumed once (reusing throws <code>IllegalStateException</code>). <code>map</code> produces a 1-to-1 transform; <code>flatMap</code> flattens nested streams into one. <code>orElse(expr)</code> eagerly evaluates <code>expr</code> even when the <code>Optional</code> is present, whereas <code>orElseGet(supplier)</code> evaluates lazily (see Ch 35).</p>
+      <p><code>Collectors.toMap</code> throws <code>IllegalStateException</code> on duplicate keys unless a merge function is provided. Parallel streams share <code>ForkJoinPool.commonPool()</code> by default; pitfalls include shared mutable state (race conditions), small dataset overhead, blocking I/O starving the common pool, and ordering cost.</p>
+      <p><strong>Watch out:</strong> Calling parallel streams automatically faster, or passing an expensive method call to <code>orElse(...)</code> instead of <code>orElseGet(...)</code>.</p>
+      <p><strong>In short:</strong> Streams are single-use lazy pipelines; reserve <code>orElse</code> for constants and benchmark before using <code>parallel()</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why should you avoid blocking I/O inside parallelStream()?</div><p class="fu-a">Parallel streams share <code>ForkJoinPool.commonPool()</code>, so blocking calls starve unrelated parallel streams and async tasks across the JVM.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3 &middot; Exceptions &amp; GC</span><span class="q-title">How do <code>finally</code> and <code>try-with-resources</code> behave, and what does HotSpot guarantee about G1GC and <code>System.gc()</code>?</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>Error</code> indicates serious JVM problems applications normally do not catch; checked exceptions (<code>Exception</code> excluding <code>RuntimeException</code>) are enforced by <code>javac</code>; unchecked exceptions are runtime errors. A <code>finally</code> block runs after a <code>return</code> expression is computed and can override that return value (though it does not run after <code>System.exit</code>). <code>try-with-resources</code> closes <code>AutoCloseable</code> resources in reverse order and attaches close failures as suppressed exceptions via <code>getSuppressed()</code> (see Ch 36).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Separate JVM Specification runtime data areas from HotSpot implementation details (Eden/Survivor/Old generations). Since Java 9 (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), G1 is the default collector on server-class HotSpot machines (&ge; 2 CPUs and &ge; 1792 MB RAM; smaller configs default to SerialGC). <code>System.gc()</code> is only a hint, not a command. References range from Strong &rarr; Soft &rarr; Weak &rarr; Phantom (see Ch 37).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Returning inside <code>finally</code>, claiming <code>System.gc()</code> forces immediate collection, or ignoring suppressed exceptions.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>try-with-resources</code> for deterministic cleanup; remember HotSpot GC ergonomics are implementation choices.</p></div>
-    </div></details></div>
+    <div class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3 &middot; Exceptions &amp; GC</span><span class="q-title">How do <code>finally</code> and <code>try-with-resources</code> behave, and what does HotSpot guarantee about G1GC and <code>System.gc()</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>Error</code> indicates serious JVM problems applications normally do not catch; checked exceptions (<code>Exception</code> excluding <code>RuntimeException</code>) are enforced by <code>javac</code>; unchecked exceptions are runtime errors. A <code>finally</code> block runs after a <code>return</code> expression is computed and can override that return value (though it does not run after <code>System.exit</code>). <code>try-with-resources</code> closes <code>AutoCloseable</code> resources in reverse order and attaches close failures as suppressed exceptions via <code>getSuppressed()</code> (see Ch 36).</p>
+      <p>Separate JVM Specification runtime data areas from HotSpot implementation details (Eden/Survivor/Old generations). Since Java 9 (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), G1 is the default collector on server-class HotSpot machines (&ge; 2 CPUs and &ge; 1792 MB RAM; smaller configs default to SerialGC). <code>System.gc()</code> is only a hint, not a command. References range from Strong &rarr; Soft &rarr; Weak &rarr; Phantom (see Ch 37).</p>
+      <p><strong>Watch out:</strong> Returning inside <code>finally</code>, claiming <code>System.gc()</code> forces immediate collection, or ignoring suppressed exceptions.</p>
+      <p><strong>In short:</strong> Use <code>try-with-resources</code> for deterministic cleanup; remember HotSpot GC ergonomics are implementation choices.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does calling System.exit(0) skip finally blocks?</div><p class="fu-a">Yes — abrupt JVM exit skips pending <code>finally</code> blocks.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4 &middot; Threads &amp; JMM</span><span class="q-title">Explain <code>start()</code> vs. <code>run()</code>, why <code>volatile</code> cannot fix <code>count++</code>, the 4 deadlock conditions, and why <code>wait()</code> needs a <code>while</code> loop.</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>start()</code> requests a new OS/JVM thread and invokes <code>run()</code> on it; calling <code>run()</code> directly executes synchronously on the caller thread. The 6 <code>Thread.State</code> values are <code>NEW</code>, <code>RUNNABLE</code>, <code>BLOCKED</code>, <code>WAITING</code>, <code>TIMED_WAITING</code>, and <code>TERMINATED</code>. Prefer <code>Runnable</code> over extending <code>Thread</code> for single inheritance and separating task from execution (not because it is faster) (see Ch 38).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>count++</code> is a three-step read-modify-write sequence; <code>volatile</code> establishes visibility and ordering (happens-before) across threads, not atomicity. Deadlock requires all 4 Coffman conditions: mutual exclusion, hold and wait, no preemption, and circular wait (break circular wait with consistent lock ordering). Calling <code>wait()</code>/<code>notifyAll()</code> without holding the monitor throws <code>IllegalMonitorStateException</code>; a <code>while</code> loop guards against spurious wakeups and changed conditions (see Ch 39).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>volatile int count</code> for increments, assuming <code>sleep()</code> releases locks, or writing <code>if (!ready) wait();</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>volatile</code> = visibility + ordering; mutual exclusion or atomics = atomicity; guard <code>wait()</code> with <code>while</code>.</p></div>
-    </div></details></div>
+    <div class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4 &middot; Threads &amp; JMM</span><span class="q-title">Explain <code>start()</code> vs. <code>run()</code>, why <code>volatile</code> cannot fix <code>count++</code>, the 4 deadlock conditions, and why <code>wait()</code> needs a <code>while</code> loop.</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>start()</code> requests a new OS/JVM thread and invokes <code>run()</code> on it; calling <code>run()</code> directly executes synchronously on the caller thread. The 6 <code>Thread.State</code> values are <code>NEW</code>, <code>RUNNABLE</code>, <code>BLOCKED</code>, <code>WAITING</code>, <code>TIMED_WAITING</code>, and <code>TERMINATED</code>. Prefer <code>Runnable</code> over extending <code>Thread</code> for single inheritance and separating task from execution (not because it is faster) (see Ch 38).</p>
+      <p><code>count++</code> is a three-step read-modify-write sequence; <code>volatile</code> establishes visibility and ordering (happens-before) across threads, not atomicity. Deadlock requires all 4 Coffman conditions: mutual exclusion, hold and wait, no preemption, and circular wait (break circular wait with consistent lock ordering). Calling <code>wait()</code>/<code>notifyAll()</code> without holding the monitor throws <code>IllegalMonitorStateException</code>; a <code>while</code> loop guards against spurious wakeups and changed conditions (see Ch 39).</p>
+      <p><strong>Watch out:</strong> Using <code>volatile int count</code> for increments, assuming <code>sleep()</code> releases locks, or writing <code>if (!ready) wait();</code>.</p>
+      <p><strong>In short:</strong> <code>volatile</code> = visibility + ordering; mutual exclusion or atomics = atomicity; guard <code>wait()</code> with <code>while</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use while (!condition) instead of if (!condition) around wait()?</div><p class="fu-a">To guard against spurious wakeups and stolen conditions when another thread changes the state before this thread re-acquires the monitor.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5 &middot; Locks &amp; Loom</span><span class="q-title">Compare <code>ReentrantLock</code>, <code>StampedLock</code>, CAS/ABA, <code>ThreadPoolExecutor</code> sizing, and Virtual Threads (Java 21 vs. Java 24).</span></div><details><summary>View 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>ReentrantLock</code> adds <code>tryLock</code>, interruptible acquisition, and optional fairness (remember to call <code>unlock()</code> in <code>finally</code>). <code>StampedLock</code> supports optimistic reads via stamp validation and is <strong>not reentrant</strong>. Hardware CAS loops can suffer the ABA problem, mitigated by version stamps in <code>AtomicStampedReference</code>; under heavy write contention, <code>LongAdder</code> stripes updates across cells instead of a single counter like <code>AtomicLong</code> (see Ch 40).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>ThreadPoolExecutor</code> creates threads beyond <code>corePoolSize</code> only after the <code>workQueue</code> is full (until <code>maximumPoolSize</code>, then rejects). Virtual threads became final in Java 21 (<a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>); create one per task rather than pooling them, and throttle scarce external resources with a <code>Semaphore</code>. In Java 21&ndash;23, blocking inside <code>synchronized</code> could pin a virtual thread to its carrier; Java 24 (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>, not runtime-verified on JDK 21) allows virtual threads to unmount while blocked on <code>synchronized</code> monitors (see Ch 41).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>StampedLock</code> reentrant, pooling virtual threads, or omitting the Java version when discussing <code>synchronized</code> pinning.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Queue fills before max threads grow; do not pool virtual threads; qualify pinning by JDK version.</p></div>
-    </div></details></div>
+    <div class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5 &middot; Locks &amp; Loom</span><span class="q-title">Compare <code>ReentrantLock</code>, <code>StampedLock</code>, CAS/ABA, <code>ThreadPoolExecutor</code> sizing, and Virtual Threads (Java 21 vs. Java 24).</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>ReentrantLock</code> adds <code>tryLock</code>, interruptible acquisition, and optional fairness (remember to call <code>unlock()</code> in <code>finally</code>). <code>StampedLock</code> supports optimistic reads via stamp validation and is <strong>not reentrant</strong>. Hardware CAS loops can suffer the ABA problem, mitigated by version stamps in <code>AtomicStampedReference</code>; under heavy write contention, <code>LongAdder</code> stripes updates across cells instead of a single counter like <code>AtomicLong</code> (see Ch 40).</p>
+      <p><code>ThreadPoolExecutor</code> creates threads beyond <code>corePoolSize</code> only after the <code>workQueue</code> is full (until <code>maximumPoolSize</code>, then rejects). Virtual threads became final in Java 21 (<a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>); create one per task rather than pooling them, and throttle scarce external resources with a <code>Semaphore</code>. In Java 21&ndash;23, blocking inside <code>synchronized</code> could pin a virtual thread to its carrier; Java 24 (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>, not runtime-verified on JDK 21) allows virtual threads to unmount while blocked on <code>synchronized</code> monitors (see Ch 41).</p>
+      <p><strong>Watch out:</strong> Calling <code>StampedLock</code> reentrant, pooling virtual threads, or omitting the Java version when discussing <code>synchronized</code> pinning.</p>
+      <p><strong>In short:</strong> Queue fills before max threads grow; do not pool virtual threads; qualify pinning by JDK version.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why shouldn't you pool Virtual Threads?</div><p class="fu-a">They are cheap Heap-managed objects designed to be created one per task; throttle scarce resources like DB connections with a <code>Semaphore</code> instead.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="m6-coding">
     <div class="chapter-header"><span class="chapter-num blue">Part B &middot; Q6&ndash;Q10</span><h2>6-Step Functional &amp; Concurrency Coding Problems (Verified on JDK 21)</h2></div>
 
-    <div class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6 &middot; Streams</span><span class="q-title">Sorted Case-Insensitive Word Frequency Using <code>Collectors.groupingBy</code></span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
-      <p><strong>1. Problem:</strong> Given <code>List&lt;String&gt; words</code>, return a sorted <code>Map&lt;String, Long&gt;</code> mapping each non-blank trimmed lowercase word to its count. <strong>Sample:</strong> <code>[" Java ", null, "jvm", "JAVA", "  ", "stream", "JVM"] &rarr; {java=2, jvm=2, stream=1}</code>. <strong>Constraints:</strong> Handle <code>null</code> list, <code>null</code>/blank elements, and Unicode case folding safely with <code>Locale.ROOT</code>.</p>
-      <p><strong>2. Brute Force &rarr; Optimal:</strong> Sorting all words then counting runs takes <code>O(n log n)</code> time and extra copy. A stream with <code>groupingBy(..., HashMap::new, counting())</code> takes <code>O(n)</code> expected time; supplying <code>TreeMap::new</code> yields deterministic sorted keys in <strong><code>O(n log u)</code> time</strong> (<code>u</code> = unique words) and <strong><code>O(u)</code> space</strong>.</p>
-      <p><strong>3. Edge Cases:</strong> <code>null</code> or empty list &rarr; <code>Collections.emptyMap()</code>; <code>null</code> entries filtered before <code>trim()</code>; whitespace-only entries dropped after <code>trim()</code>; <code>Locale.ROOT</code> avoids locale-specific casing bugs (e.g., Turkish dotted I).</p>
-      <p><strong>4. Dry Run:</strong> <code>" Java "&rarr;"java"(1)</code>, <code>null</code> skipped, <code>"jvm"&rarr;"jvm"(1)</code>, <code>"JAVA"&rarr;"java"(2)</code>, <code>"  "</code> skipped, <code>"stream"&rarr;"stream"(1)</code>, <code>"JVM"&rarr;"jvm"(2)</code> &rarr; <code>{java=2, jvm=2, stream=1}</code>.</p>
+    <div class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6 &middot; Streams</span><span class="q-title">Sorted Case-Insensitive Word Frequency Using <code>Collectors.groupingBy</code></span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Problem:</strong> Given <code>List&lt;String&gt; words</code>, return a sorted <code>Map&lt;String, Long&gt;</code> mapping each non-blank trimmed lowercase word to its count. <strong>Sample:</strong> <code>[" Java ", null, "jvm", "JAVA", "  ", "stream", "JVM"] &rarr; {java=2, jvm=2, stream=1}</code>. <strong>Constraints:</strong> Handle <code>null</code> list, <code>null</code>/blank elements, and Unicode case folding safely with <code>Locale.ROOT</code>.</p>
+      <p><strong>How I'd solve it:</strong> Sorting all words then counting runs takes <code>O(n log n)</code> time and extra copy. A stream with <code>groupingBy(..., HashMap::new, counting())</code> takes <code>O(n)</code> expected time; supplying <code>TreeMap::new</code> yields deterministic sorted keys in <strong><code>O(n log u)</code> time</strong> (<code>u</code> = unique words) and <strong><code>O(u)</code> space</strong>.</p>
+      <p><strong>Edge cases to watch:</strong> <code>null</code> or empty list &rarr; <code>Collections.emptyMap()</code>; <code>null</code> entries filtered before <code>trim()</code>; whitespace-only entries dropped after <code>trim()</code>; <code>Locale.ROOT</code> avoids locale-specific casing bugs (e.g., Turkish dotted I).</p>
+      <p><strong>Quick dry run:</strong> <code>" Java "&rarr;"java"(1)</code>, <code>null</code> skipped, <code>"jvm"&rarr;"jvm"(1)</code>, <code>"JAVA"&rarr;"java"(2)</code>, <code>"  "</code> skipped, <code>"stream"&rarr;"stream"(1)</code>, <code>"JVM"&rarr;"jvm"(2)</code> &rarr; <code>{java=2, jvm=2, stream=1}</code>.</p>
       <div class="code-wrap"><div class="code-bar"><span>M6BankVerify.java &mdash; wordFrequency</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static Map&lt;String, Long&gt; wordFrequency(List&lt;String&gt; words) {
     if (words == null || words.isEmpty()) {
         return Collections.emptyMap();
@@ -718,14 +773,20 @@
                     TreeMap::new,
                     Collectors.counting()));
 }</code></pre></div>
-      <p><strong>6. Line-by-Line:</strong> Lines 2&ndash;4 guard against <code>null</code>/empty input. Line 6 avoids <code>NullPointerException</code> on elements. Line 7 normalizes whitespace and case with <code>Locale.ROOT</code>. Line 8 removes empty tokens. Lines 9&ndash;12 group into a sorted <code>TreeMap</code> with downstream <code>counting()</code>.</p>
-    </div></details></div>
+      <p><strong>Why these lines matter:</strong> Lines 2&ndash;4 guard against <code>null</code>/empty input. Line 6 avoids <code>NullPointerException</code> on elements. Line 7 normalizes whitespace and case with <code>Locale.ROOT</code>. Line 8 removes empty tokens. Lines 9&ndash;12 group into a sorted <code>TreeMap</code> with downstream <code>counting()</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How would you handle empty tokens or punctuation in word frequency?</div><p class="fu-a">Filter out blanks after splitting on non-letters (<code>[^a-zA-Z0-9]+</code>) before grouping.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q7"><div class="q-header"><span class="q-num">Q7 &middot; Optional</span><span class="q-title">Safe Positive Integer Parser With Lazy <code>orElseGet</code> Fallback</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
-      <p><strong>1. Problem:</strong> Parse a raw string into a positive <code>int</code> wrapped in <code>Optional&lt;Integer&gt;</code>, returning a fallback value <code>100</code> only when invalid, while counting how many times the fallback supplier executes. <strong>Sample:</strong> <code>" 42 " &rarr; 42 (calls=0)</code>; <code>"abc" &rarr; 100 (calls=1)</code>; <code>"-5" &rarr; 100 (calls=2)</code>; <code>"999999999999" &rarr; 100 (calls=3)</code>. <strong>Constraints:</strong> Handle <code>null</code>, whitespace, negatives, <code>0</code>, non-digits, and 32-bit <code>int</code> overflow.</p>
-      <p><strong>2. Brute Force &rarr; Optimal:</strong> Nested null/try-catch blocks with eager defaults execute the fallback even on valid input. Wrapping validation in <code>Optional</code> and calling <code>orElseGet(supplier)</code> achieves <strong><code>O(L)</code> time</strong> (<code>L</code> = string length) and <strong><code>O(1)</code> extra space</strong> (excluding trimmed copy), invoking the fallback only on empty <code>Optional</code>.</p>
-      <p><strong>3. Edge Cases:</strong> <code>null</code>, <code>""</code>, <code>"   "</code>, <code>0</code>, <code>-5</code>, <code>"abc"</code>, and values exceeding <code>Integer.MAX_VALUE</code> (caught via <code>NumberFormatException</code>) all yield <code>Optional.empty()</code>.</p>
-      <p><strong>4. Dry Run:</strong> <code>" 42 "</code> &rarr; trimmed <code>"42"</code> &rarr; <code>42 &gt; 0</code> &rarr; <code>Optional.of(42)</code> &rarr; <code>orElseGet</code> skipped (<code>calls=0</code>). Next, <code>"abc"</code> throws <code>NumberFormatException</code> &rarr; <code>Optional.empty()</code> &rarr; supplier runs (<code>calls=1</code>).</p>
+    <div class="q-card" id="q7"><div class="q-header"><span class="q-num">Q7 &middot; Optional</span><span class="q-title">Safe Positive Integer Parser With Lazy <code>orElseGet</code> Fallback</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Problem:</strong> Parse a raw string into a positive <code>int</code> wrapped in <code>Optional&lt;Integer&gt;</code>, returning a fallback value <code>100</code> only when invalid, while counting how many times the fallback supplier executes. <strong>Sample:</strong> <code>" 42 " &rarr; 42 (calls=0)</code>; <code>"abc" &rarr; 100 (calls=1)</code>; <code>"-5" &rarr; 100 (calls=2)</code>; <code>"999999999999" &rarr; 100 (calls=3)</code>. <strong>Constraints:</strong> Handle <code>null</code>, whitespace, negatives, <code>0</code>, non-digits, and 32-bit <code>int</code> overflow.</p>
+      <p><strong>How I'd solve it:</strong> Nested null/try-catch blocks with eager defaults execute the fallback even on valid input. Wrapping validation in <code>Optional</code> and calling <code>orElseGet(supplier)</code> achieves <strong><code>O(L)</code> time</strong> (<code>L</code> = string length) and <strong><code>O(1)</code> extra space</strong> (excluding trimmed copy), invoking the fallback only on empty <code>Optional</code>.</p>
+      <p><strong>Edge cases to watch:</strong> <code>null</code>, <code>""</code>, <code>"   "</code>, <code>0</code>, <code>-5</code>, <code>"abc"</code>, and values exceeding <code>Integer.MAX_VALUE</code> (caught via <code>NumberFormatException</code>) all yield <code>Optional.empty()</code>.</p>
+      <p><strong>Quick dry run:</strong> <code>" 42 "</code> &rarr; trimmed <code>"42"</code> &rarr; <code>42 &gt; 0</code> &rarr; <code>Optional.of(42)</code> &rarr; <code>orElseGet</code> skipped (<code>calls=0</code>). Next, <code>"abc"</code> throws <code>NumberFormatException</code> &rarr; <code>Optional.empty()</code> &rarr; supplier runs (<code>calls=1</code>).</p>
       <div class="code-wrap"><div class="code-bar"><span>M6BankVerify.java &mdash; parsePositiveInt &amp; resolveWithLazyFallback</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static Optional&lt;Integer&gt; parsePositiveInt(String raw) {
     if (raw == null) return Optional.empty();
     String trimmed = raw.trim();
@@ -744,14 +805,20 @@ static int resolveWithLazyFallback(String raw, int[] fallbackCalls) {
         return 100;
     });
 }</code></pre></div>
-      <p><strong>6. Line-by-Line:</strong> Lines 2&ndash;4 reject <code>null</code>/blank input before parsing. Lines 6&ndash;7 enforce positivity and catch overflow/non-numeric strings. Lines 14&ndash;17 use <code>orElseGet</code> so the supplier increments <code>fallbackCalls[0]</code> only when absent (using a 1-element array satisfies effectively-final capture inside the lambda).</p>
-    </div></details></div>
+      <p><strong>Why these lines matter:</strong> Lines 2&ndash;4 reject <code>null</code>/blank input before parsing. Lines 6&ndash;7 enforce positivity and catch overflow/non-numeric strings. Lines 14&ndash;17 use <code>orElseGet</code> so the supplier increments <code>fallbackCalls[0]</code> only when absent (using a 1-element array satisfies effectively-final capture inside the lambda).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you pass a non-numeric string like "abc" to the parser?</div><p class="fu-a">Catch <code>NumberFormatException</code> and return <code>Optional.empty()</code> so the lazy <code>orElseGet</code> fallback runs.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q8"><div class="q-header"><span class="q-num">Q8 &middot; Synchronization</span><span class="q-title">Bounded Single-Slot Producer&ndash;Consumer Buffer (<code>wait</code>/<code>notifyAll</code>)</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
-      <p><strong>1. Problem:</strong> Implement a thread-safe 1-item handoff buffer supporting blocking <code>put(T)</code> and <code>take()</code> across producer and consumer threads. <strong>Sample:</strong> Producer puts <code>1..5</code>, consumer takes 5 times &rarr; <code>[1, 2, 3, 4, 5]</code>. <strong>Constraints:</strong> No lost items, no duplicate reads, safe under spurious wakeups, no memory leak on consumed references.</p>
-      <p><strong>2. Brute Force &rarr; Optimal:</strong> Busy-waiting on a <code>volatile</code> flag wastes CPU cycles. Blocking on the intrinsic monitor with <code>wait()</code> and waking peers with <code>notifyAll()</code> yields <strong><code>O(1)</code> time</strong> per handoff (excluding wait time) and <strong><code>O(1)</code> space</strong>.</p>
-      <p><strong>3. Edge Cases:</strong> Guard <code>wait()</code> with <code>while</code> (not <code>if</code>) for spurious wakeups and multiple waiting threads; use <code>notifyAll()</code> so a producer does not accidentally wake only another producer; clear <code>this.value = null</code> after taking so GC can reclaim the object.</p>
-      <p><strong>4. Dry Run:</strong> Consumer enters first: <code>hasValue=false</code> &rarr; calls <code>wait()</code> (releases monitor). Producer acquires monitor, stores <code>1</code>, sets <code>hasValue=true</code>, calls <code>notifyAll()</code>. Consumer wakes, rechecks <code>!hasValue</code> (false), reads <code>1</code>, clears slot, sets <code>hasValue=false</code>, calls <code>notifyAll()</code>.</p>
+    <div class="q-card" id="q8"><div class="q-header"><span class="q-num">Q8 &middot; Synchronization</span><span class="q-title">Bounded Single-Slot Producer&ndash;Consumer Buffer (<code>wait</code>/<code>notifyAll</code>)</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Problem:</strong> Implement a thread-safe 1-item handoff buffer supporting blocking <code>put(T)</code> and <code>take()</code> across producer and consumer threads. <strong>Sample:</strong> Producer puts <code>1..5</code>, consumer takes 5 times &rarr; <code>[1, 2, 3, 4, 5]</code>. <strong>Constraints:</strong> No lost items, no duplicate reads, safe under spurious wakeups, no memory leak on consumed references.</p>
+      <p><strong>How I'd solve it:</strong> Busy-waiting on a <code>volatile</code> flag wastes CPU cycles. Blocking on the intrinsic monitor with <code>wait()</code> and waking peers with <code>notifyAll()</code> yields <strong><code>O(1)</code> time</strong> per handoff (excluding wait time) and <strong><code>O(1)</code> space</strong>.</p>
+      <p><strong>Edge cases to watch:</strong> Guard <code>wait()</code> with <code>while</code> (not <code>if</code>) for spurious wakeups and multiple waiting threads; use <code>notifyAll()</code> so a producer does not accidentally wake only another producer; clear <code>this.value = null</code> after taking so GC can reclaim the object.</p>
+      <p><strong>Quick dry run:</strong> Consumer enters first: <code>hasValue=false</code> &rarr; calls <code>wait()</code> (releases monitor). Producer acquires monitor, stores <code>1</code>, sets <code>hasValue=true</code>, calls <code>notifyAll()</code>. Consumer wakes, rechecks <code>!hasValue</code> (false), reads <code>1</code>, clears slot, sets <code>hasValue=false</code>, calls <code>notifyAll()</code>.</p>
       <div class="code-wrap"><div class="code-bar"><span>M6BankVerify.java &mdash; SingleSlot</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static class SingleSlot&lt;T&gt; {
     private T value;
     private boolean hasValue = false;
@@ -776,14 +843,20 @@ static int resolveWithLazyFallback(String raw, int[] fallbackCalls) {
         return result;
     }
 }</code></pre></div>
-      <p><strong>6. Line-by-Line:</strong> <code>synchronized</code> acquires the instance monitor so <code>wait()</code>/<code>notifyAll()</code> do not throw <code>IllegalMonitorStateException</code>. The <code>while</code> loops re-verify the predicate after wakeup. Nulling <code>this.value</code> avoids retaining stale references. <code>notifyAll()</code> wakes waiting peers of the opposite role safely.</p>
-    </div></details></div>
+      <p><strong>Why these lines matter:</strong> <code>synchronized</code> acquires the instance monitor so <code>wait()</code>/<code>notifyAll()</code> do not throw <code>IllegalMonitorStateException</code>. The <code>while</code> loops re-verify the predicate after wakeup. Nulling <code>this.value</code> avoids retaining stale references. <code>notifyAll()</code> wakes waiting peers of the opposite role safely.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why use notifyAll() instead of notify() in multi-producer/multi-consumer buffers?</div><p class="fu-a"><code>notify()</code> might wake another thread waiting on the same condition (e.g., producer waking producer), risking a liveness stall.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q9"><div class="q-header"><span class="q-num">Q9 &middot; CAS &amp; ABA</span><span class="q-title">Overflow-Safe CAS Increment Loop &amp; ABA Prevention With <code>AtomicStampedReference</code></span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
-      <p><strong>1. Problem:</strong> Increment a shared <code>AtomicInteger</code> safely across concurrent threads using an explicit CAS retry loop (guarding against <code>int</code> overflow), and reject a stale update after an <code>A &rarr; B &rarr; A</code> transition using <code>AtomicStampedReference</code>. <strong>Sample:</strong> 2 threads &times; 50,000 increments &rarr; <code>100000</code>; stale CAS after <code>A&rarr;B&rarr;A</code> &rarr; <code>false, value=A, stamp=3</code>. <strong>Constraints:</strong> No lost updates, detect <code>Integer.MAX_VALUE</code> overflow, reject stale stamps.</p>
-      <p><strong>2. Brute Force &rarr; Optimal:</strong> Unsynchronized <code>count++</code> loses updates. Using a <code>synchronized</code> block serializes threads via a monitor; a hardware CAS loop avoids lock acquisition (<code>O(1)</code> uncontended time, retrying only on concurrent modification; under extreme contention prefer <code>LongAdder</code>), and <code>AtomicStampedReference</code> adds a monotonic version stamp in <strong><code>O(1)</code> space</strong>.</p>
-      <p><strong>3. Edge Cases:</strong> Check <code>current == Integer.MAX_VALUE</code> before computing <code>current + 1</code> so overflow throws <code>ArithmeticException</code> instead of wrapping to <code>Integer.MIN_VALUE</code>. In ABA tests, comparing only the reference <code>"A"</code> would falsely succeed without the stamp.</p>
-      <p><strong>4. Dry Run:</strong> Initial <code>("A", stamp=1)</code>. Thread 1 reads <code>initialStamp=1</code>. Meanwhile another transition moves <code>("A",1)&rarr;("B",2)&rarr;("A",3)</code>. Thread 1 attempts <code>compareAndSet("A","C",1,2)</code>; stamp <code>1 != 3</code> so CAS returns <code>false</code> and leaves <code>("A",3)</code> intact.</p>
+    <div class="q-card" id="q9"><div class="q-header"><span class="q-num">Q9 &middot; CAS &amp; ABA</span><span class="q-title">Overflow-Safe CAS Increment Loop &amp; ABA Prevention With <code>AtomicStampedReference</code></span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Problem:</strong> Increment a shared <code>AtomicInteger</code> safely across concurrent threads using an explicit CAS retry loop (guarding against <code>int</code> overflow), and reject a stale update after an <code>A &rarr; B &rarr; A</code> transition using <code>AtomicStampedReference</code>. <strong>Sample:</strong> 2 threads &times; 50,000 increments &rarr; <code>100000</code>; stale CAS after <code>A&rarr;B&rarr;A</code> &rarr; <code>false, value=A, stamp=3</code>. <strong>Constraints:</strong> No lost updates, detect <code>Integer.MAX_VALUE</code> overflow, reject stale stamps.</p>
+      <p><strong>How I'd solve it:</strong> Unsynchronized <code>count++</code> loses updates. Using a <code>synchronized</code> block serializes threads via a monitor; a hardware CAS loop avoids lock acquisition (<code>O(1)</code> uncontended time, retrying only on concurrent modification; under extreme contention prefer <code>LongAdder</code>), and <code>AtomicStampedReference</code> adds a monotonic version stamp in <strong><code>O(1)</code> space</strong>.</p>
+      <p><strong>Edge cases to watch:</strong> Check <code>current == Integer.MAX_VALUE</code> before computing <code>current + 1</code> so overflow throws <code>ArithmeticException</code> instead of wrapping to <code>Integer.MIN_VALUE</code>. In ABA tests, comparing only the reference <code>"A"</code> would falsely succeed without the stamp.</p>
+      <p><strong>Quick dry run:</strong> Initial <code>("A", stamp=1)</code>. Thread 1 reads <code>initialStamp=1</code>. Meanwhile another transition moves <code>("A",1)&rarr;("B",2)&rarr;("A",3)</code>. Thread 1 attempts <code>compareAndSet("A","C",1,2)</code>; stamp <code>1 != 3</code> so CAS returns <code>false</code> and leaves <code>("A",3)</code> intact.</p>
       <div class="code-wrap"><div class="code-bar"><span>M6BankVerify.java &mdash; casIncrement &amp; AtomicStampedReference</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void casIncrement(AtomicInteger counter) {
     while (true) {
         int current = counter.get();
@@ -803,14 +876,20 @@ ref.compareAndSet("A", "B", initialStamp, initialStamp + 1);
 ref.compareAndSet("B", "A", initialStamp + 1, initialStamp + 2);
 boolean staleUpdated = ref.compareAndSet("A", "C", initialStamp, initialStamp + 1);
 // staleUpdated = false, value = A, stamp = 3</code></pre></div>
-      <p><strong>6. Line-by-Line:</strong> Line 3 reads the latest value atomically. Lines 4&ndash;6 guard against silent wrap-around. Line 7 atomically swaps only if no other thread modified <code>counter</code> since line 3; otherwise the loop retries. <code>AtomicStampedReference</code> pairs each reference with an integer stamp so stale <code>A&rarr;B&rarr;A</code> updates fail.</p>
-    </div></details></div>
+      <p><strong>Why these lines matter:</strong> Line 3 reads the latest value atomically. Lines 4&ndash;6 guard against silent wrap-around. Line 7 atomically swaps only if no other thread modified <code>counter</code> since line 3; otherwise the loop retries. <code>AtomicStampedReference</code> pairs each reference with an integer stamp so stale <code>A&rarr;B&rarr;A</code> updates fail.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What does AtomicStampedReference track besides the reference?</div><p class="fu-a">An integer version stamp incremented on every update, catching <code>A &rarr; B &rarr; A</code> transitions.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card" id="q10"><div class="q-header"><span class="q-num">Q10 &middot; CompletableFuture</span><span class="q-title">Parallel Fan-Out With Dedicated Executor &amp; Per-Task Error Recovery</span></div><details><summary>View 6-Step Solution</summary><div class="sol-body">
-      <p><strong>1. Problem:</strong> Execute a list of <code>Callable&lt;String&gt;</code> tasks concurrently on a supplied <code>ExecutorService</code>, converting <code>null</code> results to <code>"EMPTY"</code> and failures to <code>"FALLBACK:&lt;msg&gt;"</code>, returning all results in input order. <strong>Sample:</strong> <code>["user:ok", throws("timeout"), null] &rarr; [user:ok, FALLBACK:timeout, EMPTY]</code>. <strong>Constraints:</strong> Handle <code>null</code>/empty task list, do not block <code>ForkJoinPool.commonPool()</code>, preserve order, isolate individual task failures.</p>
-      <p><strong>2. Brute Force &rarr; Optimal:</strong> Running tasks sequentially takes <code>&Sigma; t<sub>i</sub></code> wall-clock time. Fanning out via <code>CompletableFuture.supplyAsync(..., executor)</code> and awaiting <code>CompletableFuture.allOf(...)</code> runs tasks concurrently in roughly <code>max(t<sub>i</sub>)</code> wall-clock time (subject to pool size) and <strong><code>O(n)</code> space</strong> for the futures list.</p>
-      <p><strong>3. Edge Cases:</strong> <code>null</code>/empty list returns <code>Collections.emptyList()</code>; <code>null</code> return value maps to <code>"EMPTY"</code>; checked exceptions inside <code>Callable.call()</code> are wrapped in <code>CompletionException</code> and recovered per task via <code>exceptionally</code> so one failure does not abort siblings.</p>
-      <p><strong>4. Dry Run:</strong> Task 0 returns <code>"user:ok"</code>; Task 1 throws <code>IllegalStateException("timeout")</code> &rarr; caught and wrapped &rarr; <code>exceptionally</code> yields <code>"FALLBACK:timeout"</code>; Task 2 returns <code>null</code> &rarr; mapped to <code>"EMPTY"</code>. <code>allOf(...).join()</code> waits for all 3, then streams them in list order.</p>
+    <div class="q-card" id="q10"><div class="q-header"><span class="q-num">Q10 &middot; CompletableFuture</span><span class="q-title">Parallel Fan-Out With Dedicated Executor &amp; Per-Task Error Recovery</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Problem:</strong> Execute a list of <code>Callable&lt;String&gt;</code> tasks concurrently on a supplied <code>ExecutorService</code>, converting <code>null</code> results to <code>"EMPTY"</code> and failures to <code>"FALLBACK:&lt;msg&gt;"</code>, returning all results in input order. <strong>Sample:</strong> <code>["user:ok", throws("timeout"), null] &rarr; [user:ok, FALLBACK:timeout, EMPTY]</code>. <strong>Constraints:</strong> Handle <code>null</code>/empty task list, do not block <code>ForkJoinPool.commonPool()</code>, preserve order, isolate individual task failures.</p>
+      <p><strong>How I'd solve it:</strong> Running tasks sequentially takes <code>&Sigma; t<sub>i</sub></code> wall-clock time. Fanning out via <code>CompletableFuture.supplyAsync(..., executor)</code> and awaiting <code>CompletableFuture.allOf(...)</code> runs tasks concurrently in roughly <code>max(t<sub>i</sub>)</code> wall-clock time (subject to pool size) and <strong><code>O(n)</code> space</strong> for the futures list.</p>
+      <p><strong>Edge cases to watch:</strong> <code>null</code>/empty list returns <code>Collections.emptyList()</code>; <code>null</code> return value maps to <code>"EMPTY"</code>; checked exceptions inside <code>Callable.call()</code> are wrapped in <code>CompletionException</code> and recovered per task via <code>exceptionally</code> so one failure does not abort siblings.</p>
+      <p><strong>Quick dry run:</strong> Task 0 returns <code>"user:ok"</code>; Task 1 throws <code>IllegalStateException("timeout")</code> &rarr; caught and wrapped &rarr; <code>exceptionally</code> yields <code>"FALLBACK:timeout"</code>; Task 2 returns <code>null</code> &rarr; mapped to <code>"EMPTY"</code>. <code>allOf(...).join()</code> waits for all 3, then streams them in list order.</p>
       <div class="code-wrap"><div class="code-bar"><span>M6BankVerify.java &mdash; fanOutWithFallback</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static List&lt;String&gt; fanOutWithFallback(List&lt;Callable&lt;String&gt;&gt; tasks, ExecutorService executor) {
     if (tasks == null || tasks.isEmpty()) {
         return Collections.emptyList();
@@ -828,8 +907,13 @@ boolean staleUpdated = ref.compareAndSet("A", "C", initialStamp, initialStamp + 
     CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
     return futures.stream().map(CompletableFuture::join).toList();
 }</code></pre></div>
-      <p><strong>6. Line-by-Line:</strong> Lines 2&ndash;4 handle empty input. Passing <code>executor</code> avoids starving <code>ForkJoinPool.commonPool()</code> for blocking work. Line 9 normalizes <code>null</code> outputs. Lines 10&ndash;12 wrap checked exceptions so <code>supplyAsync</code> can propagate them to <code>exceptionally</code> on line 13. Line 15 waits for every future; line 16 collects completed values in original list order.</p>
-    </div></details></div>
+      <p><strong>Why these lines matter:</strong> Lines 2&ndash;4 handle empty input. Passing <code>executor</code> avoids starving <code>ForkJoinPool.commonPool()</code> for blocking work. Line 9 normalizes <code>null</code> outputs. Lines 10&ndash;12 wrap checked exceptions so <code>supplyAsync</code> can propagate them to <code>exceptionally</code> on line 13. Line 15 waits for every future; line 16 collects completed values in original list order.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why call executor.shutdown() (or try-with-resources in Java 19+) when done?</div><p class="fu-a">Otherwise non-daemon worker threads keep the JVM process alive after <code>main()</code> finishes.</p></div>
+</div>
+        </div></details></div>
   </section>
 </main>
 

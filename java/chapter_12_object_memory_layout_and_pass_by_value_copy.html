@@ -672,6 +672,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -708,7 +739,7 @@
       <span class="hero-pill">Pass-by-Value Proof</span>
       <span class="hero-pill">Alias / Shallow / Deep</span>
       <span class="hero-pill">JEP 450 / 519 Noted</span>
-      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -947,49 +978,88 @@ deep2D[<span class="num">0</span>][<span class="num">0</span>] = <span class="nu
   </section>
 
   <section class="chapter" id="sec-12-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 12.4</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
-    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Is Java pass-by-value or pass-by-reference? Explain the <code>swap()</code> proof.</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Java is <strong>strictly pass-by-value</strong>. For primitives, it copies the value itself; for objects, it copies the reference value. So a method can mutate the target object&rsquo;s fields, yet reassigning the parameter variable inside the method never changes the caller&rsquo;s variable.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>addTenObjectField(p1)</code> changes <code>p1</code> to <code>(14,15)</code>, while <code>swapPoints(p1, p2)</code> leaves <code>p1=(14,15), p2=(100,200)</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Stack Trace</span><p><code>swapPoints</code> receives two local Stack copies <code>a</code> and <code>b</code>. Swapping <code>a</code> and <code>b</code> disappears as soon as the Stack frame pops.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying &ldquo;Primitives are pass-by-value, objects are pass-by-reference.&rdquo; That is false in Java.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;How do you swap two values in Java?&rdquo;</em> &rarr; Swap elements inside a wrapper object or array (<code>int[] arr</code>), or return a pair/record.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between Shallow Copy and Deep Copy?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A shallow copy creates a new outer object but copies nested mutable field references as-is (sharing them). A deep copy recursively allocates new copies of nested mutable objects so mutating one cannot corrupt the other.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p>Editing <code>shallow.address.city = "Mumbai"</code> also changes <code>orig.address.city</code> to <code>Mumbai</code>, while <code>deep.address.city</code> remains <code>Kolkata</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Immutable Optimization</span><p>Immutable fields like <code>String</code> or <code>BigDecimal</code> don&rsquo;t need new copies even in a deep copy.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>Object.clone()</code> or 2D <code>arr.clone()</code> creates a deep copy &mdash; both are shallow (see Ch 07 &amp; Ch 26).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Why prefer copy constructors over <code>clone()</code>?&rdquo;</em> &rarr; No <code>Cloneable</code> quirk, no checked exception, works with <code>final</code> fields.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How much memory does <code>new Object()</code> typically occupy on 64-bit HotSpot?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>With default CompressedOops on JDK 21: <strong>16 bytes</strong> &mdash; 8B Mark Word + 4B Compressed Klass Pointer + 4B alignment padding to hit an 8-byte boundary.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Without CompressedOops</span><p>8B Mark Word + 8B full Klass Pointer = 16B (no padding needed because 16 is already a multiple of 8).</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Java 24/25 Note</span><p>Compact Object Headers (JEP 450/519) reduce the header to 8 bytes (minimum object size can drop accordingly; not runtime-verified on JDK 21).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Answering &ldquo;0 bytes because <code>Object</code> has no fields&rdquo; or claiming the JVM spec mandates 16 bytes.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;How do you measure exact object layout in Java?&rdquo;</em> &rarr; Using OpenJDK&rsquo;s JOL (Java Object Layout) library.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does HotSpot reorder fields inside an object?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>To eliminate internal alignment gaps (padding) and keep each field aligned to its natural width (8B longs/doubles together, then 4B ints, then 2B, then 1B bytes/booleans), reducing total Heap footprint.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Concrete Example</span><p>Declaring <code>boolean a; long b; boolean c;</code> would waste 14 bytes of padding in declaration order; packing <code>long</code> first and both <code>boolean</code>s together shrinks wasted bytes dramatically.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Spec Caveat</span><p>Java source order is irrelevant for layout &mdash; HotSpot optimizes field placement automatically.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>boolean</code> takes 1 bit in an object field (HotSpot uses 1 byte per <code>boolean</code> field).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Does reordering change how <code>s.field</code> works in Java?&rdquo;</em> &rarr; No; access is strictly by symbolic field name.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is stored inside the HotSpot Mark Word?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Runtime object metadata: identity hash code (once computed), GC generational age bits, lock/monitor state bits (unlocked, lightweight/thin lock, inflated monitor), and GC forwarding flags.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why Lock Bits Live Here</span><p>Every Java object can act as a <code>synchronized</code> monitor lock (Ch 39) without allocating an extra lock object until contention occurs.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Biased Locking Note</span><p>Biased locking was deprecated in JDK 15 and disabled by default (JEP 374).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking the Mark Word stores instance field values or method bytecode.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Where is the class metadata pointer stored?&rdquo;</em> &rarr; In the Klass Pointer pointing into Metaspace (Ch 37).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why does mutating a <code>String</code> parameter inside a method never affect the caller?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Two reasons combined: (1) Java passes the <code>String</code> reference by value (so reassigning <code>s = "new"</code> only changes the local Stack slot), and (2) <code>String</code> is <strong>immutable</strong> (so no method exists to mutate characters inside the original Heap object anyway; see Ch 28).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Contrast With <code>StringBuilder</code></span><p>Passing a mutable <code>StringBuilder</code> and calling <code>sb.append("X")</code> <em>is</em> visible to the caller, whereas reassigning <code>sb = new StringBuilder()</code> is not.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Wrapper Classes Too</span><p><code>Integer</code>, <code>Long</code>, <code>BigDecimal</code> behave identically to <code>String</code> because they are immutable.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>String</code> is a primitive type (it is a final reference class).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can you simulate out-parameters for strings?&rdquo;</em> &rarr; Pass a <code>StringBuilder</code> or return the new <code>String</code>.</p></div>
-    </div></details></article>
+    <div class="chapter-header"><span class="chapter-num">Section 12.4</span><h2>TCS &amp; Product Interview Mastery Check (6 Interview Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Is Java pass-by-value or pass-by-reference? Explain the <code>swap()</code> proof.</span></div><details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Java is strictly <strong>pass-by-value</strong>. For primitives, Java copies the actual number. For objects, Java copies the <strong>reference value</strong> (the Heap address) into the parameter variable.</p><div class="code-wrap"><div class="code-bar"><span>SwapProof.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class Box { int val; Box(int val) { this.val = val; } }
+
+static void swap(Box a, Box b) {
+    Box tmp = a; a = b; b = tmp; // swaps local copies only
+}
+
+Box x = new Box(1), y = new Box(2);
+swap(x, y);
+System.out.println("after swap: x=" + x.val + ", y=" + y.val); // x=1, y=2</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Then why can a method change x.val to 99?</div><p class="fu-a">Because inside the method, <code>a</code> still holds a copy of <code>x</code>'s Heap address. Changing <code>a.val</code> modifies the shared <code>Box</code> object at that address; reassigning <code>a</code> only moves the local Stack variable.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between Shallow Copy and Deep Copy?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A <strong>shallow copy</strong> creates a new outer object, but copies nested mutable references as-is — so both the original and the copy still share the same inner array or object. A <strong>deep copy</strong> allocates brand-new copies of nested mutable objects too, keeping the two fully independent.</p><div class="code-wrap"><div class="code-bar"><span>ShallowVsDeep.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class Person {
+    String name; int[] scores;
+    Person(String name, int[] scores) { this.name = name; this.scores = scores; }
+    Person shallowCopy() { return new Person(name, scores); }
+    Person deepCopy()    { return new Person(name, scores.clone()); }
+}
+
+Person p1 = new Person("Asha", new int[]{80, 90});
+p1.shallowCopy().scores[0] = 0;
+System.out.println(p1.scores[0]); // 0  (original got corrupted!)
+
+Person p2 = new Person("Asha", new int[]{80, 90});
+p2.deepCopy().scores[0] = 0;
+System.out.println(p2.scores[0]); // 80 (original untouched)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — do you need to deep-copy String fields inside deepCopy()?</div><p class="fu-a">No. <code>String</code> (and other genuinely immutable types like <code>Integer</code> or <code>LocalDate</code>) can't be mutated after creation, so sharing the reference is completely safe.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How much memory does <code>new Object()</code> typically occupy on 64-bit HotSpot?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>On 64-bit HotSpot (JDK 21) with default <code>CompressedOops</code> enabled, an empty <code>new Object()</code> takes <strong>16 bytes</strong>: an 8-byte Mark Word, a 4-byte compressed Klass pointer (total 12 bytes), plus 4 bytes of padding so the object lands on an 8-byte alignment boundary.</p>
+            <p>Even with <code>CompressedOops</code> turned off, the Klass pointer expands to 8 bytes (8 + 8 = 16 bytes, no padding needed). Note that this is a HotSpot layout detail, not a JVM spec rule — and compact object headers (<a href="https://openjdk.org/jeps/450" target="_blank" rel="noopener">JEP 450</a> experimental in 24, <a href="https://openjdk.org/jeps/519" target="_blank" rel="noopener">JEP 519</a> in Java 25) shrink that header further.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why align objects to 8-byte boundaries in the first place?</div><p class="fu-a">CPUs read aligned memory faster, and alignment guarantees the lowest 3 bits of every Heap address are <code>0</code> — which lets HotSpot compress references so 32-bit pointers can address up to ~32 GB of Heap.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does HotSpot reorder fields inside an object?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>HotSpot reorders fields in memory to avoid wasting padding bytes inside an object. If you declare <code>byte, long, byte</code> in that order, keeping them un-reordered forces padding gaps to align the 8-byte <code>long</code>. Packing larger fields first (8-byte <code>long</code>/<code>double</code>, then 4-byte <code>int</code>/<code>float</code>, then 2-byte, then 1-byte) squeezes the bytes tightly together and shrinks Heap usage.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does field reordering change how our Java code reads or writes fields?</div><p class="fu-a">No — you access fields by name, never by raw offset, so reordering is completely invisible to normal Java code.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is stored inside the HotSpot Mark Word?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>The Mark Word is the first 8 bytes of a HotSpot object header (on 64-bit JVMs). It holds runtime metadata about that specific object: its identity hash code (once computed), its GC generational age bits, its monitor/lock state bits, and temporary GC forwarding pointers.</p>
+            <p>Keeping lock bits right inside the Mark Word is why <em>every</em> Java object can serve as the lock inside a <code>synchronized (obj) { ... }</code> block without allocating a separate lock object up front.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens to the Mark Word when an object is locked heavily by multiple threads?</div><p class="fu-a">HotSpot can inflate the lock so those bits point to an external OS-level monitor structure (<code>ObjectMonitor</code>), which tracks waiting and blocked threads.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why does mutating a <code>String</code> parameter inside a method never affect the caller?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Two rules work together here. First, Java passes the <code>String</code> reference <strong>by value</strong>, so reassigning <code>s = "Changed"</code> inside a method only updates the local Stack slot — the caller's variable still points to <code>"Java"</code>. Second, <code>String</code> is <strong>immutable</strong>, so unlike a <code>StringBuilder</code> or array, there's no method that can modify the characters sitting inside the original Heap object either.</p><div class="code-wrap"><div class="code-bar"><span>StringParam.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void changeStr(String s) { s = "Changed"; }
+
+String str = "Java";
+changeStr(str);
+System.out.println(str); // Java</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if you pass a StringBuilder instead and call sb.append(" 21")?</div><p class="fu-a">That <em>does</em> show up in the caller, because <code>StringBuilder</code> is mutable and both references still point to the same Heap object.</p></div>
+</div>
+        </div></details></article>
   </section>
 
   <section class="chapter" id="sec-12-rev">

@@ -672,6 +672,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -709,7 +740,7 @@
       <span class="hero-pill">5 Import Forms + Classpath</span>
       <span class="hero-pill">2 Exact javac 21 Errors</span>
       <span class="hero-pill">2 Custom Inline SVGs</span>
-      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -877,49 +908,67 @@ AmbiguousImportErr.java:6: error: reference to Student is ambiguous
 
   <!-- 15.6 -->
   <section class="chapter" id="sec-15-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 15.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
-    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>parentRef.protNote</code> fail inside a cross-package subclass?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Under JLS &sect;6.6.2, a cross-package subclass can access an inherited <code>protected</code> member only through a reference typed as that subclass (or its subtype), never through a bare superclass reference.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output / Error</span><p><code>sub.protNote</code> prints <code>College Protected</code>; <code>parentRef.protNote</code> fails with <code>error: protNote has protected access in Student</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Same-Package Contrast</span><p>Inside the same package (<code>college.Teacher</code>), both <code>protNote</code> and <code>pkgNote</code> are accessible on a <code>college.Student</code> reference.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>protected</code> is narrower than package-private (it is strictly wider!).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Why does <code>Object.clone()</code> behave the same way?&rdquo;</em> &rarr; Because <code>clone()</code> is <code>protected</code> in <code>java.lang.Object</code> (Ch 26).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What happens if you import both <code>college.*</code> and <code>school.*</code> and write <code>new Student()</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Compile error: <code>reference to Student is ambiguous</code>. Fix with an FQN (<code>college.Student</code> / <code>school.Student</code>) or a single-type import for the preferred class.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Precedence</span><p>Explicit single-type import beats wildcard import.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Runtime Cost</span><p>Wildcard imports have zero runtime performance cost.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>import java.util.*;</code> also imports subpackage <code>java.util.concurrent.*</code> (wildcards are non-recursive).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Which package is auto-imported in every Java file?&rdquo;</em> &rarr; <code>java.lang</code>.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the difference between <code>import</code> and <code>CLASSPATH</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>import</code> is a source-code typing shortcut so you can write <code>Student</code> instead of <code>college.Student</code>. <code>CLASSPATH</code> (<code>-cp</code>) tells <code>javac</code> and the JVM <em>where on disk / in JARs</em> to physically locate the compiled <code>.class</code> files.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. CLI Proof</span><p><code>javac -d out ...</code> writes mirrored package folders; <code>java -cp out app.CrossPkgDemo</code> executes them.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Modern Build Tools</span><p>Maven and Gradle construct the classpath automatically from declared dependencies.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>import</code> and forgetting to add the JAR/folder to <code>-cp</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What error happens if a class is missing at runtime?&rdquo;</em> &rarr; <code>NoClassDefFoundError</code> or <code>ClassNotFoundException</code>.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why can&rsquo;t a top-level class be <code>private</code> or <code>protected</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Top-level classes allow only <code>public</code> or package-private. A <code>private</code> top-level class could not be accessed by anything outside itself, making it unusable.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Nested Exception</span><p>Member nested classes (like Bill Pugh&rsquo;s <code>private static class Holder</code> in Ch 23) support all 4 modifiers.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Filename Rule</span><p>A <code>public</code> top-level class must match its <code>.java</code> filename.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming the word <code>default</code> can be typed before a field or class as an access modifier.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can one <code>.java</code> file contain two <code>public</code> classes?&rdquo;</em> &rarr; No, at most one.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How does <code>import static</code> differ from normal <code>import</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>import</code> imports types (classes/interfaces); <code>import static</code> (Java 5+) imports <code>static</code> members (fields/methods) so you can call <code>sqrt(16)</code> instead of <code>Math.sqrt(16)</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Readability Caution</span><p>Wildcard static imports can cause ambiguous constant clashes (e.g., two <code>MAX_VALUE</code> constants) and hide method origins.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Great Use Case</span><p>Unit-test assertions like <code>assertEquals</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>static import</code> (wrong keyword order &rarr; compile error!).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Does <code>static import</code> load the class faster?&rdquo;</em> &rarr; No; strictly compile-time sugar.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What did Java 9&rsquo;s JPMS (<code>module-info.java</code>) add beyond packages?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Strong module-level encapsulation: even <code>public</code> classes inside an unexported package remain hidden from other modules, and explicit <code>requires</code> prevents missing/conflicting dependency errors (&ldquo;JAR hell&rdquo;).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Three Core Directives</span><p><code>requires</code> (depends on), <code>exports</code> (compile + runtime API), <code>opens</code> (runtime reflection).</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Optional in Java 21</span><p>Classpath applications continue running via the unnamed module without needing <code>module-info.java</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>public</code> always means accessible across modules.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Which JDK tool builds minimal runtime images from modules?&rdquo;</em> &rarr; <code>jlink</code> (Ch 01).</p></div>
-    </div></details></article>
+    <div class="chapter-header"><span class="chapter-num">Section 15.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Interview Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>parentRef.protNote</code> fail inside a cross-package subclass?</span></div><details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>This is one of Java's sneakiest access-modifier rules (JLS &sect;6.6.2). Inside a subclass sitting in a <em>different</em> package, you can access an inherited <code>protected</code> member only through a reference whose type is the <strong>subclass itself</strong> (or a further subtype) — not through a plain parent reference.</p>
+            <p>So inside <code>class Child extends Parent</code> (in another package), <code>this.protNote</code> and <code>childRef.protNote</code> compile cleanly, while <code>parentRef.protNote</code> fails to compile. Java does this so a subclass can't sneakily poke into the <code>protected</code> state of unrelated <code>Parent</code> instances or sibling subclasses.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does the same restriction apply if Child and Parent are in the SAME package?</div><p class="fu-a">No — inside the same package, <code>protected</code> grants full access to everything in that package, even through a plain <code>Parent</code> reference.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What happens if you import both <code>college.*</code> and <code>school.*</code> and write <code>new Student()</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It fails to compile with <code>reference to Student is ambiguous</code> because <code>javac</code> finds a <code>Student</code> class in both wildcard-imported packages and won't guess which one you meant.</p>
+            <p>You can fix it in two ways: write the fully qualified name (<code>college.Student</code> vs <code>school.Student</code>), or add a single-type import like <code>import college.Student;</code> — an explicit single-type import always beats a wildcard import.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does import college.*; slow down your program at runtime compared to importing one class?</div><p class="fu-a">No — imports are purely a compile-time naming shortcut for <code>javac</code>. The compiled <code>.class</code> bytecode stores full class names either way, so runtime speed and file size are identical.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the difference between <code>import</code> and <code>CLASSPATH</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>They solve two completely different jobs, even though beginners often mix them up. <code>import</code> is strictly a source-code typing shortcut — it just saves you from typing <code>college.Student</code> every time you mention the class in your <code>.java</code> file. It does <em>not</em> load files from disk or add any libraries to your project.</p>
+     <p><code>CLASSPATH</code> (passed with <code>-cp</code> on the command line, or managed by Maven/Gradle) tells <code>javac</code> and the JVM <em>where on disk or inside JAR files</em> to actually search for the compiled <code>.class</code> bytecode. So if you write <code>import com.google.gson.Gson;</code> without putting the Gson JAR on the classpath, <code>javac</code> still fails with <code>package com.google.gson does not exist</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you import a class from a third-party JAR but forget to pass that JAR in -cp?</div><p class="fu-a">Compilation fails with <code>package ... does not exist</code> or <code>cannot find symbol</code>, because <code>import</code> doesn't tell Java where to locate the file.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why can&rsquo;t a top-level class be <code>private</code> or <code>protected</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Top-level classes can only be <code>public</code> or package-private (default). Making a top-level class <code>private</code> would mean nothing outside itself could ever see or use it, so the language rejects it. Similarly, <code>protected</code> means &ldquo;same package plus subclasses,&rdquo; which doesn't fit a top-level type with no enclosing class.</p>
+            <p>Nested classes inside another class are a different story — those <em>can</em> be <code>private</code> or <code>protected</code> (for example, a <code>private static class Holder</code> inside a Singleton).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If a .java file has a public class named Demo, what must the filename be?</div><p class="fu-a"><code>Demo.java</code>. A single <code>.java</code> file can contain at most one <code>public</code> top-level class, and the filename has to match it.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How does <code>import static</code> differ from normal <code>import</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A normal <code>import</code> brings in <em>types</em> (classes, interfaces, enums) so you don't have to write package prefixes. <code>import static</code> (added in Java 5) brings in <em>static members</em> (fields or methods) so you can write <code>sqrt(16)</code> or <code>PI</code> directly instead of <code>Math.sqrt(16)</code> and <code>Math.PI</code>.</p>
+            <p>Just use it sparingly — wildcard static imports make it hard for a reader to tell which class a method actually came from (and can cause ambiguous name clashes).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Where is import static commonly seen in real Java projects?</div><p class="fu-a">Unit tests — like <code>import static org.junit.jupiter.api.Assertions.assertEquals;</code> so test assertions stay short and readable.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What did Java 9&rsquo;s JPMS (<code>module-info.java</code>) add beyond packages?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Before Java 9, any <code>public</code> class inside a JAR was visible to everyone on the classpath — even internal helper classes you never meant other code to use. Java's Module System (JPMS, configured in <code>module-info.java</code>) adds a boundary above packages: even a <code>public</code> class stays hidden from other modules unless its package is explicitly listed with <code>exports</code>.</p>
+            <p>Modules also declare dependencies with <code>requires</code> (catching missing JARs at startup rather than mid-run) and can selectively allow deep reflection with <code>opens</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Do small programs or older libraries have to create module-info.java?</div><p class="fu-a">No — code running on the traditional classpath still runs as the unnamed module, so migrating to JPMS is optional.</p></div>
+</div>
+        </div></details></article>
   </section>
 
   <!-- 15.7 -->

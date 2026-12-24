@@ -601,6 +601,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -843,47 +874,93 @@
 
   <section class="chapter" id="sec-9-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>9.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What causes <code>StackOverflowError</code>, and is it an <code>Exception</code> or an <code>Error</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It is a <code>java.lang.Error</code> (not an <code>Exception</code>) thrown when a thread's Call Stack runs out of memory.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Every method call pushes a Stack Frame holding parameters, local variables, and the return address. Missing or unreachable base cases (e.g., <code>factRec(n + 1)</code>) push frames endlessly until the thread's fixed stack quota (typically ~1 MB, ~5,000–10,000 frames) is exhausted.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Prevention</span><p>Verify: (1) a valid base case exists, and (2) every recursive call moves closer to it.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>catch (Exception e)</code> expecting to catch <code>StackOverflowError</code> — because it extends <code>Error</code> (see Ch 36), <code>catch (Exception e)</code> does not catch it.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What causes <code>StackOverflowError</code>, and is it an <code>Exception</code> or an <code>Error</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>StackOverflowError</code> is a <code>java.lang.Error</code> (not an <code>Exception</code>), and it happens when a thread's Call Stack runs out of space. Every time a method calls itself, the JVM pushes a new stack frame holding that call's parameters, local variables, and return address.</p>
+            <p>If your recursive function forgets its base case — or moves in the wrong direction so it never reaches the base case (like calling <code>fact(n + 1)</code> instead of <code>fact(n - 1)</code>) — frames pile up until the stack hits its limit and crashes with <code>StackOverflowError</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Should you catch StackOverflowError in normal code?</div><p class="fu-a">No — fix the missing base case or convert the deep recursion to a loop. Errors generally represent serious JVM-level problems rather than normal recoverable conditions.</p></div>
+<div class="fu-item"><div class="fu-q">How do you change the thread stack size if you truly need more depth?</div><p class="fu-a">With the HotSpot JVM flag <code>-Xss</code> (for example <code>-Xss4m</code>), though rewriting deep linear recursion iteratively is almost always the better fix.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">If <code>System.out.print(n);</code> is placed BEFORE <code>printNum(n - 1);</code>, what prints for <code>n = 5</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>5 4 3 2 1</code> (descending order).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Stack Trace</span><p>Code placed <em>before</em> the recursive call executes while pushing frames downward onto the Call Stack: <code>5</code> prints first, then <code>4</code>, <code>3</code>, <code>2</code>, <code>1</code>, until <code>n == 0</code> returns.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Contrast</span><p>Placing <code>System.out.print(n)</code> <em>after</em> the recursive call delays printing until the stack unwinds upward, printing <code>1 2 3 4 5</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming both placements print in the same order or forgetting that local <code>n</code> is preserved separately inside each Stack Frame.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">If <code>System.out.print(n);</code> is placed BEFORE <code>printNum(n - 1);</code>, what prints for <code>n = 5</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It prints <code>5 4 3 2 1</code>. Because the print statement sits <em>before</em> the recursive call, each number prints on the way <strong>down</strong> as frames are pushed onto the Call Stack. Moving the print statement <em>after</em> the recursive call flips the output to <code>1 2 3 4 5</code> because printing happens while frames pop back up.</p><div class="code-wrap"><div class="code-bar"><span>PrintOrder.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void printDown(int n) {
+    if (n == 0) return;
+    System.out.print(n + " ");
+    printDown(n - 1);
+}
+static void printUp(int n) {
+    if (n == 0) return;
+    printUp(n - 1);
+    System.out.print(n + " ");
+}
+// printDown(5) -&gt; 5 4 3 2 1
+// printUp(5)   -&gt; 1 2 3 4 5</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does swapping those two lines change the time or space complexity?</div><p class="fu-a">No — both still make <code>n + 1</code> calls and hold up to <code>n</code> frames on the stack (O(n) time and O(n) stack space).</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the time and space complexity of naive recursive <code>fib(n)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Time complexity: <strong><code>O(2<sup>n</sup>)</code></strong> (tightly <code>O(&phi;<sup>n</sup>)</code> where <code>&phi; &asymp; 1.618</code>); Space complexity: <strong><code>O(n)</code></strong>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Tree Depth</span><p>Each call branches into 2 sub-calls, forming a binary recursion tree of height <code>n</code> with repeated subproblems (e.g., <code>fib(2)</code> is recomputed exponentially many times). Because the left branch finishes and pops before the right branch runs, max simultaneous Stack Frames is <code>n</code> (not <code>2<sup>n</sup></code>).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Optimal Fix</span><p>Use iterative DP (<code>a, b</code> variables) for <strong><code>O(n)</code> time</strong> and <strong><code>O(1)</code> space</strong>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying space complexity of naive <code>fib(n)</code> is <code>O(2<sup>n</sup>)</code> — space depends on the maximum height of the Call Stack at one instant, which is <code>O(n)</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the time and space complexity of naive recursive <code>fib(n)</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Time complexity is exponential — loosely <strong>O(2<sup>n</sup>)</strong> (more tightly O(&phi;<sup>n</sup>) where &phi; &approx; 1.618). Space complexity is <strong>O(n)</strong>, because at any moment the Call Stack only holds one root-to-leaf path down the tree, not the whole tree at once.</p>
+            <div class="paper-sketch">         fib(4)
+        /      \
+     fib(3)   fib(2)   &lt;-- fib(2) computed twice!
+    /    \    /    \
+ fib(2) fib(1) fib(1) fib(0)</div>
+            <p>Each call branches into two more calls and keeps recomputing the exact same subproblems over and over. Adding a simple memo array (or writing an iterative loop) drops time straight down to <strong>O(n)</strong>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why isn't the space complexity O(2^n) too?</div><p class="fu-a">Because the left branch finishes and pops its frames off the stack before the right branch runs — so stack depth never exceeds <code>n</code>.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">When should you prefer iteration over recursion in Java?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Whenever recursion depth can grow large (e.g., linear chains with <code>n = 100,000</code>), prefer an iterative loop.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / JVM Internals</span><p>HotSpot JVM does <strong>not</strong> perform general Tail-Call Optimization (TCO), so even tail-recursive methods allocate a new Stack Frame per call and can crash with <code>StackOverflowError</code> around ~5,000–10,000 deep calls.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Where Recursion Shines</span><p>Balanced trees, divide-and-conquer (Merge Sort / Quick Sort, depth <code>O(log n)</code>), and backtracking where depth stays small.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing recursive linear scans over arrays of size <code>10<sup>5</sup></code> in competitive coding / TCS Prime, causing runtime crashes.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">When should you prefer iteration over recursion in Java?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Whenever the depth can get large — say a linear chain or linked list with <code>100,000</code> nodes — write a loop instead. HotSpot JVM does <strong>not</strong> perform general tail-call optimization (TCO), so even a clean tail-recursive method still allocates a brand-new stack frame for every single step and can blow the stack.</p>
+            <p>Recursion shines when depth is naturally small (like balanced tree traversals, divide-and-conquer, or backtracking) and makes the logic much clearer than manual stacks.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — what about quick sort or merge sort on 1 million items?</div><p class="fu-a">Those split the problem in half each time, so recursion depth is only about log<sub>2</sub>(1,000,000) &approx; 20 frames — completely safe for the Call Stack.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What order does a LIFO Call Stack pop frames in?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Last-In, First-Out (LIFO):</strong> the most recently called method finishes and pops off first, returning control to the exact instruction after its call in the caller.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Trace</span><p>If <code>main()</code> calls <code>f1()</code> which calls <code>f2()</code>, the Stack is <code>[main, f1, f2]</code> (top). <code>f2()</code> pops first, then <code>f1()</code>, then <code>main()</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Per-Thread Isolation</span><p>Every Java thread owns its own private Call Stack, while all threads share the Heap.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing the JVM Call Stack (LIFO) with a Queue (FIFO) or thinking a caller continues executing before its callee returns.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What order does a LIFO Call Stack pop frames in?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>LIFO</strong> — Last-In, First-Out. The method that got called most recently sits on top of the stack, finishes first, pops off, and hands control right back to the exact line where its caller paused.</p>
+            <div class="paper-sketch">main() calls f1(), f1() calls f2():
+  Top -&gt; [ f2() ]  finishes 1st, pops
+         [ f1() ]  resumes &amp; finishes 2nd, pops
+         [ main ]  resumes &amp; finishes last</div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if f2() throws an uncaught exception?</div><p class="fu-a">The JVM unwinds the stack in LIFO order — popping <code>f2</code>, then <code>f1</code>, then <code>main</code> — checking each frame for a matching <code>catch</code> block along the way.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is <code>O(log<sub>10</sub> n)</code> the complexity of recursive <code>sumDigits(n)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Each recursive call divides <code>n</code> by <code>10</code> (<code>n / 10</code>), so the total number of calls equals the number of decimal digits in <code>n</code>, which is <code>&lfloor;log<sub>10</sub> n&rfloor; + 1</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Mathematical Proof</span><p>After <code>k</code> divisions by <code>10</code>, <code>n</code> becomes <code>&lfloor;n / 10<sup>k</sup>&rfloor;</code>. Recursion stops when <code>n / 10<sup>k</sup> &lt; 1 &rArr; 10<sup>k</sup> &gt; n &rArr; k &asymp; log<sub>10</sub> n</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>For <code>n = 1,000,000,000</code> (10 digits), <code>sumDigits(n)</code> makes 10 recursive calls (not 1 billion).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>O(n)</code> for digit-based loops/recursion just because there is a single loop or recursive call — check how fast <code>n</code> shrinks.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is <code>O(log<sub>10</sub> n)</code> the complexity of recursive <code>sumDigits(n)</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because each recursive step chops off one decimal digit using <code>n / 10</code>. So the number of calls matches the number of digits in <code>n</code> — which is roughly log<sub>10</sub>(<code>n</code>) + 1 (not <code>n</code> itself).</p><div class="code-wrap"><div class="code-bar"><span>SumDigits.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static int sumDigits(int n) {
+    if (n == 0) return 0;
+    return (n % 10) + sumDigits(n / 10);
+}
+// sumDigits(4729) -&gt; 9 + 2 + 7 + 4 = 22  (4 digits = 4 recursive steps)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What edge case breaks that snippet on negative inputs?</div><p class="fu-a">Passing <code>-123</code> makes <code>n % 10</code> return negative digits (<code>-3, -2, -1</code>), summing to <code>-6</code>. Take <code>Math.abs</code> (or work with <code>long</code> if <code>n == Integer.MIN_VALUE</code>) when you want the positive digit sum.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-9-rev">

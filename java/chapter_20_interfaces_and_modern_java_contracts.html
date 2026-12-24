@@ -672,6 +672,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -708,7 +739,7 @@
       <span class="hero-pill">Nested + Sealed Interfaces</span>
       <span class="hero-pill">2 Custom Inline SVGs</span>
       <span class="hero-pill">Abstract vs. Interface Matrix</span>
-      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -856,49 +887,75 @@ public final class MathConstants {
   </section>
 
   <section class="chapter" id="sec-20-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 20.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
-    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">How does Java resolve two conflicting <code>default</code> methods from <code>interface B</code> and <code>interface C</code>?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Three rules in order: (1) superclass method beats interface default; (2) more specific sub-interface beats super-interface; (3) otherwise, the implementing class <em>must</em> override the method and can delegate explicitly with <code>B.super.fun()</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>new D().fun()</code> prints <code>D -&gt; B+C</code>; <code>new SubGreeter().greet()</code> prints <code>Inside Superclass</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Compile Error Without Override</span><p><code>class D implements B, C</code> fails with <code>inherits unrelated defaults for fun()</code> if <code>fun()</code> is omitted.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>super.fun()</code> instead of <code>B.super.fun()</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Are interface <code>static</code> methods inherited by implementing classes?&rdquo;</em> &rarr; No; call them as <code>Vehicle.brake()</code> only.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can an interface have a constructor or mutable instance variables?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>No to both.</strong> Interfaces cannot be instantiated and cannot hold per-object mutable state. Every field in an interface is implicitly <code>public static final</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Bytecode Note</span><p>Because interfaces have no instance fields to initialize, there is no <code>&lt;init&gt;</code> constructor method.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Constant Initialization</span><p>Every interface constant must be assigned inline where declared (no <code>static { }</code> block allowed in interfaces).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>int VALUE = 10;</code> inside an interface is mutable.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What about a <code>static</code> block in an interface?&rdquo;</em> &rarr; Illegal (compile error).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is a <code>@FunctionalInterface</code> and can it have <code>default</code> or <code>static</code> methods?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A functional interface has <strong>exactly one abstract method</strong> (SAM rule), allowing lambda expressions to implement it. Yes &mdash; it may contain any number of <code>default</code>, <code>static</code>, <code>private</code>, or <code>Object</code> public methods (like <code>equals</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>PriceRule gst = amount -&gt; amount.multiply(new BigDecimal("1.18"));</code> prints <code>118.0000</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Annotation Role</span><p><code>@FunctionalInterface</code> is optional but asks <code>javac</code> to fail if a second abstract method is accidentally added.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming a functional interface can have only 1 method total (it can have multiple <code>default</code>/<code>static</code> methods).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Name 4 built-in functional interfaces in <code>java.util.function</code>.&rdquo;</em> &rarr; <code>Predicate</code>, <code>Function</code>, <code>Consumer</code>, <code>Supplier</code> (Ch 34).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is a Nested Interface and give a real JDK example?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>An interface declared inside another class or interface (implicitly <code>static</code>) to tightly group a contract with its owner. Real JDK example: <strong><code>Map.Entry&lt;K, V&gt;</code></strong> (Ch 31).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Example</span><p><code>OrderProcessor.Listener</code> stays cleanly namespaced under <code>OrderProcessor</code> instead of polluting the package.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Visibility</span><p>A nested interface inside a class can be <code>private</code>, <code>protected</code>, package-private, or <code>public</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting a nested interface is implicitly <code>static</code> (no outer instance needed).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can you declare a nested class inside an interface?&rdquo;</em> &rarr; Yes, implicitly <code>public static</code>.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What problem do <code>sealed</code> interfaces (Java 17+) solve?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A <code>sealed interface</code> explicitly lists which subtypes may implement it via <code>permits</code>, enabling the compiler to verify <strong>exhaustive pattern-matching <code>switch</code> expressions</strong> without a catch-all <code>default</code> branch.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p>Switching over <code>AuthResult</code> handles <code>AuthSuccess</code> and <code>AuthFailure</code> exhaustively and prints <code>Welcome meera</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Subtype Rule</span><p>Every permitted subtype must be <code>final</code>, <code>sealed</code>, or <code>non-sealed</code> (records are implicitly <code>final</code>).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Adding a <code>default</code> branch anyway, hiding future missing cases when a new permitted subtype is added.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;When did <code>sealed</code> classes/interfaces become final?&rdquo;</em> &rarr; Java 17 (JEP 409).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why do modern Java guides discourage the Constant Interface anti-pattern?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Constants are an implementation detail, not a behavioral type contract. Implementing an interface just for constants pollutes the class&rsquo;s public API and locks future versions into keeping it.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Clean Alternative</span><p>Declare a <code>public final class AppConstants</code> with a <code>private</code> constructor (Ch 11) and use <code>import static</code> (Ch 15).</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Naming Smell</span><p>An interface with zero methods and only <code>static final</code> fields is a classic code-review red flag.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing constant interfaces with genuine Marker interfaces.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;What about enum constants?&rdquo;</em> &rarr; Prefer <code>enum</code> when constants form a fixed typed set (Ch 27).</p></div>
-    </div></details></article>
+    <div class="chapter-header"><span class="chapter-num">Section 20.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Interview Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">How does Java resolve two conflicting <code>default</code> methods from <code>interface B</code> and <code>interface C</code>?</span></div><details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Java follows three rules in strict order. First, a concrete method from a <strong>superclass always wins</strong> over an interface <code>default</code> method. Second, a <strong>more specific sub-interface</strong> beats its super-interface. Third, if two unrelated interfaces still tie, the implementing class <em>must</em> override the method itself — and it can explicitly pick one using <code>Left.super.fun()</code>.</p><div class="code-wrap"><div class="code-bar"><span>DefaultConflict.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>interface Left  { default void fun() { System.out.println("Left"); } }
+interface Right { default void fun() { System.out.println("Right"); } }
+
+class Both implements Left, Right {
+    @Override public void fun() {
+        Left.super.fun(); // explicitly chooses Left's default
+    }
+}
+new Both().fun(); // Left</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — do you inherit a static method from an interface the same way?</div><p class="fu-a">No! Interface <code>static</code> methods stay strictly on the interface itself — you call <code>MyInterface.helper()</code>, never <code>obj.helper()</code>.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can an interface have a constructor or mutable instance variables?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No to both. An interface defines a contract of behavior, not an instantiable blueprint with its own object state — so you can't run <code>new MyInterface()</code>, and there is no constructor inside an interface.</p>
+     <p>Similarly, an interface cannot hold mutable per-object instance fields. Every variable you declare inside an interface is implicitly <code>public static final</code>, meaning it's a shared constant belonging to the interface type itself (not copied per object). If you need shared mutable fields or constructor initialization, use an <code>abstract</code> class instead.</p><div class="code-wrap"><div class="code-bar"><span>InterfaceRules.java (fragment)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>interface Config {
+    int MAX_RETRIES = 3; // implicitly: public static final int MAX_RETRIES = 3;
+    // Config() {}       // compile error: interfaces cannot have constructors
+}</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Then why can an interface still have default methods since Java 8?</div><p class="fu-a">They let library authors add new helper methods to existing interfaces (like <code>List.sort</code>) without breaking older classes that already implemented those interfaces — and they work purely through the interface's existing methods, with no new object state.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is a <code>@FunctionalInterface</code> and can it have <code>default</code> or <code>static</code> methods?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A <code>@FunctionalInterface</code> is an interface with <strong>one single abstract method</strong> (often called the SAM rule). Having one abstract method is what lets Java know unambiguously which method a lambda expression (like <code>x -&gt; x * 2</code>) is implementing.</p>
+     <p>And yes — it can still have as many <code>default</code>, <code>static</code>, or <code>private</code> helper methods as you want, plus abstract declarations matching <code>public</code> methods of <code>Object</code> (like <code>Comparator.equals(Object)</code>), because none of those count as an extra abstract method. <code>Predicate&lt;T&gt;</code> in the JDK is a good example: it has one abstract method (<code>test</code>) alongside defaults like <code>and</code>, <code>or</code>, and <code>negate</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Do you HAVE to write @FunctionalInterface for a lambda to work?</div><p class="fu-a">No — any interface with one abstract method works with lambdas. Adding <code>@FunctionalInterface</code> just asks <code>javac</code> to fail compilation if someone accidentally adds a second abstract method later.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is a Nested Interface and give a real JDK example?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A nested interface is simply an interface declared inside another class or interface (and it's implicitly <code>static</code>, so it never needs an enclosing object instance). People use it when a small callback or contract only makes sense alongside that owning class, keeping the package namespace tidy instead of scattering tiny top-level files everywhere.</p>
+     <p>The best-known JDK example is <strong><code>Map.Entry&lt;K, V&gt;</code></strong>: a key-value entry belongs conceptually inside <code>Map</code>, so nesting it as <code>Map.Entry</code> communicates that relationship immediately.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does declaring an interface inside a class make it require an outer class instance?</div><p class="fu-a">No — nested interfaces are implicitly <code>static</code>, so implementing <code>Outer.Listener</code> never holds a hidden <code>this$0</code> reference to <code>Outer</code>.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What problem do <code>sealed</code> interfaces (Java 17+) solve?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A <code>sealed</code> interface (final in Java 17) lets you control exactly which classes or interfaces are allowed to implement it using <code>permits</code>. That closed list lets <code>javac</code> prove a pattern-matching <code>switch</code> expression covers every possible subtype — so you don't have to add a dummy <code>default</code> branch that hides bugs when someone adds a new subtype later.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What modifiers must every permitted subtype of a sealed interface declare?</div><p class="fu-a">Each permitted subtype must explicitly be marked <code>final</code>, <code>sealed</code>, or <code>non-sealed</code>.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why do modern Java guides discourage the Constant Interface anti-pattern?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because constants are an implementation detail, not a behavioral contract. When a class writes <code>implements AppConstants</code> just to save typing class prefixes, it leaks all those constants into the class's public API and commits future versions to keeping that interface forever. Putting constants in a <code>final</code> utility class with a private constructor (and using <code>import static</code> where convenient) is much cleaner.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does a class implementing a constant interface cause a runtime bug?</div><p class="fu-a">Usually not a crash — it's a design and API-pollution problem, especially if subclasses accidentally depend on it or the constants change later.</p></div>
+</div>
+        </div></details></article>
   </section>
 
   <section class="chapter" id="sec-20-rev">

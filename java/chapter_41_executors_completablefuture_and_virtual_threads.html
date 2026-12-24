@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 41: Executors, CompletableFuture &amp; Virtual Threads — Java &amp; OOP Mastery</title>
+<title>Chapter 41: Executors, CompletableFuture &amp; Virtual Threads &mdash; Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,24 +619,111 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 41 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 6 &bull; Chapter 41</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 41 &middot; Executors &amp; Loom</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Executors &amp; Virtual Threads</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 41 sections...">
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search ThreadPoolExecutor, Loom..." aria-label="Search Chapter 41">
   <div class="nav-group-label">Module 6 &middot; Modern Concurrency</div>
   <a href="#sec-41-1">41.1 ThreadPoolExecutor Rule</a>
   <a href="#sec-41-2">41.2 Callable, Future &amp; CompletableFuture</a>
   <a href="#sec-41-3">41.3 Virtual Threads (JEP 444 &amp; JEP 491)</a>
   <a href="#sec-41-qa">41.4 Mastery Check (6 Q&amp;As)</a>
   <a href="#sec-41-rev">41.5 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
 
 <main class="main">
@@ -641,10 +746,10 @@
       <h2>41.1 <code>ThreadPoolExecutor</code> Queue-Before-Max Rule</h2>
     </div>
 
-    <p>Spawning raw <code>new Thread()</code> per request wastes OS memory and scheduling overhead. <code>ThreadPoolExecutor</code> reuses worker threads using <code>corePoolSize</code>, <code>maximumPoolSize</code>, a bounded or unbounded <code>workQueue</code>, and a <code>RejectedExecutionHandler</code> (default: <code>AbortPolicy</code>, which throws <code>RejectedExecutionException</code>). Note that <code>ForkJoinPool</code> (used by default by <code>CompletableFuture</code> and parallel streams, see Ch 35) uses a <em>work-stealing</em> deque per worker thread so idle workers steal tasks from busy ones.</p>
+    <p>Spawning raw <code>new Thread()</code> per request wastes OS memory and scheduling overhead. <code>ThreadPoolExecutor</code> reuses worker threads using <code>corePoolSize</code>, <code>maximumPoolSize</code>, a bounded or unbounded <code>workQueue</code>, and a <code>RejectedExecutionHandler</code> (default: <code>AbortPolicy</code>, which throws <code>RejectedExecutionException</code>). Note that <code>ForkJoinPool</code> (used by default by <code>CompletableFuture</code> and parallel streams, see <a href="chapter_35_stream_api_optional_and_parallel_streams.html">Ch 35</a>) uses a <em>work-stealing</em> deque per worker thread so idle workers steal tasks from busy ones.</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>ThreadPoolDemo.java (excerpt from Chapter41Verify.java) &mdash; Queue-Before-Max Rule</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter41Verify.java &mdash; Fragment: Queue-Before-Max Rule (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="cls">ThreadPoolExecutor</span> pool = <span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>(
         <span class="num">1</span>, <span class="num">2</span>, <span class="num">10</span>, <span class="cls">TimeUnit</span>.SECONDS, <span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(<span class="num">1</span>));
 <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">3</span>; i++) {
@@ -663,7 +768,7 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ThreadPoolExecutor decision flow: corePoolSize, then workQueue, then maximumPoolSize, then reject">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ThreadPoolExecutor decision flow: corePoolSize, then workQueue, then maximumPoolSize, then reject">
         <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <text x="420" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">ThreadPoolExecutor Submission Flow (core=1, max=2, queue=1)</text>
         <rect x="34" y="52" width="175" height="50" rx="8" fill="#eff6ff" stroke="#1d4ed8"/><text x="121" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">1. &lt; corePoolSize</text><text x="121" y="90" text-anchor="middle" font-size="9.5" fill="#475569">Task #1: pool=1, q=0</text>
@@ -674,7 +779,7 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
         <line x1="632" y1="77" x2="664" y2="77" stroke="#475569" stroke-width="2"/><polygon points="664,77 657,72 657,82" fill="#475569"/>
         <rect x="666" y="52" width="140" height="50" rx="8" fill="#fff1f2" stroke="#be123c"/><text x="736" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9f1239">4. Full &amp; max</text><text x="736" y="90" text-anchor="middle" font-size="9.5" fill="#475569">Rejection policy</text>
       </svg>
-      <div class="diagram-caption">Figure 41.1: Extra threads beyond corePoolSize are created only AFTER the work queue is full (verified live on JDK 21).</div>
+      <div class="diagram-caption">Figure 41.1: Extra threads beyond corePoolSize are created after the work queue fills (verified live on JDK 21).</div>
     </div>
   </section>
 
@@ -687,8 +792,13 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
     <p><code>Callable&lt;V&gt;</code> returns a value and may throw checked exceptions, returning a <code>Future&lt;V&gt;</code> whose <code>get()</code> blocks. <code>CompletableFuture</code> enables non-blocking async chaining and composition (by default using <code>ForkJoinPool.commonPool()</code> unless a custom <code>Executor</code> is passed):</p>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>CompletableFutureDemo.java (excerpt from Chapter41Verify.java) &mdash; Chaining, allOf &amp; Error Handling</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cls">String</span> cfResult = <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; <span class="str">"Java"</span>)
+      <div class="code-bar"><span>Chapter41Verify.java &mdash; Fragment: Callable, Future &amp; CompletableFuture (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">ExecutorService</span> single = <span class="cls">Executors</span>.<span class="fn">newSingleThreadExecutor</span>();
+<span class="cls">Future</span>&lt;<span class="cls">Integer</span>&gt; fut = single.<span class="fn">submit</span>(() -&gt; <span class="num">21</span> * <span class="num">2</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Future result = "</span> + fut.<span class="fn">get</span>()); <span class="cmt">// Future result = 42</span>
+single.<span class="fn">shutdown</span>();
+
+<span class="cls">String</span> cfResult = <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; <span class="str">"Java"</span>)
         .<span class="fn">thenApply</span>(s -&gt; s + <span class="str">" 21"</span>)                              <span class="cmt">// map-like transform</span>
         .<span class="fn">thenCompose</span>(s -&gt; <span class="cls">CompletableFuture</span>.<span class="fn">supplyAsync</span>(() -&gt; s + <span class="str">" LTS"</span>)) <span class="cmt">// flatMap-like</span>
         .<span class="fn">join</span>();                                                <span class="cmt">// "Java 21 LTS"</span>
@@ -705,6 +815,21 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
         .<span class="fn">handle</span>((val, ex) -&gt; ex == <span class="kw">null</span> ? <span class="str">"handled:"</span> + val : <span class="str">"err"</span>) <span class="cmt">// "handled:ok"</span>
         .<span class="fn">join</span>();</code></pre>
     </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Purpose</th><th>Runs on Success?</th><th>Runs on Error?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>thenApply</code></td><td>Transform result (<code>map</code>)</td><td>Yes</td><td>No (propagates)</td></tr>
+          <tr><td><code>thenCompose</code></td><td>Chain async stage returning <code>CompletableFuture</code> (<code>flatMap</code>)</td><td>Yes</td><td>No (propagates)</td></tr>
+          <tr><td><code>allOf</code></td><td>Wait for multiple futures to finish</td><td>Yes</td><td>Completes exceptionally if any fails</td></tr>
+          <tr><td><code>exceptionally</code></td><td>Recover from failure</td><td>No</td><td>Yes</td></tr>
+          <tr><td><code>handle</code></td><td>Transform value or failure</td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="chapter" id="sec-41-3">
@@ -714,7 +839,7 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Many lightweight virtual threads mounting and unmounting on a small pool of carrier platform threads">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Many lightweight virtual threads mounting and unmounting on a small pool of carrier platform threads">
         <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <text x="420" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Virtual Threads Mount Onto Carrier Platform Threads</text>
         <rect x="44" y="50" width="140" height="28" rx="6" fill="#f0fdf4" stroke="#0d9488"/><text x="114" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">VT-1 (active)</text>
@@ -728,63 +853,87 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>VirtualThreadDemo.java (excerpt from Chapter41Verify.java) &mdash; One Virtual Thread Per Task (Java 21)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter41Verify.java &mdash; Fragment: One Virtual Thread Per Task (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">try</span> (<span class="cls">ExecutorService</span> vt = <span class="cls">Executors</span>.<span class="fn">newVirtualThreadPerTaskExecutor</span>()) {
     <span class="cls">Future</span>&lt;<span class="cls">Boolean</span>&gt; isVirt = vt.<span class="fn">submit</span>(() -&gt; <span class="cls">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">isVirtual</span>());
-    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"isVirtual = "</span> + isVirt.<span class="fn">get</span>()); <span class="cmt">// true</span>
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"isVirtual = "</span> + isVirt.<span class="fn">get</span>()); <span class="cmt">// isVirtual = true</span>
 }</code></pre>
     </div>
 
     <div class="box warn">
       <span class="box-title">Version-Qualified Pinning Rule (Java 21&ndash;23 vs. Java 24 JEP 491)</span>
-      <p style="margin-bottom:0;">Virtual threads were finalized in <strong>Java 21</strong> (<a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>). <strong>Do not pool virtual threads</strong> &mdash; use <code>newVirtualThreadPerTaskExecutor()</code> and limit concurrency to external resources (like DBs) with a <code>Semaphore</code>. In <strong>Java 21&ndash;23</strong>, blocking inside a <code>synchronized</code> block or method could <em>pin</em> a virtual thread to its carrier platform thread (limiting scalability); using <code>ReentrantLock</code> avoided that pinning. As of <strong>Java 24</strong> (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>, <em>not runtime-verified on our JDK 21 environment</em>), virtual threads can unmount while blocked on <code>synchronized</code> monitors (pinning can still occur in native/foreign calls or class initialization).</p>
+      <p style="margin-bottom:0;">Virtual threads were finalized in <strong>Java 21</strong> (<a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>). <strong>Do not pool virtual threads</strong> &mdash; use <code>newVirtualThreadPerTaskExecutor()</code> and limit concurrency to external resources (like DBs) with a <code>Semaphore</code>. In <strong>Java 21&ndash;23</strong>, blocking inside a <code>synchronized</code> block or method could <em>pin</em> a virtual thread to its carrier platform thread (limiting scalability); using <code>ReentrantLock</code> (see <a href="chapter_40_locks_and_atomic_cas_concurrency.html">Ch 40</a>) avoided that pinning. As of <strong>Java 24</strong> (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>, <em>not runtime-verified on our JDK 21 environment</em>), virtual threads can unmount while blocked on <code>synchronized</code> monitors (pinning can still occur in native/foreign calls or class initialization).</p>
     </div>
   </section>
 
   <section class="chapter" id="sec-41-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>41.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">When does <code>ThreadPoolExecutor</code> create a thread beyond <code>corePoolSize</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Only after the work queue is full</strong> (and current pool size is still below <code>maximumPoolSize</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified with <code>core=1, max=2, queue=1</code>: submit #1 &rarr; <code>pool=1, q=0</code>; submit #2 &rarr; <code>pool=1, q=1</code>; submit #3 &rarr; <code>pool=2, q=1</code>. Using an unbounded queue (like <code>Executors.newFixedThreadPool</code>) means extra threads above core are not created because the queue does not fill.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming the pool expands to <code>maximumPoolSize</code> before filling the queue.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Order: core threads &rarr; work queue &rarr; max threads &rarr; rejection policy.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">When does <code>ThreadPoolExecutor</code> create a thread beyond <code>corePoolSize</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>This trips up almost everyone who guesses: <code>ThreadPoolExecutor</code> creates threads above <code>corePoolSize</code> <strong>only after the work queue is completely full</strong> (and only while pool size is still below <code>maximumPoolSize</code>).</p><div class="code-wrap"><div class="code-bar"><span>PoolRule.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>ThreadPoolExecutor pool = new ThreadPoolExecutor(
+    1, 2, 10, TimeUnit.SECONDS, new ArrayBlockingQueue&lt;&gt;(1));
+// After submit #1: poolSize=1, queue=0   (core thread created)
+// After submit #2: poolSize=1, queue=1   (queued, NOT scaled up yet!)
+// After submit #3: poolSize=2, queue=1   (queue full -&gt; scales to max!)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">So what happens if you use Executors.newFixedThreadPool or an unbounded LinkedBlockingQueue?</div><p class="fu-a">Because an unbounded queue never fills up, extra threads beyond <code>corePoolSize</code> never get created — and under heavy load, the queue can keep growing until the JVM runs out of memory.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between <code>thenApply</code> and <code>thenCompose</code> on <code>CompletableFuture</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>thenApply</code> transforms a value synchronously into another value (like Stream <code>map</code>); <code>thenCompose</code> chains another async stage returning a <code>CompletableFuture</code> and flattens it (like Stream <code>flatMap</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Using <code>thenApply</code> with a function returning <code>CompletableFuture&lt;T&gt;</code> yields nested <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>; <code>thenCompose</code> yields flat <code>CompletableFuture&lt;T&gt;</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Nesting futures with <code>thenApply</code> instead of flattening with <code>thenCompose</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>thenApply</code> = <code>map</code>; <code>thenCompose</code> = <code>flatMap</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between <code>thenApply</code> and <code>thenCompose</code> on <code>CompletableFuture</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It's the exact same relationship as <code>map</code> vs <code>flatMap</code> on Streams. Use <strong><code>thenApply</code></strong> when your next step takes a value and returns a plain value synchronously (like <code>s -&gt; s + " 21"</code>). Use <strong><code>thenCompose</code></strong> when your next step itself returns another <code>CompletableFuture</code> (for example making a second async API call using the result of the first) — <code>thenCompose</code> flattens it cleanly into one <code>CompletableFuture&lt;T&gt;</code> instead of a messy nested <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Which pool runs supplyAsync() if you don't pass your own Executor?</div><p class="fu-a"><code>ForkJoinPool.commonPool()</code> — so avoid blocking DB or HTTP calls on the default pool in busy apps; pass a dedicated <code>Executor</code> (or virtual-thread executor) instead.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How do <code>exceptionally</code> and <code>handle</code> differ in <code>CompletableFuture</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>exceptionally(ex -&gt; ...)</code> runs only when the previous stage completed exceptionally; <code>handle((val, ex) -&gt; ...)</code> always runs on both success and failure.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>exceptionally</code> returned <code>"recovered:boom"</code>; <code>handle</code> received <code>("ok", null)</code> and returned <code>"handled:ok"</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting to attach error handling on async stages (exceptions stay hidden until <code>join()</code>/<code>get()</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>exceptionally</code> = catch-only; <code>handle</code> = transform success or failure.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">How do <code>exceptionally</code> and <code>handle</code> differ in <code>CompletableFuture</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong><code>exceptionally</code></strong> works like a <code>catch</code> block: it runs <em>only</em> when the previous stage failed with an exception and lets you return a fallback value (in our verified JDK 21 run, returning <code>"recovered:boom"</code>). <strong><code>handle((val, ex) -&gt; ...)</code></strong> runs on <em>both</em> success and failure — when it succeeds, <code>ex</code> is <code>null</code> and <code>val</code> holds the result; when it fails, <code>val</code> is <code>null</code> and <code>ex</code> holds the exception.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If an async stage throws and nobody calls join(), get(), or exceptionally(), what happens?</div><p class="fu-a">The exception sits inside the failed <code>CompletableFuture</code> silently and is never logged or thrown until something inspects the future.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why should you never pool Virtual Threads?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Virtual threads (Java 21, <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>) are cheap Heap-managed objects designed to be created one per task and discarded afterward; pooling them defeats their purpose and encourages leaking <code>ThreadLocal</code> state.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>To cap concurrent calls to a rate-limited database or API, guard that resource with a <code>Semaphore</code> rather than pooling virtual threads.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Passing a virtual-thread factory into a fixed-size pool of 10 threads.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Create one virtual thread per task; use <code>Semaphore</code> to throttle scarce resources.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why should you avoid pooling Virtual Threads?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>With expensive OS platform threads, pooling existed so you could reuse a small fixed number of them. <strong>Virtual threads (Java 21, <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444</a>)</strong> are tiny Heap-managed daemon threads designed to be created one per task (via <code>Executors.newVirtualThreadPerTaskExecutor()</code>) and thrown away as soon as the task ends.</p>
+            <p>Pooling virtual threads wastes their whole design and encourages leaking <code>ThreadLocal</code> data between unrelated tasks. If you need to cap concurrent calls to a rate-limited database or external API, use a <strong><code>Semaphore</code></strong> instead of pooling virtual threads.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Are virtual threads fast enough to spawn 100,000 of them at once for blocking I/O?</div><p class="fu-a">Yes — when a virtual thread blocks on I/O, it unmounts cleanly from its carrier platform thread so other virtual threads can keep running on that small pool of CPU carriers.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is virtual thread pinning, and how did Java 24 (JEP 491) change it?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In Java 21&ndash;23, blocking inside a <code>synchronized</code> block or method could pin a virtual thread to its carrier platform thread so other virtual threads could not mount on that carrier. In Java 24 (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>), virtual threads can unmount when blocked inside <code>synchronized</code> code.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>On Java 21, prefer <code>ReentrantLock</code> (Ch 40) around blocking I/O operations if pinning hurts throughput. Even on Java 24+, native/foreign frames and class initializers can still pin.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Giving an unqualified pinning answer without stating the Java version (21&ndash;23 vs. 24+).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Qualify virtual-thread <code>synchronized</code> pinning by Java version (changed in Java 24, JEP 491).</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is virtual thread pinning, and how did Java 24 (JEP 491) change it?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Always qualify this one by Java version. In <strong>Java 21–23</strong>, if a virtual thread blocked inside a <code>synchronized</code> block or method, it got <strong>pinned</strong> to its underlying carrier platform thread — meaning it couldn't unmount while waiting, stalling other virtual threads on that carrier. On Java 21, using <code>ReentrantLock</code> around blocking I/O avoided pinning.</p>
+            <p>In <strong>Java 24 (<a href="https://openjdk.org/jeps/491" target="_blank" rel="noopener">JEP 491</a>)</strong>, the JVM changed how monitors work so virtual threads <em>can</em> unmount cleanly even when blocked inside <code>synchronized</code> code (note: we didn't runtime-verify Java 24 here since this workspace runs JDK 21). Rare pinning can still happen inside native/foreign calls or class initializers.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How could you detect pinning in Java 21?</div><p class="fu-a">By running with the JVM flag <code>-Djdk.tracePinnedThreads=full</code> (or <code>short</code>), or recording JFR <code>jdk.VirtualThreadPinned</code> events.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Are Virtual Threads faster than Platform Threads for CPU-bound math loops?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Virtual threads improve throughput and scalability for <strong>blocking I/O-bound</strong> tasks, not CPU-bound computation (which is still bounded by available CPU cores).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>CPU-heavy work runs efficiently on a small pool sized near the number of CPU cores (such as <code>ForkJoinPool</code> or a fixed pool).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting millions of virtual threads to speed up pure mathematical loops.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Virtual threads scale <em>waiting</em> (I/O concurrency), not raw CPU speed.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Are Virtual Threads faster than Platform Threads for CPU-bound math loops?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No — virtual threads don't give you more CPU cores. They shine at scaling <strong>blocking I/O-bound</strong> work (waiting on HTTP calls, databases, queues), where threads spend most of their time parked waiting. Pure CPU-heavy math loops never yield/block on I/O, so running a million virtual threads won't finish them any faster than a small thread pool sized roughly to the number of CPU cores.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">So if a service mixes heavy image encoding and slow REST calls, what fits best?</div><p class="fu-a">Keep CPU-heavy work on a bounded pool sized to CPU cores, and run the blocking I/O calls on virtual threads.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-41-rev">
@@ -804,15 +953,6 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -821,7 +961,10 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -846,34 +989,100 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -884,7 +1093,6 @@ pool.<span class="fn">awaitTermination</span>(<span class="num">2</span>, <span 
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 37: JVM Memory Architecture &amp; Garbage Collection — Java &amp; OOP Mastery</title>
+<title>Chapter 37: JVM Memory Architecture &amp; Garbage Collection &mdash; Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,31 +619,118 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 37 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 6 &bull; Chapter 37</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 37 &middot; JVM Memory &amp; GC</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>JVM Memory &amp; GC</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 37 sections...">
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search Heap, G1GC, WeakReference..." aria-label="Search Chapter 37">
   <div class="nav-group-label">Module 6 &middot; JVM &amp; GC</div>
   <a href="#sec-37-1">37.1 JVM Spec Areas vs. HotSpot</a>
   <a href="#sec-37-2">37.2 Heap Generations &amp; G1 Default</a>
   <a href="#sec-37-3">37.3 Strong, Soft, Weak &amp; Phantom</a>
   <a href="#sec-37-qa">37.4 Mastery Check (6 Q&amp;As)</a>
   <a href="#sec-37-rev">37.5 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
 
 <main class="main">
   <header class="hero">
     <div class="hero-badge">Module 6 &middot; Chapter 37 &middot; Memory &amp; GC</div>
     <h1>JVM Memory Architecture &amp; Garbage Collection</h1>
-    <p class="subtitle">Separate what the <strong>JVM Specification</strong> defines (thread-private vs. shared runtime data areas) from what <strong>HotSpot</strong> implements (Eden/Survivor/Old generations, G1 default since Java 9 via <a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), understand GC roots and reachability, why <code>System.gc()</code> is only a hint, and the four reference strengths with a runnable <code>WeakReference</code> example.</p>
+    <p class="subtitle">Separate what the <strong>JVM Specification</strong> defines (thread-private vs. shared runtime data areas) from what <strong>HotSpot</strong> implements (Eden/Survivor/Old generations, G1 default since Java 9 via <a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), understand GC roots and reachability, why <code>System.gc()</code> is a hint rather than a command, and the four reference strengths with a runnable <code>WeakReference</code> example.</p>
     <div class="hero-pills">
       <span class="hero-pill">Spec Areas vs. HotSpot</span>
       <span class="hero-pill">Generations &amp; G1 (JEP 248)</span>
@@ -642,7 +747,7 @@
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 160" width="840" height="160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JVM runtime data areas separated into thread-private and shared regions">
+      <svg viewBox="0 0 840 160" width="840" height="160" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JVM runtime data areas separated into thread-private and shared regions">
         <rect x="16" y="14" width="390" height="132" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
         <text x="211" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">Per-Thread (Private)</text>
         <rect x="34" y="48" width="112" height="80" rx="7" fill="#ffffff" stroke="#1d4ed8"/><text x="90" y="84" text-anchor="middle" font-size="10.5" font-weight="700">JVM Stack</text><text x="90" y="102" text-anchor="middle" font-size="9.5" fill="#475569">Frames / locals</text>
@@ -657,7 +762,7 @@
       <div class="diagram-caption">Figure 37.1: The JVM spec defines logical runtime data areas; Metaspace and generational layouts are HotSpot implementation choices.</div>
     </div>
 
-    <p>Consistent with Chapters 10 and 13, HotSpot stores <strong>class metadata</strong> in <strong>Metaspace</strong> (native memory, JDK 8+), while <code>Class</code> objects, <code>static</code> fields, regular objects, arrays, and the String Constant Pool (Java 7+, Ch 28) live on the <strong>Heap</strong>.</p>
+    <p>Consistent with <a href="chapter_10_oop_foundations_classes_objects_and_references.html">Chapter 10</a> and <a href="chapter_13_static_and_final_keywords.html">Chapter 13</a>, HotSpot stores <strong>class metadata</strong> in <strong>Metaspace</strong> (native memory, JDK 8+), while <code>Class</code> objects, <code>static</code> fields, regular objects, arrays, and the String Constant Pool (Java 7+, <a href="chapter_28_strings_pool_immutability_and_builders.html">Ch 28</a>) live conceptually on the <strong>Heap</strong>.</p>
   </section>
 
   <section class="chapter" id="sec-37-2">
@@ -667,7 +772,7 @@
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generational heap model with Eden, Survivor S0 and S1, and Old Tenured space">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generational heap model with Eden, Survivor S0 and S1, and Old Tenured space">
         <rect x="16" y="14" width="808" height="106" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <text x="420" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">HotSpot Generational Model (Conceptual; G1 divides Heap into regions)</text>
         <rect x="38" y="48" width="220" height="54" rx="7" fill="#eff6ff" stroke="#1d4ed8"/><text x="148" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Eden</text><text x="148" y="90" text-anchor="middle" font-size="9.5" fill="#475569">New allocations</text>
@@ -680,9 +785,9 @@
     </div>
 
     <ul>
-      <li><strong>Reachability &amp; GC Roots:</strong> An object is live if reachable from GC Roots (active Stack frame locals/params, live thread objects, <code>static</code> fields, JNI global references). Unreachable cycles (Islands of Isolation, Ch 10) are eligible for collection.</li>
-      <li><strong>Default Collector (HotSpot):</strong> Since <strong>Java 9</strong> (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), <strong>G1GC</strong> (<code>-XX:+UseG1GC</code>) is the default collector on server-class machines (defined by HotSpot ergonomics as &ge; 2 CPUs and &ge; 1792 MB memory). In smaller/constrained containers below that threshold, HotSpot selects <strong>SerialGC</strong> (<code>-XX:+UseSerialGC</code>).</li>
-      <li><strong><code>System.gc()</code> Does Not Force Collection:</strong> Calling <code>System.gc()</code> is only a request/hint to the JVM (and can even be ignored with <code>-XX:+DisableExplicitGC</code>).</li>
+      <li><strong>Reachability &amp; GC Roots:</strong> An object is considered live while reachable from GC Roots (active Stack frame locals/params, live thread objects, <code>static</code> fields, JNI global references). Unreachable cycles (Islands of Isolation, Ch 10) become eligible for collection.</li>
+      <li><strong>Default Collector (HotSpot):</strong> Since <strong>Java 9</strong> (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>), <strong>G1GC</strong> (<code>-XX:+UseG1GC</code>) is the default collector on server-class machines (defined by HotSpot ergonomics as &ge; 2 CPUs and &ge; 1792 MB physical RAM). On smaller/constrained environments below that threshold, HotSpot selects <strong>SerialGC</strong> (<code>-XX:+UseSerialGC</code>). This default continues through Java 21 LTS (and server-class Java 25 environments; override explicitly with flags such as <code>-XX:+UseParallelGC</code> or <code>-XX:+UseZGC</code>).</li>
+      <li><strong><code>System.gc()</code> Does Not Force Collection:</strong> Calling <code>System.gc()</code> is a request/hint to the JVM (and can be disabled with <code>-XX:+DisableExplicitGC</code>).</li>
     </ul>
   </section>
 
@@ -698,28 +803,32 @@
           <tr><th>Reference Type</th><th>Collected When?</th><th>Typical Use</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Strong</strong> (<code>Object o = new Object()</code>)</td><td>Only when unreachable from GC Roots</td><td>Normal application references</td></tr>
+          <tr><td><strong>Strong</strong> (<code>Object o = new Object()</code>)</td><td>When unreachable from GC Roots</td><td>Normal application references</td></tr>
           <tr><td><strong><code>SoftReference</code></strong></td><td>Typically kept until memory pressure (before <code>OutOfMemoryError</code>)</td><td>Memory-sensitive caches</td></tr>
           <tr><td><strong><code>WeakReference</code></strong></td><td>Eligible on next GC cycle once no strong/soft refs remain</td><td>Canonicalizing maps (<code>WeakHashMap</code>)</td></tr>
-          <tr><td><strong><code>PhantomReference</code></strong></td><td><code>get()</code> always returns <code>null</code>; enqueued in <code>ReferenceQueue</code></td><td>Post-mortem cleanup hooks (prefer <code>Cleaner</code>)</td></tr>
+          <tr><td><strong><code>PhantomReference</code></strong></td><td><code>get()</code> returns <code>null</code> per spec; enqueued in <code>ReferenceQueue</code></td><td>Post-mortem cleanup hooks (prefer <code>Cleaner</code>)</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>WeakRefDemo.java &mdash; Output After System.gc() Is Not Guaranteed</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter37Verify.java &mdash; WeakReference Demo (Output After System.gc() Not Promised; JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="kw">import</span> java.lang.ref.WeakReference;
 
-<span class="kw">public class</span> <span class="cls">WeakRefDemo</span> {
+<span class="kw">public class</span> <span class="cls">Chapter37Verify</span> {
     <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
         <span class="cls">Object</span> strong = <span class="kw">new</span> <span class="cls">Object</span>();
         <span class="cls">WeakReference</span>&lt;<span class="cls">Object</span>&gt; weak = <span class="kw">new</span> <span class="cls">WeakReference</span>&lt;&gt;(<span class="kw">new</span> <span class="cls">Object</span>());
 
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Strong before: "</span> + (strong != <span class="kw">null</span>));      <span class="cmt">// true</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Weak before:   "</span> + (weak.<span class="fn">get</span>() != <span class="kw">null</span>));  <span class="cmt">// true (typically)</span>
-        <span class="cls">System</span>.<span class="fn">gc</span>();                                                 <span class="cmt">// Hint only</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Strong after:  "</span> + (strong != <span class="kw">null</span>));      <span class="cmt">// true</span>
-        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Weak after:    "</span> + (weak.<span class="fn">get</span>() != <span class="kw">null</span>));  <span class="cmt">// false in our run, not guaranteed</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Strong present before GC hint: "</span> + (strong != <span class="kw">null</span>)); <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Weak present before GC hint:   "</span> + (weak.<span class="fn">get</span>() != <span class="kw">null</span>)); <span class="cmt">// true (typical)</span>
+
+        <span class="cmt">// Hint only — does NOT compel collection</span>
+        <span class="cls">System</span>.<span class="fn">gc</span>();
+
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Strong present after GC hint:  "</span> + (strong != <span class="kw">null</span>)); <span class="cmt">// true</span>
+        <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Weak present after GC hint:    "</span> + (weak.<span class="fn">get</span>() != <span class="kw">null</span>));
+        <span class="cmt">// Printed false in our JDK 21 run, though GC timing is JVM-dependent</span>
     }
 }</code></pre>
     </div>
@@ -728,47 +837,68 @@
   <section class="chapter" id="sec-37-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>37.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Which JVM runtime data areas are thread-private vs. shared?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Thread-private: JVM Stack, PC Register, Native Method Stack. Shared across threads: Heap and Method Area (HotSpot implements it with Metaspace in native memory).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Separating per-thread Stacks keeps local variables isolated, while objects on the shared Heap require synchronization when mutated concurrently (Ch 39).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Stating that <code>static</code> fields live in Metaspace (they live on the Heap in the <code>Class</code> object; Metaspace holds class metadata).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Stack/PC/Native Stack = private; Heap/Method Area = shared.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Which JVM runtime data areas are thread-private vs. shared?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>The JVM Specification divides runtime memory into two clear groups. <strong>Thread-private</strong> areas (one copy per thread): the <strong>JVM Stack</strong> (frames and local variables), the <strong>PC Register</strong> (address of the next bytecode instruction), and the <strong>Native Method Stack</strong> (for JNI calls). That isolation is why local variables aren't shared between threads.</p>
+            <p><strong>Shared across all threads:</strong> the <strong>Heap</strong> (objects, arrays, <code>Class</code> objects, <code>static</code> fields, and the String Constant Pool since Java 7) and the <strong>Method Area</strong> (which HotSpot implements using <strong>Metaspace</strong> in native memory for class metadata and bytecode).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Which area overflows when you have infinite recursion vs. adding millions of objects to a List?</div><p class="fu-a">Infinite recursion fills the thread-private <strong>JVM Stack</strong> (<code>StackOverflowError</code>). Filling a <code>List</code> exhausts the shared <strong>Heap</strong> (<code>OutOfMemoryError: Java heap space</code>).</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between Minor GC and Major/Full GC?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>In generational collectors, Minor GC collects the Young generation (Eden/Survivor); Major GC focuses on the Old/Tenured generation, and Full GC collects the entire Heap (and often triggers class unloading).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Most objects die young (weak generational hypothesis), so frequent Minor GCs copy only a small number of live survivors. Note that G1GC organizes the Heap into regions rather than two strictly fixed contiguous areas.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Presenting HotSpot's generational layout as required by the JVM specification (it is an implementation detail).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Minor = Young; Major/Full = Old or entire Heap (collector-dependent).</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is the difference between Minor GC and Major/Full GC?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>In generational collectors (a HotSpot design choice, not a JVM spec rule), most objects die very young — so HotSpot splits space conceptually into Young (Eden + Survivor <code>S0</code>/<code>S1</code>) and Old/Tenured. A <strong>Minor GC</strong> collects just the Young generation, running frequently and copying the few surviving objects out. A <strong>Major GC</strong> focuses on the Old generation, and a <strong>Full GC</strong> cleans the entire Heap (and can also unload unused classes).</p>
+            <p>Note that G1GC divides the Heap into many equal-sized regions rather than two rigid contiguous halves, though it still collects young regions and old regions differently.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why do people worry more about Full GC pauses than Minor GC pauses?</div><p class="fu-a">Because scanning and compacting the entire Heap takes much longer than sweeping a small Young generation — causing noticeable stop-the-world freezes if it happens frequently.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the default garbage collector in Java 9 through Java 21?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>G1GC</strong> (since Java 9, <a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>) on server-class machines (&ge; 2 CPUs and &ge; 1792 MB memory in HotSpot ergonomics). Smaller or constrained containers fall back to SerialGC.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>G1 targets predictable pause times across multi-gigabyte heaps. Other collectors (ParallelGC, ZGC, Shenandoah) can be selected via JVM flags.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying G1 is unconditionally the default on every machine regardless of CPU/RAM limits.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>G1 is default on server-class machines since JDK 9; SerialGC below that threshold.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the default garbage collector in Java 9 through Java 21?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Since <strong>Java 9 (<a href="https://openjdk.org/jeps/248" target="_blank" rel="noopener">JEP 248</a>)</strong>, the default collector in HotSpot is <strong>G1GC</strong> — <em>on server-class machines</em>, which HotSpot ergonomics defines as at least <strong>2 CPUs</strong> and at least <strong>1792 MB of physical RAM</strong>. That default continues through Java 21 LTS (and server-class Java 25 environments). On smaller, constrained machines or containers below that threshold, HotSpot picks <strong>SerialGC</strong> instead.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you switch to a different collector like ZGC or ParallelGC?</div><p class="fu-a">Pass the explicit JVM flag at launch — for example <code>-XX:+UseZGC</code> (for ultra-low pause times on large heaps) or <code>-XX:+UseParallelGC</code> (for batch throughput).</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Does calling <code>System.gc()</code> guarantee immediate garbage collection?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> It is only a suggestion to the JVM, which may delay or ignore it (for example when <code>-XX:+DisableExplicitGC</code> is enabled).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Even in our <code>WeakRefDemo</code>, <code>weak.get()</code> happened to return <code>null</code> after <code>System.gc()</code> in one run, but the Javadoc does not guarantee that outcome.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>System.gc()</code> periodically in production services (often causes unnecessary stop-the-world pauses).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Treat <code>System.gc()</code> as a hint only and let the collector schedule collections.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Does calling <code>System.gc()</code> force immediate garbage collection?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No — calling <code>System.gc()</code> is strictly a <strong>hint</strong> to the JVM, not an order. The collector can delay it, schedule it differently, or ignore it completely (especially if the server runs with <code>-XX:+DisableExplicitGC</code>). Even though calling it in a tiny JDK 21 test often clears a <code>WeakReference</code>, the Javadoc does not promise that will happen.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why do teams generally avoid calling System.gc() in production?</div><p class="fu-a">Because when it isn't disabled, it can trigger unnecessary full stop-the-world pauses right in the middle of live traffic — HotSpot's collector already schedules runs based on actual allocation pressure.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How do <code>SoftReference</code>, <code>WeakReference</code>, and <code>PhantomReference</code> differ?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>SoftReference</code> is typically retained until memory pressure; <code>WeakReference</code> becomes eligible on the next GC cycle once no stronger refs remain; <code>PhantomReference.get()</code> always returns <code>null</code> and is used with a <code>ReferenceQueue</code> for post-mortem cleanup.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>All three live in <code>java.lang.ref</code> and help build caches or cleanup mechanisms without blocking GC.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting <code>PhantomReference.get()</code> to return the referent object.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Soft = memory-sensitive cache; Weak = next GC cycle; Phantom = post-mortem notification.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">How do <code>SoftReference</code>, <code>WeakReference</code>, and <code>PhantomReference</code> differ?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>They represent decreasing levels of how strongly an object is kept alive: a normal <strong>Strong</strong> reference blocks GC until unreachable. A <strong><code>SoftReference</code></strong> is typically kept around until the JVM actually feels memory pressure (before throwing <code>OutOfMemoryError</code>), making it useful for memory-sensitive caches. A <strong><code>WeakReference</code></strong> becomes eligible on the very next GC cycle once no strong or soft references remain (used by <code>WeakHashMap</code>). A <strong><code>PhantomReference</code></strong> is different: its <code>get()</code> always returns <code>null</code> per spec — it's paired with a <code>ReferenceQueue</code> just to get notified after an object is ready for post-mortem cleanup (though modern Java prefers <code>java.lang.ref.Cleaner</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">So if you hold a WeakReference to a new Object() and run System.gc(), is weak.get() guaranteed to be null?</div><p class="fu-a">No — it's eligible for collection, not guaranteed to be collected immediately, because <code>System.gc()</code> is only a hint.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Can Java programs still leak memory even with Garbage Collection?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Yes.</strong> Memory leaks happen when objects are no longer needed logically but remain <strong>reachable</strong> from a GC Root.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Common causes: unbounded <code>static</code> caches/collections, forgotten event listeners, unclosed <code>ThreadLocal</code> entries, or non-<code>static</code> inner classes holding <code>this$0</code> (see Ch 25).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking Garbage Collection prevents all memory leaks automatically.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>GC frees <em>unreachable</em> memory, not <em>unwanted-but-reachable</em> memory.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Can Java programs still leak memory even with Garbage Collection?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Yes, absolutely. Garbage Collection only frees objects that are <strong>unreachable</strong> from GC Roots — it cannot tell whether an object that's still referenced is actually still useful to your program.</p>
+            <p>Classic Java memory leaks happen with unbounded <code>static</code> Maps/Lists acting as caches that never evict, forgotten event listeners never unregistered, unremoved <code>ThreadLocal</code> values in pooled threads, and non-<code>static</code> inner classes secretly holding a <code>this$0</code> reference to a large outer object (see Chapter 25).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's a quick first step if you suspect a Heap leak in Java?</div><p class="fu-a">Take a heap dump (or trigger one on OOM with <code>-XX:+HeapDumpOnOutOfMemoryError</code>) and inspect dominator trees in tools like Eclipse MAT or VisualVM to see which GC Root keeps the objects alive.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-37-rev">
@@ -778,8 +908,8 @@
       <ul>
         <li><strong>Spec vs. HotSpot:</strong> Stack/PC/Native Stack (private) and Heap/Method Area (shared) are spec-defined; Metaspace, Eden/Survivor/Old, and G1 are HotSpot choices.</li>
         <li><strong>Default GC:</strong> G1GC since JDK 9 (JEP 248) on server-class machines (&ge; 2 CPUs, &ge; 1792 MB RAM); SerialGC below.</li>
-        <li><strong><code>System.gc()</code>:</strong> Hint only; never guaranteed to run collection.</li>
-        <li><strong>References:</strong> Strong, Soft (memory pressure), Weak (next GC), Phantom (<code>get()</code> is <code>null</code>).</li>
+        <li><strong><code>System.gc()</code>:</strong> Hint; does not compel collection.</li>
+        <li><strong>References:</strong> Strong, Soft (memory pressure), Weak (next GC), Phantom (<code>get()</code> returns <code>null</code>).</li>
       </ul>
     </div>
   </section>
@@ -788,15 +918,6 @@
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -805,7 +926,10 @@
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -830,34 +954,100 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -868,7 +1058,6 @@
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

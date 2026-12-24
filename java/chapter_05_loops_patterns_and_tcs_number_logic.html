@@ -595,6 +595,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -1115,12 +1146,24 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Spot the infinite loop: <code>int i = 0; while (i &lt; 5) { if (i == 2) continue; System.out.print(i); i++; }</code></span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints <code>01</code> and then loops indefinitely.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>When <code>i == 2</code>, <code>continue;</code> jumps back to <code>while (i &lt; 5)</code>, skipping <code>i++;</code> at the bottom, so <code>i</code> remains <code>2</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>while</code> executes <code>i++</code> automatically on <code>continue</code> the way a <code>for</code> loop runs its update expression.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Place the loop update before <code>continue;</code> in a <code>while</code> loop, or prefer a <code>for</code> loop.</p></div>
+<div class="human-ans">
+<p>It prints <code>01</code> and then hangs forever. When <code>i</code> reaches <code>2</code>, <code>continue</code> jumps straight back up to the <code>while (i &lt; 5)</code> condition, skipping the <code>i++</code> at the bottom of the loop. So <code>i</code> stays stuck at <code>2</code> forever.</p><div class="code-wrap"><div class="code-bar"><span>ContinueFix.java (fragment)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int i = 0;
+while (i &lt; 5) {
+    if (i == 2) {
+        i++;        // update BEFORE continue, or use a for loop
+        continue;
+    }
+    System.out.print(i);
+    i++;
+}
+// Output: 0134</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why doesn't the same bug happen in a for loop?</div><p class="fu-a">In a <code>for (int i = 0; i &lt; 5; i++)</code> loop, <code>continue</code> jumps to the update step (<code>i++</code>) before rechecking the condition — so <code>i</code> still advances.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1128,12 +1171,24 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is <code>i &lt;= p / i</code> safer than <code>i * i &lt;= p</code> in a Prime Check loop?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When <code>p</code> is near <code>Integer.MAX_VALUE</code> (<code>2,147,483,647</code>), <code>i * i</code> can overflow past <code>2<sup>31</sup> - 1</code> into a negative number, keeping the loop condition true incorrectly. Dividing <code>p / i</code> does not overflow for positive <code>p</code> and <code>i &ge; 2</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>At <code>i = 46341</code>, <code>i * i = 2,147,488,281</code> wraps around to <code>-2,147,479,015 &le; p</code>. By contrast, <code>p / 46341 = 46340</code>, so <code>46341 &lt;= 46340</code> cleanly evaluates to <code>false</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>i * i &lt;= p</code> or floating-point <code>Math.sqrt(p)</code> without considering overflow or precision for large integers.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>i &lt;= p / i</code> (with <code>p &gt; 1</code> checked first) for overflow-safe <code>O(&radic;n)</code> primality checks.</p></div>
+<div class="human-ans">
+<p>Because multiplying <code>i * i</code> can overflow a 32-bit <code>int</code> when checking a huge prime close to <code>Integer.MAX_VALUE</code> (<code>2,147,483,647</code>). Once it wraps negative, the condition <code>i * i &lt;= p</code> stays <code>true</code> even though you already passed &radic;<code>p</code>.</p><div class="code-wrap"><div class="code-bar"><span>PrimeOverflow.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int p = Integer.MAX_VALUE; // 2147483647
+System.out.println(46340 * 46340); //  2147395600 (ok)
+System.out.println(46341 * 46341); // -2147479015 (overflows negative!)
+System.out.println(p / 46341);     //  46340 (loop stops cleanly)
+
+// Safe check loop:
+boolean prime = p &gt;= 2;
+for (int d = 2; d &lt;= p / d; d++) {
+    if (p % d == 0) { prime = false; break; }
+}</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why not just write d <= Math.sqrt(p)?</div><p class="fu-a">That works too if you compute <code>int limit = (int) Math.sqrt(p);</code> once before the loop — though <code>d &lt;= p / d</code> avoids floating-point conversion completely and can't overflow for positive <code>p</code> and <code>d &ge; 2</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1141,12 +1196,24 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">How do you print the Binary Alternating Triangle: <code>1</code> / <code>0 1</code> / <code>1 0 1</code> / <code>0 1 0 1</code>?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Print <code>((i + j) % 2 == 0) ? "1 " : "0 "</code> for 1-indexed <code>i = 1..n</code> and <code>j = 1..i</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Row 1 (<code>i=1</code>): <code>(1+1)%2=0 &rarr; 1</code>. Row 2 (<code>i=2</code>): <code>(2+1)%2=1 &rarr; 0</code>, <code>(2+2)%2=0 &rarr; 1</code>. Even sums give <code>1</code>; odd sums give <code>0</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using a single global toggle variable that fails to reset to the right starting bit on even vs. odd rows.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Checkerboard/alternating patterns depend on row+column parity <code>(i + j) % 2</code>.</p></div>
+<div class="human-ans">
+<p>Instead of toggling a flag variable manually, notice the pattern on coordinates: add the row and column index together. Whenever <code>(row + col)</code> is even, print <code>1</code>; whenever it's odd, print <code>0</code>.</p>
+            <div class="paper-sketch">row 1: (1+1)=2 -&gt; 1
+row 2: (2+1)=3 -&gt; 0, (2+2)=4 -&gt; 1
+row 3: (3+1)=4 -&gt; 1, (3+2)=5 -&gt; 0, (3+3)=6 -&gt; 1
+row 4: (4+1)=5 -&gt; 0, (4+2)=6 -&gt; 1, (4+3)=7 -&gt; 0, (4+4)=8 -&gt; 1</div><div class="code-wrap"><div class="code-bar"><span>AltTriangle.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>for (int row = 1; row &lt;= 4; row++) {
+    for (int col = 1; col &lt;= row; col++) {
+        System.out.print((row + col) % 2 == 0 ? "1 " : "0 ");
+    }
+    System.out.println();
+}</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What changes if you use 0-based loops (row = 0; col = 0)?</div><p class="fu-a">Nothing breaks — <code>(0 + 0) % 2 == 0</code> still prints <code>1</code> on the first element, matching the exact same triangle.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1154,12 +1221,19 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the difference between <code>while</code> and <code>do-while</code>?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>while</code> is entry-controlled (0 or more runs). <code>do-while</code> is exit-controlled (at least 1 run even if the condition is initially false, and ends with a semicolon <code>;</code>).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>while (false) { print(); }</code> runs 0 times. <code>do { print(); } while (false);</code> runs the body once, then evaluates <code>false</code> and exits.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting the trailing semicolon <code>;</code> after <code>do { ... } while (cond);</code>.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>do-while</code> when a prompt or menu must execute at least once before checking the condition.</p></div>
+<div class="human-ans">
+<p><code>while</code> checks the condition <strong>before</strong> running the body, so if the condition starts out <code>false</code>, the loop runs 0 times. <code>do-while</code> checks the condition <strong>after</strong> the body, so it runs at least once even if the condition is already <code>false</code> (and don't forget the trailing semicolon after <code>while (...)</code>).</p><div class="code-wrap"><div class="code-bar"><span>DoWhileOnce.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int runs = 0;
+do {
+    runs++;
+} while (false);
+System.out.println("do-while runs = " + runs); // 1</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Where does do-while actually feel natural?</div><p class="fu-a">Console menus or input prompts where you want to show the prompt once first and keep repeating while the user enters an invalid choice.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1167,12 +1241,19 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">How does <code>for (int x : arr)</code> work, and why can't it modify array elements?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>javac</code> lowers it to an indexed loop where <code>x</code> gets a copy of <code>arr[i]</code>. Reassigning <code>x</code> changes only the local loop variable, not the Heap array slot.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>For arrays, <code>for (int x : arr)</code> compiles to the equivalent of <code>for (int i = 0; i &lt; arr.length; i++) { int x = arr[i]; ... }</code>. Writing <code>x = 99;</code> leaves <code>arr[i]</code> untouched.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using enhanced <code>for-each</code> to zero out or double elements in an array, or assuming it gives you the current index.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use enhanced <code>for-each</code> for read-only traversal; use an indexed <code>for</code> loop to update array slots.</p></div>
+<div class="human-ans">
+<p>For arrays, <code>javac</code> rewrites <code>for (int v : arr)</code> into a normal indexed loop that copies <code>arr[i]</code> into the local variable <code>v</code>. So modifying <code>v</code> only changes that local copy — it never touches the slot inside the array.</p><div class="code-wrap"><div class="code-bar"><span>ForEachCopy.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int[] arr = {10, 20, 30};
+for (int v : arr) {
+    v = v * 2; // changes local copy v, NOT arr[i]
+}
+System.out.println(arr[0]); // 10 (unchanged!)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if the array holds objects like StringBuilder instead of int primitives?</div><p class="fu-a">You still can't replace which object sits in <code>arr[i]</code> by reassigning the loop variable, but calling a mutating method on it (like <code>sb.append("!")</code>) does modify that object on the Heap because the copy still points to the same object.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1180,12 +1261,22 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">How do you break out of two nested loops at once in Java?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Attach a label (e.g., <code>outer:</code>) immediately above the outer loop and execute <code>break outer;</code> inside the inner loop.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>A plain <code>break;</code> exits only the innermost loop. A labeled <code>break outer;</code> transfers control to the statement immediately following the labeled outer loop.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing labeled <code>break</code> with arbitrary C-style <code>goto</code> (labels in Java can only be targeted by enclosing <code>break</code>/<code>continue</code> statements).</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>break outer;</code> (or extract a helper method and <code>return</code>) to exit nested loops cleanly.</p></div>
+<div class="human-ans">
+<p>A plain <code>break;</code> only leaves the innermost loop. If you want to stop both loops at once, put a label like <code>outer:</code> right above the outer loop and write <code>break outer;</code> inside.</p><div class="code-wrap"><div class="code-bar"><span>LabeledBreak.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>outer:
+for (int row = 1; row &lt;= 3; row++) {
+    for (int col = 1; col &lt;= 3; col++) {
+        if (row == 2 &amp;&amp; col == 2) break outer;
+        System.out.print("(" + row + "," + col + ") ");
+    }
+}
+// Output: (1,1) (1,2) (1,3) (2,1)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Is there a cleaner alternative to labeled break inside a helper method?</div><p class="fu-a">Yes — if the nested loop lives inside its own method, a simple <code>return</code> exits both loops cleanly without needing a label at all.</p></div>
+</div>
         </div>
       </details>
     </div>

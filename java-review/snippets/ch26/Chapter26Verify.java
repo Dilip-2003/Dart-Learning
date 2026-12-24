@@ -84,8 +84,9 @@ public class Chapter26Verify {
         System.out.println("=== equals(Student) overload trap ===");
         Object s1 = new StudentOverload(7);
         StudentOverload s2 = new StudentOverload(7);
-        System.out.println("Object ref equals: " + s1.equals(s2));
-        System.out.println("Student ref equals: " + s2.equals(s2));
+        StudentOverload s3 = new StudentOverload(7);
+        System.out.println("Object ref equals (s1.equals(s3)): " + s1.equals(s3));
+        System.out.println("Student ref equals (s2.equals(s3)): " + s2.equals(s3));
 
         System.out.println("=== Shallow clone() vs Copy Constructor ===");
         ShallowCloneBox b1 = new ShallowCloneBox(new int[]{10, 20});

@@ -597,6 +597,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -1070,12 +1101,23 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why does <code>byte b = 50; b = b * 2;</code> cause a compile error, while <code>byte b = 50; b *= 2;</code> compiles cleanly?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>By Java's Type Promotion Rule, <code>b * 2</code> promotes <code>byte b</code> to <code>int</code>, so the RHS result is <code>int</code> — assigning an <code>int</code> back into <code>byte</code> without a cast fails to compile. Compound assignment (<code>*=</code>, <code>+=</code>, <code>++</code>) implicitly inserts a narrowing cast: <code>b = (byte)(b * 2);</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>javac</code> widens <code>b</code> (<code>byte</code>) to <code>int</code> before multiplying by <code>2</code>. For <code>b = b * 2</code>, the JLS requires an explicit cast. For <code>b *= 2</code>, JLS §15.26.2 defines it as <code>b = (byte)((b) * (2))</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Assuming <code>byte x = 100; x *= 2;</code> prevents overflow — it compiles without warnings and wraps <code>200</code> to its lowest 8 bits (<code>11001000</code> &rarr; <code>-56</code>).</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Compound assignment operators include an implicit narrowing cast to the LHS variable's type.</p></div>
+<div class="human-ans">
+<p>In Java, arithmetic on <code>byte</code>, <code>short</code>, or <code>char</code> automatically gets promoted to <code>int</code> before the math runs. So in <code>b = b * 2;</code>, the right-hand side evaluates to an <code>int</code>, and <code>javac</code> refuses to shove an <code>int</code> back into a <code>byte</code> without a cast because it might lose data.</p><div class="code-wrap"><div class="code-bar"><span>CompoundCast.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>byte b = 50;
+// b = b * 2;   // compile error: incompatible types: possible lossy conversion from int to byte
+b *= 2;         // javac inserts (byte)(b * 2)
+System.out.println(b); // 100
+
+byte b2 = 100;
+b2 *= 2;        // 200 overflows signed byte!
+System.out.println(b2); // -56</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">So compound assignment is safer?</div><p class="fu-a">No — it's just shorter. As <code>b2 = 100; b2 *= 2;</code> shows, the hidden cast silently wraps <code>200</code> into <code>-56</code> instead of warning you.</p></div>
+<div class="fu-item"><div class="fu-q">Why does byte b = 10; compile when 10 is an int literal?</div><p class="fu-a">For compile-time constants that fit inside the target range (<code>-128..127</code>), <code>javac</code> allows implicit narrowing. Once a variable like <code>b * 2</code> is involved, the rule stops applying.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1083,12 +1125,18 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">Predict the output: <code>System.out.println((byte) 300 + " | " + (byte) 150);</code></span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints: <code>44 | -106</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>300</code> in binary is <code>00000001_00101100</code> &rarr; lowest 8 bits = <code>00101100</code> = <code>44</code>.<br><code>150</code> in binary is <code>10010110</code> &rarr; MSB is <code>1</code>, so under 2's complement it equals <code>150 - 256 = -106</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Clamping to <code>127</code> or writing <code>150</code> without checking the 8th (sign) bit.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Narrowing integer casts keep only the lowest <code>n</code> bits and reinterpret them in 2's complement.</p></div>
+<div class="human-ans">
+<p>It prints <code>44 | -106</code>. When you cast an <code>int</code> down to a <code>byte</code>, Java doesn't clamp it to <code>127</code> — it simply keeps the lowest 8 bits and discards the upper 24 bits.</p>
+            <div class="paper-sketch">300 = 00000001 00101100  --keep low 8 bits--&gt; 00101100 = +44
+150 = 00000000 10010110  --keep low 8 bits--&gt; 10010110 = 150 - 256 = -106</div>
+            <p>For <code>150</code>, the leftover 8th bit (the sign bit) is <code>1</code>, so under 2's complement Java reads it as negative (<code>150 - 256 = -106</code>).</p><div class="code-wrap"><div class="code-bar"><span>NarrowCast.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>System.out.println((byte) 300 + " | " + (byte) 150); // 44 | -106</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can you double-check that quickly without writing binary?</div><p class="fu-a">Take the value modulo <code>256</code>: <code>300 % 256 = 44</code> (fits in <code>-128..127</code>). <code>150 % 256 = 150</code>, which is above <code>127</code>, so subtract <code>256</code> to get <code>-106</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1096,12 +1144,19 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">What happens when you run <code>int x = 1 &lt;&lt; 33;</code>, <code>int y = -1 &gt;&gt; 1;</code>, and <code>int z = -1 &gt;&gt;&gt; 1;</code>?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>x = 2</code>, <code>y = -1</code>, and <code>z = 2147483647</code> (<code>Integer.MAX_VALUE</code>).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>1) For <code>int</code> (32-bit), Java masks the shift distance mod 32: <code>33 % 32 = 1</code>, so <code>1 &lt;&lt; 33</code> evaluates as <code>1 &lt;&lt; 1 = 2</code>.<br>2) <code>-1</code> is 32 ones. Signed <code>&gt;&gt; 1</code> preserves the sign bit, so <code>y = -1</code>.<br>3) Unsigned <code>&gt;&gt;&gt; 1</code> shifts in <code>0</code> at the MSB, producing <code>2147483647</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Expecting <code>1 &lt;&lt; 33</code> to produce <code>0</code> by shifting the bit off the left end.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Shift distance is masked with <code>&amp; 31</code> (mod 32) for <code>int</code> and <code>&amp; 63</code> (mod 64) for <code>long</code>.</p></div>
+<div class="human-ans">
+<p>It gives <code>x = 2</code>, <code>y = -1</code>, and <code>z = 2147483647</code>. Each line tests one specific Java shift rule:</p><div class="code-wrap"><div class="code-bar"><span>ShiftRules.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int x = 1 &lt;&lt; 33;   // shift distance masked mod 32 -&gt; 1 &lt;&lt; 1 = 2
+int y = -1 &gt;&gt; 1;   // signed shift fills left bit with 1 -&gt; still -1
+int z = -1 &gt;&gt;&gt; 1;  // unsigned shift fills left bit with 0 -&gt; Integer.MAX_VALUE
+System.out.println("x=" + x + ", y=" + y + ", z=" + z);
+// x=2, y=-1, z=2147483647</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What about shifting a long by 33?</div><p class="fu-a">For a 64-bit <code>long</code>, the shift distance is masked modulo <code>64</code> instead of <code>32</code> — so <code>1L &lt;&lt; 33</code> actually shifts by 33 bits.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1109,12 +1164,21 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is printed by: <code>int a = 5; boolean res = (a &gt; 10) &amp;&amp; (++a &gt; 0); System.out.println(res + " " + a);</code>?</span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints: <code>false 5</code> (not <code>false 6</code>).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>a &gt; 10</code> is <code>false</code>. Because <code>&amp;&amp;</code> short-circuits, <code>++a &gt; 0</code> is skipped and <code>a</code> remains <code>5</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Confusing <code>&amp;&amp;</code> with single <code>&amp;</code> (which evaluates both sides and would print <code>false 6</code>).</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Use <code>&amp;&amp;</code> and <code>||</code> for null guards like <code>s != null &amp;&amp; s.length() &gt; 0</code>.</p></div>
+<div class="human-ans">
+<p>It prints <code>false 5</code>, not <code>false 6</code>. Double ampersand (<code>&amp;&amp;</code>) is short-circuiting: as soon as the left side (<code>a &gt; 10</code>) evaluates to <code>false</code>, Java already knows the whole AND expression must be <code>false</code>, so it skips evaluating <code>++a &gt; 0</code> completely.</p><div class="code-wrap"><div class="code-bar"><span>ShortCircuit.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int a = 5;
+boolean res = (a &gt; 10) &amp;&amp; (++a &gt; 0);
+System.out.println(res + " " + a); // false 5
+
+int a2 = 5;
+boolean res2 = (a2 &gt; 10) &amp; (++a2 &gt; 0);
+System.out.println(res2 + " " + a2); // false 6 (both sides ran!)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Where do we actually rely on short-circuiting every day?</div><p class="fu-a">Null checks like <code>if (str != null &amp;&amp; str.length() &gt; 0)</code> and divide-by-zero guards like <code>if (x != 0 &amp;&amp; 10 / x &gt; 1)</code>. Switching <code>&amp;&amp;</code> to <code>&amp;</code> there would crash with an exception.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1122,12 +1186,20 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">Predict the output: <code>System.out.println(10 + 20 + "Java" + 10 + 20);</code></span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Prints: <code>30Java1020</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>+</code> associates left-to-right: <code>10 + 20 = 30</code> (numeric addition), <code>30 + "Java" = "30Java"</code> (String), then <code>"30Java" + 10 = "30Java10"</code>, and finally <code>"30Java1020"</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Printing <code>30Java30</code> by assuming the last <code>10 + 20</code> adds numerically without parentheses.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Once either operand of <code>+</code> is a <code>String</code>, concatenation applies left-to-right unless parentheses group numeric addition.</p></div>
+<div class="human-ans">
+<p>It prints <code>30Java1020</code>. The <code>+</code> operator works left to right, and the moment one side becomes a <code>String</code>, every <code>+</code> after it turns into string concatenation instead of addition.</p>
+            <div class="paper-sketch">10 + 20         -&gt; 30            (int + int = numeric add)
+30 + "Java"     -&gt; "30Java"      (String appears!)
+"30Java" + 10   -&gt; "30Java10"    (concat)
+"30Java10" + 20 -&gt; "30Java1020"  (concat)</div><div class="code-wrap"><div class="code-bar"><span>PlusOrder.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>System.out.println(10 + 20 + "Java" + 10 + 20); // 30Java1020</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if you wanted 30Java30 instead?</div><p class="fu-a">Wrap the second pair in parentheses: <code>10 + 20 + "Java" + (10 + 20)</code>.</p></div>
+<div class="fu-item"><div class="fu-q">What does 'a' + 1 print?</div><p class="fu-a"><code>98</code>, not <code>b</code> — because <code>char</code> promotes to <code>int</code> (<code>97 + 1</code>). Cast back with <code>(char)('a' + 1)</code> to get <code>b</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -1135,12 +1207,17 @@
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">TCS NQT Classic: Predict <code>int i = 5; int r = i++ + ++i;</code></span></div>
       <details>
-        <summary>Click to view 4-Part Solution</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>r = 12</code> and final <code>i = 7</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>1) <code>i++</code> uses current value <code>5</code>, then increments <code>i</code> to <code>6</code>.<br>2) <code>++i</code> increments <code>i</code> from <code>6</code> to <code>7</code>, then uses <code>7</code>.<br>3) <code>r = 5 + 7 = 12</code> (and final <code>i</code> is <code>7</code>).</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling this undefined behavior (that applies to C/C++, not Java) or forgetting <code>i++</code> updates <code>i</code> before <code>++i</code> runs.</p></div>
-          <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Unlike C/C++, the JLS specifies strict left-to-right operand evaluation in Java.</p></div>
+<div class="human-ans">
+<p>In Java, <code>r</code> is <code>12</code> and final <code>i</code> is <code>7</code>. Unlike C/C++ (where modifying a variable twice in one expression is undefined behavior), Java strictly evaluates operands left to right.</p><div class="code-wrap"><div class="code-bar"><span>PrePost.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int i = 5;
+int r = i++ + ++i; // 5 (i becomes 6) + 7 (i becomes 7) = 12
+System.out.println("r=" + r + ", i=" + i); // r=12, i=7</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Should you write expressions like i++ + ++i in real code?</div><p class="fu-a">Definitely not — they only show up in MCQ tests to check operator evaluation order. In real code, split increments onto separate lines so nobody has to trace it.</p></div>
+</div>
         </div>
       </details>
     </div>

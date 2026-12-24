@@ -629,6 +629,30 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 <nav class="sidebar" aria-label="Module 1 Interview Bank Navigation">
   <div class="sidebar-brand">
@@ -681,11 +705,17 @@
     <div class="q-card" id="q1">
       <div class="q-header"><span class="q-num">Q1 &middot; TCS / Product</span><span class="q-title">How does Java achieve "Write Once, Run Anywhere" if the JVM itself is platform-dependent, and why doesn't the JVM just use an Interpreter?</span></div>
       <details open>
-        <summary>View Detailed Theory Answer</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Architecture Explanation</span><p><code>javac</code> compiles <code>.java</code> source files into platform-independent <strong>Bytecode</strong> (<code>.class</code>), which targets the abstract JVM instruction set rather than any specific CPU or OS. To execute that same <code>.class</code> file on Windows, Linux, or macOS, each OS installs its own platform-specific <strong>JVM</strong> that translates bytecode into local machine instructions.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Interpreter + JIT Hybrid</span><p>A pure interpreter decodes bytecode <em>instruction by instruction</em> on every execution, which makes repeated loops slow. HotSpot JVM starts with the Interpreter for fast startup, profiles frequently executed ("hot") methods, and uses the <strong>JIT (Just-In-Time) Compiler</strong> to compile those hot methods into native machine code cached in memory.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Saying "the JVM is platform-independent" or "the interpreter reads code line by line."</p></div>
+<div class="human-ans">
+<p><code>javac</code> compiles <code>.java</code> source files into platform-independent <strong>Bytecode</strong> (<code>.class</code>), which targets the abstract JVM instruction set rather than any specific CPU or OS. To execute that same <code>.class</code> file on Windows, Linux, or macOS, each OS installs its own platform-specific <strong>JVM</strong> that translates bytecode into local machine instructions.</p>
+          <p>A pure interpreter decodes bytecode <em>instruction by instruction</em> on every execution, which makes repeated loops slow. HotSpot JVM starts with the Interpreter for fast startup, profiles frequently executed ("hot") methods, and uses the <strong>JIT (Just-In-Time) Compiler</strong> to compile those hot methods into native machine code cached in memory.</p>
+          <p><strong>Watch out:</strong> Saying "the JVM is platform-independent" or "the interpreter reads code line by line."</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does bytecode ever execute directly on CPU hardware without a JVM?</div><p class="fu-a">No — each OS/CPU architecture needs its own JVM to interpret and JIT-compile that platform-independent bytecode into native machine code.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -693,10 +723,16 @@
     <div class="q-card" id="q2">
       <div class="q-header"><span class="q-num">Q2 &middot; TCS / Wipro</span><span class="q-title">Why does <code>byte b = 127; b++;</code> become <code>-128</code>, and why does <code>(byte) 300</code> become <code>44</code>?</span></div>
       <details>
-        <summary>View Detailed Theory Answer</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. 2's Complement Wrap-Around</span><p><code>127</code> in 8-bit 2's complement is <code>01111111</code>. Adding <code>1</code> produces <code>10000000</code>, where the MSB (weight <code>-128</code>) is <code>1</code> and all lower bits are <code>0</code>, yielding <code>-128</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Narrowing Bit Truncation</span><p><code>300</code> in 32-bit binary is <code>00000001_00101100</code>. Casting <code>(byte) 300</code> keeps only the lowest 8 bits (<code>00101100</code> = <code>32 + 8 + 4 = 44</code>).</p></div>
+<div class="human-ans">
+<p><code>127</code> in 8-bit 2's complement is <code>01111111</code>. Adding <code>1</code> produces <code>10000000</code>, where the MSB (weight <code>-128</code>) is <code>1</code> and all lower bits are <code>0</code>, yielding <code>-128</code>.</p>
+          <p><code>300</code> in 32-bit binary is <code>00000001_00101100</code>. Casting <code>(byte) 300</code> keeps only the lowest 8 bits (<code>00101100</code> = <code>32 + 8 + 4 = 44</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens with Math.abs(Integer.MIN_VALUE)?</div><p class="fu-a">Because <code>+2,147,483,648</code> doesn't fit in a signed 32-bit <code>int</code>, it overflows and returns <code>Integer.MIN_VALUE</code> again.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -704,10 +740,16 @@
     <div class="q-card" id="q3">
       <div class="q-header"><span class="q-num">Q3 &middot; FinTech / TCS Prime</span><span class="q-title">Why does <code>0.1 + 0.2 == 0.3</code> return <code>false</code>, and why is <code>new BigDecimal(0.1)</code> still buggy?</span></div>
       <details>
-        <summary>View Detailed Theory Answer</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. IEEE 754 Binary Rounding</span><p>In base 2, <code>0.1</code> and <code>0.2</code> are infinite repeating fractions. Rounding at the 52nd mantissa bit causes <code>0.1 + 0.2</code> to evaluate to <code>0.30000000000000004</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">2. The BigDecimal(double) Trap</span><p><code>new BigDecimal(0.1)</code> receives the already-inexact <code>double</code> <code>0.10000000000000000555...</code>. Prefer passing a <code>String</code>: <code>new BigDecimal("0.1")</code> (or <code>BigDecimal.valueOf(0.1)</code>).</p></div>
+<div class="human-ans">
+<p>In base 2, <code>0.1</code> and <code>0.2</code> are infinite repeating fractions. Rounding at the 52nd mantissa bit causes <code>0.1 + 0.2</code> to evaluate to <code>0.30000000000000004</code>.</p>
+          <p><strong>Watch out:</strong> <code>new BigDecimal(0.1)</code> receives the already-inexact <code>double</code> <code>0.10000000000000000555...</code>. Prefer passing a <code>String</code>: <code>new BigDecimal("0.1")</code> (or <code>BigDecimal.valueOf(0.1)</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What about BigDecimal.valueOf(0.1) instead of new BigDecimal(0.1)?</div><p class="fu-a"><code>valueOf(0.1)</code> converts via <code>Double.toString(0.1)</code> first so it yields <code>0.1</code> cleanly, whereas <code>new BigDecimal(0.1)</code> locks in the imprecise binary double.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -715,9 +757,15 @@
     <div class="q-card" id="q4">
       <div class="q-header"><span class="q-num">Q4 &middot; TCS NQT</span><span class="q-title">Why does <code>byte b = 10; b = b + 1;</code> fail to compile, while <code>byte b = 10; b += 1;</code> succeeds?</span></div>
       <details>
-        <summary>View Detailed Theory Answer</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Type Promotion vs. Compound Assignment</span><p>Binary arithmetic operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) promote <code>byte</code>, <code>short</code>, and <code>char</code> operands to <code>int</code>, so <code>b + 1</code> has type <code>int</code> and cannot fit into <code>byte</code> without an explicit cast. Compound assignment (<code>+=</code>) implicitly inserts <code>(byte)(b + 1)</code> per JLS &sect;15.26.2.</p></div>
+<div class="human-ans">
+<p>Binary arithmetic operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) promote <code>byte</code>, <code>short</code>, and <code>char</code> operands to <code>int</code>, so <code>b + 1</code> has type <code>int</code> and cannot fit into <code>byte</code> without an explicit cast. Compound assignment (<code>+=</code>) implicitly inserts <code>(byte)(b + 1)</code> per JLS &sect;15.26.2.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If b is 100 and you write b *= 2;, does Java warn you?</div><p class="fu-a">No — the hidden narrowing cast silently wraps <code>200</code> into <code>-56</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
@@ -725,10 +773,16 @@
     <div class="q-card" id="q5">
       <div class="q-header"><span class="q-num">Q5 &middot; Java 21 / Product</span><span class="q-title">Who chooses <code>tableswitch</code> vs. <code>lookupswitch</code>, how does <code>switch (String)</code> work, and what did Java 21 improve?</span></div>
       <details>
-        <summary>View Detailed Theory Answer</summary>
+        <summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Compiler Decision</span><p><code>javac</code> (not the JVM) emits <code>tableswitch</code> (O(1) indexed jump) for dense integer cases and <code>lookupswitch</code> (sorted key-target table, typically binary-searched) for sparse cases. For <code>switch (String)</code>, <code>javac</code> typically lowers to a switch on <code>hashCode()</code> followed by <code>equals()</code> collision checks (or an <code>if-else</code> for a single case).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Java 14&ndash;21 Enhancements</span><p>Arrow syntax (<code>-&gt;</code>) removes fall-through, <code>yield</code> returns values from blocks, and Java 21 adds <code>case null</code>, type pattern matching (<code>case Integer i</code>), and <code>when</code> guards with compile-time dominance checks.</p></div>
+<div class="human-ans">
+<p><code>javac</code> (not the JVM) emits <code>tableswitch</code> (O(1) indexed jump) for dense integer cases and <code>lookupswitch</code> (sorted key-target table, typically binary-searched) for sparse cases. For <code>switch (String)</code>, <code>javac</code> typically lowers to a switch on <code>hashCode()</code> followed by <code>equals()</code> collision checks (or an <code>if-else</code> for a single case).</p>
+          <p>Arrow syntax (<code>-&gt;</code>) removes fall-through, <code>yield</code> returns values from blocks, and Java 21 adds <code>case null</code>, type pattern matching (<code>case Integer i</code>), and <code>when</code> guards with compile-time dominance checks.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you pass null into a classic switch(String)?</div><p class="fu-a">Calling <code>str.hashCode()</code> throws <code>NullPointerException</code> unless you handle <code>null</code> first (or use <code>case null -&gt;</code> in Java 21 pattern-matching switch).</p></div>
+</div>
         </div>
       </details>
     </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 40: Explicit Locks, CAS &amp; Atomic Concurrency — Java &amp; OOP Mastery</title>
+<title>Chapter 40: Explicit Locks, CAS &amp; Atomic Concurrency &mdash; Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,23 +619,110 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 40 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 6 &bull; Chapter 40</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 40 &middot; Locks &amp; CAS</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Locks, CAS &amp; Atomics</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 40 sections...">
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search ReentrantLock, StampedLock, ABA..." aria-label="Search Chapter 40">
   <div class="nav-group-label">Module 6 &middot; Explicit Locks &amp; CAS</div>
   <a href="#sec-40-1">40.1 ReentrantLock, ReadWrite &amp; StampedLock</a>
   <a href="#sec-40-2">40.2 CAS, ABA Problem &amp; LongAdder</a>
   <a href="#sec-40-qa">40.3 Mastery Check (5 Q&amp;As)</a>
   <a href="#sec-40-rev">40.4 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
 
 <main class="main">
@@ -641,7 +746,7 @@
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of ReentrantLock, ReadWriteLock, and StampedLock optimistic read pattern">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of ReentrantLock, ReadWriteLock, and StampedLock optimistic read pattern">
         <rect x="16" y="14" width="260" height="106" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
         <text x="146" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">ReentrantLock</text>
         <text x="146" y="66" text-anchor="middle" font-size="10.5" fill="#0f172a">tryLock, lockInterruptibly,</text>
@@ -660,22 +765,45 @@
         <text x="694" y="84" text-anchor="middle" font-size="10.5" fill="#be123c">NOT reentrant (self-deadlocks)</text>
         <text x="694" y="102" text-anchor="middle" font-size="10.5" fill="#475569">No Condition support</text>
       </svg>
-      <div class="diagram-caption">Figure 40.1: Always release explicit locks inside a finally block so exceptions cannot leave a lock permanently held.</div>
+      <div class="diagram-caption">Figure 40.1: Release explicit locks inside a finally block so exceptions cannot leave a lock permanently held.</div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Lock Type</th><th>Reentrant?</th><th><code>Condition</code> Support?</th><th>Best Fit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ReentrantLock</code></td><td>Yes</td><td>Yes (multiple queues)</td><td>Timeouts (<code>tryLock</code>), fairness, interruptible wait</td></tr>
+          <tr><td><code>ReentrantReadWriteLock</code></td><td>Yes</td><td>Yes (write lock only)</td><td>Read-heavy data shared across many threads</td></tr>
+          <tr><td><code>StampedLock</code> (Java 8+)</td><td><strong>No</strong></td><td>No</td><td>Very read-heavy critical sections via optimistic reads</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>StampedOptimisticDemo.java &mdash; Optimistic Read With Fallback</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
-      <pre><code><span class="cls">StampedLock</span> sl = <span class="kw">new</span> <span class="cls">StampedLock</span>(); <span class="cmt">// NOT reentrant!</span>
+      <div class="code-bar"><span>Chapter40Verify.java &mdash; Fragment: ReentrantLock &amp; StampedLock Optimistic Read (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <pre><code><span class="cls">ReentrantLock</span> lock = <span class="kw">new</span> <span class="cls">ReentrantLock</span>(<span class="kw">false</span>); <span class="cmt">// non-fair default</span>
+lock.<span class="fn">lock</span>();
+<span class="kw">try</span> {
+    <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"tryLock while held (same thread, reentrant): "</span> + lock.<span class="fn">tryLock</span>()); <span class="cmt">// true</span>
+    <span class="kw">if</span> (lock.<span class="fn">isHeldByCurrentThread</span>()) lock.<span class="fn">unlock</span>();
+} <span class="kw">finally</span> {
+    lock.<span class="fn">unlock</span>();
+}
+
+<span class="cls">StampedLock</span> sl = <span class="kw">new</span> <span class="cls">StampedLock</span>(); <span class="cmt">// NOT reentrant!</span>
 <span class="kw">long</span> stamp = sl.<span class="fn">tryOptimisticRead</span>();
-<span class="kw">int</span> x = sharedX;                    <span class="cmt">// Read shared field without locking</span>
+<span class="kw">int</span> x = <span class="num">42</span>;                         <span class="cmt">// Read shared state without locking</span>
 <span class="kw">if</span> (!sl.<span class="fn">validate</span>(stamp)) {          <span class="cmt">// Check if a writer interfered</span>
     stamp = sl.<span class="fn">readLock</span>();          <span class="cmt">// Fallback to pessimistic read lock</span>
     <span class="kw">try</span> {
-        x = sharedX;
+        x = <span class="num">42</span>;
     } <span class="kw">finally</span> {
         sl.<span class="fn">unlockRead</span>(stamp);
     }
-}</code></pre>
+}
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Optimistic read valid, x = "</span> + x); <span class="cmt">// 42</span></code></pre>
     </div>
     <p><strong>Fairness trade-off in <code>ReentrantLock(boolean fair)</code>:</strong> Non-fair locks (default <code>false</code>) permit barging and typically achieve higher throughput; fair locks (<code>true</code>) grant access in roughly FIFO order to reduce starvation at the cost of extra thread-switching overhead.</p>
   </section>
@@ -686,10 +814,10 @@
       <h2>40.2 CAS, the ABA Problem &amp; <code>LongAdder</code> vs. <code>AtomicLong</code></h2>
     </div>
 
-    <p><strong>Compare-And-Swap (CAS)</strong> is an atomic CPU instruction (e.g., <code>LOCK CMPXCHG</code> on x86) that updates a memory location from <code>expected</code> to <code>newValue</code> only if its current value still equals <code>expected</code>. Java's <code>Atomic*</code> classes retry CAS in a loop on contention instead of blocking threads.</p>
+    <p><strong>Compare-And-Swap (CAS)</strong> is an atomic CPU instruction (e.g., <code>LOCK CMPXCHG</code> on x86) that updates a memory location from <code>expected</code> to <code>newValue</code> if its current value equals <code>expected</code>. Java's <code>Atomic*</code> classes retry CAS in a loop on contention instead of blocking threads.</p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 135" width="840" height="135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABA problem where value goes A to B to A vs AtomicStampedReference tracking version stamp">
+      <svg viewBox="0 0 840 135" width="840" height="135" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABA problem where value goes A to B to A vs AtomicStampedReference tracking version stamp">
         <rect x="16" y="14" width="390" height="106" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
         <text x="211" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">ABA Problem (Value Only)</text>
         <text x="211" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">T1 reads A &rarr; T2: A &rarr; B &rarr; A</text>
@@ -704,13 +832,19 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>AtomicStampedDemo.java &mdash; Blocking ABA Updates</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter40Verify.java &mdash; Fragment: AtomicStampedReference &amp; LongAdder (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="cls">AtomicStampedReference</span>&lt;<span class="cls">String</span>&gt; ref = <span class="kw">new</span> <span class="cls">AtomicStampedReference</span>&lt;&gt;(<span class="str">"A"</span>, <span class="num">1</span>);
-<span class="kw">int</span> initialStamp = ref.<span class="fn">getStamp</span>();          <span class="cmt">// 1</span>
+<span class="kw">int</span> initialStamp = ref.<span class="fn">getStamp</span>(); <span class="cmt">// 1</span>
 ref.<span class="fn">compareAndSet</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="num">1</span>, <span class="num">2</span>);
 ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span class="str">"A"</span>, <span class="num">2</span>, <span class="num">3</span>);
-<span class="kw">boolean</span> ok = ref.<span class="fn">compareAndSet</span>(<span class="str">"A"</span>, <span class="str">"C"</span>, initialStamp, initialStamp + <span class="num">1</span>);
-<span class="cmt">// Verified: ok = false (current val=A, stamp=3)</span></code></pre>
+<span class="kw">boolean</span> abaSucceeded = ref.<span class="fn">compareAndSet</span>(<span class="str">"A"</span>, <span class="str">"C"</span>, initialStamp, initialStamp + <span class="num">1</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Stale stamp CAS succeeded? "</span> + abaSucceeded
+        + <span class="str">" (current val="</span> + ref.<span class="fn">getReference</span>() + <span class="str">", stamp="</span> + ref.<span class="fn">getStamp</span>() + <span class="str">")"</span>);
+<span class="cmt">// Stale stamp CAS succeeded? false (current val=A, stamp=3)</span>
+
+<span class="cls">AtomicLong</span> al = <span class="kw">new</span> <span class="cls">AtomicLong</span>();
+<span class="cls">LongAdder</span> la = <span class="kw">new</span> <span class="cls">LongAdder</span>();
+<span class="cmt">// Two threads each calling increment 10,000 times -&gt; AtomicLong=20000, LongAdder=20000</span></code></pre>
     </div>
 
     <p><strong><code>LongAdder</code> vs. <code>AtomicLong</code>:</strong> Under high write contention, all threads hammering a single <code>AtomicLong</code> variable trigger repeated CAS retries and cache-line bouncing. <code>LongAdder</code> stripes updates across a dynamic cell array (reducing contention) and sums cells on <code>sum()</code> &mdash; suited for write-heavy metrics/counters when an exact atomic snapshot during concurrent writes is not required.</p>
@@ -719,40 +853,64 @@ ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span cl
   <section class="chapter" id="sec-40-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>40.3 TCS &amp; Interview Questions (5 Solved)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why must <code>lock.unlock()</code> always sit inside a <code>finally</code> block?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Unlike <code>synchronized</code> (which the JVM releases automatically when exiting the block), explicit <code>Lock</code> objects stay locked if an exception is thrown unless <code>unlock()</code> runs in <code>finally</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Always call <code>lock.lock()</code> right before <code>try { ... } finally { lock.unlock(); }</code> (outside the <code>try</code>) so a failure before acquiring the lock does not trigger <code>IllegalMonitorStateException</code> in <code>finally</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Forgetting <code>finally</code> or placing <code>lock.lock()</code> inside the <code>try</code> block.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Pattern: <code>lock.lock(); try { ... } finally { lock.unlock(); }</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Why should <code>lock.unlock()</code> sit inside a <code>finally</code> block?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Unlike <code>synchronized</code> — where the JVM automatically releases the monitor even if an exception is thrown — an explicit <code>ReentrantLock</code> stays locked forever if your code exits early via an exception or <code>return</code> without calling <code>unlock()</code>.</p>
+            <p>Notice the exact placement too: put <code>lock.lock();</code> right <strong>before</strong> the <code>try</code> block, and <code>lock.unlock();</code> inside <code>finally</code>. That way, if acquiring the lock itself ever fails (for example in <code>lockInterruptibly()</code>), <code>finally</code> won't run an unmatched <code>unlock()</code> and throw <code>IllegalMonitorStateException</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why is it called ReentrantLock?</div><p class="fu-a">Because the same thread that already holds the lock can acquire it again (incrementing a hold count) without deadlocking itself — as long as it calls <code>unlock()</code> the same number of times.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a major pitfall of <code>StampedLock</code> compared to <code>ReentrantReadWriteLock</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong><code>StampedLock</code> is not reentrant.</strong> If a thread holding its write lock attempts to acquire the write lock again, it deadlocks itself. It also does not support <code>Condition</code> objects.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Use <code>StampedLock</code> when read-heavy workloads benefit from optimistic reads (<code>tryOptimisticRead</code> + <code>validate</code>) and critical sections do not recurse onto the same lock.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Dropping <code>StampedLock</code> into recursive code assuming it behaves like <code>ReentrantLock</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Remember: <code>StampedLock</code> is NOT reentrant.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a major pitfall of <code>StampedLock</code> compared to <code>ReentrantReadWriteLock</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>The biggest trap with <code>StampedLock</code> is that it is <strong>not reentrant</strong>. If a thread holding its write lock calls another helper method that tries to acquire the write lock again, it deadlocks itself immediately. It also doesn't support <code>Condition</code> objects.</p>
+            <p>Where it shines is very read-heavy code that doesn't recurse: <code>tryOptimisticRead()</code> reads fields without taking a lock at all, then checks <code>validate(stamp)</code> — falling back to a real <code>readLock()</code> only if a writer interfered in between.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why not just use StampedLock everywhere instead of ReentrantReadWriteLock?</div><p class="fu-a">Because non-reentrancy and lack of <code>Condition</code> support make bugs easier if methods call each other. Reach for <code>StampedLock</code> when profiling shows read-heavy lock contention actually matters.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the ABA problem in lock-free CAS programming, and how does Java solve it?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Thread 1 reads <code>A</code>, gets paused, Thread 2 changes <code>A &rarr; B &rarr; A</code>, and Thread 1's CAS sees <code>A</code> and succeeds unaware the state changed. <code>AtomicStampedReference</code> solves it by comparing both reference and an integer version stamp.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: after transitions <code>(A,1) &rarr; (B,2) &rarr; (A,3)</code>, CAS with stale stamp <code>1</code> returns <code>false</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Thinking plain <code>AtomicReference</code> detects intermediate <code>A &rarr; B &rarr; A</code> changes.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Attach a monotonic version stamp (<code>AtomicStampedReference</code>) when ABA matters.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What is the ABA problem in lock-free CAS programming, and how does Java solve it?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>CAS checks &ldquo;is the current value still <code>A</code>? If so, swap it to <code>C</code>.&rdquo; The <strong>ABA problem</strong> happens when Thread 1 reads <code>A</code> and pauses, Thread 2 changes <code>A &rarr; B &rarr; A</code>, and Thread 1 wakes up, sees <code>A</code> still there, and assumes nothing changed — succeeding even though the state went through a whole intermediate update.</p>
+            <p>Java fixes this with <strong><code>AtomicStampedReference</code></strong>, which pairs the reference with an integer version stamp. Every transition bumps the stamp, so even when the value returns to <code>A</code>, the stale stamp doesn't match and the CAS safely returns <code>false</code>.</p><div class="code-wrap"><div class="code-bar"><span>AbaDemo.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>AtomicStampedReference&lt;String&gt; ref = new AtomicStampedReference&lt;&gt;("A", 1);
+int initialStamp = ref.getStamp();        // 1
+ref.compareAndSet("A", "B", 1, 2);
+ref.compareAndSet("B", "A", 2, 3);
+boolean ok = ref.compareAndSet("A", "C", initialStamp, initialStamp + 1);
+System.out.println(ok + " (stamp=" + ref.getStamp() + ")"); // false (stamp=3)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does plain AtomicReference detect A -> B -> A?</div><p class="fu-a">No — it only compares the reference value itself, not whether it changed and came back.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">When should you choose <code>LongAdder</code> over <code>AtomicLong</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Choose <code>LongAdder</code> for high-contention counters where updates are frequent and reads (<code>sum()</code>) are less frequent; choose <code>AtomicLong</code> when you need exact atomic read-modify-write results (such as sequence IDs).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p><code>LongAdder</code> spreads increments across multiple cells to cut CAS retries, but <code>sum()</code> is not an atomic snapshot under concurrent updates.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>LongAdder</code> to generate unique monotonic sequence IDs.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>AtomicLong</code> = exact ID/single atomic read; <code>LongAdder</code> = high-contention metrics/counters.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">When should you choose <code>LongAdder</code> over <code>AtomicLong</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Pick <strong><code>LongAdder</code></strong> for high-contention write-heavy counters (like request metrics or error counts) where many threads increment constantly and reads happen less often. Under heavy contention, <code>AtomicLong</code> makes every thread hammer the same single memory slot, causing endless CAS retries and cache-line bouncing. <code>LongAdder</code> splits updates across an array of cells and sums them only when you call <code>sum()</code>.</p>
+            <p>Pick <strong><code>AtomicLong</code></strong> whenever you need an exact, atomic returned value on every update — like generating unique sequence IDs — because <code>LongAdder.sum()</code> isn't an atomic snapshot while concurrent writes are in flight.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When contention is very low (1 or 2 threads), is LongAdder still better?</div><p class="fu-a">No — <code>AtomicLong</code> uses less memory and is just as fast (or faster) when threads aren't colliding on the same cache line.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the trade-off between fair and non-fair <code>ReentrantLock</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A fair lock (<code>new ReentrantLock(true)</code>) favors the longest-waiting thread to prevent starvation, while a non-fair lock (default <code>false</code>) allows newly arriving threads to acquire the lock immediately, usually yielding higher overall throughput.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Non-fair barging avoids waking and context-switching a parked thread when the lock becomes free briefly.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Turning on <code>fair = true</code> everywhere without measuring throughput impact.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Default non-fair for throughput; enable fair only when strict starvation prevention is needed.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What is the trade-off between fair and non-fair <code>ReentrantLock</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>A <strong>fair</strong> lock (<code>new ReentrantLock(true)</code>) hands the lock to the longest-waiting thread in roughly FIFO order, protecting waiting threads from starvation. A <strong>non-fair</strong> lock (the default, <code>false</code>) lets a newly arriving thread &ldquo;barge&rdquo; in if the lock happens to be free right then — skipping the cost of waking and context-switching a parked thread, which usually gives much higher overall throughput.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — does synchronized guarantee fairness?</div><p class="fu-a">No — intrinsic <code>synchronized</code> monitors are non-fair, which is one reason to reach for <code>ReentrantLock(true)</code> if fairness truly matters.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-40-rev">
@@ -772,15 +930,6 @@ ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span cl
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -789,7 +938,10 @@ ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span cl
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -814,34 +966,100 @@ ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span cl
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -852,7 +1070,6 @@ ref.<span class="fn">compareAndSet</span>(<span class="str">"B"</span>, <span cl
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

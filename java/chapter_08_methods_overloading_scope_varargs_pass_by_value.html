@@ -601,6 +601,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -869,47 +900,75 @@
 
   <section class="chapter" id="sec-8-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>8.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Can you overload two methods that differ only by return type?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> — <code>javac</code> rejects it with a compile-time error ("method is already defined").</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Compiler Rule</span><p>A Java method signature consists solely of <strong>method name + parameter types/order</strong>. Because callers are allowed to ignore a return value (e.g., calling <code>foo();</code> as a statement), the compiler could never tell which version you meant.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>int f(int x)</code> and <code>double f(int x)</code> fail to compile, whereas <code>int f(int x)</code> and <code>double f(double x)</code> are valid overloads.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking different parameter <em>names</em> (<code>f(int a)</code> vs. <code>f(int b)</code>) or different return types create an overload.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Can you overload two methods that differ only by return type?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No — <code>javac</code> rejects it with a &ldquo;method is already defined&rdquo; compile error. In Java, a method's signature for overloading is strictly its <strong>name plus parameter list</strong> (types, count, and order). The return type is not part of it.</p>
+            <p>The practical reason makes sense right away: Java lets callers ignore a return value. If you had both <code>int calc(int x)</code> and <code>double calc(int x)</code>, and someone simply wrote <code>calc(5);</code> on its own line, the compiler would have no way to tell which one they meant.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What about changing parameter names, like add(int a) vs add(int b)?</div><p class="fu-a">Still a compile error — parameter names aren't part of the signature either, only their types and order.</p></div>
+<div class="fu-item"><div class="fu-q">Can two overloaded methods have different return types if their parameters DO differ?</div><p class="fu-a">Yes! Once the parameter lists differ (like <code>int parse(String s)</code> and <code>double parse(char[] c)</code>), they are valid overloads and can return whatever types make sense.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Is Java ever Pass-by-Reference?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Java is 100% Pass-by-Value for both primitives and object/array references.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>For primitives, the value copied is the number itself. For objects and arrays, the value copied into the parameter is the <strong>Heap address (reference)</strong>, not the object itself.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Consequence</span><p>Following the copied address (<code>arr[0] = 99</code>) mutates the caller's object, but reassigning the parameter (<code>arr = new int[2]</code>) only changes the local copy.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>swap(Integer a, Integer b)</code> or <code>swap(int a, int b)</code> and expecting the caller's variables to swap.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Is Java ever Pass-by-Reference?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No — Java is <strong>pass-by-value</strong> for everything, both primitives and object references. The confusion comes from what &ldquo;value&rdquo; gets copied when you pass an object: it's a copy of the <strong>reference</strong> (the Heap address), not a copy of the object itself.</p>
+            <p>Because both the caller's variable and the method parameter hold copies of the same address, calling a setter or modifying an array slot changes the shared object on the Heap — which looks like pass-by-reference. The difference shows up the moment you try to swap two references or reassign the parameter with <code>new</code>: the caller's variable never moves.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">So can you write a swap(Student a, Student b) method in Java that swaps the caller's variables?</div><p class="fu-a">No — swapping <code>a</code> and <code>b</code> inside the method only swaps the local reference copies. When the method returns, the caller's variables still point to their original objects.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What are the two rules for Varargs (<code>int... nums</code>)?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>At most <strong>one</strong> varargs parameter is allowed per method, and it must be the <strong>last</strong> parameter in the parameter list.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p><code>javac</code> compiles <code>int... nums</code> into <code>int[] nums</code> and wraps call-site arguments into an array automatically. Having two varargs or putting one before another parameter would make argument boundaries ambiguous.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Valid vs. Invalid</span><p><code>void log(String tag, int... ids)</code> is valid; <code>void bad(int... a, String b)</code> fails to compile.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming passing 0 arguments to <code>sumAll(int... nums)</code> passes <code>null</code> — it actually passes an empty array <code>new int[0]</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">What are the two rules for Varargs (<code>int... nums</code>)?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>There are two simple rules: a method can have <strong>at most one</strong> varargs parameter (<code>int... nums</code>), and it must be the <strong>last</strong> parameter in the list.</p>
+            <p>Under the hood, <code>javac</code> literally turns <code>int... nums</code> into <code>int[] nums</code> and wraps whatever arguments you pass at the call site into an array. If Java allowed two varargs parameters (or put one in the middle), the compiler couldn't tell where the first group of arguments ended and the next began.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you call sum() with zero arguments on int... nums?</div><p class="fu-a">It passes an empty array (<code>nums.length == 0</code>), not <code>null</code> — so looping over <code>nums</code> works safely without a null check.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">If a class has both <code>void f(int x)</code> and <code>void f(int... x)</code>, which runs for <code>f(5)</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>f(int x)</code> runs because an exact match always beats varargs.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Resolution Order</span><p><code>javac</code> resolves overloads in 4 strict tiers: <strong>1. Exact match &rarr; 2. Widening primitive &rarr; 3. Autoboxing &rarr; 4. Varargs</strong>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Trace</span><p>For <code>f(5)</code>, <code>5</code> is an <code>int</code> literal, matching <code>f(int)</code> at Tier 1; <code>f(int...)</code> sits at Tier 4.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Overloading both <code>f(int... a)</code> and <code>f(int x, int... a)</code> — calling <code>f(5)</code> causes an <em>ambiguous method call</em> compile error!</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">If a class has both <code>void f(int x)</code> and <code>void f(int... x)</code>, which runs for <code>f(5)</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>f(int x)</code> runs. When <code>javac</code> resolves overloads, it walks through tiers in order: exact match first, then widening, then autoboxing, and varargs dead last (kept that way partly so older Java code didn't suddenly change behavior when varargs was added in Java 5).</p><div class="code-wrap"><div class="code-bar"><span>VarargsPriority.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void f(int x)    { System.out.println("f(int)"); }
+static void f(int... x) { System.out.println("f(int...)"); }
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why divide <code>a / gcd(a, b)</code> before multiplying by <code>b</code> in LCM?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because <code>a * b</code> can overflow 32-bit <code>int</code> even when the final LCM fits comfortably inside <code>int</code> or <code>long</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why It Is Safe</span><p>Since <code>gcd(a, b)</code> divides <code>a</code> evenly by definition, <code>a / gcd(a, b)</code> is always an exact integer with zero remainder, and is smaller than <code>a</code>.</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>For <code>a = 100_000, b = 100_000</code>, <code>a * b = 10<sup>10</sup></code> overflows 32-bit <code>int</code>, whereas <code>(a / 100_000) * b = 100_000</code> avoids premature multiplication overflow.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>(long) (a * b) / gcd(a, b)</code> — the multiplication still happens in <code>int</code> <em>before</em> the cast to <code>long</code>.</p></div>
-    </div></details></div>
+f(5); // prints: f(int)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if you pass f() with no arguments?</div><p class="fu-a">Then <code>f(int)</code> doesn't match, so <code>javac</code> picks <code>f(int...)</code> with an empty array.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What happens to a block variable declared inside an <code>if</code> statement after <code>}</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It goes out of scope immediately at the closing <code>}</code> and cannot be referenced afterward (compile error).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why / Scope Rules</span><p>Local variables are lexically scoped to the nearest enclosing <code>{ ... }</code> block (including <code>if</code>, <code>for</code>, and <code>while</code> bodies).</p></div>
-      <div class="sol-part sol-code"><span class="sol-label">3. Fix</span><p>If you need the value after the <code>if</code> block, declare the variable <em>before</em> the <code>if</code> statement and assign it inside.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Trying to declare another variable with the same name in an outer-to-inner nested block (illegal in Java, unlike C/C++), even though sequential sibling blocks can reuse the same name.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why divide <code>a / gcd(a, b)</code> before multiplying by <code>b</code> in LCM?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>To prevent intermediate integer overflow. If you write <code>(a * b) / gcd(a, b)</code>, the multiplication <code>a * b</code> can overflow a 32-bit <code>int</code> even when the final LCM fits comfortably inside an <code>int</code>.</p><div class="code-wrap"><div class="code-bar"><span>LcmOverflow.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int a = 1_000_000, b = 1_000_000;
+System.out.println(a * b);               // -727379968 (overflow!)
+System.out.println((a / gcd(a, b)) * b); //  1000000 (exact &amp; safe)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a / gcd(a, b) ever lose a fraction due to integer division?</div><p class="fu-a">No — by definition, <code>gcd(a, b)</code> divides <code>a</code> evenly with remainder <code>0</code>, so the division is always exact.</p></div>
+</div>
+        </div></details></div>
+
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What happens to a block variable declared inside an <code>if</code> statement after <code>}</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It stops existing as soon as execution reaches the closing brace <code>}</code> of that <code>if</code> block. Trying to read or print it afterward is a compile error (<code>cannot find symbol</code>).</p>
+            <p>Java uses lexical block scope: local variables live only inside the nearest pair of curly braces <code>{ ... }</code> that declared them — whether that's an <code>if</code>, a <code>for</code> loop, a <code>while</code> loop, or a method body.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If you need the variable after the if block, what do you do?</div><p class="fu-a">Declare it before the <code>if</code> block, assign it inside both the <code>if</code> and <code>else</code> branches (so Java knows it's definitely initialized), and read it afterward.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-8-rev">

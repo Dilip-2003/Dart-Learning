@@ -90,32 +90,32 @@ Never write code without explaining why it is needed and how to derive it:
 ### Module 4: Core Java Classes, Memory & Strings (Chapters 24–28)
 | Ch | Source | File Name (`java/...`) | Core Topics, Diagrams & Interview Focus | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **24** | L18 | `chapter_24_wrapper_classes_and_autoboxing.html` | 8 Wrapper Classes, Autoboxing (`Integer.valueOf`) & Unboxing (`intValue`), **Integer Cache (`-128..127`) `==` vs `.equals()` Trap**, `NullPointerException` on unboxing `null`, `parseInt` vs `valueOf`, Overloading resolution order (exact → widening → boxing → varargs). **1 SVG + 6 TCS Q&As.** | [ ] New |
-| **25** | L19 | `chapter_25_nested_and_inner_classes.html` | Static Nested Class (`new Outer.Inner()`), Member Inner Class (`outer.new Inner()` + implicit outer reference), Local Inner Class (effectively final capture rule), Anonymous Inner Class vs Lambda preview. **1 SVG + 5 Interview Q&As.** | [ ] New |
-| **26** | L20 & L22 | `chapter_26_io_object_class_equals_hashcode_clone.html` | `System.out` vs `System.err` vs `System.in`, `Scanner` buffer pitfall (`nextInt()` + `nextLine()`), `java.lang.Object` methods (`toString`, `getClass`, **`equals` & `hashCode` contract**, `clone` & `Cloneable` shallow vs deep). **1 SVG + 6 TCS Q&As.** | [ ] New |
-| **27** | L21 & L23 | `chapter_27_immutable_classes_and_enums.html` | 5 Rules to build an **Immutable Class** (with **Defensive Copying** for mutable fields like `College` or `Date`), `enum` vs `public static final int` constants, Enum constructors (always `private`), fields, abstract methods per constant, `values()`, `ordinal()`, `EnumSet`/`EnumMap`. **1 SVG + 6 Interview Q&As.** | [ ] New |
-| **28** | L25–26 | `chapter_28_strings_pool_immutability_and_builders.html` | String Literal vs `new String()`, **String Constant Pool (SCP)** in Heap, Compile-time constant folding (`"Ja" + "va"`), `.intern()`, Why `String` Is Immutable (Security, SCP sharing, Thread-Safety, Cached `hashCode`), JDK 9 Compact Strings (`byte[]`), `String` vs `StringBuilder` vs `StringBuffer` + **Solved TCS String Problems** (Reverse, Palindrome, Anagram, First Non-Repeating Char). **2 SVGs + 6 TCS Q&As.** | [ ] New |
+| **24** | L18 | `chapter_24_wrapper_classes_and_autoboxing.html` | 8 Wrapper Classes, Autoboxing (`Integer.valueOf`) & Unboxing (`intValue`), **Integer Cache (`-128..127`) `==` vs `.equals()` Trap**, `NullPointerException` on unboxing `null`, `parseInt` vs `valueOf`, Overloading resolution order (exact → widening → boxing → varargs). **1 SVG + 6 TCS Q&As.** | [x] Researched & Rewritten (`2,458` words, JDK 21 + `javap -c` + `WidenThenBoxErr` verified) |
+| **25** | L19 | `chapter_25_nested_and_inner_classes.html` | Static Nested Class (`new Outer.Inner()`), Member Inner Class (`outer.new Inner()` + implicit outer reference), Local Inner Class (effectively final capture rule), Anonymous Inner Class vs Lambda preview. **1 SVG + 5 Interview Q&As.** | [x] Researched & Rewritten (`2,228` words, JDK 21 + `LocalFinalErr` + `InnerNoOuterErr` + `JDK-8271623` verified) |
+| **26** | L20 & L22 | `chapter_26_io_object_class_equals_hashcode_clone.html` | `System.out` vs `System.err` vs `System.in`, `Scanner` buffer pitfall (`nextInt()` + `nextLine()`), `java.lang.Object` methods (`toString`, `getClass`, **`equals` & `hashCode` contract**, `clone` & `Cloneable` shallow vs deep). **1 SVG + 6 TCS Q&As.** | [x] Researched & Rewritten (`2,279` words, JDK 21 + `BufferedReader` + `DeepCloneBox` + `EqualsOverloadErr` verified) |
+| **27** | L21 & L23 | `chapter_27_immutable_classes_and_enums.html` | 5 Rules to build an **Immutable Class** (with **Defensive Copying** for mutable fields like `College` or `Date`), `enum` vs `public static final int` constants, Enum constructors (always `private`), fields, abstract methods per constant, `values()`, `ordinal()`, `EnumSet`/`EnumMap`. **1 SVG + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,943` words, JDK 21 + `SafeRecord` + `enum` vs `int` + `EnumPublicCtorErr` verified) |
+| **28** | L25–26 | `chapter_28_strings_pool_immutability_and_builders.html` | String Literal vs `new String()`, **String Constant Pool (SCP)** in Heap, Compile-time constant folding (`"Ja" + "va"`), `.intern()`, Why `String` Is Immutable (Security, SCP sharing, Thread-Safety, Cached `hashCode`), JDK 9 Compact Strings (`byte[]`), `String` vs `StringBuilder` vs `StringBuffer` + **Solved TCS String Problems** (Reverse, Palindrome, Anagram, First Non-Repeating Char). **2 SVGs + 6 TCS Q&As.** | [x] Researched & Rewritten (`2,818` words, JDK 21 + `StringBuilder` cap + `strip()` + JEP 254 verified) |
 
 ### Module 5: Generics, Collections & Sorting (Chapters 29–33)
 | Ch | Source | File Name (`java/...`) | Core Topics, Diagrams & Interview Focus | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **29** | L27–28 | `chapter_29_generics_type_erasure_and_wildcards.html` | Why Generics (`ClassCastException` at compile time vs runtime), Generic Classes & Methods, **Type Erasure** (bridge methods & why `new T()` / `int` primitives fail), Bounded Types (`<T extends Comparable<T>>`), Array Covariance vs Generic Invariance, **Wildcards & PECS (`? extends` Producer, `? super` Consumer)**. **2 SVGs + 6 Interview Q&As.** | [ ] New |
-| **30** | L29–31 | `chapter_30_collections_hierarchy_iterators_and_lists.html` | Collection Framework Hierarchy (`Iterable` → `Collection` → `List`/`Set`/`Queue` + separate `Map`), Custom `Iterable`/`Iterator`, **Fail-Fast (`ConcurrentModificationException`) vs Fail-Safe Iterators**, `ArrayList` (1.5× growth, `O(1)` get, `O(n)` mid-insert) vs `LinkedList` (`O(1)` ends, `O(n)` get) vs `Vector`/`Stack` (`ArrayDeque` preferred). **2 SVGs + 6 TCS Q&As.** | [ ] New |
-| **31** | L32–34 | `chapter_31_sets_maps_and_hashmap_internals.html` | **HashMap Deep Internals** (`hashCode()`, index `(n - 1) & hash`, `0.75` load factor, resizing `2×`, JDK 8 linked-list → Red-Black Tree conversion at threshold `8`), Why mutable keys break `HashMap`, `HashSet` vs `LinkedHashSet` vs `TreeSet`, `HashMap` vs `LinkedHashMap` (LRU Cache) vs `TreeMap` vs `ConcurrentHashMap`. **2 SVGs + 6 Interview Q&As.** | [ ] New |
-| **32** | L35 | `chapter_32_queues_arraydeque_and_priorityqueue.html` | FIFO Queue (`offer`/`poll`/`peek` vs throwing `add`/`remove`/`element`), `ArrayDeque` (Circular Array Buffer — faster than `Stack` and `LinkedList`), `PriorityQueue` (Binary Min-Heap / Max-Heap `Collections.reverseOrder()`, `O(log n)` offer/poll, `O(1)` peek, why iteration order is NOT sorted). **2 SVGs + 5 Interview Q&As.** | [ ] New |
-| **33** | L36–37 | `chapter_33_comparable_vs_comparator_sorting.html` | `Comparable<T>` (`compareTo` — single natural order) vs `Comparator<T>` (`compare` — multiple custom orders, `Comparator.comparing(...).thenComparing(...)`), Subtraction overflow trap (`a - b` vs `Integer.compare(a, b)`), `TreeSet` / `TreeMap` equality consistency (`compareTo == 0` vs `equals`). **1 SVG + 5 TCS/Interview Q&As.** | [ ] New |
+| **29** | L27–28 | `chapter_29_generics_type_erasure_and_wildcards.html` | Why Generics (`ClassCastException` at compile time vs runtime), Generic Classes & Methods, **Type Erasure** (bridge methods & why `new T()` / `int` primitives fail), Bounded Types (`<T extends Comparable<T>>`), Array Covariance vs Generic Invariance, **Wildcards & PECS (`? extends` Producer, `? super` Consumer)**. **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,736` words, JDK 21 + `javap -p` + `-Xlint:unchecked` + `GenericLimitsErr` verified) |
+| **30** | L29–31 | `chapter_30_collections_hierarchy_iterators_and_lists.html` | Collection Framework Hierarchy (`Iterable` → `Collection` → `List`/`Set`/`Queue` + separate `Map`), Custom `Iterable`/`Iterator`, **Fail-Fast (`ConcurrentModificationException`) vs Fail-Safe Iterators**, `ArrayList` (1.5× growth, `O(1)` get, `O(n)` mid-insert) vs `LinkedList` (`O(1)` ends, `O(n)` get) vs `Vector`/`Stack` (`ArrayDeque` preferred). **2 SVGs + 6 TCS Q&As.** | [x] Researched & Rewritten (`1,435` words, JDK 21 + `RangeIterable` + `removeIf` + CME verified) |
+| **31** | L32–34 | `chapter_31_sets_maps_and_hashmap_internals.html` | **HashMap Deep Internals** (`hashCode()`, index `(n - 1) & hash`, `0.75` load factor, resizing `2×`, JDK 8 linked-list → Red-Black Tree conversion at threshold `8`), Why mutable keys break `HashMap`, `HashSet` vs `LinkedHashSet` vs `TreeSet`, `HashMap` vs `LinkedHashMap` (LRU Cache) vs `TreeMap` vs `ConcurrentHashMap`. **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,521` words, JDK 21 + LRU + JEP 431 verified) |
+| **32** | L35 | `chapter_32_queues_arraydeque_and_priorityqueue.html` | FIFO Queue (`offer`/`poll`/`peek` vs throwing `add`/`remove`/`element`), `ArrayDeque` (Circular Array Buffer — faster than `Stack` and `LinkedList`), `PriorityQueue` (Binary Min-Heap / Max-Heap `Collections.reverseOrder()`, `O(log n)` offer/poll, `O(1)` peek, why iteration order is NOT sorted). **2 SVGs + 5 Interview Q&As.** | [x] Researched & Rewritten (`1,095` words, JDK 21 verified) |
+| **33** | L36–37 | `chapter_33_comparable_vs_comparator_sorting.html` | `Comparable<T>` (`compareTo` — single natural order) vs `Comparator<T>` (`compare` — multiple custom orders, `Comparator.comparing(...).thenComparing(...)`), Subtraction overflow trap (`a - b` vs `Integer.compare(a, b)`), `TreeSet` / `TreeMap` equality consistency (`compareTo == 0` vs `equals`). **1 SVG + 5 TCS/Interview Q&As.** | [x] Researched & Rewritten (`1,802` words, JDK 21 verified) |
 
 ### Module 6: Functional Java, Exceptions, JVM GC & Concurrency (Chapters 34–41)
 | Ch | Source | File Name (`java/...`) | Core Topics, Diagrams & Interview Focus | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **34** | L38 | `chapter_34_functional_interfaces_lambdas_method_references.html` | `@FunctionalInterface` (SAM rule), Anonymous Class vs Lambda, Effectively Final variable capture rule, Built-in `java.util.function` (`Predicate`, `Function`, `Consumer`, `Supplier`, `BiFunction`), 4 Types of Method References (`::`). **1 SVG + 5 Interview Q&As.** | [ ] New |
-| **35** | L39–42 | `chapter_35_stream_api_optional_and_parallel_streams.html` | Stream Pipeline (Source → Lazy Intermediate `filter`/`map`/`flatMap`/`sorted`/`distinct` → Terminal `collect`/`reduce`/`forEach`/`count`), **`map` vs `flatMap`**, `Collectors.groupingBy` / `partitioningBy` / `toMap`, `Optional<T>` (`ofNullable`, `orElse` vs `orElseGet` lazy trap!), Parallel Streams (`ForkJoinPool.commonPool`, stateful/blocking pitfalls). **2 SVGs + 6 Interview Q&As.** | [ ] New |
-| **36** | L43–44 | `chapter_36_exception_handling_and_try_with_resources.html` | `Throwable` (`Error` vs `Exception`), **Checked (Compile-Time) vs Unchecked (`RuntimeException`)**, `try-catch-finally` (and `finally` return/override traps!), `throw` vs `throws`, Multi-catch, Custom Exceptions, **`try-with-resources` (`AutoCloseable` & suppressed exceptions)**. **2 SVGs + 6 TCS Q&As.** | [ ] New |
-| **37** | L45–46 | `chapter_37_jvm_memory_architecture_and_garbage_collection.html` | Thread-Private (Stack, PC Register, Native Stack) vs Shared (Heap, Metaspace), Heap Generations (Eden, Survivor `S0`/`S1`, Old/Tenured), Minor vs Major/Full GC, Reachability & GC Roots, Strong vs Soft vs Weak vs Phantom References, Mark-Sweep-Compact & G1GC. **2 SVGs + 6 Interview Q&As.** | [ ] New |
-| **38** | L47–49 | `chapter_38_multithreading_foundations_and_lifecycle.html` | Process vs Thread, `extends Thread` vs `implements Runnable` (why `Runnable` / `Callable` is preferred), `start()` vs `run()` trap, 6 Thread States (`NEW`, `RUNNABLE`, `BLOCKED`, `WAITING`, `TIMED_WAITING`, `TERMINATED`), `sleep`, `join`, `yield`, Daemon threads. **2 SVGs + 6 Interview Q&As.** | [ ] New |
-| **39** | L50–52 | `chapter_39_synchronization_volatile_jmm_and_wait_notify.html` | Race Condition (`count++` is Read-Modify-Write, NOT atomic), Java Memory Model (CPU cache vs Main Memory), **`volatile` (Visibility + Reordering, NOT Atomicity)**, `synchronized` block/method & Intrinsic Monitor Lock (instance vs class lock), Deadlock (4 Coffman conditions + lock ordering fix), **`wait()`/`notify()`/`notifyAll()` Producer-Consumer** (`while` loop vs `if` spurious wakeup guard!). **2 SVGs + 6 Interview Q&As.** | [ ] New |
-| **40** | L53–55 | `chapter_40_locks_and_atomic_cas_concurrency.html` | `ReentrantLock` (`tryLock`, interruptible, fairness, `finally` unlock), `ReadWriteLock`, `StampedLock` (Optimistic Reads), **CAS (Compare-And-Swap)** hardware instruction, `AtomicInteger` / `LongAdder` vs `synchronized`, **ABA Problem & `AtomicStampedReference`**. **2 SVGs + 5 Interview Q&As.** | [ ] New |
-| **41** | L56–57 | `chapter_41_executors_completablefuture_and_virtual_threads.html` | Why raw `new Thread()` breaks at scale, `ExecutorService` & `ThreadPoolExecutor` (corePoolSize, maxPoolSize, workQueue, RejectedExecutionHandler), `Callable<V>` & `Future<V>`, **`CompletableFuture`** async chaining (`supplyAsync`, `thenApply`, `thenCompose`, `allOf`), `ForkJoinPool` work-stealing, **Java 21 Virtual Threads (Project Loom)** platform vs carrier thread mounting & pinning. **2 SVGs + 6 Interview Q&As.** | [ ] New |
+| **34** | L38 | `chapter_34_functional_interfaces_lambdas_method_references.html` | `@FunctionalInterface` (SAM rule), Anonymous Class vs Lambda, Effectively Final variable capture rule, Built-in `java.util.function` (`Predicate`, `Function`, `Consumer`, `Supplier`, `BiFunction`), 4 Types of Method References (`::`). **1 SVG + 5 Interview Q&As.** | [x] Researched & Rewritten (`1,732` words, JDK 21 verified) |
+| **35** | L39–42 | `chapter_35_stream_api_optional_and_parallel_streams.html` | Stream Pipeline (Source → Lazy Intermediate `filter`/`map`/`flatMap`/`sorted`/`distinct` → Terminal `collect`/`reduce`/`forEach`/`count`), **`map` vs `flatMap`**, `Collectors.groupingBy` / `partitioningBy` / `toMap`, `Optional<T>` (`ofNullable`, `orElse` vs `orElseGet` lazy trap!), Parallel Streams (`ForkJoinPool.commonPool`, stateful/blocking pitfalls). **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,775` words, JDK 21 verified) |
+| **36** | L43–44 | `chapter_36_exception_handling_and_try_with_resources.html` | `Throwable` (`Error` vs `Exception`), **Checked (Compile-Time) vs Unchecked (`RuntimeException`)**, `try-catch-finally` (and `finally` return/override traps!), `throw` vs `throws`, Multi-catch, Custom Exceptions, **`try-with-resources` (`AutoCloseable` & suppressed exceptions)**. **2 SVGs + 6 TCS Q&As.** | [x] Researched & Rewritten (`1,524` words, JDK 21 verified) |
+| **37** | L45–46 | `chapter_37_jvm_memory_architecture_and_garbage_collection.html` | Thread-Private (Stack, PC Register, Native Stack) vs Shared (Heap, Metaspace), Heap Generations (Eden, Survivor `S0`/`S1`, Old/Tenured), Minor vs Major/Full GC, Reachability & GC Roots, Strong vs Soft vs Weak vs Phantom References, Mark-Sweep-Compact & G1GC. **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,334` words, JDK 21 + JEP 248 verified) |
+| **38** | L47–49 | `chapter_38_multithreading_foundations_and_lifecycle.html` | Process vs Thread, `extends Thread` vs `implements Runnable` (why `Runnable` / `Callable` is preferred), `start()` vs `run()` trap, 6 Thread States (`NEW`, `RUNNABLE`, `BLOCKED`, `WAITING`, `TIMED_WAITING`, `TERMINATED`), `sleep`, `join`, `yield`, Daemon threads. **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,248` words, JDK 21 verified) |
+| **39** | L50–52 | `chapter_39_synchronization_volatile_jmm_and_wait_notify.html` | Race Condition (`count++` is Read-Modify-Write, NOT atomic), Java Memory Model (CPU cache vs Main Memory), **`volatile` (Visibility + Reordering, NOT Atomicity)**, `synchronized` block/method & Intrinsic Monitor Lock (instance vs class lock), Deadlock (4 Coffman conditions + lock ordering fix), **`wait()`/`notify()`/`notifyAll()` Producer-Consumer** (`while` loop vs `if` spurious wakeup guard!). **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,429` words, JDK 21 verified) |
+| **40** | L53–55 | `chapter_40_locks_and_atomic_cas_concurrency.html` | `ReentrantLock` (`tryLock`, interruptible, fairness, `finally` unlock), `ReadWriteLock`, `StampedLock` (Optimistic Reads), **CAS (Compare-And-Swap)** hardware instruction, `AtomicInteger` / `LongAdder` vs `synchronized`, **ABA Problem & `AtomicStampedReference`**. **2 SVGs + 5 Interview Q&As.** | [x] Researched & Rewritten (`1,294` words, JDK 21 verified) |
+| **41** | L56–57 | `chapter_41_executors_completablefuture_and_virtual_threads.html` | Why raw `new Thread()` breaks at scale, `ExecutorService` & `ThreadPoolExecutor` (corePoolSize, maxPoolSize, workQueue, RejectedExecutionHandler), `Callable<V>` & `Future<V>`, **`CompletableFuture`** async chaining (`supplyAsync`, `thenApply`, `thenCompose`, `allOf`), `ForkJoinPool` work-stealing, **Java 21 Virtual Threads (Project Loom)** platform vs carrier thread mounting & pinning. **2 SVGs + 6 Interview Q&As.** | [x] Researched & Rewritten (`1,632` words, JDK 21 + JEP 444/491 verified) |
 
 ---
 
@@ -170,12 +170,7 @@ Never write code without explaining why it is needed and how to derive it:
 3. **Positive + Negative `javac` Verified Code:** Compile & execute every runnable snippet on the installed JDK (`21.0.13.1`) and paste **real printed output**. For classic illegal syntax mistakes (e.g., constructor overriding, weaker-access override, sibling `null` ambiguity, recursive constructor cycle), capture and show the **exact raw `javac` error message**. Use `BigDecimal` for money (`double` only if explicitly marked simplified).
 4. **Line-by-Line Explanations:** Beneath every non-trivial code block, explain *why* key lines exist and attribute compile-time (`javac`) vs. runtime (JVM/JIT/GC) behavior correctly.
 5. **Multiple Custom Inline `<svg>` Diagrams (2–4 per chapter):** Memory/Stack/Heap frames, LIFO call stacks, `vtable`/dispatch routes, UML/relationship spectra, and before/after refactors (`viewBox`, `max-width: 100%; height: auto;`).
-6. **Deep 5-Part Interview Q&As (6+ per chapter):** Every `.q-card` answer must be detailed enough to survive live cross-questioning:
-   1. **Direct 30-Second Spoken Answer** (exact phrasing to say out loud)
-   2. **Paper-Ready Code Proof + Real Verified Output**
-   3. **Compiler / Memory Trace (`javac`, Stack, Heap, JVM)**
-   4. **Common Mistake / Interview Trap + What Breaks**
-   5. **Likely Follow-Up Question + Answer**
+6. **Human-Voice Interview Q&As + Follow-Ups (see Section 7 — supersedes the older 5-part box format):** Natural spoken explanation + inline JDK-21-verified code / paper sketch when helpful + realistic interviewer follow-up Q&As.
 7. **Interactive UX Standard:** Every interview bank and chapter Q&A section must include **single-open accordion behavior**, **active card highlight** (`.is-open` + `:has`, orange `#ea580c` for Java, blue `#1d4ed8` for SQL), and **smooth scroll-to-start** (`scroll-margin-top: 18px`).
 
 ### OOP Deep Rebuild Tracker (Ch 10–23 & Ch 42)
@@ -196,3 +191,72 @@ Never write code without explaining why it is needed and how to derive it:
 | Ch 20 (Interfaces & Contracts) | [x] Researched &amp; Rewritten | Oracle/Baeldung/GFG/all 7 `L24` demos checked; **4-type method conflict matrix**, Constant Interface Before/After, `default`/`static`/`private`, Diamond `B.super.fun()` + `DiamondDefaultErr`, class-wins rule, Java 1.0&ndash;17 table, Marker/`@FunctionalInterface`/Sealed/**Nested interfaces**, 2 SVGs, 6 deep 5-part Q&amp;As. |
 | Ch 22 (SOLID Principles) | [x] Researched & Rewritten | Baeldung/GFG/SOLID vs KISS-YAGNI checked; 5-principle smell/fix map, Before/After runnable JDK 21 code for **all 5** (3-way SRP + `InvoiceRepository`, OCP 2 classes + lambda 5%, LSP `50 vs 100` + `Bird`/`Ostrich` note, ISP `FatWorker` exception vs split, DIP `TightOrderAlert` vs injection), **Figure 22.3 DIP arrow-inversion SVG**, DIP vs DI vs IoC table, Rule of Three / `ServiceImpl` trade-offs, 3 SVGs, 3 tables, 6 deep 5-part Q&As (2,573 words). |
 | Ch 42 Parts 1–3 (TCS Java Bank) | [x] Upgraded | Added 40 JDK-21-verified runnable code blocks (`11` in P1, `14` in P2, `15` in P3) &rarr; **60/60 cards across P1&ndash;P4** now have code blocks! |
+
+---
+
+## 7. Human-Voice Q&A & Follow-Up Rewrite Plan (Active Mandate)
+
+> **Goal:** Rewrite every Q&A and interview question answer from **Chapter 01 through the end** (51 active HTML files, **396 active Q&A cards**; skipping legacy duplicate `chapter_05_oop_classes_constructors_this_pass_by_value.html` unless requested) so every answer reads like a real, well-prepared candidate explaining the concept naturally to an interviewer — **no rigid `1. / 2. / 3. / 4.` step boxes**, **no theatrical fluff**, and **no AI-sounding prose**.
+
+### 7.1 Format Inside Every `.sol-body`
+1. **Direct human opening (as detailed as the concept needs — no line cap):** Plain-English explanation the way you would actually speak right after the interviewer asks, taking as much space as it genuinely needs so nothing important is rushed or skipped.
+2. **Code example or paper-style trace (whenever theory alone is hard to explain):**
+   - Short (5–20 line), **JDK 21–verified** Java snippet inside `<div class="code-wrap">...` with `Copy Code` and real stdout comments — or a compact ASCII/paper sketch (`Stack -> Heap`) when memory/flow is easier to picture.
+   - Walk through those lines naturally right below the code.
+   - For purely conceptual questions where code would feel forced, stick to clear, thorough reasoning with a simple everyday analogy.
+3. **Natural caveat / trade-off woven in:** Mention what trips people up or what breaks inside the flow (*"The catch people forget is..."*, *"Where this bites you is..."*) rather than a rigid `Common Mistake` box.
+4. **Realistic Interviewer Follow-Ups (1–3 per question):**
+   - Placed at the bottom of `.sol-body` inside `<div class="followups">` with `<span class="followups-label">Follow-ups an interviewer might ask next</span>` and `.fu-item` pairs (`.fu-q` + `.fu-a`, plus a tiny snippet when helpful).
+   - Tied directly to what an interviewer actually pokes at next based on the answer you just gave.
+
+### 7.2 Human-Tone Rules (Mandatory Checklist)
+- **Target persona:** Sharp fresher/student preparing for TCS NQT/Ninja/Digital/Prime, Infosys, Wipro, Cognizant, Capgemini, etc.
+- **No fake job war-stories:** Never invent *"last month in our microservice at work..."*. Anchor in real code, small examples, and verified JDK 21 behavior.
+- **Banned AI buzzwords/transitions:** `delve`, `leverage`, `seamless`, `robust`, `tapestry`, `paramount`, `holistic`, `landscape`, `moreover`, `furthermore`, `game-changer`, `blazing`, `ingenious`, `mind-blowing`.
+- **Use plain everyday phrasing:** `use`, `build`, `fix`, `breaks`, `catch`, `trade-off`, `actually`, `in short`.
+- **Accuracy & HTML gates preserved:** Compile/run every new snippet on JDK `21.0.13.1` before editing HTML (or explicitly mark `not runtime-verified`); keep single-open accordion highlighting (`.q-card.is-open`), dark-terminal `<pre>` contrast, `Copy Code`, `table-scroll`, responsive SVGs, and pass `verify_oop_html.py`.
+
+### 7.3 Lightweight CSS Styles (Added as Each Chapter Is Updated)
+```css
+.human-ans { font-size: 14.5px; line-height: 1.72; color: #1e293b; }
+.human-ans p { margin: 0 0 12px; }
+.human-ans .code-wrap { margin: 12px 0 14px; }
+.paper-sketch {
+  background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+  padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+}
+.followups {
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed #cbd5e1;
+}
+.followups-label {
+  font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #475569; margin-bottom: 10px; display: block;
+}
+.fu-item {
+  background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+  padding: 10px 13px; margin-bottom: 9px;
+}
+.fu-q { font-weight: 700; color: #0f172a; font-size: 13.5px; margin-bottom: 4px; }
+.fu-a { font-size: 13.5px; color: #334155; line-height: 1.62; margin: 0; }
+```
+
+### 7.4 Reference Sample (`==` vs. `.equals()`)
+- **Main answer:** Plain-English comparison of addresses vs. content, tiny JDK-21-verified `new String("Java")` snippet (`false` / `true`), natural walkthrough, and custom `Student` caveat.
+- **Follow-ups:**
+  - *What happens with string literals (`"Java"` vs `"Java"`)?* &rarr; String Constant Pool reuse (`true`), plus why not to rely on `==` for content.
+  - *Why do interviewers ask about `hashCode()` right after `equals()`?* &rarr; `HashMap`/`HashSet` bucket lookup contract.
+  - *What if you write `equals(Student s)` instead of `equals(Object o)`?* &rarr; Overload vs override trap caught by `@Override`.
+
+### 7.5 Phase-by-Phase Execution Tracker (`51` Active Files, `396` Q&As)
+| Phase | Files | Q&As | Status |
+| :- | :--- | :-: | :--- |
+| **Phase 1** | Ch 01–05 *(skip legacy duplicate `chapter_05_oop_classes_constructors_this_pass_by_value.html`)* | 30 | `[x] ALL PASS (30/30)` |
+| **Phase 2** | Ch 06–09 (1D Arrays, 2D Arrays, Methods, Recursion) | 24 *(+14 coding cards untouched)* | `[x] ALL PASS (24/24)` |
+| **Phase 3** | Ch 10–16 (OOP Foundations &rarr; Inheritance & `super`) | 43 | `[x] ALL PASS (43/43)` |
+| **Phase 4** | Ch 17–23 (Polymorphism &rarr; Design Patterns) | 42 | `[x] ALL PASS (42/42)` |
+| **Phase 5** | Ch 24–33 (Wrappers &rarr; `Comparable`/`Comparator`) | 57 | `[x] ALL PASS (57/57)` |
+| **Phase 6** | Ch 34–41 (Lambdas &rarr; Virtual Threads) | 46 | `[x] ALL PASS (46/46)` |
+| **Phase 7** | Ch 42 Parts 1–4 (TCS Java Interview Bank) | 60 | `[x] ALL PASS (60/60)` |
+| **Phase 8** | Module 01–06 Interview Banks | 70 *(+10 M1/M2 coding cards w/o `sol-part`)* | `[x] ALL PASS (70/70)` |
+| **Total** | **51 active files** *(+1 skipped legacy duplicate)* | **372 upgraded `.sol-body` Q&amp;As** | `[x] ALL PASS (51/51 files)` |

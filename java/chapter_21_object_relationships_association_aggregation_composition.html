@@ -672,6 +672,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -711,7 +742,7 @@
       <span class="hero-pill">3 Custom Inline SVGs</span>
       <span class="hero-pill">Defensive Copy Proof</span>
       <span class="hero-pill">Fragile Base Class Demo</span>
-      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -1115,72 +1146,100 @@ legacy.<span class="fn">add</span>(<span class="num">0</span>, <span class="str"
 
   <!-- 21.5 -->
   <section class="chapter" id="sec-21-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 21.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Section 21.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Interview Q&amp;As)</h2></div>
 
     <article class="q-card" id="q1">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Differentiate Aggregation vs. Composition with code and lifecycle impact.</span></div>
-      <details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Both represent <code>HAS-A</code> relationships using reference fields, but they differ in <strong>lifecycle ownership</strong>. In <strong>Aggregation</strong> (weak), the child object is created externally and survives even if the parent disappears (<code>College</code> &amp; <code>Student</code>). In <strong>Composition</strong> (strong), the parent creates, keeps <code>private final</code>, and exclusively owns the child, so destroying the parent makes the child unreachable and eligible for GC (<code>Car</code> &amp; <code>Engine</code>).</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Code Proof</span><p>Aggregation: <code>College(List&lt;Student&gt; s) { this.students = List.copyOf(s); }</code>. Composition: <code>Car(int hp) { this.engine = new Engine(hp); }</code> with <em>no</em> public <code>getEngine()</code> getter.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Memory / GC Trace</span><p>Setting <code>college = null;</code> leaves caller-held <code>Student</code> references reachable on the Heap. Setting <code>car = null;</code> drops the sole reference to <code>Engine</code>, making both eligible for garbage collection (Ch 37).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Claiming Java has separate keywords for Aggregation and Composition, or adding <code>public Engine getEngine()</code> inside a composed <code>Car</code> (which breaks exclusive ownership).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Is <code>Order</code> &rarr; <code>OrderItem</code> Aggregation or Composition?"</em> &rarr; Composition (line items have no independent life without their order). <code>Order</code> &rarr; <code>Product</code> is Aggregation (products survive cancelled orders).</p></div>
-      </div></details>
+      <details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Both are HAS-A relationships where one class holds a reference to another — the difference is <strong>who owns the child's lifecycle</strong>. In <strong>Aggregation</strong> (weak HAS-A), the child is built outside and passed in, so it keeps living if the parent goes away (a <code>Student</code> still exists if a <code>College</code> closes). In <strong>Composition</strong> (strong HAS-A), the parent creates and owns the child internally, so they live and die together (a <code>Heart</code> inside a <code>Human</code>, or line items owned strictly by an <code>Order</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How can you spot Aggregation vs Composition quickly in Java code?</div><p class="fu-a">In Aggregation, the parent usually takes the child through a constructor/setter parameter. In Composition, the parent typically calls <code>new Child()</code> inside its own constructor and never leaks that reference out.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q2">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">Order all 5 OOP relationships from weakest to strongest coupling with real examples.</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Weakest to strongest: <strong>Dependency (<code>USES-A</code>) &lt; Association (<code>HAS-A</code>) &lt; Aggregation (weak <code>HAS-A</code>) &lt; Composition (strong <code>HAS-A</code>) &lt; Inheritance (<code>IS-A</code>)</strong>.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Examples</span><p>Dependency: <code>completeOrder(..., ReceiptPrinter p)</code>. Association: <code>Citizen &rarr; Passport</code>. Aggregation: <code>College &rarr; Student</code>. Composition: <code>Car &rarr; Engine</code>. Inheritance: <code>SavingsAccount extends BankAccount</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Design Heuristic</span><p>Moving right increases change propagation: modifying a parent class can break every subclass, whereas changing a method-parameter dependency rarely affects callers outside that method.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Listing only 3 relationships and forgetting Dependency (<code>USES-A</code>) or Association cardinalities (1:1, 1:N, M:N).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"When should you prefer Dependency injection over <code>new</code> inside a class?"</em> &rarr; When you want testability (mocks) and swappable implementations (DIP in Ch 22).</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Walking from weakest to strongest coupling: first comes <strong>Dependency</strong> (<code>uses-a</code>), where a class just accepts another object temporarily as a method parameter (like <code>completeOrder(order, receiptPrinter)</code>) without saving it. Next is <strong>Association</strong> (<code>has-a</code>), where one class stores a reference to another in a field.</p>
+     <p>Inside Association, <strong>Aggregation</strong> is a weak <code>has-a</code> where the child can outlive the parent (a <code>Student</code> still exists if a <code>College</code> closes), while <strong>Composition</strong> is a strong <code>has-a</code> where the parent creates and owns the child's lifecycle (an <code>Order</code> owning its line items). Tightest of all is <strong>Inheritance</strong> (<code>is-a</code>), where a subclass is tightly coupled to its parent's structure and behavior.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why is Dependency considered weaker than Association?</div><p class="fu-a">Because the dependency only lives while one method executes — the class doesn't hold onto it as an instance field afterward.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q3">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Explain the Fragile Base Class problem with a real JDK output bug.</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A subclass becomes fragile when it relies on internal self-calls inside its superclass. Because <code>HashSet.addAll()</code> internally calls <code>this.add()</code>, subclassing <code>HashSet</code> and counting inside both <code>add()</code> and <code>addAll()</code> double-counts every element added via <code>addAll()</code>.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (JDK 21)</span><p><code>broken.addAll(List.of("A", "B", "C"))</code> prints <strong><code>addCount=6, size=3</code></strong>. Wrapping a <code>private final Set&lt;E&gt;</code> in <code>InstrumentedSet</code> prints <strong><code>addCount=3, size=3</code></strong>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Why It Breaks Upgrades</span><p>Even if you fixed <code>InstrumentedHashSet</code> by omitting <code>addCount += c.size()</code>, a future JDK version could stop calling <code>add()</code> inside <code>addAll()</code>, silently breaking your subclass to count <code>0</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking inheritance saves typing without realizing it exposes every superclass method and internal self-call.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How can a library author prevent fragile subclassing?"</em> &rarr; Mark the class <code>final</code>, make internal helpers <code>private</code>/<code>final</code>, or explicitly document self-use patterns in Javadoc (<em>Effective Java</em> Item 19).</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It happens when a subclass makes assumptions about how the superclass calls its <em>own</em> methods internally. Java's <code>HashSet.addAll()</code> internally calls <code>this.add()</code> for every element — so if you subclass <code>HashSet</code> and increment a counter inside both <code>add()</code> and <code>addAll()</code>, every item gets counted twice.</p><div class="code-wrap"><div class="code-bar"><span>FragileBaseClass.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class InstrumentedSet&lt;E&gt; extends HashSet&lt;E&gt; {
+    int count = 0;
+    @Override public boolean add(E e) { count++; return super.add(e); }
+    @Override public boolean addAll(Collection&lt;? extends E&gt; c) {
+        count += c.size();        // counts 3 here...
+        return super.addAll(c);   // ...then HashSet calls this.add() 3 more times!
+    }
+}
+
+InstrumentedSet&lt;String&gt; s = new InstrumentedSet&lt;&gt;();
+s.addAll(List.of("a", "b", "c"));
+System.out.println(s.count); // 6 (expected 3!)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you fix that cleanly without breaking encapsulation?</div><p class="fu-a">Use <strong>composition</strong> (a forwarding wrapper class holding a private <code>Set&lt;E&gt;</code> field) instead of extending <code>HashSet</code> — then internal self-calls inside <code>HashSet</code> never bounce back into your counter.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q4">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does marking <code>private final College college;</code> NOT make <code>Student</code> immutable?</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>final</code> prevents reassigning the <strong>reference variable</strong>, not mutating the Heap object it points to. Without defensive copying in both the constructor and getter, callers can change <code>college.name</code> directly.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>LeakyStudent</code> vs. <code>SafeStudent</code>)</span><p><code>leaky.getCollege().name = "IIT B"</code> corrupts the internal object so the next call prints <code>IIT B</code>. Copying in both constructor and getter keeps <code>safe.getCollege().name</code> printing <code>IIT G</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Both Copies Are Required</span><p>Copying only in the constructor leaves the getter open to mutation; copying only in the getter lets the caller mutate the original object passed into the constructor.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming Java <code>record</code> deep-copies mutable fields automatically &mdash; it does NOT (records are shallowly immutable; see Ch 14 &amp; Ch 27).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Do you need to defensively copy <code>String</code> or <code>BigDecimal</code>?"</em> &rarr; No, because both are immutable (Ch 28).</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It's a very common mix-up: <code>private final College college;</code> only locks the <em>reference variable</em> inside <code>Student</code>, stopping code from pointing <code>this.college</code> at a different <code>College</code> object later. It does <strong>not</strong> make the <code>College</code> object itself immutable.</p>
+     <p>If <code>College</code> has a setter like <code>setName(...)</code> (or a mutable list of departments), anyone who still holds the original <code>College</code> reference passed into the constructor — or anyone who calls <code>student.getCollege()</code> — can still modify <code>college</code>'s internals right behind <code>Student</code>'s back unless you defensively copy it in both places (or make <code>College</code> immutable too).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When is private final enough by itself without copying?</div><p class="fu-a">When the field's type itself is deeply immutable — like <code>String</code>, <code>BigDecimal</code>, or <code>LocalDate</code>.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q5">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why is <code>java.util.Stack extends Vector</code> widely considered a design mistake?</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>A stack is <em>not</em> a random-access indexed list. Extending <code>Vector</code> exposes arbitrary insertion/removal methods like <code>add(0, "INTRUDER")</code> and <code>get(i)</code>, letting callers shatter LIFO invariants.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>legacy.add(0, "INTRUDER")</code> produces <code>[INTRUDER, First, Second]</code> &mdash; mutating the bottom of the stack! Modern Java uses <code>Deque&lt;String&gt; stack = new ArrayDeque&lt;&gt;();</code> (Ch 30 &amp; Ch 32).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Performance Bonus</span><p>Every <code>Vector</code> method is also <code>synchronized</code>, adding unnecessary lock overhead in single-threaded code.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>extends ArrayList</code> to build custom restricted containers instead of wrapping a private <code>List</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Which SOLID principle does <code>Stack extends Vector</code> violate?"</em> &rarr; The Liskov Substitution Principle (LSP) &mdash; see Ch 22.</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because a stack is supposed to be strictly LIFO — push and pop from the top only. By making <code>Stack extends Vector</code>, Java inherited indexed list methods like <code>add(0, x)</code> and <code>get(i)</code>, letting any caller break the LIFO rule right in the middle of the stack.</p><div class="code-wrap"><div class="code-bar"><span>StackFlaw.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>Stack&lt;String&gt; st = new Stack&lt;&gt;();
+st.push("top");
+st.add(0, "INTRUDER"); // inherited from Vector!
+System.out.println(st); // [INTRUDER, top]</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What should you use instead of Stack in modern Java?</div><p class="fu-a"><code>ArrayDeque&lt;T&gt;</code> (using <code>push</code>/<code>pop</code>/<code>peek</code>), which isn't slowed down by legacy <code>Vector</code> synchronization and doesn't expose random-index insertion.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q6">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">In a system-design interview, how do you decide between <code>IS-A</code> and <code>HAS-A</code>?</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Apply two tests: (1) grammar test (<em>"Is B genuinely a specialized kind of A?"</em>), and (2) behavioral substitutability (LSP: can B safely replace A everywhere without breaking expectations or inheriting unwanted methods?). If either answer is &ldquo;no,&rdquo; use <strong><code>HAS-A</code> (composition)</strong>.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Quick Domain Check</span><p><code>Car</code> <em>has an</em> <code>Engine</code> (<code>HAS-A</code>, not <code>extends Engine</code>). <code>ElectricCar</code> <em>is a</em> <code>Car</code> (<code>IS-A</code>). A <code>Duck</code> shouldn&rsquo;t inherit from <code>Flyable</code> concrete class &mdash; compose a <code>FlyStrategy</code> (Ch 23)!</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Runtime Flexibility</span><p>Composition lets you swap behavior at runtime (e.g., switching payment or discount strategy) whereas Java inheritance is fixed forever at compile time.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using inheritance just to avoid typing <code>engine.start()</code> instead of <code>start()</code>.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What pattern replaces rigid inheritance trees for swapping algorithms?"</em> &rarr; The <strong>Strategy Pattern</strong> (Chapter 23).</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Ask two quick questions. First, does the sentence &ldquo;B is a specialized kind of A&rdquo; genuinely sound right? Second, can you drop a <code>B</code> anywhere code expects an <code>A</code> without surprises or disabling methods from <code>A</code> (Liskov Substitution)? If either answer is shaky — or if you're only inheriting to reuse a helper method — pick <strong>HAS-A (composition)</strong> instead.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Give one everyday case where IS-A looks tempting but HAS-A is better.</div><p class="fu-a">A <code>Stack</code> using a <code>Deque</code> or a <code>Square</code> vs <code>Rectangle</code> when mutable setters exist — composition gives you just the methods you actually want to expose.</p></div>
+</div>
+        </div></details>
     </article>
   </section>
 

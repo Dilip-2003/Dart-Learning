@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 38: Multithreading Foundations &amp; Lifecycle — Java &amp; OOP Mastery</title>
+<title>Chapter 38: Multithreading Foundations &amp; Lifecycle &mdash; Java &amp; OOP Mastery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -319,6 +319,22 @@
   .box.warn .box-title { color: var(--warn); }
   .box.danger { background: var(--danger-soft); border-color: var(--danger); }
   .box.danger .box-title { color: var(--danger); }
+  .box pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 8px 0 4px;
+    padding: 13px 16px;
+  }
+  .box.danger pre {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #9f1239;
+    border-left: 4px solid #fb7185;
+  }
+  .box pre code { color: #f8fafc; }
+
   .box.beyond { background: var(--purple-soft); border-color: var(--purple); }
   .box.beyond .box-title { color: var(--purple); }
   .box.tip { background: var(--success-soft); border-color: var(--success); }
@@ -438,6 +454,8 @@
   tr:nth-child(even) td { background: #f8fafc; }
   td.ok-cell { background: #dcfce7 !important; color: #166534; font-weight: 600; }
   td.warn-cell { background: #fef3c7 !important; color: #92400e; font-weight: 600; }
+  td.drop-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .ja { color: #f9a8d4; font-weight: 600; }
 
   /* Diagrams */
   .diagram-box {
@@ -601,24 +619,111 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .fpill {
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fpill:hover { background: #334155; color: #fff; }
+  .fpill.active { background: #ea580c; border-color: #fb923c; color: #fff; }
+  .side-btn {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-all-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; margin-top: 14px; }
+  .toggle-all-btn:hover { background: #334155; }
+  .tier-badge {
+    font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .tier-ninja { background: #dcfce7; color: #166534; }
+  .tier-digital { background: #dbeafe; color: #1e40af; }
+  .tier-prime { background: #fee2e2; color: #991b1b; }
+  .src-pill {
+    font-size: 10.4px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe;
+  }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .q-card.hidden-card { display: none; }
+  .q-card { scroll-margin-top: 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease; }
+  .q-card.is-open,
+  .q-card:has(> details[open]) {
+    border-color: #ea580c;
+    border-top: 4px solid #ea580c;
+    border-left: 5px solid #ea580c;
+    background: #fff7ed;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.15);
+  }
+  .q-card.is-open .q-num,
+  .q-card:has(> details[open]) .q-num { background: #c2410c; }
+  .q-card.is-open > details > summary,
+  .q-card:has(> details[open]) > details > summary {
+    background: #ea580c; color: #ffffff; border-radius: 6px; padding: 6px 11px;
+    display: inline-block; text-decoration: none;
+  }
+  .q-card.is-open > details > summary:hover,
+  .q-card:has(> details[open]) > details > summary:hover { background: #c2410c; text-decoration: none; }
+  .roadmap-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rm-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 12.2px; }
+  .rm-item.current { background: #fff7ed; border-color: #ea580c; border-width: 2px; }
+  .rm-item strong { display: block; color: #0f172a; margin-bottom: 4px; font-size: 12.8px; }
+  .rm-item a { color: #c2410c; font-weight: 700; text-decoration: none; }
+  .rm-item a:hover { text-decoration: underline; }
+  .sol-edge { border-left-color: #d97706; background: #fffbeb; }
+  .sol-edge .sol-label { color: #92400e; }
+  @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
-<div class="progress-bar" id="progressBar"></div>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
 
-<nav class="sidebar" id="sidebar">
-  <div class="sidebar-header">
+<nav class="sidebar" aria-label="Chapter 38 Navigation">
+  <div class="sidebar-brand">
+    <a href="../index.html?subject=java" class="hub-back-link">&larr; Back to DevNotes Hub</a>
+    <span class="badge">Module 6 &bull; Chapter 38</span>
     <h2>Java &amp; OOP Mastery</h2>
-    <p>Ch 38 &middot; Threads &amp; Lifecycle</p>
-    <a href="../index.html?subject=java" class="hub-link">&larr; Back to DevNotes Hub</a>
+    <p>Threads &amp; Lifecycle</p>
   </div>
-  <input type="text" class="nav-search" id="navSearch" placeholder="Search Chapter 38 sections...">
+  <input type="search" id="navSearch" class="nav-search" placeholder="Search start, Thread.State, daemon..." aria-label="Search Chapter 38">
   <div class="nav-group-label">Module 6 &middot; Multithreading</div>
   <a href="#sec-38-1">38.1 Thread vs. Runnable &amp; start() vs. run()</a>
   <a href="#sec-38-2">38.2 The 6 Thread.State Values</a>
   <a href="#sec-38-3">38.3 sleep, join, yield &amp; Daemon Threads</a>
   <a href="#sec-38-qa">38.4 Mastery Check (6 Q&amp;As)</a>
   <a href="#sec-38-rev">38.5 Quick Revision</a>
+  <button type="button" class="side-btn toggle-all-btn" id="toggleAllBtn" onclick="toggleAllSolutions()">Expand All Solutions</button>
+  <button type="button" class="side-btn print-btn" onclick="window.print()">Print / Save PDF</button>
 </nav>
 
 <main class="main">
@@ -641,14 +746,14 @@
       <h2>38.1 <code>extends Thread</code> vs. <code>implements Runnable</code> &amp; <code>start()</code> vs. <code>run()</code></h2>
     </div>
 
-    <p>A <strong>process</strong> owns an isolated address space; <strong>threads</strong> inside one process share the Heap/Metaspace while keeping separate Stack frames and PC registers (see Ch 37). Prefer implementing <code>Runnable</code> (or <code>Callable&lt;V&gt;</code>, see Ch 41) over subclassing <code>Thread</code> for real design reasons &mdash; not because it is "faster":</p>
+    <p>A <strong>process</strong> owns an isolated address space; <strong>threads</strong> inside one process share the Heap/Metaspace while keeping separate Stack frames and PC registers (see <a href="chapter_37_jvm_memory_architecture_and_garbage_collection.html">Ch 37</a>). Prefer implementing <code>Runnable</code> (or <code>Callable&lt;V&gt;</code>, see <a href="chapter_41_executors_completablefuture_and_virtual_threads.html">Ch 41</a>) over subclassing <code>Thread</code> for design reasons &mdash; not because it is "faster":</p>
     <ul>
       <li><strong>Single Class Inheritance:</strong> Extending <code>Thread</code> uses up your class's one <code>extends</code> slot; implementing <code>Runnable</code> leaves inheritance free.</li>
       <li><strong>Separation of Task and Execution:</strong> A <code>Runnable</code> models <em>what</em> to do, allowing the same task to be submitted to an <code>ExecutorService</code> (Ch 41) or run on platform/virtual threads.</li>
     </ul>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 130" width="840" height="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="t.run() runs synchronously on main thread vs t.start() launches a new Worker-1 thread">
+      <svg viewBox="0 0 840 130" width="840" height="130" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="t.run() runs synchronously on main thread vs t.start() launches a new Worker-1 thread">
         <rect x="16" y="14" width="390" height="102" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
         <text x="211" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">t.run() (Direct Call)</text>
         <text x="211" y="68" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace">Running on thread: main</text>
@@ -663,14 +768,19 @@
     </div>
 
     <div class="code-wrap">
-      <div class="code-bar"><span>StartVsRunDemo.java &mdash; Printed Thread Name Proof</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
+      <div class="code-bar"><span>Chapter38Verify.java &mdash; Fragment: Printed Thread Name, States &amp; Daemon (JDK 21 Verified)</span><button class="copy-btn" onclick="copyCode(this)">Copy Code</button></div>
       <pre><code><span class="cls">Runnable</span> task = () -&gt; <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Running on thread: "</span> + <span class="cls">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">getName</span>());
 <span class="cls">Thread</span> t = <span class="kw">new</span> <span class="cls">Thread</span>(task, <span class="str">"Worker-1"</span>);
 <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Before start state: "</span> + t.<span class="fn">getState</span>()); <span class="cmt">// NEW</span>
 t.<span class="fn">run</span>();                                                    <span class="cmt">// Running on thread: main</span>
-t.<span class="fn">start</span>();                                                  <span class="cmt">// Running on thread: Worker-1</span>
-t.<span class="fn">join</span>();
-<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"After join state: "</span> + t.<span class="fn">getState</span>());   <span class="cmt">// TERMINATED</span></code></pre>
+t.<span class="fn">start</span>();                                                  <span class="cmt">// schedules Worker-1</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Right after start state: "</span> + t.<span class="fn">getState</span>()); <span class="cmt">// RUNNABLE</span>
+t.<span class="fn">join</span>();                                                   <span class="cmt">// prints Running on thread: Worker-1</span>
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"After join state: "</span> + t.<span class="fn">getState</span>());   <span class="cmt">// TERMINATED</span>
+
+<span class="cls">Thread</span> daemon = <span class="kw">new</span> <span class="cls">Thread</span>(() -&gt; {}, <span class="str">"BG-Daemon"</span>);
+daemon.<span class="fn">setDaemon</span>(<span class="kw">true</span>);
+<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"isDaemon = "</span> + daemon.<span class="fn">isDaemon</span>());      <span class="cmt">// isDaemon = true</span></code></pre>
     </div>
   </section>
 
@@ -681,7 +791,7 @@ t.<span class="fn">join</span>();
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 840 150" width="840" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six Java Thread.State values NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED">
+      <svg viewBox="0 0 840 150" width="840" height="150" style="max-width:100%; height:auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six Java Thread.State values NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED">
         <rect x="16" y="14" width="808" height="122" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
         <rect x="34" y="48" width="106" height="40" rx="7" fill="#eff6ff" stroke="#1d4ed8"/><text x="87" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">NEW</text>
         <line x1="140" y1="68" x2="180" y2="68" stroke="#475569" stroke-width="2"/><polygon points="180,68 173,63 173,73" fill="#475569"/>
@@ -692,7 +802,7 @@ t.<span class="fn">join</span>();
         <rect x="454" y="96" width="104" height="30" rx="6" fill="#fff7ed" stroke="#ea580c"/><text x="506" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#9a3412">WAITING</text>
         <rect x="568" y="96" width="132" height="30" rx="6" fill="#f5f3ff" stroke="#6d28d9"/><text x="634" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#5b21b6">TIMED_WAITING</text>
       </svg>
-      <div class="diagram-caption">Figure 38.2: RUNNABLE covers both running on a CPU core and waiting in the OS ready queue.</div>
+      <div class="diagram-caption">Figure 38.2: RUNNABLE covers both executing on a CPU core and waiting in the OS ready queue.</div>
     </div>
 
     <div class="table-scroll">
@@ -703,7 +813,7 @@ t.<span class="fn">join</span>();
         <tbody>
           <tr><td><code>NEW</code></td><td>Constructed, <code>start()</code> not yet called</td></tr>
           <tr><td><code>RUNNABLE</code></td><td>Executing in JVM (may still be waiting for OS CPU time)</td></tr>
-          <tr><td><code>BLOCKED</code></td><td>Waiting to acquire a <code>synchronized</code> monitor lock (Ch 39)</td></tr>
+          <tr><td><code>BLOCKED</code></td><td>Waiting to acquire a <code>synchronized</code> monitor lock (see <a href="chapter_39_synchronization_volatile_jmm_and_wait_notify.html">Ch 39</a>)</td></tr>
           <tr><td><code>WAITING</code></td><td>Waiting indefinitely (<code>wait()</code>, <code>join()</code>, <code>LockSupport.park()</code>)</td></tr>
           <tr><td><code>TIMED_WAITING</code></td><td>Waiting with timeout (<code>sleep(ms)</code>, <code>wait(ms)</code>, <code>join(ms)</code>)</td></tr>
           <tr><td><code>TERMINATED</code></td><td>Finished executing <code>run()</code> or exited via uncaught exception</td></tr>
@@ -719,7 +829,7 @@ t.<span class="fn">join</span>();
     </div>
 
     <ul>
-      <li><strong><code>Thread.sleep(ms)</code>:</strong> Pauses the current thread in <code>TIMED_WAITING</code>. <strong>Crucial:</strong> <code>sleep</code> does <strong>not</strong> release any held monitor locks (unlike <code>Object.wait()</code>, see Ch 39).</li>
+      <li><strong><code>Thread.sleep(ms)</code>:</strong> Pauses the current thread in <code>TIMED_WAITING</code>. <strong>Key rule:</strong> <code>sleep</code> does <strong>not</strong> release any held monitor locks (unlike <code>Object.wait()</code>, see Ch 39).</li>
       <li><strong><code>t.join()</code>:</strong> Blocks the calling thread until thread <code>t</code> terminates (establishes a happens-before visibility edge, Ch 39).</li>
       <li><strong><code>Thread.yield()</code>:</strong> Advisory hint to the scheduler that the current thread is willing to give up its CPU turn; schedulers may ignore it.</li>
       <li><strong>Daemon Threads:</strong> Marked via <code>t.setDaemon(true)</code> <strong>before</strong> calling <code>start()</code> (calling afterward throws <code>IllegalThreadStateException</code>). The JVM exits once all non-daemon (user) threads finish, without waiting for daemon threads or running their pending <code>finally</code> blocks.</li>
@@ -729,47 +839,72 @@ t.<span class="fn">join</span>();
   <section class="chapter" id="sec-38-qa">
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>38.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What happens if you call <code>t.run()</code> instead of <code>t.start()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>t.run()</code> executes synchronously on the caller's thread (e.g., <code>main</code>) like an ordinary method call. Only <code>t.start()</code> spawns a new thread executing <code>run()</code> concurrently.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Verified: <code>t.run()</code> printed <code>Running on thread: main</code>; <code>t.start()</code> printed <code>Running on thread: Worker-1</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Calling <code>t.run()</code> by typo or calling <code>t.start()</code> twice (throws <code>IllegalThreadStateException</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Always call <code>start()</code> once to launch a thread; <code>run()</code> does not create concurrency.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">What happens if you call <code>t.run()</code> instead of <code>t.start()</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Calling <code>t.run()</code> doesn't create a new thread at all — it runs synchronously on the caller's thread (like <code>main</code>) just like any ordinary method call. Only <strong><code>t.start()</code></strong> asks the JVM to allocate a new call stack, register a new thread, and run <code>run()</code> concurrently.</p><div class="code-wrap"><div class="code-bar"><span>StartVsRun.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>Thread t = new Thread(
+    () -&gt; System.out.println("Running on thread: " + Thread.currentThread().getName()),
+    "Worker-1");
+t.run();   // Running on thread: main      (NO new thread!)
+t.start(); // Running on thread: Worker-1  (new thread launched)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you call t.start() a second time on the same Thread object?</div><p class="fu-a">It throws <code>IllegalThreadStateException</code> — a thread can only be started once, even after it finishes and enters <code>TERMINATED</code>.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is <code>implements Runnable</code> preferred over <code>extends Thread</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because Java allows single class inheritance only, and implementing <code>Runnable</code> cleanly separates the task definition from the execution mechanism (such as an <code>ExecutorService</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Do not claim <code>Runnable</code> is inherently "faster" &mdash; the benefit is cleaner object design, inheritance flexibility, and compatibility with thread pools and virtual threads (Ch 41).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Repeating the myth that <code>Runnable</code> is significantly faster than subclassing <code>Thread</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Single inheritance + task/execution decoupling are the real reasons to prefer <code>Runnable</code>/<code>Callable</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Why is <code>implements Runnable</code> preferred over <code>extends Thread</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Not because <code>Runnable</code> is magically &ldquo;faster&rdquo; — it's for two plain OOP design reasons. First, Java allows <strong>single class inheritance</strong> only, so writing <code>extends Thread</code> wastes your class's one superclass slot. Second, implementing <code>Runnable</code> (or <code>Callable&lt;V&gt;</code> when you need a return value) cleanly <strong>separates the task from the execution engine</strong> — so you can hand the exact same task to a raw <code>Thread</code>, a thread pool (<code>ExecutorService</code>), or a virtual thread executor later.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When does Callable<V> beat Runnable?</div><p class="fu-a">Whenever the task needs to return a result or throw a checked exception — <code>Runnable.run()</code> returns <code>void</code> and can't declare checked exceptions.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Does <code>Thread.sleep(ms)</code> release synchronized locks?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> <code>Thread.sleep(ms)</code> keeps all monitor locks held by the sleeping thread. By contrast, <code>Object.wait()</code> releases the monitor it is called on (Ch 39).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Calling <code>sleep()</code> inside a <code>synchronized</code> block forces other threads needing that lock into <code>BLOCKED</code> until the sleep ends.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>Thread.sleep()</code> inside a lock block to wait for another thread's state change.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>sleep</code> keeps locks; <code>wait</code> releases the monitor lock.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Does <code>Thread.sleep(ms)</code> release synchronized locks?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>No</strong> — <code>Thread.sleep(ms)</code> keeps every monitor lock the sleeping thread already holds. So calling <code>sleep()</code> inside a <code>synchronized</code> block forces every other thread needing that lock to sit in <code>BLOCKED</code> until the nap finishes.</p>
+            <p>By contrast, <strong><code>Object.wait()</code></strong> atomically releases the monitor lock it's called on so other threads can enter and change the condition you're waiting for (see Chapter 39).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If sleep() is interrupted while waiting, what happens?</div><p class="fu-a">It wakes up early and throws <code>InterruptedException</code> (and clears the thread's interrupt flag, so don't swallow it silently without restoring or handling it).</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Name all six <code>Thread.State</code> enum constants.</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>NEW</code>, <code>RUNNABLE</code>, <code>BLOCKED</code>, <code>WAITING</code>, <code>TIMED_WAITING</code>, and <code>TERMINATED</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Note there is no separate <code>RUNNING</code> state in Java's enum &mdash; both actively running and OS-ready threads report <code>RUNNABLE</code>.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Listing <code>RUNNING</code> or confusing <code>BLOCKED</code> (monitor lock) with <code>WAITING</code> (<code>wait</code>/<code>join</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Remember the exact six constants from <code>Thread.State.values()</code>.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Name all six <code>Thread.State</code> enum constants.</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>The exact six constants in <code>Thread.State</code> are: <strong><code>NEW</code></strong> (created, not started yet), <strong><code>RUNNABLE</code></strong> (executing in the JVM or waiting in the OS ready queue), <strong><code>BLOCKED</code></strong> (waiting to enter a <code>synchronized</code> monitor lock), <strong><code>WAITING</code></strong> (waiting indefinitely via <code>wait()</code>, <code>join()</code>, or <code>park()</code>), <strong><code>TIMED_WAITING</code></strong> (waiting with a timeout like <code>sleep(ms)</code>), and <strong><code>TERMINATED</code></strong> (finished).</p>
+            <p>The detail interviewers check is that there is <em>no</em> <code>RUNNING</code> state in Java's enum — both actively running and OS-ready threads report <code>RUNNABLE</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What's the quick difference between BLOCKED and WAITING?</div><p class="fu-a"><code>BLOCKED</code> specifically means waiting to grab a <code>synchronized</code> monitor lock; <code>WAITING</code> means you voluntarily parked via <code>wait()</code>, <code>join()</code>, or <code>LockSupport.park()</code> until another thread signals or finishes.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What happens if you call <code>setDaemon(true)</code> after <code>start()</code>?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>It throws <code>IllegalThreadStateException</code>. Daemon status must be configured before the thread is started.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>Daemon threads run background support work (like GC threads) and do not prevent the JVM from exiting when all user threads complete.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Running critical file-flushing or transaction commit work inside a daemon thread.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p>Configure <code>setDaemon(true)</code> before <code>start()</code>, and never rely on daemon <code>finally</code> blocks at exit.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">What happens if you call <code>setDaemon(true)</code> after <code>start()</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It throws <code>IllegalThreadStateException</code>. You have to call <code>t.setDaemon(true)</code> <strong>before</strong> calling <code>t.start()</code>.</p>
+            <p>Daemon threads run background support tasks (like GC threads) and don't keep the JVM alive: the moment all non-daemon (user) threads exit, the JVM shuts down immediately without waiting for daemon threads or running their pending <code>finally</code> blocks — so never put critical file flushes or database commits on a daemon thread.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — are Java 21 virtual threads daemon threads or user threads?</div><p class="fu-a">Virtual threads are <em>always</em> daemon threads by specification — you can't make a virtual thread non-daemon.</p></div>
+</div>
+        </div></details></div>
 
-    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What does <code>Thread.yield()</code> guarantee?</span></div><details><summary>Click to view 4-Part Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Nothing &mdash; it is purely a hint to the thread scheduler that the current thread is willing to yield CPU time.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Trace / Why</span><p>The OS scheduler may completely ignore <code>yield()</code> or reschedule the same thread immediately.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">3. Common Mistake</span><p>Using <code>Thread.yield()</code> to coordinate ordering between threads (use <code>join</code>, locks, or latches instead).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">4. Interview Takeaway</span><p><code>yield()</code> is non-deterministic and should not be used for synchronization.</p></div>
-    </div></details></div>
+    <div class="q-card"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">What does <code>Thread.yield()</code> promise?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Nothing — <code>Thread.yield()</code> is purely an advisory hint to the thread scheduler saying &ldquo;I'm willing to pause my CPU turn if another equal-priority thread wants to run.&rdquo; The OS scheduler is completely allowed to ignore it or pick the exact same thread right back up, so never rely on <code>yield()</code> for ordering or correctness between threads.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What should you use instead if Thread B genuinely needs to wait for Thread A to finish?</div><p class="fu-a">Use <code>a.join()</code>, a lock/condition, or a concurrency helper like <code>CountDownLatch</code>.</p></div>
+</div>
+        </div></details></div>
   </section>
 
   <section class="chapter" id="sec-38-rev">
@@ -789,15 +924,6 @@ t.<span class="fn">join</span>();
 <script>
   function copyCode(btn) {
     const codeText = btn.closest('.code-wrap').querySelector('pre').innerText;
-    function markCopied() {
-      const orig = btn.textContent;
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1400);
-    }
     const ta = document.createElement('textarea');
     ta.value = codeText;
     ta.style.position = 'fixed';
@@ -806,7 +932,10 @@ t.<span class="fn">join</span>();
     ta.select();
     try {
       document.execCommand('copy');
-      markCopied();
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     } catch (e) {
       btn.textContent = 'Copy Failed';
     }
@@ -831,34 +960,100 @@ t.<span class="fn">join</span>();
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('load', onScroll);
 
-  document.getElementById('navSearch').addEventListener('input', function (e) {
-    const q = e.target.value.trim().toLowerCase();
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.q-card'));
+  const searchInput = document.getElementById('navSearch');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const tiers = (card.dataset.tiers || '').toLowerCase().split(/\s+/);
+      const matchTier = activeFilter === 'all' || tiers.includes(activeFilter);
+      const text = (card.dataset.search || card.textContent).toLowerCase();
+      const matchText = q === '' || text.includes(q);
+      card.classList.toggle('hidden-card', !(matchTier && matchText));
+    });
     navLinks.forEach(link => {
-      link.classList.toggle('hidden-nav', q !== '' && !link.textContent.toLowerCase().includes(q));
+      const href = link.getAttribute('href');
+      if (href && /^#[jocp]\d+/i.test(href)) {
+        const target = document.querySelector(href);
+        link.classList.toggle('hidden-nav', Boolean(target && target.classList.contains('hidden-card')));
+      }
+    });
+  }
+
+  function setFilter(val, btn) {
+    activeFilter = val;
+    document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  const allCardDetails = Array.from(document.querySelectorAll('.q-card > details'));
+  function syncOpenCardHighlight() {
+    allCardDetails.forEach(d => {
+      const card = d.closest('.q-card');
+      if (card) card.classList.toggle('is-open', d.open);
+    });
+  }
+  syncOpenCardHighlight();
+
+  let expanded = false;
+  function toggleAllSolutions() {
+    expanded = !expanded;
+    allCardDetails.forEach(d => {
+      if (expanded) d.setAttribute('open', '');
+      else d.removeAttribute('open');
+    });
+    syncOpenCardHighlight();
+    const tBtn = document.getElementById('toggleAllBtn');
+    if (tBtn) tBtn.textContent = expanded ? 'Collapse All Solutions' : 'Expand All Solutions';
+  }
+
+  allCardDetails.forEach(d => {
+    const sum = d.querySelector(':scope > summary');
+    if (!sum) return;
+    sum.addEventListener('click', () => {
+      const card = d.closest('.q-card');
+      if (!d.open) {
+        allCardDetails.forEach(other => {
+          if (other !== d && other.open) {
+            other.removeAttribute('open');
+            const otherCard = other.closest('.q-card');
+            if (otherCard) otherCard.classList.remove('is-open');
+          }
+        });
+        if (card) card.classList.add('is-open');
+        expanded = false;
+        const tBtn = document.getElementById('toggleAllBtn');
+        if (tBtn) tBtn.textContent = 'Expand All Solutions';
+        requestAnimationFrame(() => {
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        if (card) card.classList.remove('is-open');
+      }
     });
   });
 
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    allCardDetails.forEach(d => d.setAttribute('open', ''));
+    syncOpenCardHighlight();
   });
 
-  // Portal Mode Integration: hide duplicate sidebar & render compact "On This Page" jump bar
   (function initPortalMode() {
-    if (window.self !== window.top) {
-      document.body.classList.add('in-portal');
-    }
+    if (window.self !== window.top) document.body.classList.add('in-portal');
     const mainEl = document.querySelector('main.main');
     const sidebarLinks = Array.from(document.querySelectorAll('.sidebar a[href^="#"]'));
     if (!mainEl || sidebarLinks.length === 0) return;
-
     const bar = document.createElement('div');
     bar.className = 'portal-toc-bar';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'portal-toc-toggle';
-    btn.innerHTML = '<span>📑 On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">▼</span>';
+    btn.innerHTML = '<span>On This Page <span class="portal-toc-meta">(' + sidebarLinks.length + ' sections)</span></span><span class="portal-toc-arrow">&#9660;</span>';
     btn.addEventListener('click', () => bar.classList.toggle('open'));
-
     const list = document.createElement('div');
     list.className = 'portal-toc-list';
     sidebarLinks.forEach(a => {
@@ -869,7 +1064,6 @@ t.<span class="fn">join</span>();
       link.addEventListener('click', () => bar.classList.remove('open'));
       list.appendChild(link);
     });
-
     bar.appendChild(btn);
     bar.appendChild(list);
     mainEl.insertBefore(bar, mainEl.firstChild);

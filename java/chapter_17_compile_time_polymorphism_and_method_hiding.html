@@ -670,6 +670,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -706,7 +737,7 @@
       <span class="hero-pill">4-Tier javac Funnel</span>
       <span class="hero-pill">Exact Ambiguity Error</span>
       <span class="hero-pill">Verified on JDK 21.0.13.1</span>
-      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -912,55 +943,85 @@ VarargsAmbigErr.java:5: error: reference to print is ambiguous
   </section>
 
   <section class="chapter" id="sec-17-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 17.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Section 17.5</span><h2>TCS &amp; Product Interview Mastery Check (6 Interview Q&amp;As)</h2></div>
 
-    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Given <code>show(Object)</code> and <code>show(String)</code>, what does <code>show(null)</code> print &mdash; and why?</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>It prints <strong><code>String</code></strong> (not <code>"String: null"</code> — verified in <code>NullDemo</code>). <code>javac</code> selects the most specific compatible subtype in the inheritance hierarchy, and <code>String extends Object</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p><code>NullDemo.show(null)</code> &rarr; verified output: <code>String</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. When Specificity Fails</span><p>Adding sibling <code>show(Integer)</code> produces the exact compile error <code>reference to show is ambiguous</code> (Section 17.2) because neither <code>String</code> nor <code>Integer</code> is a subtype of the other.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>show(null)</code> always matches <code>Object</code> or throws <code>NullPointerException</code> (it is resolved completely at compile time — no dereference occurs).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How do you fix an ambiguous <code>show(null)</code> call?"</em> &rarr; Cast explicitly: <code>show((String) null);</code>.</p></div>
-    </div></details></article>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Given <code>show(Object)</code> and <code>show(String)</code>, what does <code>show(null)</code> print &mdash; and why?</span></div><details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It prints <code>String</code>. When you pass <code>null</code>, both <code>Object</code> and <code>String</code> are valid reference targets — so <code>javac</code> picks the <strong>most specific</strong> compatible subtype. Since <code>String</code> extends <code>Object</code>, <code>show(String)</code> wins.</p><div class="code-wrap"><div class="code-bar"><span>NullOverload.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void show(Object o) { System.out.println("Object"); }
+static void show(String s) { System.out.println("String"); }
 
-    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can we overload a method by changing ONLY its return type?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>No.</strong> Method signature in Java consists strictly of <strong>method name + parameter list</strong> (count, types, order). Return type is excluded.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why Java Rejects It</span><p>A caller can ignore the return value completely (e.g., <code>parse("12");</code>). Without inspecting the return assignment, <code>javac</code> has no way to choose between <code>int parse(String)</code> and <code>double parse(String)</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Bytecode Contrast</span><p>Interesting advanced fact: JVM <em>bytecode</em> descriptors include the return type (used internally for bridge methods in generics, Ch 29), but Java <em>source</em> rules forbid return-only overloading.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Confusing return-type overloading (illegal) with <em>covariant return overriding</em> (legal in Ch 18!).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can you overload a method by changing only <code>static</code> or <code>throws</code>?"</em> &rarr; No — same compile error.</p></div>
-    </div></details></article>
+show(null); // String</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you add show(StringBuilder sb) alongside show(String s) and call show(null)?</div><p class="fu-a">Compile error (<code>reference to show is ambiguous</code>) — because <code>String</code> and <code>StringBuilder</code> are siblings, neither one is more specific than the other. Cast explicitly with <code>show((String) null)</code> to resolve it.</p></div>
+</div>
+        </div></details></article>
 
-    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">If both <code>f(long)</code> and <code>f(Integer)</code> exist, which one wins for <code>f(5)</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong><code>f(long)</code> wins</strong> (verified: <code>widened long: 5</code>). Primitive widening (Tier 2) always beats autoboxing (Tier 3).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Why Widening Wins</span><p>Backward compatibility! Pre-Java-5 code had no autoboxing; when Java 5 added <code>Integer</code> boxing, the JLS kept widening higher priority so existing overloaded calls would never silently change meaning.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Next Step</span><p>If <code>f(long)</code> is removed and only <code>f(Integer)</code> and <code>f(int...)</code> remain, <code>f(5)</code> picks <code>f(Integer)</code> (Tier 3 beats Tier 4).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>int</code> can widen to <code>long</code> and then box to <code>Long</code> (compile error — see Ch 24).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What does <code>charTest('A')</code> pick if <code>int</code> and <code>long</code> exist?"</em> &rarr; <code>int</code> (<code>65</code>, nearest primitive widening).</p></div>
-    </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">Can we overload a method by changing ONLY its return type?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No — in Java, a method's signature for overloading only covers its <strong>method name and parameter list</strong> (the number, types, and order of parameters). The return type is deliberately excluded from the signature.</p>
+     <p>Think about what happens at a call site: Java lets you call a method and completely ignore what it returns, like writing <code>parse("12");</code> on a line by itself. If a class were allowed to declare both <code>int parse(String s)</code> and <code>double parse(String s)</code>, <code>javac</code> would look at <code>parse("12");</code> and have zero way to know which method you wanted to call — so the language forbids it with a &ldquo;method is already defined&rdquo; compile error.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — can overloaded methods have different return types if the parameters are different?</div><p class="fu-a">Yes! Once the parameter lists differ, <code>javac</code> knows which method you're calling and the return types can be different.</p></div>
+</div>
+        </div></details></article>
 
-    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the difference between <code>static</code> Method Hiding and Method Overriding?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Overriding applies to instance methods and binds at <strong>runtime</strong> based on the actual object. Method hiding applies to <code>static</code> methods with identical signatures and binds at <strong>compile time</strong> based on the reference type.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p>With <code>Parent p = new Child();</code>, <code>p.classInfo()</code> prints <code>Parent.classInfo() [static]</code> while <code>p.speak()</code> prints <code>Child.speak() [instance]</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Compiler Guard</span><p>Putting <code>@Override</code> on a <code>static</code> method fails compilation immediately (proof it is not overriding!).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Calling <code>static</code> methods through object references like <code>p.classInfo()</code> instead of <code>Parent.classInfo()</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can a <code>Child</code> override a parent <code>static</code> method as non-<code>static</code>?"</em> &rarr; No, compile-time error.</p></div>
-    </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">If both <code>f(long)</code> and <code>f(Integer)</code> exist, which one wins for <code>f(5)</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>f(long)</code> wins. In overload resolution, <code>javac</code> prefers <strong>primitive widening</strong> over <strong>autoboxing</strong>. That rule exists mainly for backward compatibility: code written before Java 5 didn't have autoboxing, so when Java 5 added <code>Integer</code> boxing, the language made sure old widening calls kept picking the exact same method.</p><div class="code-wrap"><div class="code-bar"><span>WidenVsBox.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void f(long x)    { System.out.println("widened long: " + x); }
+static void f(Integer x) { System.out.println("boxed Integer: " + x); }
 
-    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Can we overload the <code>main()</code> method in Java?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>Yes</strong> — you can define <code>main(String arg)</code>, <code>main(int x)</code>, etc. However, the JVM launcher still starts execution strictly at <code>public static void main(String[] args)</code> (or Java 25's instance main rules, JEP 512, see Ch 13).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p>In <code>Chapter17DeepVerify.java</code>, calling <code>main("hello");</code> inside <code>main(String[] args)</code> prints <code>Overloaded main(String): hello</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Practical Use</span><p>Rarely used in production; mainly exists to test whether candidates know <code>main</code> follows normal overloading rules.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "overloading <code>main()</code> won't compile" or expecting the JVM to execute both automatically.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can you override <code>main()</code>?"</em> &rarr; No, <code>main</code> is <code>static</code> (redefining it in a subclass is method hiding).</p></div>
-    </div></details></article>
+f(5); // widened long: 5</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you have only f(Long x) and pass an int literal 5?</div><p class="fu-a">Compile error — Java can widen (<code>int &rarr; long</code>) OR box (<code>int &rarr; Integer</code>), not widen-then-box (<code>int &rarr; long &rarr; Long</code>) in one step.</p></div>
+</div>
+        </div></details></article>
 
-    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why are <code>Child.label</code> and <code>Child.secret()</code> NOT polymorphic?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Instance fields are resolved by <strong>reference type</strong> (both copies sit in the Heap object — field hiding), and <code>private</code> methods are not inherited or visible to subclasses, so <code>javac</code> binds them early with <code>invokespecial</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>p.label</code> prints <code>Parent.label</code>; <code>ch.label</code> prints <code>Child.label</code>; <code>p.callSecret()</code> prints <code>Parent.secret() [private]</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Why Design Fields Private</span><p>Expose data through methods (getters) — methods participate in polymorphism, fields do not.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming redefining a parent field in a child replaces the parent's slot in memory.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What about <code>final</code> instance methods?"</em> &rarr; Inherited, visible, cannot be overridden (compile error).</p></div>
-    </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">What is the difference between <code>static</code> Method Hiding and Method Overriding?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Overriding</strong> is for instance methods and gets resolved at <strong>runtime</strong> based on the actual object on the Heap. <strong>Method hiding</strong> happens when a subclass defines a <code>static</code> method with the exact same signature as a parent <code>static</code> method — those resolve at <strong>compile time</strong> using the <em>reference</em> type.</p><div class="code-wrap"><div class="code-bar"><span>HideVsOverride.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class Parent {
+    static void greet() { System.out.println("Parent static"); }
+    void talk()         { System.out.println("Parent instance"); }
+}
+class Child extends Parent {
+    static void greet()   { System.out.println("Child static"); }
+    @Override void talk() { System.out.println("Child instance"); }
+}
+
+Parent p = new Child();
+p.greet(); // Parent static   (reference type Parent!)
+p.talk();  // Child instance  (actual object Child!)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Should you call static methods using a reference like p.greet()?</div><p class="fu-a">Avoid it — call <code>Parent.greet()</code> or <code>Child.greet()</code> directly on the class name so nobody gets misled into expecting polymorphic dispatch.</p></div>
+</div>
+        </div></details></article>
+
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Can we overload the <code>main()</code> method in Java?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Yes — <code>main</code> is just a regular method name as far as overloading is concerned, so you can write <code>main(int x)</code> or <code>main(String arg)</code> in the same class. The JVM launcher still enters at <code>public static void main(String[] args)</code> (or the instance <code>main()</code> rules on Java 25, JEP 512), and your extra overloads only run if you call them yourself.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can you override main() in a subclass?</div><p class="fu-a">Not if it's <code>static</code> — declaring the same <code>static main(String[] args)</code> in a subclass hides the parent's method instead of overriding it.</p></div>
+</div>
+        </div></details></article>
+
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why are <code>Child.label</code> and <code>Child.secret()</code> NOT polymorphic?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Neither instance fields nor <code>private</code> methods participate in runtime polymorphism. For instance fields (field hiding), <code>javac</code> binds reads strictly to the <strong>reference type</strong> even when both copies sit inside the same Heap object. And <code>private</code> methods aren't inherited or visible to subclasses at all, so <code>javac</code> binds calls early to the enclosing class's own version (using <code>invokespecial</code>).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you put @Override on a subclass method with the same signature as a parent's private method?</div><p class="fu-a">Compile error — because there's no visible parent method to override.</p></div>
+</div>
+        </div></details></article>
   </section>
 
   <section class="chapter" id="sec-17-rev">

@@ -671,6 +671,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -715,7 +746,7 @@
       <span class="hero-pill">All 6 Uses of <code>this</code></span>
       <span class="hero-pill">All 4 Chaining Patterns</span>
       <span class="hero-pill">3 Custom Inline SVGs</span>
-      <span class="hero-pill">7 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">7 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -1404,83 +1435,129 @@ CtorOverrideErr.java:6: error: invalid method declaration; return type required
 
   <!-- 11.9 -->
   <section class="chapter" id="sec-11-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 11.9</span><h2>TCS &amp; Product Interview Mastery Check (7 Deep 5-Part Q&amp;As)</h2></div>
+    <div class="chapter-header"><span class="chapter-num">Section 11.9</span><h2>TCS &amp; Product Interview Mastery Check (7 Interview Q&amp;As)</h2></div>
 
     <article class="q-card" id="q1">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Explain all types of constructors in Java and contrast Default vs. Explicit No-Arg constructors.</span></div>
-      <details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Java supports: (1) <strong>Default constructor</strong> (synthesized by <code>javac</code> only when zero constructors exist), (2) <strong>Explicit No-Arg</strong> (written by you for custom defaults), (3) <strong>Parameterized</strong> (accepts args to establish valid state immediately), (4) <strong>Overloaded</strong> (multiple ctors differing in count, type, or order), (5) <strong>Copy constructor</strong> (initializes from another instance — shallow or deep), (6) <strong><code>private</code> / <code>protected</code> / package-private</strong> (access control), and (7) <strong>Varargs</strong> (<code>Type...</code>). Specialized forms include <code>super(...)</code>, Abstract class, Enum (implicitly <code>private</code>), and Record canonical/compact constructors.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p>See <code>EmptyBox</code> (default: <code>label=null, count=0</code>), <code>Student</code> (explicit no-arg, 2-arg, 3-arg, order-swapped), and <code>Profile</code> (shallow vs. deep copy) in Section 11.2 above.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Compiler / Memory Trace (JLS &sect;8.8.9)</span><p><code>javac</code> gives the synthesized default constructor the <em>exact same access level</em> as the class (e.g., <code>public</code> for a <code>public</code> class, <code>private</code> for an <code>enum</code>) with body <code>super();</code>. Once you declare <em>any</em> constructor, <code>javac</code> stops synthesizing it.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "Java has a built-in copy constructor like C++" (false — you write it manually) or calling an explicit <code>Student() {}</code> "the default constructor."</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can you have a constructor in a <code>record</code>?"</em> &rarr; Yes: a canonical constructor (auto-generated) or a compact constructor for validation/defensive copying, never a compiler-generated no-arg default constructor.</p></div>
-      </div></details>
+      <details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>In Java, the main constructor types people expect you to know are: <strong>default</strong> (inserted by <code>javac</code> only when you write zero constructors), <strong>explicit no-arg</strong> (written by you for custom defaults), <strong>parameterized</strong> (takes values to start the object in a valid state), <strong>overloaded</strong> (multiple parameter lists in the same class), <strong>copy constructor</strong> (builds a new object from an existing one), and <strong>private</strong> (used for Singletons or utility classes like <code>Math</code>).</p>
+            <p>The biggest contrast is default vs. explicit no-arg: a default constructor just calls <code>super()</code> and leaves fields at zero/<code>null</code>. An explicit no-arg constructor lets you run real setup logic or delegate with <code>this(...)</code> — and the moment you add <em>any</em> constructor, <code>javac</code> stops generating the default one.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a constructor be marked abstract, static, or final?</div><p class="fu-a">No — none of those three are allowed. Constructors aren't inherited, so <code>final</code> and <code>abstract</code> don't make sense, and their job is initializing a specific new instance, so <code>static</code> doesn't make sense either.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q2">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">What happens if you write <code>public void Student()</code> inside class <code>Student</code>?</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>It <strong>compiles without error</strong>, because Java allows a regular method to share the class name — but adding <code>void</code> makes it an <strong>ordinary method, NOT a constructor</strong>. It will never run when <code>new Student()</code> is called.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Code Proof</span><p><code>Student s = new Student();</code> calls the compiler-synthesized default constructor (since no real constructor was declared), printing nothing. Only calling <code>s.Student();</code> invokes the <code>void</code> method.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Compiler / Memory Trace</span><p>In bytecode, constructors are named <code>&lt;init&gt;</code>; <code>void Student()</code> is emitted as a normal method named <code>Student</code> with descriptor <code>()V</code>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Guessing "compile error: constructors cannot have return types" — <code>javac</code> actually compiles it cleanly as a method (though IDEs/linters warn).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Can a constructor have a <code>return;</code> statement (with no value)?"</em> &rarr; Yes! Bare <code>return;</code> exits the constructor early, though <code>return 5;</code> fails to compile.</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It compiles with zero errors — Java actually allows a normal method to share the exact same name as its class. The catch is that adding a return type like <code>void</code> turns it into a plain method, <strong>not a constructor</strong>, so <code>new Student()</code> never calls it.</p><div class="code-wrap"><div class="code-bar"><span>MethodNamedLikeClass.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class Student {
+    final String name;
+    Student() { this("Unknown"); }
+    Student(String name) { this.name = name; }
+    public void Student() { System.out.println("I am just a method!"); }
+}
+
+Student s = new Student();
+System.out.println(s.name); // Unknown (constructor ran)
+s.Student();                // I am just a method!</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can a real constructor contain a plain return; statement?</div><p class="fu-a">Yes! You can write <code>return;</code> (with no value) to exit a constructor early, though you can't return a value or declare a return type.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q3">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>new NoDefault()</code> fail after you add <code>NoDefault(int x)</code> — and how do frameworks like Jackson react?</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><code>javac</code> synthesizes a no-arg default constructor <em>only</em> if a class declares zero constructors. Adding <code>NoDefault(int x)</code> stops synthesis, so <code>new NoDefault()</code> fails at compile time (exact error shown in Section 11.2).</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Real-World Framework Impact</span><p>JPA/Hibernate entities and older Jackson configurations reflectively call the no-arg constructor to instantiate objects before populating fields — forgetting an explicit no-arg constructor causes runtime <code>InstantiationException</code> or deserialization failures.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Subclass Domino Effect</span><p>If <code>Child extends NoDefault</code> without writing an explicit <code>super(10);</code>, <code>javac</code> inserts implicit <code>super();</code> and <strong><code>Child</code> also fails to compile</strong> because <code>NoDefault()</code> does not exist.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming Java keeps generating a free no-arg constructor alongside custom constructors.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Does a <code>private</code> no-arg constructor stop Hibernate?"</em> &rarr; Hibernate can use a <code>protected</code> or package-private no-arg constructor (needed for proxy subclasses in lazy loading).</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><code>javac</code> only generates a free no-arg default constructor if your class has <strong>zero</strong> constructors written in it. As soon as you add <code>NoDefault(int x)</code>, the compiler assumes you want every caller to supply <code>x</code> and stops synthesizing <code>NoDefault()</code> — so <code>new NoDefault()</code> fails to compile.</p>
+            <p>Where this hits people in real projects is frameworks like Jackson or JPA/Hibernate: when deserializing JSON or loading database rows, they often try to create an object via reflection using the no-arg constructor first, and fail unless you add one explicitly (or configure creator annotations / records).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What access modifier does the compiler's default constructor get?</div><p class="fu-a">The same visibility as the class itself — so a <code>public</code> class gets a <code>public</code> default constructor, and a package-private class gets a package-private one.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q4">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Trace <code>ChainInit</code> with field initializer, instance block, and 3 chained <code>this(...)</code> constructors.</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Verified output is <strong><code>FIELD INIT CTOR2 CTOR1 CTOR0</code></strong>. Field initializers and instance blocks run <strong>only once</strong> — inside <code>ChainInit(int, int)</code> right after its implicit <code>super()</code> — and then the bodies unwind LIFO back through <code>CTOR1</code> and <code>CTOR0</code>.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Step-by-Step Stack Trace</span><p><code>ChainInit()</code> pauses on <code>this(10)</code> &rarr; <code>ChainInit(10)</code> pauses on <code>this(10, 20)</code> &rarr; <code>ChainInit(10, 20)</code> executes <code>super()</code> &rarr; <code>FIELD</code> &rarr; <code>INIT</code> &rarr; prints <code>CTOR2</code> &rarr; returns to print <code>CTOR1</code> &rarr; returns to print <code>CTOR0</code>.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Why Not Run <code>INIT</code> Three Times?</span><p>If <code>javac</code> copied instance blocks into every constructor blindly, objects created via chained constructors would run side-effect blocks multiple times and waste CPU.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Predicting <code>FIELD INIT CTOR0 CTOR1 CTOR2</code> or predicting <code>INIT</code> printed 3 times.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"What if <code>this(1)</code> and <code>this()</code> call each other?"</em> &rarr; Compile-time error: <code>recursive constructor invocation</code> (Section 11.3).</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>It prints <code>FIELD INIT</code>, then <code>CTOR2</code>, then <code>CTOR1</code>, then <code>CTOR0</code>. The tricky rule here is that field initializers and instance initializer blocks only run <strong>once</strong> — right after the constructor that calls <code>super()</code>, <em>not</em> inside constructors that delegate with <code>this(...)</code>.</p>
+            <div class="paper-sketch">new ChainInit()
+  -&gt; calls this(1)
+     -&gt; calls this(1, 2)
+        -&gt; implicit super() runs first
+        -&gt; field initializers &amp; instance blocks run ("FIELD INIT")
+        -&gt; body prints "CTOR2"
+     -&gt; resumes body, prints "CTOR1"
+  -&gt; resumes body, prints "CTOR0"</div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why doesn't Java run field initializers in CTOR0 and CTOR1 too?</div><p class="fu-a">If it did, field assignments and instance blocks would execute three times for a single object — risking duplicate work or overwriting values.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q5">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why can't a constructor call both <code>this(...)</code> and <code>super(...)</code> &mdash; and what changed in Java 25 (JEP 513)?</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Because the superclass constructor must execute <strong>exactly once</strong> per object allocation. If a constructor calls <code>this(...)</code>, the delegated constructor eventually calls <code>super(...)</code>; calling both directly would initialize the parent twice. Through Java 21, whichever one you call must be the <strong>first statement</strong>; Java 25 (<a href="https://openjdk.org/jeps/513" target="_blank" rel="noopener">JEP 513</a>) lets safe validation/computation statements run <em>before</em> it without accessing <code>this</code>.</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Early vs. Late Construction Context</span><p>Code before <code>super(...)</code>/<code>this(...)</code> in Java 25 runs in an <em>early construction context</em>: you can validate parameters and throw immediately, avoiding allocating superclass resources for bad input — while still preventing premature access to uninitialized instance state.</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Honest Environment Note</span><p>JEP 513 is finalized in Java 25 (verified via <code>openjdk.org/jeps/513</code>) and <strong>not runtime-verified on JDK 21</strong>.</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "Java 25 lets you read <code>this.field</code> before calling <code>super()</code>" (false — early context forbids referencing the instance under construction!).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How did developers validate before <code>super(...)</code> in Java 21?"</em> &rarr; By calling a <code>private static</code> helper inside the argument: <code>super(validate(x));</code>.</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because a parent class constructor must run <strong>once</strong> per object. If a constructor calls <code>this(...)</code>, whichever constructor it delegates to eventually calls <code>super(...)</code> — so letting the same constructor call both would initialize the parent twice.</p>
+            <p>Up through <strong>Java 21</strong>, <code>this(...)</code> or <code>super(...)</code> had to be the very first statement in a constructor. That changed with Flexible Constructor Bodies — previewed in Java 22–24 and finalized in <strong>Java 25 (JEP 513)</strong> — which lets you run safe validation or local calculations <em>before</em> <code>super(...)</code> or <code>this(...)</code> as long as you don't touch <code>this</code> instance fields or methods yet.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if constructor A calls this(1) and constructor B calls this()?</div><p class="fu-a"><code>javac</code> detects the cycle at compile time and rejects it with a &ldquo;recursive constructor invocation&rdquo; error.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q6">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is calling an overridable method from a constructor dangerous? (Live Output Puzzle)</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>During superclass construction, dynamic dispatch still invokes the <strong>subclass's overridden method</strong> — <em>before</em> the subclass's field initializers or constructor body have executed! Non-constant subclass fields still hold zeroed defaults (<code>null</code>, <code>0</code>, <code>false</code>).</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output (<code>TrapChild</code>, JDK 21)</span><p><code>new TrapChild();</code> executes <code>TrapParent()</code> &rarr; calls <code>describe()</code> &rarr; dispatches to <code>TrapChild.describe()</code> while <code>role</code> is still <code>null</code> &rarr; prints <strong><code>TrapChild role=null</code></strong> (even though the source says <code>String role = "Admin";</code>!).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Compile-Time Constant Exception</span><p>If <code>role</code> were declared <code>final String role = "Admin";</code>, <code>javac</code> would inline the string literal directly into bytecode so it prints <code>Admin</code> — which surprises developers even more!</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Calling non-<code>final</code>, non-<code>private</code>, non-<code>static</code> helper methods inside constructors of inheritable classes.</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"Which methods are safe to call from a constructor?"</em> &rarr; <code>private</code>, <code>static</code>, or <code>final</code> methods (or mark the entire class <code>final</code>) so no subclass can intercept them.</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because dynamic dispatch is already active while the parent constructor is still running! So if the parent constructor calls an overridable method that the child overrides, Java runs the <em>child's</em> method before the child's own fields have even been initialized.</p><div class="code-wrap"><div class="code-bar"><span>CtorDispatchTrap.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class TrapParent {
+    TrapParent() { printState(); } // runs child's override too early!
+    void printState() {}
+}
+class TrapChild extends TrapParent {
+    String role = "Engineer";      // hasn't run yet!
+    @Override void printState() {
+        System.out.println("TrapChild.role=" + role);
+    }
+}
+
+new TrapChild(); // prints: TrapChild.role=null</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Which methods are safe to call inside a constructor?</div><p class="fu-a">Only <code>private</code>, <code>static</code>, or <code>final</code> methods (or mark the class itself <code>final</code>), because subclasses cannot override them.</p></div>
+</div>
+        </div></details>
     </article>
 
     <article class="q-card" id="q7">
       <div class="q-header"><span class="q-num">Q7</span><span class="q-title">Can we call a constructor directly on an existing object (<code>obj.Student()</code>)? Explain all legal alternatives.</span></div>
-      <details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-        <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>No. Java forbids calling a constructor directly on an existing object or as a standalone function because constructors are <strong>not class members</strong> (JLS &sect;8.2) and cannot re-initialize an already constructed instance. They can only be invoked via <code>new</code>, <code>this(...)</code> (same class), <code>super(...)</code> (subclass), or reflectively via <code>Constructor.newInstance()</code> (which still allocates a fresh object).</p></div>
-        <div class="sol-part sol-trace"><span class="sol-label">2. Paper-Ready Code &amp; Verified Error</span><p>Writing <code>obj.DirectCtorCallErr();</code> fails on JDK 21 with <code>error: cannot find symbol — method DirectCtorCallErr()</code>. For dynamic creation, use <code>ReflectiveBox.class.getDeclaredConstructor(String.class).newInstance("Created via Reflection")</code> (see Section 11.4).</p></div>
-        <div class="sol-part sol-edge"><span class="sol-label">3. Compiler / Bytecode Trace</span><p>Constructors compile to special bytecode method <code>&lt;init&gt;</code>. The JVM bytecode verifier ensures <code>invokespecial &lt;init&gt;</code> runs only on a brand-new uninitialized reference produced by <code>new</code> (or inside another <code>&lt;init&gt;</code> via <code>this(...)</code>/<code>super(...)</code>).</p></div>
-        <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing a <code>void reset()</code> method named <code>void Student()</code> thinking it is a constructor, or claiming reflection lets you re-run a constructor on an existing object (it always creates a new object).</p></div>
-        <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>"How do you safely re-initialize an existing object's fields?"</em> &rarr; Extract a shared helper method (e.g., <code>private void initDefaults(...)</code> or a public <code>reset()</code>) and call it from both the constructor (only if <code>final</code>/<code>private</code>) and your reset flow.</p></div>
-      </div></details>
+      <details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>No — you can't call <code>obj.Student()</code> on an existing object, and you can't call <code>Student()</code> as a standalone function. In Java (JLS &sect;8.2), constructors are not regular class members; they only run once when allocating a brand-new instance.</p>
+            <p>To invoke another constructor safely, you have three legal ways: chain within the same class with <code>this(...)</code>, chain to the parent with <code>super(...)</code>, or create a new object via <code>new Student(...)</code> (or reflection). If you genuinely need to reset fields on an already-built object, write a normal helper method like <code>reset()</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can you write new Student() inside a method without assigning it to a variable?</div><p class="fu-a">Yes — Java compiles it fine, runs the constructor, and leaves the new object immediately eligible for garbage collection once the statement finishes (assuming nothing kept a reference to it).</p></div>
+</div>
+        </div></details>
     </article>
   </section>
 

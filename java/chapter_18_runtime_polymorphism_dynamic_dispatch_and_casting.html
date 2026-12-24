@@ -672,6 +672,37 @@
   .sol-edge { border-left-color: #d97706; background: #fffbeb; }
   .sol-edge .sol-label { color: #92400e; }
   @media (max-width: 980px) { .roadmap-grid-4 { grid-template-columns: 1fr; } }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -710,7 +741,7 @@
       <span class="hero-pill">4 JVM Invoke Opcodes</span>
       <span class="hero-pill">equals() Overload Trap</span>
       <span class="hero-pill">Pattern Matching instanceof</span>
-      <span class="hero-pill">6 Deep 5-Part Q&amp;As</span>
+      <span class="hero-pill">6 Interview Q&amp;As</span>
     </div>
   </header>
 
@@ -863,49 +894,74 @@ BroadCheckedExcErr.java:6: error: read() in Child cannot override read() in Pare
 
   <!-- 18.6 -->
   <section class="chapter" id="sec-18-qa">
-    <div class="chapter-header"><span class="chapter-num">Section 18.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Deep 5-Part Q&amp;As)</h2></div>
-    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Overloading vs. Overriding: state every key difference cleanly.</span></div><details open><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p><strong>Overloading</strong> is compile-time polymorphism (same name, <em>different</em> params, bound by <code>javac</code> using reference types). <strong>Overriding</strong> is runtime polymorphism (identical signature in subclass, bound by JVM using actual Heap object via <code>vtable</code>).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Rule Differences</span><p>Overloading allows different return types/access/exceptions; Overriding enforces same/covariant return, same/wider access, and same/narrower checked exceptions.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Modifiers</span><p><code>static</code>, <code>private</code>, <code>final</code>, and constructors cannot be overridden.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Skipping <code>@Override</code> and accidentally overloading <code>equals(Student)</code> instead of overriding <code>equals(Object)</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Which bytecode opcode runs overridden class methods?&rdquo;</em> &rarr; <code>invokevirtual</code> (interfaces use <code>invokeinterface</code>).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a covariant return type (Java 5+)?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>An overriding method may return a <strong>subtype</strong> of the parent method&rsquo;s return type (e.g., <code>PdfDocument copy()</code> overriding <code>Document copy()</code>), eliminating forced caller casts.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Output</span><p><code>doc.copy().getClass().getSimpleName()</code> prints <code>PdfDocument</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Bytecode Bridge</span><p><code>javac</code> emits a synthetic bridge method to satisfy JVM descriptors (Ch 29).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Expecting primitive covariance (<code>long</code> cannot override <code>int</code>).</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Does covariance apply to parameter types?&rdquo;</em> &rarr; No; changing parameter types creates an overload.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>Object b1 = new BadStudent(7); b1.equals(new BadStudent(7));</code> return <code>false</code>?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Because <code>BadStudent.equals(BadStudent)</code> <strong>overloads</strong> instead of overriding <code>Object.equals(Object)</code>. Through reference type <code>Object</code>, <code>javac</code> binds to <code>Object.equals(Object)</code> (reference <code>==</code>), returning <code>false</code>.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Verified Fix</span><p>Use <code>@Override public boolean equals(Object o)</code> + consistent <code>hashCode()</code> (<code>GoodStudent</code> prints <code>true</code>).</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Collections Impact</span><p><code>HashSet</code>/<code>HashMap</code> call <code>equals(Object)</code> internally, so <code>BadStudent</code> breaks lookup &amp; deduplication.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Omitting <code>@Override</code> on <code>equals</code>, <code>hashCode</code>, and <code>toString</code>.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Why always override <code>hashCode()</code> with <code>equals()</code>?&rdquo;</em> &rarr; Equal keys must land in the same hash bucket (Ch 26 &amp; Ch 31).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Explain checked vs. unchecked exception rules on overriding methods.</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Checked exceptions may be removed, kept identical, or <strong>narrowed</strong> to a subtype &mdash; never broadened or newly added. Unchecked exceptions (<code>RuntimeException</code>) have no restriction.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Exact Error</span><p><code>overridden method does not throw Exception</code> (verified in <code>BroadCheckedExcErr.java</code>).</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Why?</span><p>Preserves caller catch contracts and Liskov Substitution Principle (Ch 22 &amp; Ch 36).</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking <code>RuntimeException</code> cannot be thrown from an override.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;If parent declares no exception, can child throw <code>IOException</code>?&rdquo;</em> &rarr; No.</p></div>
-    </div></details></article>
-    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why does narrowing <code>protected</code> to package-private fail on override?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>Callers relying on the parent contract expect at least <code>protected</code> visibility; weakening it fails with <code>attempting to assign weaker access privileges; was protected</code> (verified in Ch 19).</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Interface Rule</span><p>Interface abstract methods are implicitly <code>public</code>, so implementations must be <code>public</code>.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Widening Allowed</span><p><code>protected &rarr; public</code> compiles cleanly.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting <code>public</code> when implementing an interface method.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;Can a child define a <code>public</code> method matching a parent&rsquo;s <code>private</code> method?&rdquo;</em> &rarr; Yes (unrelated method, not override).</p></div>
-    </div></details></article>
-    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Is runtime dynamic dispatch always slower than static calls?</span></div><details><summary>View 5-Part Deep Interview Solution</summary><div class="sol-body">
-      <div class="sol-part sol-why"><span class="sol-label">1. Direct 30-Second Answer</span><p>While interpreted <code>invokevirtual</code> performs a <code>vtable</code> lookup, HotSpot&rsquo;s JIT devirtualizes and inlines monomorphic hot call sites so steady-state speed matches direct calls.</p></div>
-      <div class="sol-part sol-trace"><span class="sol-label">2. Safe Deoptimization</span><p>If a second subclass loads later, the JIT deoptimizes back to polymorphic dispatch safely.</p></div>
-      <div class="sol-part sol-edge"><span class="sol-label">3. Ch 01 Link</span><p>Connects directly to HotSpot tiered JIT profiling.</p></div>
-      <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Marking every method <code>final</code> solely for speculative micro-speedups.</p></div>
-      <div class="sol-part sol-takeaway"><span class="sol-label">5. Likely Follow-Up</span><p><em>&ldquo;When is <code>final</code> genuinely right?&rdquo;</em> &rarr; To protect invariants or constructor-called helpers (Ch 11 &amp; Ch 16).</p></div>
-    </div></details></article>
+    <div class="chapter-header"><span class="chapter-num">Section 18.6</span><h2>TCS &amp; Product Interview Mastery Check (6 Interview Q&amp;As)</h2></div>
+    <article class="q-card" id="q1"><div class="q-header"><span class="q-num">Q1</span><span class="q-title">Overloading vs. Overriding: state every key difference cleanly.</span></div><details open><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p><strong>Overloading</strong> happens inside the same class (or subclass) with the same method name but <em>different</em> parameter lists; <code>javac</code> picks which one to call at compile time using the reference types. <strong>Overriding</strong> replaces a parent instance method in a subclass using the <em>exact same</em> signature; the JVM picks which implementation to run at runtime using the actual object on the Heap (dynamic dispatch / vtable lookup).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Which one requires inheritance — overloading or overriding?</div><p class="fu-a">Overriding always needs inheritance (parent and child). Overloading usually lives inside one class, though a subclass can also overload an inherited method name with new parameters.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q2"><div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a covariant return type (Java 5+)?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Since Java 5, when a subclass overrides a parent method, it doesn't have to keep the exact same return type — it can return a <strong>narrower subtype</strong> instead. That feature is called a covariant return type.</p>
+     <p>For example, if <code>Document</code> declares <code>Document copy()</code>, then <code>PdfDocument extends Document</code> can override it as <code>PdfDocument copy()</code>. Callers who still work with a <code>Document</code> reference stay completely unaffected (because every <code>PdfDocument</code> IS-A <code>Document</code>), while callers holding a <code>PdfDocument</code> reference get a <code>PdfDocument</code> straight back without writing an ugly downcast.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does covariant return type work with primitives, like overriding int with long?</div><p class="fu-a">No — it only works for reference types (subclasses/sub-interfaces), not primitives.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q3"><div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does <code>Object b1 = new BadStudent(7); b1.equals(new BadStudent(7));</code> return <code>false</code>?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because writing <code>equals(BadStudent other)</code> <strong>overloads</strong> <code>Object.equals(Object)</code> instead of overriding it. When the reference type is <code>Object</code>, <code>javac</code> binds the call to <code>Object.equals(Object)</code> — which just compares addresses with <code>==</code> — so it returns <code>false</code> even when both objects have ID <code>7</code>.</p><div class="code-wrap"><div class="code-bar"><span>EqualsOverloadTrap.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>class BadStudent {
+    final int id;
+    BadStudent(int id) { this.id = id; }
+    // Missing @Override and wrong parameter type!
+    public boolean equals(BadStudent other) { return this.id == other.id; }
+}
+
+Object b1 = new BadStudent(7);
+BadStudent b2 = new BadStudent(7);
+System.out.println(b1.equals(b2));                 // false (Object.equals called!)
+System.out.println(b2.equals(new BadStudent(7)));  // true  (overload called)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you stop this bug from ever sneaking in?</div><p class="fu-a">Always put <code>@Override</code> on <code>public boolean equals(Object o)</code> — the compiler immediately rejects <code>equals(BadStudent)</code>.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q4"><div class="q-header"><span class="q-num">Q4</span><span class="q-title">Explain checked vs. unchecked exception rules on overriding methods.</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>When overriding a method, you can keep the same <strong>checked exceptions</strong>, narrow them to a subclass, or remove them completely — you just cannot add a <em>new</em> or <em>broader</em> checked exception. The reason is simple: code written against the parent reference only catches what the parent promised to throw.</p>
+            <p><strong>Unchecked exceptions</strong> (<code>RuntimeException</code> subclasses) have no restriction here, because callers aren't forced to declare or catch them.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">If a parent method declares throws IOException, can the child override throw Exception?</div><p class="fu-a">No — <code>Exception</code> is broader than <code>IOException</code>, so <code>javac</code> rejects it.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q5"><div class="q-header"><span class="q-num">Q5</span><span class="q-title">Why does narrowing <code>protected</code> to package-private fail on override?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Because overriding has to honor whatever promise the parent class made to callers. If a parent class marks a method <code>protected</code>, any subclass in another package (or code in the same package) relies on being allowed to call that method through a parent reference.</p>
+     <p>If a subclass were allowed to shrink that method to package-private, a caller holding a parent reference could suddenly get blocked from calling a method the parent contract promised was accessible. To protect polymorphism (and Liskov substitutability), <code>javac</code> rejects any weaker access level with <code>attempting to assign weaker access privileges; was protected</code> — you can keep the same visibility or widen it (e.g., <code>protected &rarr; public</code>), never shrink it.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What visibility must you use when implementing a method from an interface?</div><p class="fu-a"><code>public</code> — because abstract interface methods are implicitly <code>public</code>, so omitting <code>public</code> in the implementing class makes it package-private and fails to compile.</p></div>
+</div>
+        </div></details></article>
+    <article class="q-card" id="q6"><div class="q-header"><span class="q-num">Q6</span><span class="q-title">Is runtime dynamic dispatch always slower than static calls?</span></div><details><summary>Read Answer &amp; Follow-ups</summary><div class="sol-body">
+<div class="human-ans">
+<p>Not in warm steady-state code. In interpreted mode, <code>invokevirtual</code> does look up the right method in the class's dispatch table (vtable). Once a call site gets hot, though, HotSpot's JIT notices if only one subclass is actually showing up (monomorphic call site) and can <strong>devirtualize and inline</strong> the method — matching the speed of a direct call.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if a second subclass gets loaded later and suddenly hits that hot call site?</div><p class="fu-a">The JVM safely deoptimizes (backs out of that single-subclass assumption) and switches to a small type check or normal dispatch — correctness never breaks.</p></div>
+</div>
+        </div></details></article>
   </section>
 
   <!-- 18.7 -->

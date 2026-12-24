@@ -601,6 +601,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -939,72 +970,113 @@
     <div class="chapter-header"><span class="chapter-num">Mastery Check</span><h2>7.4 TCS &amp; Interview Questions (6 Solved)</h2></div>
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">How does Java store a 2D array in RAM compared to C/C++?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>C/C++ flattens <code>int a[R][C]</code> into one contiguous Row-Major block. Java stores an outer 1D array of references, where each slot points to a separate 1D Heap array.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Physical RAM is strictly 1D linear. In C/C++, <code>a[i][j]</code> computes <code>Base + ((i &times; C) + j) &times; 4</code> in one arithmetic step. In Java, <code>m[i][j]</code> first reads the row reference <code>m[i]</code>, then follows that pointer to the 1D row array on the Heap and reads index <code>j</code>.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Consequence</span><p>Because each row in Java is an independent object, rows can have different lengths (jagged arrays) or even be <code>null</code> or swapped in <code>O(1)</code> time by swapping row references.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>m[0][2]</code> and <code>m[1][0]</code> are always adjacent in physical memory in Java — in Java they live in separate Heap objects.</p></div>
+<div class="human-ans">
+<p>In C/C++, a 2D array like <code>int a[R][C]</code> is one single flat block in memory laid out row after row. In Java, there is no true flat 2D matrix block — an <code>int[][]</code> is really a <strong>1D array of references</strong>, where each slot points to a separate 1D <code>int[]</code> array on the Heap.</p>
+            <div class="paper-sketch">C/C++ int a[2][3]:
+  [ a[0][0] | a[0][1] | a[0][2] | a[1][0] | a[1][1] | a[1][2] ]  (1 contiguous block)
+
+Java int[][] a = new int[2][3]:
+  outer [ ref0 | ref1 ]
+            |      |
+            v      v
+        [0,0,0]  [0,0,0]  (separate Heap objects)</div>
+            <p>That extra layer of indirection is why Java supports jagged rows effortlessly, and also why every row can technically live in a different part of the Heap.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens if you call matrix.clone() on a 2D array in Java?</div><p class="fu-a">It makes a <em>shallow</em> copy — it copies only the outer reference array, so both matrices still share the exact same inner row arrays. Changing <code>copy[0][0]</code> also changes <code>matrix[0][0]</code> unless you clone each row in a loop.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">What is a Jagged Array and why does Java support it natively?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>A 2D array whose rows have different lengths (e.g., row 0 has length 1, row 1 has length 4). It works natively because every Java row is a separate 1D Heap array.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Each element in the outer array <code>int[][]</code> simply holds a reference to an <code>int[]</code> object. Each <code>int[]</code> stores its own <code>length</code> in its object header, so rows do not need to match.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Code Rule</span><p>Always bound the inner loop with <code>c &lt; jagged[r].length</code> (never a fixed constant <code>cols</code>), and check <code>if (jagged[r] != null)</code> if rows may be unallocated.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>m[0].length</code> as the column bound for every row of a jagged array, which throws <code>ArrayIndexOutOfBoundsException</code> on shorter rows.</p></div>
+<div class="human-ans">
+<p>A jagged array is a 2D array where different rows have different lengths — for instance, row 0 has 1 element and row 1 has 4 elements. It works naturally in Java because each row is just its own independent 1D array on the Heap.</p><div class="code-wrap"><div class="code-bar"><span>JaggedDemo.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int[][] rows = new int[3][];
+rows[0] = new int[1];
+rows[1] = new int[4];
+System.out.println(rows[0].length + ", " + rows[1].length + ", rows[2]=" + rows[2]);
+// 1, 4, rows[2]=null</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What error happens if you forget to allocate rows[2] and read rows[2][0]?</div><p class="fu-a"><code>NullPointerException</code>, because <code>rows[2]</code> starts as <code>null</code> until you assign a row array to it.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why is <code>int[][] a = new int[][3];</code> a compile error while <code>new int[3][];</code> compiles?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java must know the size of the outer reference array (the first dimension) at allocation time; inner row arrays can be allocated later with different lengths.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p><code>new int[3][]</code> allocates a 3-slot array of <code>int[]</code> references initialized to <code>null</code>. Without the outer size, the JVM cannot know how many reference slots to allocate on the Heap.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>int[][] a = new int[3][];</code> &rarr; valid, <code>a[0]</code> is <code>null</code> until you assign <code>a[0] = new int[5];</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Forgetting to allocate <code>a[i] = new int[...]</code> after <code>new int[3][]</code> and immediately writing <code>a[0][0] = 5</code>, which throws <code>NullPointerException</code>.</p></div>
+<div class="human-ans">
+<p>When Java allocates an array, it needs to know the size of the <strong>outer array first</strong> so it can reserve those reference slots on the Heap. With <code>new int[3][]</code>, Java creates 3 <code>int[]</code> reference slots (all initialized to <code>null</code>), and you can fill in each row later with whatever length you want.</p>
+            <p>With <code>new int[][3]</code>, you're asking Java to build rows of length 3 without telling it how many rows exist — so it has no size for the outer array and <code>javac</code> rejects it.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">In a 3D array, which dimension has to be specified?</div><p class="fu-a">At least the first dimension (e.g., <code>new int[2][][]</code> compiles, and <code>new int[2][3][]</code> compiles, while <code>new int[][3][4]</code> does not).</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why does <code>Arrays.toString(matrix2D)</code> print addresses instead of numbers?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because each element of a 2D array is an <code>int[]</code> reference, not an <code>int</code>. Use <code>Arrays.deepToString(matrix2D)</code> for 2D/3D arrays.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p><code>Arrays.toString(Object[])</code> calls <code>String.valueOf(elem)</code> on each top-level element. Since arrays do not override <code>Object.toString()</code> (see Ch 26), each <code>int[]</code> row prints as <code>[I@hashcode</code>. <code>Arrays.deepToString(...)</code> recursively inspects nested arrays.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p><code>Arrays.toString(m)</code> &rarr; <code>[[I@15db9742, [I@6d06d69c]</code>; <code>Arrays.deepToString(m)</code> &rarr; <code>[[1, 2], [3, 4]]</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Using <code>Arrays.equals(m1, m2)</code> to compare 2D arrays — it compares row references instead of contents. Use <code>Arrays.deepEquals(m1, m2)</code>.</p></div>
+<div class="human-ans">
+<p>Because the elements inside an <code>int[][]</code> are <code>int[]</code> array objects, not plain integers. <code>Arrays.toString()</code> calls <code>String.valueOf()</code> on each top-level element, and Java arrays don't override <code>toString()</code> — so you get type-and-hash strings like <code>[I@5b2133b1</code> instead of numbers.</p><div class="code-wrap"><div class="code-bar"><span>DeepPrint.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>import java.util.Arrays;
+
+int[][] m = {{1, 2}, {3, 4, 5}};
+System.out.println(Arrays.toString(m));     // [[I@5b2133b1, [I@72ea2f77]
+System.out.println(Arrays.deepToString(m)); // [[1, 2], [3, 4, 5]]</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What about comparing two 2D arrays for equal contents?</div><p class="fu-a">Same trap — <code>Arrays.equals(a, b)</code> compares row references with <code>==</code>. Use <code>Arrays.deepEquals(a, b)</code> instead.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">In Spiral Traversal, why do we need <code>if (top &lt;= bottom)</code> before scanning the bottom row?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When only 1 horizontal row remains (e.g., <code>1 &times; 4</code> or the middle row of a <code>3 &times; 5</code> matrix), the Top scan prints it and does <code>top++</code>, making <code>top &gt; bottom</code>. Without the guard, the Bottom scan would re-print that same row backward.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Trace (<code>1 &times; 3</code> Matrix <code>[[10, 20, 30]]</code>)</span><p>Start: <code>top=0, bottom=0, left=0, right=2</code>. Top prints <code>10 20 30</code> and sets <code>top=1</code>. Right loop (<code>r=1; r&lt;=0</code>) skips. Without <code>if (top &lt;= bottom)</code>, Bottom would print <code>30 20 10</code>!</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Symmetric Guard</span><p>For the exact same reason, <code>if (left &lt;= right)</code> is required before scanning the Left column upward on <code>N &times; 1</code> vertical leftovers.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Testing Spiral Order only on square <code>3 &times; 3</code> or <code>4 &times; 4</code> matrices and failing rectangular <code>3 &times; 4</code> or <code>1 &times; 5</code> test cases in interviews.</p></div>
+<div class="human-ans">
+<p>Think about a <code>1 &times; 4</code> matrix — or the last leftover middle row of a <code>3 &times; 5</code> matrix. When the spiral loop scans left-to-right across the top row, it prints that row and then increments <code>top++</code>. Now <code>top &gt; bottom</code>, meaning there are no rows left.</p>
+            <div class="paper-sketch">1x4 matrix: [ 1, 2, 3, 4 ]  (top=0, bottom=0)
+  1) Top scan prints:    1 2 3 4  -&gt; top becomes 1 (now top &gt; bottom!)
+  2) Without guard, Bottom scan would re-print: 4 3 2 1 (WRONG!)</div>
+            <p>Adding <code>if (top &lt;= bottom)</code> before the bottom-row pass (and <code>if (left &lt;= right)</code> before the left-column pass) stops the algorithm from printing the same single row or column twice.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">When does the left-column guard (if (left <= right)) save you?</div><p class="fu-a">On a tall single-column matrix like <code>4 &times; 1</code>, where the right-column scan prints the only column and does <code>right--</code>, pushing <code>right &lt; left</code> before the left-column scan runs.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">Why is iterating row-by-row faster than column-by-column in Java?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Each 1D row is contiguous in Heap memory, so row-by-row traversal hits sequential CPU L1 Cache Lines, whereas column-by-column jumps across separate Heap row objects on every iteration.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Hardware Internals (Advanced / optional)</span><p>When the CPU reads <code>m[r][0]</code>, it typically fetches a ~64-byte Cache Line containing <code>m[r][0..15]</code> into L1 cache. A row-major loop uses those cached ints sequentially. A column-major loop reads <code>m[0][c]</code>, then dereferences a separate Heap array for <code>m[1][c]</code>, increasing cache misses.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Rule of Thumb</span><p>Prefer <code>for (int r = 0; r &lt; R; r++) for (int c = 0; c &lt; C; c++) sum += m[r][c];</code> whenever traversal order does not matter.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Thinking both loops have identical real-world runtime just because both are asymptotically <code>O(R &times; C)</code>.</p></div>
+<div class="human-ans">
+<p>Inside each row, the elements sit right next to each other in contiguous memory. When your CPU fetches <code>matrix[r][0]</code> from RAM, it doesn't grab just 4 bytes — it pulls a whole cache line (typically 64 bytes, around 16 <code>int</code>s) into the fast L1 cache. So reading <code>matrix[r][1]</code>, <code>matrix[r][2]</code>, and so on right after it hits the cache.</p>
+            <p>When you loop column-by-column instead (<code>matrix[0][c]</code>, <code>matrix[1][c]</code>, <code>matrix[2][c]</code>), every iteration jumps to a different 1D row object on the Heap — causing far more cache misses on large matrices.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Does this make much difference on a 3x3 array?</div><p class="fu-a">Barely — a 3&times;3 array fits inside a single cache line anyway. You feel the difference once matrices reach hundreds or thousands of rows and columns.</p></div>
+</div>
         </div>
       </details>
     </div>

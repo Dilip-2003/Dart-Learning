@@ -601,6 +601,37 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .paper-sketch {
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px;
+    padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.55; color: #0f172a; overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .fu-a .code-wrap { margin: 8px 0 4px; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -1061,72 +1092,109 @@
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q1</span><span class="q-title">Given <code>int[] arr = new int[5];</code> at Heap address <code>100</code>, what is the address of <code>arr[3]</code>, and why does <code>arr[5]</code> crash?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>arr[3]</code> sits at address <code>112</code>. Accessing <code>arr[5]</code> throws <code>ArrayIndexOutOfBoundsException</code> at runtime.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>In the simplified model, every <code>int</code> occupies <code>4</code> bytes in contiguous memory, so <code>Address(arr[i]) = Base + (4 &times; i) = 100 + 4 &times; 3 = 112</code> (HotSpot also places an array object header before index <code>0</code> — see Ch 12). The JVM stores the array's <code>length</code> (<code>5</code>) and performs bounds checks on index access.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Trace</span><p>Valid indices are <code>0, 1, 2, 3, 4</code> (occupying bytes <code>100..119</code>). Index <code>5</code> fails <code>0 &le; 5 &lt; 5</code>, so the JVM aborts before reading unowned memory.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing <code>i &lt;= arr.length</code> instead of <code>i &lt; arr.length</code> in a <code>for</code> loop causes an off-by-one crash on the final iteration.</p></div>
+<div class="human-ans">
+<p>In the simplified memory model, every <code>int</code> takes 4 bytes sitting right next to each other in memory. So starting at address <code>100</code>, <code>arr[3]</code> is at <code>100 + (4 &times; 3) = 112</code>.</p>
+            <div class="paper-sketch">index:     0      1      2      3      4      5 (out of bounds!)
+address:  100    104    108    112    116    [ArrayIndexOutOfBoundsException]</div>
+            <p>One honest detail to keep in mind: on a real JVM, an array object also has a small object header (and a <code>length</code> field) sitting before index <code>0</code>, so <code>100</code> here represents the start of the elements themselves. Accessing <code>arr[5]</code> throws <code>ArrayIndexOutOfBoundsException</code> at runtime because Java checks every array access against <code>0 &le; index &lt; arr.length</code> instead of silently reading random memory like C/C++.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why does Java index arrays starting at 0 instead of 1?</div><p class="fu-a">Because the index represents the <em>offset</em> from the start of the array: element 0 is <code>0</code> bytes away (<code>base + 4 &times; 0</code>). Starting at 1 would force subtracting 1 on every lookup.</p></div>
+<div class="fu-item"><div class="fu-q">Is arr.length a method or a field?</div><p class="fu-a">It's a <code>final</code> field on the array object — so you write <code>arr.length</code> without parentheses (unlike <code>str.length()</code> on <code>String</code> or <code>list.size()</code> on collections).</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q2</span><span class="q-title">Do array elements live on the Stack or Heap?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>Conceptually on the Heap.</strong> Every Java array is an object, so the array object and its elements (including primitives) live on the Heap (HotSpot's escape analysis may optimize away heap allocation for non-escaping local arrays).</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Only the local reference variable <code>arr</code> lives in the method's Stack Frame. When the method returns, the Stack variable disappears, and the Heap array becomes eligible for Garbage Collection (see Ch 37) if no other reference reaches it.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Example</span><p>In <code>int[] arr = new int[5];</code>, <code>arr</code> is a 4- or 8-byte reference on the Stack; the 5 <code>int</code> slots (<code>20</code> bytes + object header) are allocated on the Heap.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming "primitives always live on the Stack." Only <em>local</em> primitive variables live on the Stack; primitive array elements and object fields live on the Heap.</p></div>
+<div class="human-ans">
+<p>Conceptually, arrays always live on the <strong>Heap</strong> — even an array of primitives like <code>int[]</code>. In Java, every array is an object, so the reference variable (say <code>arr</code>) sits in the current method's Stack frame, while the actual array object and its element slots live on the Heap.</p>
+            <div class="paper-sketch">Stack frame (main)        Heap
+  arr [ ref 0xA1 ]  ---&gt;  [ header | len=5 | 10 | 20 | 30 | 40 | 50 ]</div>
+            <p>One small JIT caveat: if a local array never escapes the method, HotSpot's escape analysis is allowed to optimize that allocation onto the stack or into CPU registers internally — so from a Java language perspective it's on the Heap, even though the JIT may avoid real Heap allocation under the hood.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What is the default value of elements in new int[5] vs new String[5]?</div><p class="fu-a">Primitive numeric slots default to <code>0</code> (<code>0.0</code> for floats, <code>false</code> for <code>boolean</code>, <code>'\u0000'</code> for <code>char</code>). Object reference slots default to <code>null</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q3</span><span class="q-title">Why does HotSpot use 1 byte per element in <code>boolean[]</code>?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because modern CPUs are <strong>byte-addressable</strong>, not bit-addressable, so 1 byte per slot allows direct <code>Base + 1 &times; i</code> indexing.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>The JVM Specification leaves the size of a <code>boolean</code> implementation-defined. Packing 8 booleans into 1 byte would require bitwise shifting and masking on every read and write, plus extra synchronization hazards when two threads modify adjacent elements.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Trade-off</span><p>If you need bit-level memory compression (e.g., 10<sup>8</sup> flags in a sieve), use <code>java.util.BitSet</code> explicitly, which packs 64 booleans per <code>long</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>new boolean[1_000_000]</code> takes 125 KB; in HotSpot it takes ~1 MB.</p></div>
+<div class="human-ans">
+<p>The JVM spec doesn't actually force a specific size for a single <code>boolean</code> — it leaves that up to the JVM implementation. In HotSpot, a <code>boolean[]</code> uses <strong>1 byte per element</strong> because modern CPUs address memory by bytes, not individual bits.</p>
+            <p>With 1 byte per slot, reading <code>flags[i]</code> is a direct <code>base + i</code> lookup. Packing 8 booleans into 1 byte would save memory, sure, but every read or write would need extra bit-shifting and masking (and could even cause threads updating neighboring booleans to step on each other's bytes).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What if you really have millions of flags and want 1 bit per boolean?</div><p class="fu-a">Use <code>java.util.BitSet</code>, which packs booleans into a <code>long[]</code> bit array explicitly.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q4</span><span class="q-title">Why is <code>low + (high - low) / 2</code> safer than <code>(low + high) / 2</code>?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>When <code>low + high &gt; Integer.MAX_VALUE</code>, the addition overflows 32-bit <code>int</code> into a negative number, causing <code>mid &lt; 0</code> and an <code>ArrayIndexOutOfBoundsException</code>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>Because <code>0 &le; low &le; high &le; Integer.MAX_VALUE</code>, the difference <code>high - low</code> is always non-negative and never overflows. Dividing it by 2 and adding back to <code>low</code> yields the exact same midpoint safely.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Trace</span><p>If <code>low = 1_500_000_000</code> and <code>high = 2_000_000_000</code>: <code>(low + high) / 2</code> overflows to <code>-397,483,648</code>, whereas <code>low + (high - low) / 2 = 1_750_000_000</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Even <code>Arrays.binarySearch</code> in early JDKs had this famous bug until it was fixed to <code>(low + high) >>> 1</code> (unsigned right shift).</p></div>
+<div class="human-ans">
+<p>Because in binary search, when <code>low</code> and <code>high</code> are both large positive integers, adding <code>low + high</code> can overflow past <code>Integer.MAX_VALUE</code> (<code>2,147,483,647</code>) and wrap around into a negative number — giving you a negative index and crashing with <code>ArrayIndexOutOfBoundsException</code>.</p><div class="code-wrap"><div class="code-bar"><span>SafeMid.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int low = 1_500_000_000, high = 2_000_000_000;
+System.out.println((low + high) / 2);          // -397483648 (overflow!)
+System.out.println(low + (high - low) / 2);    //  1750000000 (correct)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Is there a bitwise version people also write?</div><p class="fu-a">Yes — <code>(low + high) &gt;&gt;&gt; 1</code> works for non-negative indices too, because unsigned right shift shifts the carry bit cleanly down as a positive value. Still, <code>low + (high - low) / 2</code> is easier to read in interviews.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q5</span><span class="q-title">If a method reassigns <code>a = new int[]{1, 2};</code>, does the caller's array change?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No.</strong> Java is strictly pass-by-value, so reassigning the parameter variable <code>a</code> only changes the local reference copy inside the method.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p>When calling <code>f(arr)</code>, the value copied into parameter <code>a</code> is the Heap address (say <code>100</code>). Writing <code>a[0] = 99</code> follows address <code>100</code> and mutates the caller's array, whereas <code>a = new int[]{1, 2}</code> overwrites <code>a</code> with a brand-new Heap address (say <code>200</code>), leaving the caller's <code>arr</code> pointing to <code>100</code>.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. How to Return a New Array</span><p>If a method needs to resize or replace an array, its return type must be <code>int[]</code> and the caller must capture it: <code>arr = resize(arr);</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Writing a <code>swapArrays(int[] a, int[] b)</code> helper that only swaps references <code>a</code> and <code>b</code> — the caller's arrays will not swap!</p></div>
+<div class="human-ans">
+<p>No, the caller's array does not change. Java passes a <em>copy</em> of the reference into the method, so reassigning the parameter <code>a</code> just points that local copy at a brand-new array while the caller's variable still points at the old one.</p><div class="code-wrap"><div class="code-bar"><span>ArrayParam.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>static void reassign(int[] a) { a = new int[]{1, 2}; }
+static void mutate(int[] a)   { a[0] = 99; }
+
+int[] arr = {10, 20, 30};
+reassign(arr);
+System.out.println(arr[0]); // 10 (caller's ref unchanged)
+mutate(arr);
+System.out.println(arr[0]); // 99 (same Heap object modified)</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — if Java is pass-by-value, why did mutate(arr) change arr[0] to 99?</div><p class="fu-a">Because the copied value was the address of the array on the Heap. Reassigning <code>a</code> changes which address the local variable holds; writing <code>a[0] = 99</code> follows that address and modifies the shared array sitting there.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card">
       <div class="q-header"><span class="q-num">Q6</span><span class="q-title">What is the difference between <code>new int[0]</code> and <code>new int[-1]</code>?</span></div>
-      <details><summary>Click to view 4-Part Solution</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><code>new int[0]</code> creates a valid empty array of length <code>0</code>; <code>new int[-1]</code> compiles cleanly and throws <code>NegativeArraySizeException</code> at runtime.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / Internals</span><p><code>javac</code> only checks that the array size expression has an integer type (<code>byte</code>, <code>short</code>, <code>char</code>, or <code>int</code>), not its runtime value. At runtime, the JVM's <code>newarray</code> bytecode checks <code>size &lt; 0</code> and throws <code>NegativeArraySizeException</code>.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Best Practice</span><p>Returning <code>new int[0]</code> from a method when there are no results is preferred over returning <code>null</code> because callers can loop over it safely without <code>NullPointerException</code>.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>new int[-1]</code> is a compile-time error, or confusing <code>new int[0]</code> with <code>null</code> (<code>arr.length</code> is <code>0</code> for <code>new int[0]</code>, but throws NPE for <code>null</code>).</p></div>
+<div class="human-ans">
+<p>Both compile cleanly because <code>javac</code> only checks that the size inside <code>[...]</code> is an integer type. At runtime, though, they behave completely differently: <code>new int[0]</code> creates a valid empty array with length <code>0</code>, while <code>new int[-1]</code> throws <code>NegativeArraySizeException</code>.</p><div class="code-wrap"><div class="code-bar"><span>ArraySizes.java (JDK 21 verified)</span><button type="button" class="copy-btn" onclick="copyCode(this)">Copy Code</button></div><pre><code>int[] empty = new int[0];
+System.out.println(empty.length); // 0
+int[] bad = new int[-1];          // throws NegativeArraySizeException at runtime</code></pre></div>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Why is returning new int[0] often better than returning null from a method?</div><p class="fu-a">Because callers can loop over an empty array directly with zero extra null checks, avoiding accidental <code>NullPointerException</code>s.</p></div>
+</div>
         </div>
       </details>
     </div>

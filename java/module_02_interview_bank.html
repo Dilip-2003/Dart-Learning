@@ -629,6 +629,30 @@
     .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
     .chapter { border: none; box-shadow: none; padding: 8px 0 18px; }
   }
+
+  /* Human-voice Q&A & Follow-ups */
+  .human-ans { font-size: 14.4px; line-height: 1.72; color: #1e293b; }
+  .human-ans p { margin: 0 0 11px; }
+  .human-ans p:last-child { margin-bottom: 0; }
+  .human-ans .code-wrap { margin: 12px 0 13px; }
+  .followups {
+    margin-top: 15px; padding-top: 13px; border-top: 1px dashed #cbd5e1;
+  }
+  .followups-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; margin-bottom: 9px; display: block;
+  }
+  .fu-item {
+    background: #f8fafc; border-left: 3px solid #64748b; border-radius: 0 8px 8px 0;
+    padding: 9px 13px; margin-bottom: 8px;
+  }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-q { font-weight: 700; color: #0f172a; font-size: 13.4px; margin-bottom: 4px; }
+  .fu-a { font-size: 13.4px; color: #334155; line-height: 1.62; margin: 0; }
+  .sol-body .code-wrap pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 0 0 8px 8px;
+    padding: 12px 14px; font-size: 12.4px; line-height: 1.55; overflow-x: auto; margin: 0;
+  }
 </style>
 </head>
 <body>
@@ -678,60 +702,90 @@
 
     <div class="q-card" id="q1">
       <div class="q-header"><span class="q-num">Q1 &middot; Memory</span><span class="q-title">Where do <code>int x</code>, <code>int[] arr</code>, and <code>arr[0]</code> live in memory?</span></div>
-      <details open><summary>View Detailed 4-Part Answer</summary>
+      <details open><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Inside a method, <code>x</code> (local primitive) and <code>arr</code> (local reference variable) live in the thread's <strong>Stack Frame</strong>, while the array object and all its elements (<code>arr[0..n-1]</code>) live on the <strong>Heap</strong>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Object Fields vs. Locals</span><p>If <code>int x</code> is declared as an instance field inside a class (not inside a method), it lives inside the enclosing object on the <strong>Heap</strong>, not on the Stack.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Address Calculation</span><p><code>arr</code> on the Stack holds the base Heap address (e.g., <code>100</code>). Reading <code>arr[3]</code> computes <code>100 + 4 &times; 3 = 112</code> on the Heap in <code>O(1)</code> time.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Saying "primitive arrays live on the Stack because <code>int</code> is primitive." Conceptually, every Java array is an object allocated on the Heap (though HotSpot escape analysis may optimize away heap allocation for non-escaping arrays).</p></div>
+<div class="human-ans">
+<p>Inside a method, <code>x</code> (local primitive) and <code>arr</code> (local reference variable) live in the thread's <strong>Stack Frame</strong>, while the array object and all its elements (<code>arr[0..n-1]</code>) live on the <strong>Heap</strong>.</p>
+          <p>If <code>int x</code> is declared as an instance field inside a class (not inside a method), it lives inside the enclosing object on the <strong>Heap</strong>, not on the Stack.</p>
+          <p><code>arr</code> on the Stack holds the base Heap address (e.g., <code>100</code>). Reading <code>arr[3]</code> computes <code>100 + 4 &times; 3 = 112</code> on the Heap in <code>O(1)</code> time.</p>
+          <p><strong>Watch out:</strong> Saying "primitive arrays live on the Stack because <code>int</code> is primitive." Conceptually, every Java array is an object allocated on the Heap (though HotSpot escape analysis may optimize away heap allocation for non-escaping arrays).</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can HotSpot's escape analysis ever skip Heap allocation for a tiny local array?</div><p class="fu-a">Yes — conceptually arrays live on the Heap, though JIT escape analysis can keep a non-escaping local array off the Heap as a runtime optimization.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card" id="q2">
       <div class="q-header"><span class="q-num">Q2 &middot; Architecture</span><span class="q-title">Why is a Java 2D array not a single contiguous block like C/C++, and how does that affect CPU caching?</span></div>
-      <details><summary>View Detailed 4-Part Answer</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Java stores an outer 1D array of row references, each pointing to a separate 1D Heap array. Row-by-row traversal hits contiguous CPU L1 Cache Lines, whereas column-by-column traversal jumps across separate Heap allocations.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why Java Uses Array of References</span><p>Because each row is an independent object, Java natively supports <strong>Jagged Arrays</strong> (rows of different lengths) and <code>O(1)</code> row-swapping.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Cache Locality Rule</span><p>Prefer <code>for (r) for (c) sum += m[r][c]</code> over <code>for (c) for (r)</code> so each 64-byte L1 Cache Line fetched for <code>m[r][0]</code> serves <code>m[r][1..15]</code> immediately.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming <code>int[][] m = new int[R][C]</code> allocates <code>R &times; C &times; 4</code> bytes in a single flat block like C's <code>int m[R][C]</code>.</p></div>
+<div class="human-ans">
+<p>Java stores an outer 1D array of row references, each pointing to a separate 1D Heap array. Row-by-row traversal hits contiguous CPU L1 Cache Lines, whereas column-by-column traversal jumps across separate Heap allocations.</p>
+          <p>Because each row is an independent object, Java natively supports <strong>Jagged Arrays</strong> (rows of different lengths) and <code>O(1)</code> row-swapping.</p>
+          <p>Prefer <code>for (r) for (c) sum += m[r][c]</code> over <code>for (c) for (r)</code> so each 64-byte L1 Cache Line fetched for <code>m[r][0]</code> serves <code>m[r][1..15]</code> immediately.</p>
+          <p><strong>Watch out:</strong> Assuming <code>int[][] m = new int[R][C]</code> allocates <code>R &times; C &times; 4</code> bytes in a single flat block like C's <code>int m[R][C]</code>.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">What happens when you call matrix.clone() on a 2D array?</div><p class="fu-a">It copies only the outer reference array — both matrices still share the exact same inner row arrays until you clone each row manually.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card" id="q3">
       <div class="q-header"><span class="q-num">Q3 &middot; Pass-by-Value</span><span class="q-title">If Java passes array references by value, why does <code>arr[0] = 99</code> inside a helper change the caller's array?</span></div>
-      <details><summary>View Detailed 4-Part Answer</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Because the copied value <em>is</em> the Heap address of the array. Both the caller's variable and the helper's parameter point to the exact same Heap array.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Mutation vs. Reassignment</span><p>Mutating <code>a[0] = 99</code> dereferences that shared Heap address, so the caller sees <code>99</code>. Reassigning <code>a = new int[]{1, 2}</code> only overwrites the helper's local copy, leaving the caller's reference untouched.</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Interview Proof</span><p>In Java, you can write an in-place <code>swap(int[] arr, int i, int j)</code>, but you <em>cannot</em> write <code>swap(int a, int b)</code> or <code>swapArrays(int[] a, int[] b)</code> to swap the caller's variables.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Telling an interviewer "Java uses pass-by-reference for objects/arrays and pass-by-value for primitives." Java is <strong>always</strong> pass-by-value.</p></div>
+<div class="human-ans">
+<p>Because the copied value <em>is</em> the Heap address of the array. Both the caller's variable and the helper's parameter point to the exact same Heap array.</p>
+          <p>Mutating <code>a[0] = 99</code> dereferences that shared Heap address, so the caller sees <code>99</code>. Reassigning <code>a = new int[]{1, 2}</code> only overwrites the helper's local copy, leaving the caller's reference untouched.</p>
+          <p>In Java, you can write an in-place <code>swap(int[] arr, int i, int j)</code>, but you <em>cannot</em> write <code>swap(int a, int b)</code> or <code>swapArrays(int[] a, int[] b)</code> to swap the caller's variables.</p>
+          <p><strong>Watch out:</strong> Telling an interviewer "Java uses pass-by-reference for objects/arrays and pass-by-value for primitives." Java is <strong>always</strong> pass-by-value.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Can you write swap(Student a, Student b) in Java to swap the caller's variables?</div><p class="fu-a">No — swapping only moves the local reference copies inside <code>swap</code>.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card" id="q4">
       <div class="q-header"><span class="q-num">Q4 &middot; Overloading</span><span class="q-title">In what order does <code>javac</code> pick an overloaded method: exact match, widening, autoboxing, or varargs?</span></div>
-      <details><summary>View Detailed 4-Part Answer</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p>Strictly: <strong>1. Exact match &rarr; 2. Widening primitive &rarr; 3. Autoboxing &rarr; 4. Varargs</strong>.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why This Order Exists</span><p>Java preserves backward compatibility with pre-Java 5 code (before autoboxing and varargs existed), so widening (<code>int &rarr; long</code>) always beats boxing (<code>int &rarr; Integer</code>), which always beats varargs (<code>int...</code>).</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Tricky Example</span><p>Calling <code>f(5)</code> when <code>f(long)</code> and <code>f(Integer)</code> exist invokes <code>f(long)</code>. Calling <code>f(5)</code> when only <code>f(Long)</code> exists fails to compile because Java will NOT widen <code>int &rarr; long</code> and box <code>long &rarr; Long</code> in one step.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Overloading only by return type (<code>int f()</code> vs. <code>double f()</code>) — this is a compile error, not overloading.</p></div>
+<div class="human-ans">
+<p>Strictly: <strong>1. Exact match &rarr; 2. Widening primitive &rarr; 3. Autoboxing &rarr; 4. Varargs</strong>.</p>
+          <p>Java preserves backward compatibility with pre-Java 5 code (before autoboxing and varargs existed), so widening (<code>int &rarr; long</code>) always beats boxing (<code>int &rarr; Integer</code>), which always beats varargs (<code>int...</code>).</p>
+          <p>Calling <code>f(5)</code> when <code>f(long)</code> and <code>f(Integer)</code> exist invokes <code>f(long)</code>. Calling <code>f(5)</code> when only <code>f(Long)</code> exists fails to compile because Java will NOT widen <code>int &rarr; long</code> and box <code>long &rarr; Long</code> in one step.</p>
+          <p><strong>Watch out:</strong> Overloading only by return type (<code>int f()</code> vs. <code>double f()</code>) — this is a compile error, not overloading.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">Wait — is widen-then-box (int -> long -> Long) legal in Java?</div><p class="fu-a">No — Java allows widening OR boxing in one conversion, not widening followed by boxing to a different wrapper.</p></div>
+</div>
         </div>
       </details>
     </div>
 
     <div class="q-card" id="q5">
       <div class="q-header"><span class="q-num">Q5 &middot; Recursion</span><span class="q-title">Does HotSpot JVM optimize tail recursion automatically?</span></div>
-      <details><summary>View Detailed 4-Part Answer</summary>
+      <details><summary>Read Answer &amp; Follow-ups</summary>
         <div class="sol-body">
-          <div class="sol-part sol-why"><span class="sol-label">1. Direct Answer</span><p><strong>No</strong> — HotSpot JVM does not perform general Tail-Call Optimization (TCO), so every recursive call pushes a new Stack Frame.</p></div>
-          <div class="sol-part sol-trace"><span class="sol-label">2. Why / StackOverflowError</span><p>Each thread's Call Stack has a fixed size (typically ~1 MB). Deep linear recursion (e.g., <code>n = 50,000</code>) exhausts the stack and throws <code>StackOverflowError</code> (which is an <code>Error</code>, not an <code>Exception</code>).</p></div>
-          <div class="sol-part sol-code"><span class="sol-label">3. Production Rule</span><p>Convert deep linear recursion (like factorial, array scan, or Fibonacci) into an iterative <code>for</code>/<code>while</code> loop for <code>O(1)</code> space and zero stack risk.</p></div>
-          <div class="sol-part sol-mistake"><span class="sol-label">4. Common Mistake</span><p>Assuming tail-recursive Java code runs in <code>O(1)</code> stack space like Scala/Kotlin <code>tailrec</code> or Scheme.</p></div>
+<div class="human-ans">
+<p><strong>No</strong> — HotSpot JVM does not perform general Tail-Call Optimization (TCO), so every recursive call pushes a new Stack Frame.</p>
+          <p>Each thread's Call Stack has a fixed size (typically ~1 MB). Deep linear recursion (e.g., <code>n = 50,000</code>) exhausts the stack and throws <code>StackOverflowError</code> (which is an <code>Error</code>, not an <code>Exception</code>).</p>
+          <p>Convert deep linear recursion (like factorial, array scan, or Fibonacci) into an iterative <code>for</code>/<code>while</code> loop for <code>O(1)</code> space and zero stack risk.</p>
+          <p><strong>Watch out:</strong> Assuming tail-recursive Java code runs in <code>O(1)</code> stack space like Scala/Kotlin <code>tailrec</code> or Scheme.</p>
+</div>
+<div class="followups">
+<span class="followups-label">Follow-ups an interviewer might ask next</span>
+<div class="fu-item"><div class="fu-q">How do you avoid StackOverflowError on a deep linear chain like 100,000 nodes?</div><p class="fu-a">Rewrite it iteratively with a loop (or explicit stack on the Heap) — HotSpot doesn't do general tail-call optimization.</p></div>
+</div>
         </div>
       </details>
     </div>
