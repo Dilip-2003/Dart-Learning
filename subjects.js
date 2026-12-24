@@ -1175,7 +1175,7 @@ window.LEARNING_HUB_SUBJECTS = [
     accentSoft: "#fef2f2",
     tagline:
       "13-Day Infosys SP/DSE C++ Plan: STL, Basic Math, Greedy, BS, DP & Graphs (56 Verified Qs)",
-    megabookUrl: "dsa/index.html",
+    megabookUrl: "dsa/infosys_sp_dse_13day_cpp_plan.html",
     groups: [
       {
         title: "Infosys SP / DSE — 13-Day C++ Video & LeetCode Plan",
@@ -1189,7 +1189,7 @@ window.LEARNING_HUB_SUBJECTS = [
             subtitle:
               "All YouTube links oEmbed-verified: concept video → question video → LeetCode/GFG → same-type twins + Basic Math + 3-day buffer",
             lessons: "13 Days + 3 Buffer",
-            file: "dsa/index.html",
+            file: "dsa/infosys_sp_dse_13day_cpp_plan.html",
           },
         ],
       },
