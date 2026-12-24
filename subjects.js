@@ -1165,4 +1165,34 @@ window.LEARNING_HUB_SUBJECTS = [
       },
     ],
   },
+  {
+    id: "dsa",
+    name: "DSA · C++ (Infosys)",
+    shortName: "DSA C++",
+    icon: "⚡",
+    badge: "SP / DSE",
+    accent: "#dc2626",
+    accentSoft: "#fef2f2",
+    tagline:
+      "16-Day Infosys SP/DSE C++ Prep: Striver (take U forward) Theory, Templates & High-Yield Problems",
+    megabookUrl: "dsa/index.html",
+    groups: [
+      {
+        title: "Infosys SP / DSE — 16-Day C++ Sprint",
+        chapters: [
+          {
+            id: "dsa_infosys_cpp",
+            badge: "SP / DSE · 10 Jan",
+            badgeColor: "#dc2626",
+            title: "Infosys SP/DSE C++ DSA Theory & Problem Guide",
+            shortTitle: "Infosys C++ Prep Guide",
+            subtitle:
+              "8 take U forward playlists with exact theory checklists, problem lists, YouTube solutions & 5 C++ skeletons",
+            lessons: "8 Modules · 16 Days",
+            file: "dsa/index.html",
+          },
+        ],
+      },
+    ],
+  },
 ];
