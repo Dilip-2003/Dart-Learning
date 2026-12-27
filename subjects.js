@@ -1187,7 +1187,7 @@ window.LEARNING_HUB_SUBJECTS = [
             title: "Infosys SP/DSE Complete C++ Plan (Merged + Expanded DP & Graphs)",
             shortTitle: "Infosys C++ Plan",
             subtitle:
-              "All original topics + String Manipulation + 12 researched SP/DSE classics (Job Seq, Decode Ways, Stock II, LIP Matrix, Rod Cutting, Distinct Subseq, Russian Doll, Surrounded, Word Ladder, Ways to Arrive, Bellman-Ford, Kruskal)",
+              "Balanced 12-day layout (89 verified Qs): D1–D2 Done, D3 Arr+SW, D4 Strings, D5 Greedy, D6 BS, D7 Rec, D8–D10 DP (3 days!), D11–D12 Graphs (2 days!) + 3-day buffer",
             lessons: "12 Days + 3 Buffer",
             file: "dsa/infosys_sp_dse_13day_cpp_plan.html",
           },
