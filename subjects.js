@@ -1187,7 +1187,7 @@ window.LEARNING_HUB_SUBJECTS = [
             title: "Infosys SP/DSE Complete C++ Plan (Merged + Expanded DP & Graphs)",
             shortTitle: "Infosys C++ Plan",
             subtitle:
-              "All original topics kept (D3/D4 merged + String Manipulation) + expanded DP (Stone Game, Falling Path, Target Sum, LPS) & 2 Graph days (Cycles, Bipartite, DSU, Dijkstra, Mountain/Aeroplane)",
+              "All original topics + String Manipulation + 12 researched SP/DSE classics (Job Seq, Decode Ways, Stock II, LIP Matrix, Rod Cutting, Distinct Subseq, Russian Doll, Surrounded, Word Ladder, Ways to Arrive, Bellman-Ford, Kruskal)",
             lessons: "12 Days + 3 Buffer",
             file: "dsa/infosys_sp_dse_13day_cpp_plan.html",
           },
