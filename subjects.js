@@ -1174,21 +1174,21 @@ window.LEARNING_HUB_SUBJECTS = [
     accent: "#dc2626",
     accentSoft: "#fef2f2",
     tagline:
-      "DP & Graph Heavy Battle Plan (28 Dec–9 Jan): Days 1–2 Done, 1 Greedy/BS + 5 DP + 4 Graphs",
+      "Complete Infosys SP/DSE C++ Plan: Nothing Removed, Merged D3/D4 + Expanded DP & Graphs",
     megabookUrl: "dsa/infosys_sp_dse_13day_cpp_plan.html",
     groups: [
       {
-        title: "Infosys SP / DSE — DP & Graph Heavy C++ Battle Plan",
+        title: "Infosys SP / DSE — Complete C++ Plan (Merged + Expanded)",
         chapters: [
           {
             id: "dsa_infosys_cpp",
             badge: "SP / DSE · 10 Jan",
             badgeColor: "#dc2626",
-            title: "Infosys SP/DSE DP & Graph Heavy C++ Battle Plan",
-            shortTitle: "Infosys DP + Graph Plan",
+            title: "Infosys SP/DSE Complete C++ Plan (Merged + Expanded DP & Graphs)",
+            shortTitle: "Infosys C++ Plan",
             subtitle:
-              "Days 1–2 done (STL + Math) → Greedy/BS → 5 DP days (incl. Stone Game) → 4 Graph days (incl. Dijkstra Grid, K Stops & DSU)",
-            lessons: "DP + Graph Focus · 10 Jan",
+              "All original topics kept (D3/D4 merged + String Manipulation) + expanded DP (Stone Game, Falling Path, Target Sum, LPS) & 2 Graph days (Cycles, Bipartite, DSU, Dijkstra, Mountain/Aeroplane)",
+            lessons: "12 Days + 3 Buffer",
             file: "dsa/infosys_sp_dse_13day_cpp_plan.html",
           },
         ],
