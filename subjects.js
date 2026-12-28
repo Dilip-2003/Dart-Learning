@@ -1207,6 +1207,17 @@ window.LEARNING_HUB_SUBJECTS = [
             lessons: "12 Days · 92 Qs",
             file: "dsa/infosys_sp_dse_13day_cpp_plan.html",
           },
+          {
+            id: "dsa_full_roadmap_dynamic",
+            badge: "Dynamic · Post-Exam",
+            badgeColor: "#0f766e",
+            title: "Complete DSA Roadmap — Dynamic Customizable Playlist (0 → Interview)",
+            shortTitle: "Full DSA Roadmap (Dynamic)",
+            subtitle:
+              "17 ordered topics · 5 prerequisite phases · 105 Qs (51 P1 / 38 P2 / 16 P3). Default 3 Qs/day — adjust Qs/day or Target Days budget to auto-hide lower-priority Qs. MIK Primary + TUF Backup.",
+            lessons: "Dynamic · 105 Qs",
+            file: "dsa/full_dsa_roadmap_dynamic.html",
+          },
         ],
       },
     ],

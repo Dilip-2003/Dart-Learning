@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete DSA Roadmap — Dynamic Customizable Playlist (MIK Primary + TUF Backup)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --mik: #0f766e;
+      --mik-soft: rgba(15, 118, 110, 0.12);
+      --tuf: #dc2626;
+      --tuf-soft: rgba(220, 38, 38, 0.10);
+      --p1: #b91c1c;
+      --p1-bg: #fef2f2;
+      --p2: #b45309;
+      --p2-bg: #fffbeb;
+      --p3: #4338ca;
+      --p3-bg: #eef2ff;
+      --lc: #f59e0b;
+      --gfg: #16a34a;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --code-bg: #0f172a;
+      --code-text: #f1f5f9;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #263246;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --mik: #14b8a6;
+      --mik-soft: rgba(20, 184, 166, 0.16);
+      --tuf: #ef4444;
+      --tuf-soft: rgba(239, 68, 68, 0.16);
+      --p1: #fca5a5;
+      --p1-bg: rgba(185, 28, 28, 0.25);
+      --p2: #fcd34d;
+      --p2-bg: rgba(180, 83, 9, 0.25);
+      --p3: #c7d2fe;
+      --p3-bg: rgba(67, 56, 202, 0.28);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    :not(pre) > code {
+      background: var(--surface-alt); padding: 1px 5px; border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em;
+    }
+    pre { background: var(--code-bg); color: var(--code-text); padding: 12px; border-radius: 8px; overflow-x: auto; }
+    pre code { background: transparent !important; color: var(--code-text) !important; }
+    a { color: var(--mik); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.48rem; }
+    .hero p { margin: 0 0 10px; color: var(--muted); font-size: 0.94rem; max-width: 760px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag {
+      font-size: 0.76rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .tag.mik { background: var(--mik-soft); color: var(--mik); border-color: rgba(15,118,110,.3); }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { opacity: 0.9; text-decoration: none; }
+    .section-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; margin-top: 16px; box-shadow: var(--shadow);
+    }
+    .section-card h2 { margin: 0 0 10px; font-size: 1.04rem; }
+    .flow-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+    .flow-phase {
+      flex: 1 1 180px; min-width: 170px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      cursor: pointer; transition: border-color 0.15s, transform 0.15s;
+    }
+    .flow-phase:hover { border-color: var(--mik); transform: translateY(-1px); }
+    .flow-phase.active { border: 2px solid var(--mik); background: var(--mik-soft); }
+    .flow-phase-num { font-size: 0.7rem; font-weight: 800; color: var(--mik); text-transform: uppercase; letter-spacing: 0.04em; }
+    .flow-phase-title { font-weight: 700; font-size: 0.9rem; margin: 2px 0 4px; }
+    .flow-phase-topics { font-size: 0.77rem; color: var(--muted); line-height: 1.45; }
+    .flow-arrow { display: flex; align-items: center; font-weight: 800; color: var(--muted); font-size: 1.1rem; }
+    @media (max-width: 720px) { .flow-arrow { display: none; } }
+    .controls {
+      position: sticky; top: 8px; z-index: 30;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; margin-top: 16px; box-shadow: 0 8px 28px rgba(15,23,42,0.12);
+    }
+    .ctrl-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    .ctrl-group label {
+      display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 5px;
+    }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .seg button {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-size: 0.79rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--mik); color: #fff; border-color: transparent; }
+    input[type="number"], input[type="search"], input[type="date"] {
+      width: 100%; padding: 6px 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 0.85rem;
+    }
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--mik); }
+    .range-val { font-weight: 800; font-size: 0.83rem; min-width: 78px; text-align: right; color: var(--mik); }
+    .stats-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+      font-size: 0.83rem;
+    }
+    .stat strong { color: var(--mik); }
+    .stat.warn strong { color: #d97706; }
+    .prog-wrap { flex: 1 1 160px; display: flex; align-items: center; gap: 8px; }
+    .prog-bar { flex: 1; height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--mik); width: 0%; transition: width 0.2s; }
+    .group-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      margin-top: 14px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .group-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+    }
+    .group-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .day-pill {
+      background: var(--mik); color: #fff; font-weight: 800; font-size: 0.74rem;
+      padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em;
+    }
+    .group-card.all-done .day-pill { background: #16a34a; }
+    .group-title { font-weight: 800; font-size: 0.96rem; }
+    .group-meta { font-size: 0.78rem; color: var(--muted); }
+    .group-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.done-row { opacity: 0.56; }
+    tr.done-row .q-title { text-decoration: line-through; }
+    .cb { width: 17px; height: 17px; accent-color: var(--mik); cursor: pointer; }
+    .q-title { font-weight: 700; display: inline; }
+    .q-hint { display: block; font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 0.69rem; font-weight: 800; white-space: nowrap; margin-left: 5px;
+    }
+    .b-p1 { background: var(--p1-bg); color: var(--p1); }
+    .b-p2 { background: var(--p2-bg); color: var(--p2); }
+    .b-p3 { background: var(--p3-bg); color: var(--p3); }
+    .b-topic { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); font-weight: 600; }
+    .b-diff { background: #7c3aed; color: #fff; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 7px; font-size: 0.75rem; font-weight: 700;
+      white-space: nowrap; margin: 2px 3px 2px 0; text-decoration: none;
+    }
+    .pill:hover { opacity: 0.9; text-decoration: none; }
+    .pill-mik { background: #0f766e; color: #fff; }
+    .pill-mik-pl { background: var(--mik-soft); color: var(--mik); border: 1px solid rgba(15,118,110,.35); }
+    .pill-tuf { background: #dc2626; color: #fff; }
+    .pill-tuf-pl { background: var(--tuf-soft); color: var(--tuf); border: 1px solid rgba(220,38,38,.3); }
+    .pill-lc { background: var(--lc); color: #111827; }
+    .pill-gfg { background: var(--gfg); color: #fff; }
+    details.hidden-drawer {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+      margin-top: 20px; padding: 12px 16px;
+    }
+    details.hidden-drawer summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; color: var(--muted); }
+    .btn-mini {
+      padding: 3px 8px; border-radius: 6px; border: 1px solid var(--mik);
+      background: transparent; color: var(--mik); font-size: 0.73rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini:hover { background: var(--mik); color: #fff; }
+    .empty { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 0.94rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1>Complete DSA Roadmap &mdash; Dynamic Playlist</h1>
+        <p>Your <strong>separate full-fledged post-exam C++ roadmap</strong>: strict prerequisite flow map (0 &rarr; Interview Ready). Pick how many questions/day you want (default <strong>3</strong>) or switch to <strong>Target Days Budget</strong> &mdash; less important questions <strong>auto-hide</strong> in a drawer below without ever being lost!</p>
+        <div class="tags">
+          <span class="tag mik">&#10003; Primary: codestorywithMIK (Teal)</span>
+          <span class="tag">&#10003; Secondary: take U forward (Red)</span>
+          <span class="tag">17 Topics &middot; 5 Phases &middot; 105 Qs</span>
+          <span class="tag">Default: 3 Qs/Day</span>
+          <span class="tag">Independent Progress Key</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="infosys_sp_dse_13day_cpp_plan.html">&larr; Emergency 10 Jan Plan</a>
+        <a class="btn" href="../index.html?subject=dsa">Hub</a>
+        <button class="btn" id="themeToggle" type="button">Dark Mode</button>
+      </div>
+    </header>
+
+    <section class="section-card">
+      <h2>&#128506; Complete Dependency Flow Map <span style="font-size:0.78rem;font-weight:500;color:var(--muted)">(click any phase to filter &amp; focus)</span></h2>
+      <div class="flow-wrap" id="flowMap"></div>
+    </section>
+
+    <section class="controls">
+      <div class="ctrl-grid">
+        <div class="ctrl-group">
+          <label>Questions Per Day</label>
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="seg" id="qpdPills"></div>
+            <input type="number" id="qpdInput" min="1" max="15" value="3" style="width:62px" aria-label="Questions per day" />
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Playlist Mode</label>
+          <div class="seg" id="modeSeg">
+            <button data-mode="all" class="active">All Matching</button>
+            <button data-mode="budget">Target Days Budget</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="budgetGroup" style="display:none">
+          <label>Target Days (Auto-hides P3 &rarr; P2)</label>
+          <div class="range-row">
+            <input type="range" id="budgetRange" min="5" max="60" value="25" />
+            <span class="range-val" id="budgetLabel">25d</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Importance Filter</label>
+          <div class="seg" id="prioSeg">
+            <button data-prio="3" class="active">All (P1&ndash;P3)</button>
+            <button data-prio="2">P1 + P2</button>
+            <button data-prio="1">P1 Only</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Group View</label>
+          <div class="seg" id="viewSeg">
+            <button data-view="day" class="active">By Day (Playlist)</button>
+            <button data-view="topic">By Topic (Flow)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label>Start Date</label>
+          <input type="date" id="startDate" />
+        </div>
+
+        <div class="ctrl-group">
+          <label>Search Problem / LC # / Pattern</label>
+          <input type="search" id="searchInput" placeholder="e.g. DP, LC 134, Tree, BST..." />
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat">Showing <strong id="statShown">0</strong> / <span id="statTotal">0</span> Qs</div>
+        <div class="stat">Total Plan: <strong id="statDays">0</strong> days</div>
+        <div class="stat warn" id="statHiddenWrap">Auto-Hidden: <strong id="statHidden">0</strong></div>
+        <div class="prog-wrap">
+          <span style="font-size:0.78rem;color:var(--muted)" id="progText">0% done</span>
+          <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+        <button class="btn" id="resetFiltersBtn" type="button">Reset Filters</button>
+        <button class="btn" id="resetDoneBtn" type="button">Reset Checks</button>
+      </div>
+    </section>
+
+    <main id="playlistMount"></main>
+
+    <details class="hidden-drawer" id="hiddenDrawer" style="display:none">
+      <summary id="hiddenSummary">Auto-Hidden Questions (Lower Priority)</summary>
+      <div class="table-wrap" style="margin-top:10px" id="hiddenMount"></div>
+    </details>
+  </div>
+
+  <script>
+    const THEME_KEY = 'infosys_dsa_cpp_theme_v1';
+    const STATE_KEY = 'full_dsa_dynamic_v1';
+    const TOPICS = [{"id":"stl_hash","phase":"P1 · Foundations","name":"C++ STL & Hashing","req":"Start here","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-KtmrBzx-dAzRDp0xn_Xjls","tufPl":"https://www.youtube.com/watch?v=RRVYpIET_RU"},{"id":"math_bit","phase":"P1 · Foundations","name":"Basic Math & Bits","req":"After STL","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-J7OdEA2hDjc1V7yvLQXqXc","tufPl":"https://www.youtube.com/watch?v=1xNbjMdbjug"},{"id":"arrays","phase":"P1 · Foundations","name":"Arrays & Prefix Sum","req":"After STL","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-K6A0sEPFxOSJh4_AjCGAFf","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0rENwdL0nEH0uGom9no0nyB"},{"id":"two_ptr","phase":"P2 · Linear Patterns","name":"Two Pointers","req":"After Arrays","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-LtRw7om1-EV6aJMRKjbSSR","tufPl":""},{"id":"sw","phase":"P2 · Linear Patterns","name":"Sliding Window","req":"After Two Pointers","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-J2Ivo9YdY7bRDstPPTVGvN","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0q7vrFA_HEWcqRqMpCXzYAL"},{"id":"bs","phase":"P2 · Linear Patterns","name":"Binary Search & BS on Answer","req":"After Arrays","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-LkgtrEF7eyyYWJM3m5tVQY","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0pMFMWuuvDNMAkoQFi-h0ZF"},{"id":"strings","phase":"P2 · Linear Patterns","name":"Strings & Pattern Matching","req":"After Hashing/SW","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-KRHVXwqSixQC9UE6DsHnWa","tufPl":""},{"id":"greedy","phase":"P2 · Linear Patterns","name":"Greedy & Intervals","req":"After Sorting/TP","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-J8_n8Vy9P9I3KvyDcPMzRU","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0rF1w2Koyh78zafB0cz7tea"},{"id":"ll","phase":"P3 · Core Data Structures","name":"Linked List","req":"After Pointers/STL","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-LH398-_ZcuHiRueOdsJbXU","tufPl":""},{"id":"stack","phase":"P3 · Core Data Structures","name":"Stack & Monotonic Stack","req":"After Arrays","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-IA6_cJxfTYCmnv1jkqox47","tufPl":""},{"id":"heap","phase":"P3 · Core Data Structures","name":"Heaps / Priority Queue","req":"After STL/Sorting","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-IkxvvfOeZp-Ot0UWHMGAT-","tufPl":""},{"id":"rec","phase":"P3 · Core Data Structures","name":"Recursion & Backtracking","req":"Before Trees, DP, DFS","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-IBcXsfITH5ql0Lqci1MYPM","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9"},{"id":"bt","phase":"P4 · Trees, BST & Trie","name":"Binary Trees","req":"After Recursion & Queue","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-K23LhcamOcDlTBisiNJy5E","tufPl":""},{"id":"bst","phase":"P4 · Trees, BST & Trie","name":"Binary Search Trees (BST)","req":"After Binary Trees","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-JpV83mP-tNpMz3xsDiE-u1","tufPl":""},{"id":"trie","phase":"P4 · Trees, BST & Trie","name":"Tries (Prefix Tree)","req":"After Trees & Bits","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-I99uuP2BZOz4mI_lms4gVG","tufPl":""},{"id":"dp","phase":"P5 · Big Bosses (DP & Graphs)","name":"Dynamic Programming","req":"After Recursion","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-JhFpkhgrAwZRtukO0SkwAt","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY"},{"id":"graph","phase":"P5 · Big Bosses (DP & Graphs)","name":"Graphs & Shortest Paths","req":"After Recursion/Queue/Heap","mikPl":"https://www.youtube.com/playlist?list=PLpIkg8OmuX-LZB9jYzbbZchk277H5CbdY","tufPl":"https://www.youtube.com/playlist?list=PLgUwDviBIf0oE3gA41TKO2H5bHpPd7fzn"}];
+    const ITEMS = [{"id":"rm_d1-q1","title":"Two Sum","topic":"stl_hash","phase":"P1 · Foundations","priority":1,"hint":"Store seen numbers in unordered_map, check target - nums[i]","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=UXDSeD9mN-k","tufLabel":"Video","pracUrl":"https://leetcode.com/problems/two-sum/","pracLabel":"LC 1","pracKind":"pill-lc"},{"id":"rm_d2-q3","title":"Subarray Sum Equals K","topic":"stl_hash","phase":"P1 · Foundations","priority":1,"hint":"Prefix sum + unordered_map; count preSum - k","diff":"","mik":"https://www.youtube.com/watch?v=-SWrz90jCUM","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=xvNwoz-ufXA","tufLabel":"TUF Video","pracUrl":"https://leetcode.com/problems/subarray-sum-equals-k/","pracLabel":"LC 560","pracKind":"pill-lc"},{"id":"rm_hp_top_h","title":"Top K Frequent Elements","topic":"stl_hash","phase":"P1 · Foundations","priority":2,"hint":"HashMap count + Heap or Bucket Sort O(n)","diff":"","mik":"https://www.youtube.com/watch?v=GLw4WbJdYLw","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/top-k-frequent-elements/","pracLabel":"LC 347","pracKind":"pill-lc"},{"id":"rm_dm-q1","title":"Count Primes (Sieve)","topic":"math_bit","phase":"P1 · Foundations","priority":1,"hint":"Mark multiples starting at i * i in O(N log log N)","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=g5Fuxn_AvSk","tufLabel":"L6 Sieve","pracUrl":"https://leetcode.com/problems/count-primes/","pracLabel":"LC 204","pracKind":"pill-lc"},{"id":"rm_dm-q2","title":"Pow(x, n) — Binary Exponentiation","topic":"math_bit","phase":"P1 · Foundations","priority":1,"hint":"Compute a^b (and % MOD) in O(log b)","diff":"","mik":"https://www.youtube.com/watch?v=7wcJXZoGKMI","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=l0YC3876qxg","tufLabel":"TUF Video","pracUrl":"https://leetcode.com/problems/powx-n/","pracLabel":"LC 50","pracKind":"pill-lc"},{"id":"rm_dm-q3","title":"Print All Prime Factors","topic":"math_bit","phase":"P1 · Foundations","priority":2,"hint":"Loop i * i &lt;= n; handle leftover n &gt; 1","diff":"","mik":"https://www.youtube.com/watch?v=Q6L5SoS-fTo","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=LT7XhVdeRyg","tufLabel":"TUF L4 Video","pracUrl":"https://www.geeksforgeeks.org/problems/prime-factors5052/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_bit_pow","title":"Power of Two","topic":"math_bit","phase":"P1 · Foundations","priority":2,"hint":"n > 0 && (n & (n - 1)) == 0","diff":"","mik":"https://www.youtube.com/watch?v=bVfA6_rDw4M","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/power-of-two/","pracLabel":"LC 231","pracKind":"pill-lc"},{"id":"rm_bit_cnt","title":"Counting Bits","topic":"math_bit","phase":"P1 · Foundations","priority":2,"hint":"dp[i] = dp[i >> 1] + (i & 1)","diff":"","mik":"https://www.youtube.com/watch?v=uwOz378g3ew","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/counting-bits/","pracLabel":"LC 338","pracKind":"pill-lc"},{"id":"rm_bit_sng2","title":"Single Number II","topic":"math_bit","phase":"P1 · Foundations","priority":3,"hint":"Count set bits mod 3 at each position","diff":"","mik":"https://www.youtube.com/watch?v=LK0c7tCzKmM","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/single-number-ii/","pracLabel":"LC 137","pracKind":"pill-lc"},{"id":"rm_d1-q2","title":"Best Time to Buy &amp; Sell Stock","topic":"arrays","phase":"P1 · Foundations","priority":1,"hint":"Track running minPrice and update maxProfit","diff":"","mik":"https://www.youtube.com/watch?v=61LWhWexFI4","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=excAOvwF_Wk","tufLabel":"TUF DP 35","pracUrl":"https://leetcode.com/problems/best-time-to-buy-and-sell-stock/","pracLabel":"LC 121","pracKind":"pill-lc"},{"id":"rm_d2-q1","title":"Maximum Subarray (Kadane's)","topic":"arrays","phase":"P1 · Foundations","priority":1,"hint":"Drop negative running sum; handles all-negative arrays","diff":"","mik":"https://www.youtube.com/watch?v=9IZYqostl2M","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=AHZpyENo7k4","tufLabel":"Video","pracUrl":"https://leetcode.com/problems/maximum-subarray/","pracLabel":"LC 53","pracKind":"pill-lc"},{"id":"rm_d2-q2","title":"Majority Element","topic":"arrays","phase":"P1 · Foundations","priority":2,"hint":"Moore's Voting in O(N) time, O(1) space","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=nP_ns3uSh80","tufLabel":"Video","pracUrl":"https://leetcode.com/problems/majority-element/","pracLabel":"LC 169","pracKind":"pill-lc"},{"id":"rm_tp_3sum","title":"3Sum","topic":"two_ptr","phase":"P2 · Linear Patterns","priority":1,"hint":"Sort + fix i + two pointers l/r, skip duplicates","diff":"","mik":"https://www.youtube.com/watch?v=_cBWWebTVpI","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/3sum/","pracLabel":"LC 15","pracKind":"pill-lc"},{"id":"rm_tp_cwm","title":"Container With Most Water","topic":"two_ptr","phase":"P2 · Linear Patterns","priority":1,"hint":"Move the shorter wall inward each step","diff":"","mik":"https://www.youtube.com/watch?v=KVU4JNNJkVg","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/container-with-most-water/","pracLabel":"LC 11","pracKind":"pill-lc"},{"id":"rm_tp_trw","title":"Trapping Rain Water","topic":"two_ptr","phase":"P2 · Linear Patterns","priority":2,"hint":"Track leftMax & rightMax (prefix or 2 pointers)","diff":"","mik":"https://www.youtube.com/watch?v=f2QgmVxPiS4","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/trapping-rain-water/","pracLabel":"LC 42","pracKind":"pill-lc"},{"id":"rm_d3-q1","title":"Longest Substring Without Repeating Chars","topic":"sw","phase":"P2 · Linear Patterns","priority":1,"hint":"Jump l past duplicate using last seen index","diff":"","mik":"https://www.youtube.com/watch?v=L6cffskouPQ","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=qtVh-XEpsJo","tufLabel":"Video","pracUrl":"https://leetcode.com/problems/longest-substring-without-repeating-characters/","pracLabel":"LC 3","pracKind":"pill-lc"},{"id":"rm_d3-q2","title":"Max Consecutive Ones III","topic":"sw","phase":"P2 · Linear Patterns","priority":1,"hint":"Shrink window when zero count &gt; k","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=3E4JBHSLpYk","tufLabel":"L4 Video","pracUrl":"https://leetcode.com/problems/max-consecutive-ones-iii/","pracLabel":"LC 1004","pracKind":"pill-lc"},{"id":"rm_d3-q3","title":"Fruit Into Baskets","topic":"sw","phase":"P2 · Linear Patterns","priority":2,"hint":"Longest subarray with at most 2 distinct values","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=e3bs0uA1NhQ","tufLabel":"L5 Video","pracUrl":"https://leetcode.com/problems/fruit-into-baskets/","pracLabel":"LC 904","pracKind":"pill-lc"},{"id":"rm_sw_max","title":"Sliding Window Maximum","topic":"sw","phase":"P2 · Linear Patterns","priority":2,"hint":"Monotonic decreasing deque of indices","diff":"","mik":"https://www.youtube.com/watch?v=29OnjVQ-fk4","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/sliding-window-maximum/","pracLabel":"LC 239","pracKind":"pill-lc"},{"id":"rm_bs_704","title":"Binary Search (Template)","topic":"bs","phase":"P2 · Linear Patterns","priority":1,"hint":"Master mid = l + (r-l)/2 and search space invariant","diff":"","mik":"https://www.youtube.com/watch?v=Rxf93Ey1fpA","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=MHf6awe89xw","tufLabel":"TUF BS-1","pracUrl":"https://leetcode.com/problems/binary-search/","pracLabel":"LC 704","pracKind":"pill-lc"},{"id":"rm_d6-q1","title":"Search in Rotated Sorted Array","topic":"bs","phase":"P2 · Linear Patterns","priority":1,"hint":"At every mid, one half is strictly sorted","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=5qGrJbHhqFs","tufLabel":"BS-4","pracUrl":"https://leetcode.com/problems/search-in-rotated-sorted-array/","pracLabel":"LC 33","pracKind":"pill-lc"},{"id":"rm_d6-q2","title":"Koko Eating Bananas","topic":"bs","phase":"P2 · Linear Patterns","priority":1,"hint":"Search speed in [1, max(piles)]","diff":"","mik":"https://www.youtube.com/watch?v=QQcEIxK-snE","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=qyfekrNni90","tufLabel":"TUF BS-12","pracUrl":"https://leetcode.com/problems/koko-eating-bananas/","pracLabel":"LC 875","pracKind":"pill-lc"},{"id":"rm_d6-q3","title":"Capacity To Ship Packages","topic":"bs","phase":"P2 · Linear Patterns","priority":2,"hint":"Search capacity in [max(w), sum(w)]","diff":"","mik":"https://www.youtube.com/watch?v=p4bP_FIXGWw","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=MG-Ac4TAvTY","tufLabel":"TUF BS-15","pracUrl":"https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/","pracLabel":"LC 1011","pracKind":"pill-lc"},{"id":"rm_str-q1","title":"Reverse Words in a String","topic":"strings","phase":"P2 · Linear Patterns","priority":1,"hint":"Skip extra spaces / use stringstream to split cleanly","diff":"","mik":"https://www.youtube.com/watch?v=mdej8UiRCkI","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=RitppzIdMCo","tufLabel":"TUF Video","pracUrl":"https://leetcode.com/problems/reverse-words-in-a-string/","pracLabel":"LC 151","pracKind":"pill-lc"},{"id":"rm_str-q2","title":"Longest Palindromic Substring","topic":"strings","phase":"P2 · Linear Patterns","priority":2,"hint":"Expand around center (odd &amp; even) in O(N&sup2;), O(1) space","diff":"","mik":"https://www.youtube.com/watch?v=n_kL8BkURVA","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=ZJUGtWObroc","tufLabel":"TUF Video","pracUrl":"https://leetcode.com/problems/longest-palindromic-substring/","pracLabel":"LC 5","pracKind":"pill-lc"},{"id":"rm_str-q3","title":"Group Anagrams","topic":"strings","phase":"P2 · Linear Patterns","priority":2,"hint":"Group in unordered_map&lt;string, vector&lt;string&gt;&gt; by sorted key","diff":"","mik":"https://www.youtube.com/watch?v=TNe3gF4r128","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=vzdNOK2oB2E","tufLabel":"TUF Video","pracUrl":"https://leetcode.com/problems/group-anagrams/","pracLabel":"LC 49","pracKind":"pill-lc"},{"id":"rm_d4-q1","title":"Merge Intervals","topic":"greedy","phase":"P2 · Linear Patterns","priority":1,"hint":"Sort by start time; extend back()[1] on overlap","diff":"","mik":"https://www.youtube.com/watch?v=dzNIPX7HY6A","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=IexN60k62jo","tufLabel":"Video","pracUrl":"https://leetcode.com/problems/merge-intervals/","pracLabel":"LC 56","pracKind":"pill-lc"},{"id":"rm_d4-q2","title":"N Meetings in One Room","topic":"greedy","phase":"P2 · Linear Patterns","priority":1,"hint":"Sort by end time; pick earliest-finishing meeting","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=mKfhTotEguk","tufLabel":"L7 Video","pracUrl":"https://www.geeksforgeeks.org/problems/n-meetings-in-one-room-1587115620/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_d4-q3","title":"Non-overlapping Intervals","topic":"greedy","phase":"P2 · Linear Patterns","priority":1,"hint":"Answer = total - maxNonOverlapping","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=HDHQ8lAWakY","tufLabel":"L8 Video","pracUrl":"https://leetcode.com/problems/non-overlapping-intervals/","pracLabel":"LC 435","pracKind":"pill-lc"},{"id":"rm_d5-q1","title":"Assign Cookies","topic":"greedy","phase":"P2 · Linear Patterns","priority":2,"hint":"Sort both sides; satisfy smallest greed first","diff":"","mik":"https://www.youtube.com/watch?v=oyzF9AsOUQ8","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=DIX2p7vb9co","tufLabel":"TUF L1 Video","pracUrl":"https://leetcode.com/problems/assign-cookies/","pracLabel":"LC 455","pracKind":"pill-lc"},{"id":"rm_d5-q2","title":"Jump Game I","topic":"greedy","phase":"P2 · Linear Patterns","priority":1,"hint":"Exam: use TUF L4&rsquo;s O(n) Greedy maxReach! MIK solves this as DP #13 (O(n&sup2;)).","diff":"MIK=DP · TUF=Greedy","mik":"https://www.youtube.com/watch?v=pvg0yrD-E5w","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=tZAa_jJ3SwQ","tufLabel":"TUF L4 Video","pracUrl":"https://leetcode.com/problems/jump-game/","pracLabel":"LC 55","pracKind":"pill-lc"},{"id":"rm_d5-q3","title":"Jump Game II","topic":"greedy","phase":"P2 · Linear Patterns","priority":2,"hint":"Use TUF L5&rsquo;s O(n) Greedy range window [l, r] (best for exam; no direct MIK video)","diff":"TUF Greedy Window","mik":"https://www.youtube.com/watch?v=U1VsdRgVevY","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=7SBVnw7GSTk","tufLabel":"TUF L5 Video","pracUrl":"https://leetcode.com/problems/jump-game-ii/","pracLabel":"LC 45","pracKind":"pill-lc"},{"id":"rm_gr-job","title":"Job Sequencing Problem","topic":"greedy","phase":"P2 · Linear Patterns","priority":1,"hint":"Sort by profit descending; assign latest free deadline slot","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=QbwltemZbRg","tufLabel":"L6 Video","pracUrl":"https://www.geeksforgeeks.org/problems/job-sequencing-problem-1587115620/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_gr_boats","title":"Boats to Save People","topic":"greedy","phase":"P2 · Linear Patterns","priority":2,"hint":"Sort + pair heaviest with lightest","diff":"","mik":"https://www.youtube.com/watch?v=UsQzOL6r0HY","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/boats-to-save-people/","pracLabel":"LC 881","pracKind":"pill-lc"},{"id":"rm_gr_gas","title":"Gas Station","topic":"greedy","phase":"P2 · Linear Patterns","priority":1,"hint":"If total gas < cost -> -1; reset start when tank < 0","diff":"","mik":"https://www.youtube.com/watch?v=tcOcmNHFTTM","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/gas-station/","pracLabel":"LC 134","pracKind":"pill-lc"},{"id":"rm_gr_candy","title":"Candy","topic":"greedy","phase":"P2 · Linear Patterns","priority":3,"hint":"Two-pass left->right & right->left greedy (or O(1) slope)","diff":"","mik":"https://www.youtube.com/watch?v=YUT13Koh5Jg","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/candy/","pracLabel":"LC 135","pracKind":"pill-lc"},{"id":"rm_gr_bag","title":"Bag of Tokens","topic":"greedy","phase":"P2 · Linear Patterns","priority":3,"hint":"Sort: buy score with smallest, sell score for largest","diff":"","mik":"https://www.youtube.com/watch?v=LCx1WzlYgvw","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/bag-of-tokens/","pracLabel":"LC 948","pracKind":"pill-lc"},{"id":"rm_ll_rev","title":"Reverse Linked List (+ Merge 2 Lists)","topic":"ll","phase":"P3 · Core Data Structures","priority":1,"hint":"Three pointers prev/curr/next — foundational muscle memory","diff":"","mik":"https://www.youtube.com/watch?v=RreHsOfi14w","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/reverse-linked-list/","pracLabel":"LC 206","pracKind":"pill-lc"},{"id":"rm_ll_mid","title":"Middle of the Linked List","topic":"ll","phase":"P3 · Core Data Structures","priority":1,"hint":"Fast moves 2x, slow moves 1x","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=7LjQ57RqgEc","tufLabel":"TUF L13","pracUrl":"https://leetcode.com/problems/middle-of-the-linked-list/","pracLabel":"LC 876","pracKind":"pill-lc"},{"id":"rm_ll_cyc","title":"Linked List Cycle II","topic":"ll","phase":"P3 · Core Data Structures","priority":2,"hint":"Floyd slow/fast meet, reset one to head","diff":"","mik":"https://www.youtube.com/watch?v=vlrxs-LPni4","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/linked-list-cycle-ii/","pracLabel":"LC 142","pracKind":"pill-lc"},{"id":"rm_ll_lru","title":"LRU Cache","topic":"ll","phase":"P3 · Core Data Structures","priority":2,"hint":"Doubly Linked List + HashMap for O(1) get/put","diff":"","mik":"https://www.youtube.com/watch?v=81h8O-0U5oo","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/lru-cache/","pracLabel":"LC 146","pracKind":"pill-lc"},{"id":"rm_ll_mrg","title":"Merge k Sorted Lists","topic":"ll","phase":"P3 · Core Data Structures","priority":3,"hint":"Min-heap of k heads or divide & conquer","diff":"","mik":"https://www.youtube.com/watch?v=Q64u-W3l3mA","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/merge-k-sorted-lists/","pracLabel":"LC 23","pracKind":"pill-lc"},{"id":"rm_st_val","title":"Valid Parentheses","topic":"stack","phase":"P3 · Core Data Structures","priority":1,"hint":"Push opening brackets, match top on closing","diff":"","mik":"https://www.youtube.com/watch?v=3ssh_mk4LqY","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/valid-parentheses/","pracLabel":"LC 20","pracKind":"pill-lc"},{"id":"rm_st_min","title":"Min Stack","topic":"stack","phase":"P3 · Core Data Structures","priority":2,"hint":"Store pairs (val, minSoFar) or encoded diff","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=NdDIaH91P0g","tufLabel":"TUF L4","pracUrl":"https://leetcode.com/problems/min-stack/","pracLabel":"LC 155","pracKind":"pill-lc"},{"id":"rm_st_temp","title":"Daily Temperatures","topic":"stack","phase":"P3 · Core Data Structures","priority":1,"hint":"Monotonic decreasing stack of indices (next greater)","diff":"","mik":"https://www.youtube.com/watch?v=ZhZEmGv-sOY","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/daily-temperatures/","pracLabel":"LC 739","pracKind":"pill-lc"},{"id":"rm_st_ast","title":"Asteroid Collision","topic":"stack","phase":"P3 · Core Data Structures","priority":3,"hint":"Simulate right-moving (+) vs left-moving (-) collisions","diff":"","mik":"https://www.youtube.com/watch?v=7isfomHzzno","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/asteroid-collision/","pracLabel":"LC 735","pracKind":"pill-lc"},{"id":"rm_hp_kth","title":"Kth Largest Element in an Array","topic":"heap","phase":"P3 · Core Data Structures","priority":1,"hint":"Min-heap of size k (or Quickselect)","diff":"","mik":"https://www.youtube.com/watch?v=cI0shWNnB4o","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/kth-largest-element-in-an-array/","pracLabel":"LC 215","pracKind":"pill-lc"},{"id":"rm_hp_tsk","title":"Task Scheduler","topic":"heap","phase":"P3 · Core Data Structures","priority":2,"hint":"Max-heap of frequencies + cooldown queue/math","diff":"","mik":"https://www.youtube.com/watch?v=rYh-Kkbzsnw","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/task-scheduler/","pracLabel":"LC 621","pracKind":"pill-lc"},{"id":"rm_hp_med","title":"Find Median from Data Stream","topic":"heap","phase":"P3 · Core Data Structures","priority":3,"hint":"Max-heap (left half) + Min-heap (right half)","diff":"","mik":"https://www.youtube.com/watch?v=jnj87BSi9Is","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/find-median-from-data-stream/","pracLabel":"LC 295","pracKind":"pill-lc"},{"id":"rm_d7-q1","title":"Print Subsequences (Subsets)","topic":"rec","phase":"P3 · Core Data Structures","priority":1,"hint":"Pick, recurse, pop_back(), skip","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=AxNNVECce8c","tufLabel":"L6","pracUrl":"https://leetcode.com/problems/subsets/","pracLabel":"LC 78","pracKind":"pill-lc"},{"id":"rm_d7-q2","title":"Combination Sum I","topic":"rec","phase":"P3 · Core Data Structures","priority":1,"hint":"Unlimited reuse: pass i (not i+1) when picking","diff":"","mik":"https://www.youtube.com/watch?v=bfKwLi6jtDk","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=OyZFFqQtu98","tufLabel":"TUF L8","pracUrl":"https://leetcode.com/problems/combination-sum/","pracLabel":"LC 39","pracKind":"pill-lc"},{"id":"rm_d7-q3","title":"Combination Sum II","topic":"rec","phase":"P3 · Core Data Structures","priority":2,"hint":"Sort first + skip duplicates at same recursion level","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=G1fRTGRxXU8","tufLabel":"L9","pracUrl":"https://leetcode.com/problems/combination-sum-ii/","pracLabel":"LC 40","pracKind":"pill-lc"},{"id":"rm_btk_pal","title":"Palindrome Partitioning","topic":"rec","phase":"P3 · Core Data Structures","priority":2,"hint":"Try every palindrome prefix, recurse on suffix","diff":"","mik":"https://www.youtube.com/watch?v=jHR7KUAAEzw","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/palindrome-partitioning/","pracLabel":"LC 131","pracKind":"pill-lc"},{"id":"rm_btk_wrd","title":"Word Search","topic":"rec","phase":"P3 · Core Data Structures","priority":2,"hint":"Grid DFS backtracking + mark visited in-place","diff":"","mik":"https://www.youtube.com/watch?v=whyax_vB8xY","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/word-search/","pracLabel":"LC 79","pracKind":"pill-lc"},{"id":"rm_btk_nqu","title":"N-Queens","topic":"rec","phase":"P3 · Core Data Structures","priority":3,"hint":"Row-by-row placement tracking cols & diagonals","diff":"","mik":"https://www.youtube.com/watch?v=FOY49yQcbQ4","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/n-queens/","pracLabel":"LC 51","pracKind":"pill-lc"},{"id":"rm_bt_lvl","title":"Binary Tree Level Order Traversal","topic":"bt","phase":"P4 · Trees, BST & Trie","priority":1,"hint":"BFS with queue processing level size at a time","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=EoAsWbO7sqg","tufLabel":"TUF L8","pracUrl":"https://leetcode.com/problems/binary-tree-level-order-traversal/","pracLabel":"LC 102","pracKind":"pill-lc"},{"id":"rm_bt_in","title":"Binary Tree Inorder / Morris Traversal","topic":"bt","phase":"P4 · Trees, BST & Trie","priority":2,"hint":"Recursion/Stack + O(1) space Morris threading","diff":"","mik":"https://www.youtube.com/watch?v=Wq3ibaP4dJY","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/binary-tree-inorder-traversal/","pracLabel":"LC 94","pracKind":"pill-lc"},{"id":"rm_bt_dia","title":"Diameter of Binary Tree","topic":"bt","phase":"P4 · Trees, BST & Trie","priority":1,"hint":"At each node: max(dia, lh + rh), return 1 + max(lh, rh)","diff":"","mik":"https://www.youtube.com/watch?v=15KwRECEXLU","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/diameter-of-binary-tree/","pracLabel":"LC 543","pracKind":"pill-lc"},{"id":"rm_bt_rv","title":"Binary Tree Right Side View","topic":"bt","phase":"P4 · Trees, BST & Trie","priority":2,"hint":"Last node of each BFS level (or reverse preorder)","diff":"","mik":"https://www.youtube.com/watch?v=-Qs1T_xfzLo","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/binary-tree-right-side-view/","pracLabel":"LC 199","pracKind":"pill-lc"},{"id":"rm_bt_lca","title":"Lowest Common Ancestor of Binary Tree","topic":"bt","phase":"P4 · Trees, BST & Trie","priority":1,"hint":"If both left & right return non-null -> current root is LCA","diff":"","mik":"https://www.youtube.com/watch?v=Oi3_06ultic","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/","pracLabel":"LC 236","pracKind":"pill-lc"},{"id":"rm_bt_maxp","title":"Binary Tree Maximum Path Sum","topic":"bt","phase":"P4 · Trees, BST & Trie","priority":3,"hint":"Clamp negative branches to 0; track global best","diff":"","mik":"https://www.youtube.com/watch?v=Op6YFcs8R9M","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/binary-tree-maximum-path-sum/","pracLabel":"LC 124","pracKind":"pill-lc"},{"id":"rm_bst_val","title":"Validate Binary Search Tree","topic":"bst","phase":"P4 · Trees, BST & Trie","priority":1,"hint":"Pass (minVal, maxVal) range bounds recursively","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=f-sj7I5oXEI","tufLabel":"TUF L46","pracUrl":"https://leetcode.com/problems/validate-binary-search-tree/","pracLabel":"LC 98","pracKind":"pill-lc"},{"id":"rm_bst_kth","title":"Kth Smallest Element in a BST","topic":"bst","phase":"P4 · Trees, BST & Trie","priority":1,"hint":"Inorder traversal of BST is sorted ascending","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=9TJYWh0adfk","tufLabel":"TUF L45","pracUrl":"https://leetcode.com/problems/kth-smallest-element-in-a-bst/","pracLabel":"LC 230","pracKind":"pill-lc"},{"id":"rm_bst_lca","title":"Lowest Common Ancestor in a BST","topic":"bst","phase":"P4 · Trees, BST & Trie","priority":2,"hint":"Split point where p and q go left & right","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=cX_kPV_foZc","tufLabel":"TUF L47","pracUrl":"https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/","pracLabel":"LC 235","pracKind":"pill-lc"},{"id":"rm_bst_del","title":"Delete Node in a BST","topic":"bst","phase":"P4 · Trees, BST & Trie","priority":2,"hint":"Replace with inorder successor / attach right subtree","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=kouxiP_H5WE","tufLabel":"TUF L44","pracUrl":"https://leetcode.com/problems/delete-node-in-a-bst/","pracLabel":"LC 450","pracKind":"pill-lc"},{"id":"rm_bst_mode","title":"Find Mode in BST","topic":"bst","phase":"P4 · Trees, BST & Trie","priority":3,"hint":"Inorder streak counting equal adjacent values","diff":"","mik":"https://www.youtube.com/watch?v=tYoq7CMJP4A","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/find-mode-in-binary-search-tree/","pracLabel":"LC 501","pracKind":"pill-lc"},{"id":"rm_tr_imp","title":"Implement Trie (Prefix Tree)","topic":"trie","phase":"P4 · Trees, BST & Trie","priority":2,"hint":"26-child array nodes with isEnd flag","diff":"","mik":"https://www.youtube.com/watch?v=YXefcFMpemo","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/implement-trie-prefix-tree/","pracLabel":"LC 208","pracKind":"pill-lc"},{"id":"rm_tr_xor","title":"Maximum XOR of Two Numbers","topic":"trie","phase":"P4 · Trees, BST & Trie","priority":3,"hint":"Binary Trie: greedily pick opposite bit from MSB to LSB","diff":"","mik":"https://www.youtube.com/watch?v=JS48Hp2_Z4I","mikLabel":"MIK","tuf":"","tufLabel":"TUF","pracUrl":"https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/","pracLabel":"LC 421","pracKind":"pill-lc"},{"id":"rm_d8-q1","title":"Climbing Stairs","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"dp[i] = dp[i-1] + dp[i-2]","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=mLfjzJsN8us","tufLabel":"DP 2","pracUrl":"https://leetcode.com/problems/climbing-stairs/","pracLabel":"LC 70","pracKind":"pill-lc"},{"id":"rm_d8-q2","title":"House Robber","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"max(nums[i] + dp[i-2], dp[i-1])","diff":"","mik":"https://www.youtube.com/watch?v=SI6Pm8AKqnQ","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=GrMBfJNk_NY","tufLabel":"TUF DP 5","pracUrl":"https://leetcode.com/problems/house-robber/","pracLabel":"LC 198","pracKind":"pill-lc"},{"id":"rm_d8-q3","title":"House Robber II","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Circular array: run on [0..n-2] &amp; [1..n-1]","diff":"","mik":"https://www.youtube.com/watch?v=5AxMZBirNKo","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=3WaxQMELSkw","tufLabel":"TUF DP 6","pracUrl":"https://leetcode.com/problems/house-robber-ii/","pracLabel":"LC 213","pracKind":"pill-lc"},{"id":"rm_sg-q1","title":"Stone Game (Alice &amp; Bob)","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Learn DP f(l,r) minimax &mdash; Infosys variants break the return true shortcut!","diff":"MIK=DP #149","mik":"https://www.youtube.com/watch?v=8jvt2vw7j_Y","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=3fuMXHkZI9I","tufLabel":"TUF Video","pracUrl":"https://leetcode.com/problems/stone-game/","pracLabel":"LC 877","pracKind":"pill-lc"},{"id":"rm_dp-dec","title":"Decode Ways","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Counting string DP (take 1 digit or valid 2-digit 10&ndash;26)","diff":"","mik":"https://www.youtube.com/watch?v=HW-y3gvQTVQ","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=6aEyTjOwlJU","tufLabel":"TUF NeetCode","pracUrl":"https://leetcode.com/problems/decode-ways/","pracLabel":"LC 91","pracKind":"pill-lc"},{"id":"rm_dp-stk2","title":"Buy &amp; Sell Stock II","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"DP f(idx, canBuy) scales to Stock III/IV/Cooldown (Greedy works for Stock II only)","diff":"","mik":"https://www.youtube.com/watch?v=DaakAKiCkyc","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=nGJmxkUJQGs","tufLabel":"TUF DP 36","pracUrl":"https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/","pracLabel":"LC 122","pracKind":"pill-lc"},{"id":"rm_d9-q1","title":"Unique Paths","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"dp[i][j] = dp[i-1][j] + dp[i][j-1]","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=sdE0A2Oxofw","tufLabel":"DP 8","pracUrl":"https://leetcode.com/problems/unique-paths/","pracLabel":"LC 62","pracKind":"pill-lc"},{"id":"rm_d9-q2","title":"Minimum Path Sum","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"grid[i][j] + min(up, left)","diff":"","mik":"https://www.youtube.com/watch?v=6aML2-rJJik","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=_rgTlyky1uQ","tufLabel":"TUF DP 10","pracUrl":"https://leetcode.com/problems/minimum-path-sum/","pracLabel":"LC 64","pracKind":"pill-lc"},{"id":"rm_d9-q3","title":"Subset Sum Equals Target","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Master template for all knapsack &amp; coin problems","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=fWX9xDmIzRI","tufLabel":"DP 14","pracUrl":"https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_dp-lip","title":"Longest Increasing Path in a Matrix","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":3,"hint":"DFS + Memoization on 4-directional grid (no visited needed!)","diff":"","mik":"https://www.youtube.com/watch?v=Ni9RwDZdzrU","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=wCc_nd-GiEc","tufLabel":"TUF NeetCode","pracUrl":"https://leetcode.com/problems/longest-increasing-path-in-a-matrix/","pracLabel":"LC 329","pracKind":"pill-lc"},{"id":"rm_d10-q1","title":"Partition Equal Subset Sum","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Odd total &rarr; false; else Subset Sum for sum / 2","diff":"","mik":"https://www.youtube.com/watch?v=G5BGAEYGnWU","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=7win3dcgo3k","tufLabel":"TUF DP 15","pracUrl":"https://leetcode.com/problems/partition-equal-subset-sum/","pracLabel":"LC 416","pracKind":"pill-lc"},{"id":"rm_d10-q2","title":"0/1 Knapsack","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"MIK DP-38 (iPad PDF notes) &mdash; Greedy fails here (unlike Fractional Knapsack)!","diff":"Greedy Fails -> DP","mik":"https://www.youtube.com/watch?v=97ogFz0NkAo","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=GqOmJHQZivw","tufLabel":"TUF DP 19","pracUrl":"https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_d10-q3","title":"Coin Change (Minimum Coins)","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Infinite supply: take = 1 + curr[t - coin]","diff":"Arbitrary Coins = DP","mik":"https://www.youtube.com/watch?v=j1rQ10I2YLA","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=myPeWb3Y68A","tufLabel":"TUF DP 20","pracUrl":"https://leetcode.com/problems/coin-change/","pracLabel":"LC 322","pracKind":"pill-lc"},{"id":"rm_dp-rod","title":"Rod Cutting Problem","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Classic unbounded knapsack (max price for length N)","diff":"","mik":"https://www.youtube.com/watch?v=aJNu_DLyOxY","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=mO8XpGoJwuo","tufLabel":"TUF DP 24","pracUrl":"https://www.geeksforgeeks.org/problems/rod-cutting0840/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_d11-q1","title":"Longest Common Subsequence (LCS)","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Base template for all 2-string DP problems","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=NPZn9jBrX8U","tufLabel":"DP 25","pracUrl":"https://leetcode.com/problems/longest-common-subsequence/","pracLabel":"LC 1143","pracKind":"pill-lc"},{"id":"rm_d11-q2","title":"Edit Distance","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"1 + min({insert, delete, replace})","diff":"","mik":"https://www.youtube.com/watch?v=oqfqPEqrKo8","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=fJaKO8FbDdo","tufLabel":"TUF DP 33","pracUrl":"https://leetcode.com/problems/edit-distance/","pracLabel":"LC 72","pracKind":"pill-lc"},{"id":"rm_d11-q3","title":"Longest Increasing Subsequence (LIS)","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Memo O(N&sup2;) first, then lower_bound O(N log N)","diff":"","mik":"https://www.youtube.com/watch?v=DG50PJIx2SM","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=ekcwMsSIzVc","tufLabel":"TUF DP 41","pracUrl":"https://leetcode.com/problems/longest-increasing-subsequence/","pracLabel":"LC 300","pracKind":"pill-lc"},{"id":"rm_dp-dist","title":"Distinct Subsequences","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":3,"hint":"Counting string DP (match = take + skip, use MOD / double)","diff":"","mik":"https://www.youtube.com/watch?v=CIZa4MhIoI8","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=nVG7eTiD2bY","tufLabel":"TUF DP 32","pracUrl":"https://leetcode.com/problems/distinct-subsequences/","pracLabel":"LC 115","pracKind":"pill-lc"},{"id":"rm_dp-rde","title":"Russian Doll Envelopes","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":3,"hint":"Sort width asc, height desc &rarr; run lower_bound LIS on heights","diff":"","mik":"https://www.youtube.com/watch?v=V4xpJNgxMDY","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=3fF1r5nhQX4","tufLabel":"TUF Techdose","pracUrl":"https://leetcode.com/problems/russian-doll-envelopes/","pracLabel":"LC 354","pracKind":"pill-lc"},{"id":"rm_dp12-q1","title":"Minimum Falling Path Sum","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Variable start &amp; end; move down-left / down / down-right","diff":"","mik":"https://www.youtube.com/watch?v=EQC0ckOyEGs","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=N_aJ5qQbYA0","tufLabel":"TUF DP 12","pracUrl":"https://leetcode.com/problems/minimum-falling-path-sum/","pracLabel":"LC 931","pracKind":"pill-lc"},{"id":"rm_dp21-t1","title":"Target Sum (+/- Signs)","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Count subsets with sum (total - target) / 2","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=b3GD8263-PQ","tufLabel":"DP 21","pracUrl":"https://leetcode.com/problems/target-sum/","pracLabel":"LC 494","pracKind":"pill-lc"},{"id":"rm_dp28-t1","title":"Longest Palindromic Subsequence","topic":"dp","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Just compute LCS(s, reverse(s))!","diff":"","mik":"https://www.youtube.com/watch?v=M4pfB3G-YQc","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=6i_T5kkfv4A","tufLabel":"TUF DP 28","pracUrl":"https://leetcode.com/problems/longest-palindromic-subsequence/","pracLabel":"LC 516","pracKind":"pill-lc"},{"id":"rm_g7-q1","title":"Number of Provinces","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Count DFS/BFS starts across adjacency matrix/list","diff":"","mik":"https://www.youtube.com/watch?v=70LNE8RMPNc","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=ACzkVtewUYA","tufLabel":"TUF G-7","pracUrl":"https://leetcode.com/problems/number-of-provinces/","pracLabel":"LC 547","pracKind":"pill-lc"},{"id":"rm_d12-q1","title":"Number of Islands","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"4-directional DFS/BFS on grid components","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=muncqlKJrH0","tufLabel":"G-8","pracUrl":"https://leetcode.com/problems/number-of-islands/","pracLabel":"LC 200","pracKind":"pill-lc"},{"id":"rm_d12-q2","title":"Rotting Oranges","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Push ALL rotten oranges at t = 0 before BFS loop","diff":"","mik":"https://www.youtube.com/watch?v=Jiu0jqm0mB0","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=yf3oUhkvqA0","tufLabel":"TUF G-10","pracUrl":"https://leetcode.com/problems/rotting-oranges/","pracLabel":"LC 994","pracKind":"pill-lc"},{"id":"rm_d12-q3","title":"Course Schedule (Kahn's Topo Sort)","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"In-degree BFS; cycle exists if processed &lt; V","diff":"","mik":"https://www.youtube.com/watch?v=X1TIkW4C254","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=WAOfKpxYHR8","tufLabel":"TUF G-24","pracUrl":"https://leetcode.com/problems/course-schedule/","pracLabel":"LC 207","pracKind":"pill-lc"},{"id":"rm_g-surr","title":"Surrounded Regions","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Boundary DFS/BFS from border 'O's; flip unreached 'O' &rarr; 'X'","diff":"","mik":"https://www.youtube.com/watch?v=iH3XVIVzl7M","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=BtdgAys4yMk","tufLabel":"TUF G-14","pracUrl":"https://leetcode.com/problems/surrounded-regions/","pracLabel":"LC 130","pracKind":"pill-lc"},{"id":"rm_g-wl1","title":"Word Ladder I","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":3,"hint":"BFS shortest string transformation (try 'a'..'z' per char)","diff":"","mik":"https://www.youtube.com/watch?v=h9iTnkgv05E","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=tRPda0rcf8E","tufLabel":"G-29","pracUrl":"https://leetcode.com/problems/word-ladder/","pracLabel":"LC 127","pracKind":"pill-lc"},{"id":"rm_g-ways","title":"Ways to Arrive at Destination","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"Dijkstra + counting DP: track ways[v] with % MOD","diff":"","mik":"https://www.youtube.com/watch?v=F_jnqx14idY","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=_-0mx0SmYxA","tufLabel":"TUF G-40","pracUrl":"https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/","pracLabel":"LC 1976","pracKind":"pill-lc"},{"id":"rm_g-bf","title":"Bellman-Ford Algorithm","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":3,"hint":"Relax all edges V - 1 times; V-th update = negative cycle","diff":"","mik":"https://www.youtube.com/watch?v=5yTkgeTqKK0","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=0vVofAhAYjc","tufLabel":"TUF G-41","pracUrl":"https://www.geeksforgeeks.org/problems/distance-from-the-source-bellman-ford-algorithm/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_g-mst","title":"Kruskal's MST","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":3,"hint":"Sort edges by weight; unite via DSU if different components","diff":"","mik":"https://www.youtube.com/watch?v=3tgekNXWXsY","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=DMnDM_sxVig","tufLabel":"TUF G-47","pracUrl":"https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_g11-q1","title":"Cycle in Undirected Graph","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Queue stores {node, parent}; visited != parent &rarr; cycle","diff":"","mik":"https://www.youtube.com/watch?v=HqIQmKKo5_I","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=BPlrALf1LDU","tufLabel":"TUF G-11","pracUrl":"https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1","pracLabel":"GFG","pracKind":"pill-gfg"},{"id":"rm_g17-q1","title":"Is Graph Bipartite?","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"2-coloring BFS (0 / 1); neighbor same color &rarr; false","diff":"","mik":"https://www.youtube.com/watch?v=NeU-C1PTWB8","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=-vu34sct1g8","tufLabel":"TUF G-17","pracUrl":"https://leetcode.com/problems/is-graph-bipartite/","pracLabel":"LC 785","pracKind":"pill-lc"},{"id":"rm_g36-t1","title":"Shortest Path in Binary Matrix","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":2,"hint":"8-directional BFS for shortest unweighted grid path","diff":"","mik":"","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=U5Mw4eyUmw4","tufLabel":"G-36","pracUrl":"https://leetcode.com/problems/shortest-path-in-binary-matrix/","pracLabel":"LC 1091","pracKind":"pill-lc"},{"id":"rm_d12-t2","title":"Network Delay Time","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Classic weighted shortest path using min-heap","diff":"","mik":"https://www.youtube.com/watch?v=hptQEIpvaxM","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=V6H1qAeB-l4","tufLabel":"TUF G-32","pracUrl":"https://leetcode.com/problems/network-delay-time/","pracLabel":"LC 743","pracKind":"pill-lc"},{"id":"rm_g37-q1","title":"Path With Minimum Effort","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"Grid Dijkstra minimizing max(|h1 - h2|) along path","diff":"","mik":"https://www.youtube.com/watch?v=QIu9HeyEjPc","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=0ytpZyiZFhA","tufLabel":"TUF G-37","pracUrl":"https://leetcode.com/problems/path-with-minimum-effort/","pracLabel":"LC 1631","pracKind":"pill-lc"},{"id":"rm_g38-q1","title":"Cheapest Flights Within K Stops","topic":"graph","phase":"P5 · Big Bosses (DP & Graphs)","priority":1,"hint":"State queue tracking {stops, {node, cost}}","diff":"","mik":"https://www.youtube.com/watch?v=VmUpydhNmuw","mikLabel":"MIK","tuf":"https://www.youtube.com/watch?v=9XybHVqTHcQ","tufLabel":"TUF G-38","pracUrl":"https://leetcode.com/problems/cheapest-flights-within-k-stops/","pracLabel":"LC 787","pracKind":"pill-lc"}];
+
+    const PHASES = [
+      { id: 'P1 · Foundations', num: 'Phase 1', title: 'Foundations', topics: 'STL & Hashing → Math & Bits → Arrays & Prefix Sum' },
+      { id: 'P2 · Linear Patterns', num: 'Phase 2', title: 'Linear Patterns', topics: 'Two Pointers → Sliding Window → BS → Strings → Greedy' },
+      { id: 'P3 · Core Data Structures', num: 'Phase 3', title: 'Core DS', topics: 'Linked List → Stack → Heap → Recursion & Backtracking' },
+      { id: 'P4 · Trees, BST & Trie', num: 'Phase 4', title: 'Trees & Trie', topics: 'Binary Trees → BST → Tries (Prefix & Binary)' },
+      { id: 'P5 · Big Bosses (DP & Graphs)', num: 'Phase 5', title: 'DP & Graphs', topics: 'Dynamic Programming → Graphs, DSU, Dijkstra & MST' }
+    ];
+
+    const topicMap = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+    const defaultStart = '2027-01-12';
+
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch {}
+    let state = Object.assign({
+      qpd: 3, mode: 'all', budgetDays: 25, maxPrio: 3, view: 'day',
+      phase: 'ALL', search: '', startDate: defaultStart, done: {}, forced: {}
+    }, saved);
+
+    function save() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('themeToggle').textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function addDays(iso, n) {
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d)) return '';
+      d.setDate(d.getDate() + n);
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    const qpdPills = document.getElementById('qpdPills');
+    [1,2,3,4,5,6].forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = n; b.dataset.qpd = n;
+      b.addEventListener('click', () => { state.qpd = n; syncControls(); render(); save(); });
+      qpdPills.appendChild(b);
+    });
+
+    function renderFlowMap() {
+      const fm = document.getElementById('flowMap');
+      fm.innerHTML = '';
+      PHASES.forEach((p, i) => {
+        const count = ITEMS.filter(x => x.phase === p.id).length;
+        const p1c = ITEMS.filter(x => x.phase === p.id && x.priority === 1).length;
+        const div = document.createElement('div');
+        div.className = 'flow-phase' + (state.phase === p.id ? ' active' : '');
+        div.innerHTML = '<div class="flow-phase-num">' + esc(p.num) + ' &middot; ' + count + ' Qs (' + p1c + ' P1)</div>'
+          + '<div class="flow-phase-title">' + esc(p.title) + '</div>'
+          + '<div class="flow-phase-topics">' + esc(p.topics) + '</div>';
+        div.addEventListener('click', () => {
+          state.phase = state.phase === p.id ? 'ALL' : p.id;
+          renderFlowMap(); render(); save();
+        });
+        fm.appendChild(div);
+        if (i < PHASES.length - 1) {
+          const arr = document.createElement('div');
+          arr.className = 'flow-arrow'; arr.innerHTML = '&rarr;';
+          fm.appendChild(arr);
+        }
+      });
+    }
+
+    function syncControls() {
+      document.getElementById('qpdInput').value = state.qpd;
+      document.querySelectorAll('#qpdPills button').forEach(b => b.classList.toggle('active', Number(b.dataset.qpd) === state.qpd));
+      document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.getElementById('budgetGroup').style.display = state.mode === 'budget' ? '' : 'none';
+      document.getElementById('budgetRange').value = state.budgetDays;
+      document.getElementById('budgetLabel').textContent = state.budgetDays + 'd (' + (state.budgetDays * state.qpd) + ' Qs)';
+      document.querySelectorAll('#prioSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.prio) === state.maxPrio));
+      document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+      document.getElementById('startDate').value = state.startDate;
+      document.getElementById('searchInput').value = state.search;
+    }
+
+    document.getElementById('qpdInput').addEventListener('input', e => {
+      state.qpd = Math.max(1, Math.min(15, parseInt(e.target.value, 10) || 3));
+      syncControls(); render(); save();
+    });
+    document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
+      state.mode = b.dataset.mode; syncControls(); render(); save();
+    }));
+    document.getElementById('budgetRange').addEventListener('input', e => {
+      state.budgetDays = parseInt(e.target.value, 10) || 25; syncControls(); render(); save();
+    });
+    document.querySelectorAll('#prioSeg button').forEach(b => b.addEventListener('click', () => {
+      state.maxPrio = Number(b.dataset.prio); syncControls(); render(); save();
+    }));
+    document.querySelectorAll('#viewSeg button').forEach(b => b.addEventListener('click', () => {
+      state.view = b.dataset.view; syncControls(); render(); save();
+    }));
+    document.getElementById('startDate').addEventListener('change', e => {
+      state.startDate = e.target.value || defaultStart; render(); save();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value; render(); save();
+    });
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      state.qpd = 3; state.mode = 'all'; state.budgetDays = 25; state.maxPrio = 3;
+      state.view = 'day'; state.phase = 'ALL'; state.search = ''; state.forced = {};
+      syncControls(); renderFlowMap(); render(); save();
+    });
+    document.getElementById('resetDoneBtn').addEventListener('click', () => {
+      if (confirm('Clear all checkmarks in this roadmap? (Emergency 10 Jan plan stays safe.)')) {
+        state.done = {}; render(); save();
+      }
+    });
+
+    function computeVisibleAndHidden() {
+      const q = (state.search || '').trim().toLowerCase();
+      const scoped = ITEMS.filter(it => {
+        if (state.phase !== 'ALL' && it.phase !== state.phase) return false;
+        if (q) {
+          const tName = topicMap[it.topic].name.toLowerCase();
+          const hay = (it.title + ' ' + it.hint + ' ' + it.pracLabel + ' ' + tName + ' ' + it.phase).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const hidden = [];
+      let keep = [];
+      for (const it of scoped) {
+        if (it.priority <= state.maxPrio || state.forced[it.id]) keep.push(it);
+        else hidden.push(Object.assign({ reason: 'Filtered out (P' + it.priority + ')' }, it));
+      }
+      if (state.mode === 'budget') {
+        const cap = state.budgetDays * state.qpd;
+        const forcedItems = keep.filter(x => state.forced[x.id]);
+        const pool = keep.filter(x => !state.forced[x.id]);
+        const rem = Math.max(0, cap - forcedItems.length);
+        if (pool.length > rem) {
+          const ranked = pool.map((it, idx) => ({ it, idx }))
+            .sort((a, b) => a.it.priority - b.it.priority || a.idx - b.idx);
+          const keepIds = new Set(forcedItems.map(x => x.id));
+          ranked.slice(0, rem).forEach(x => keepIds.add(x.it.id));
+          ranked.slice(rem).forEach(x => hidden.push(Object.assign({ reason: 'Over ' + state.budgetDays + 'd budget (P' + x.it.priority + ')' }, x.it)));
+          keep = keep.filter(x => keepIds.has(x.id));
+        }
+      }
+      return { visible: keep, hidden };
+    }
+
+    function rowHtml(it, showForceBtn) {
+      const t = topicMap[it.topic];
+      const pCls = it.priority === 1 ? 'b-p1' : (it.priority === 2 ? 'b-p2' : 'b-p3');
+      const pTxt = it.priority === 1 ? 'P1 Must' : (it.priority === 2 ? 'P2 Imp' : 'P3 Bonus');
+      const done = !!state.done[it.id];
+      const mikBtn = it.mik ? '<a class="pill pill-mik" href="' + esc(it.mik) + '" target="_blank" rel="noopener">&#9654; ' + esc(it.mikLabel || 'MIK') + '</a>' : '';
+      const tufBtn = it.tuf ? '<a class="pill pill-tuf" href="' + esc(it.tuf) + '" target="_blank" rel="noopener">&#9654; ' + esc(it.tufLabel || 'TUF') + '</a>' : '';
+      const pracBtn = it.pracUrl ? '<a class="pill ' + esc(it.pracKind) + '" href="' + esc(it.pracUrl) + '" target="_blank" rel="noopener">' + esc(it.pracLabel) + '</a>' : '';
+      const diffBadge = it.diff ? '<span class="badge b-diff">' + esc(it.diff) + '</span>' : '';
+      const forceCol = showForceBtn
+        ? '<td><span style="font-size:0.74rem;color:var(--muted)">' + esc(it.reason || '') + '</span><br><button class="btn-mini" data-force="' + esc(it.id) + '">+ Include</button></td>'
+        : '';
+      return '<tr class="' + (done ? 'done-row' : '') + '">'
+        + '<td style="width:36px">' + (showForceBtn ? '' : '<input type="checkbox" class="cb" data-id="' + esc(it.id) + '"' + (done ? ' checked' : '') + ' />') + '</td>'
+        + '<td><span class="q-title">' + esc(it.title) + '</span>'
+        + '<span class="badge ' + pCls + '">' + pTxt + '</span>'
+        + '<span class="badge b-topic">' + esc(t.name) + '</span>'
+        + diffBadge
+        + '<span class="q-hint">' + esc(it.hint) + '</span></td>'
+        + '<td>' + mikBtn + tufBtn + '</td>'
+        + '<td>' + pracBtn + '</td>'
+        + forceCol
+        + '</tr>';
+    }
+
+    function render() {
+      const { visible, hidden } = computeVisibleAndHidden();
+      const qpd = Math.max(1, state.qpd);
+      const totalDays = Math.ceil(visible.length / qpd);
+      const doneCount = visible.filter(x => state.done[x.id]).length;
+      const pct = visible.length ? Math.round(doneCount / visible.length * 100) : 0;
+
+      document.getElementById('statShown').textContent = visible.length;
+      document.getElementById('statTotal').textContent = ITEMS.length;
+      document.getElementById('statDays').textContent = totalDays;
+      document.getElementById('statHidden').textContent = hidden.length;
+      document.getElementById('statHiddenWrap').style.display = hidden.length ? '' : 'none';
+      document.getElementById('progText').textContent = doneCount + '/' + visible.length + ' (' + pct + '%)';
+      document.getElementById('progFill').style.width = pct + '%';
+
+      const mount = document.getElementById('playlistMount');
+      if (!visible.length) {
+        mount.innerHTML = '<div class="empty">No questions match your current filter. Try raising Priority or clearing search.</div>';
+      } else if (state.view === 'day') {
+        let out = '';
+        for (let i = 0; i < visible.length; i += qpd) {
+          const dayNum = Math.floor(i / qpd) + 1;
+          const slice = visible.slice(i, i + qpd);
+          const dateStr = addDays(state.startDate, dayNum - 1);
+          const allDone = slice.every(x => state.done[x.id]);
+          const topicNames = [...new Set(slice.map(x => topicMap[x.topic].name))].join(' · ');
+          const topicObjs = [...new Set(slice.map(x => x.topic))].map(id => topicMap[id]);
+          const plLinks = topicObjs.slice(0, 2).map(t => t.mikPl ? '<a class="pill pill-mik-pl" href="' + esc(t.mikPl) + '" target="_blank" rel="noopener">MIK: ' + esc(t.name.split(' ')[0]) + '</a>' : '').join('');
+          out += '<article class="group-card' + (allDone ? ' all-done' : '') + '">'
+            + '<div class="group-head"><div class="group-head-left">'
+            + '<span class="day-pill">DAY ' + dayNum + (allDone ? ' &#10003;' : '') + '</span>'
+            + '<div><div class="group-title">' + esc(topicNames) + '</div>'
+            + '<div class="group-meta">' + esc(dateStr) + ' &middot; ' + slice.length + ' question' + (slice.length > 1 ? 's' : '') + '</div></div></div>'
+            + '<div class="group-links">' + plLinks + '</div></div>'
+            + '<div class="table-wrap"><table><tbody>'
+            + slice.map(x => rowHtml(x, false)).join('')
+            + '</tbody></table></div></article>';
+        }
+        mount.innerHTML = out;
+      } else {
+        let out = '';
+        for (const t of TOPICS) {
+          const slice = visible.filter(x => x.topic === t.id);
+          if (!slice.length) continue;
+          const allDone = slice.every(x => state.done[x.id]);
+          const pls = (t.mikPl ? '<a class="pill pill-mik-pl" href="' + esc(t.mikPl) + '" target="_blank" rel="noopener">MIK Playlist</a>' : '')
+            + (t.tufPl ? '<a class="pill pill-tuf-pl" href="' + esc(t.tufPl) + '" target="_blank" rel="noopener">TUF Backup</a>' : '');
+          out += '<article class="group-card' + (allDone ? ' all-done' : '') + '">'
+            + '<div class="group-head"><div class="group-head-left">'
+            + '<span class="day-pill">' + esc(t.phase.split(' ')[0]) + '</span>'
+            + '<div><div class="group-title">' + esc(t.name) + '</div>'
+            + '<div class="group-meta">' + esc(t.req) + ' &middot; ' + slice.length + ' Qs</div></div></div>'
+            + '<div class="group-links">' + pls + '</div></div>'
+            + '<div class="table-wrap"><table><tbody>'
+            + slice.map(x => rowHtml(x, false)).join('')
+            + '</tbody></table></div></article>';
+        }
+        mount.innerHTML = out;
+      }
+
+      mount.querySelectorAll('.cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) state.done[cb.dataset.id] = true;
+          else delete state.done[cb.dataset.id];
+          render(); save();
+        });
+      });
+
+      const drawer = document.getElementById('hiddenDrawer');
+      if (hidden.length) {
+        drawer.style.display = '';
+        document.getElementById('hiddenSummary').textContent = 'Auto-Hidden Lower-Priority Questions (' + hidden.length + ') — click to inspect or force-include';
+        document.getElementById('hiddenMount').innerHTML = '<table><tbody>' + hidden.map(x => rowHtml(x, true)).join('') + '</tbody></table>';
+        drawer.querySelectorAll('[data-force]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.forced[btn.dataset.force] = true;
+            render(); save();
+          });
+        });
+      } else {
+        drawer.style.display = 'none';
+      }
+    }
+
+    syncControls();
+    renderFlowMap();
+    render();
+  </script>
+</body>
+</html>
