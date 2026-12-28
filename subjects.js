@@ -1209,13 +1209,13 @@ window.LEARNING_HUB_SUBJECTS = [
           },
           {
             id: "dsa_full_roadmap_dynamic",
-            badge: "Dynamic · Post-Exam",
+            badge: "Dynamic · 450 Qs",
             badgeColor: "#0f766e",
-            title: "Complete DSA Roadmap — Dynamic Customizable Playlist (0 → Interview)",
-            shortTitle: "Full DSA Roadmap (Dynamic)",
+            title: "Complete DSA Roadmap — 2–5 Qs/Day · 15–90 Days Dynamic Playlist",
+            shortTitle: "Full DSA Roadmap (450 Qs)",
             subtitle:
-              "17 ordered topics · 5 prerequisite phases · 105 Qs (51 P1 / 38 P2 / 16 P3). Default 3 Qs/day — adjust Qs/day or Target Days budget to auto-hide lower-priority Qs. MIK Primary + TUF Backup.",
-            lessons: "Dynamic · 105 Qs",
+              "17 ordered topics · 5 phases · 450 real Qs (51 P1 / 130 P2 / 135 P3 / 134 P4). Pick 2–5 Qs/day & 15–90 days — auto-hides lower priority (P4 → P3 → P2). MIK Primary + TUF Backup.",
+            lessons: "15–90 Days · 450 Qs",
             file: "dsa/full_dsa_roadmap_dynamic.html",
           },
         ],
