@@ -1214,7 +1214,7 @@ window.LEARNING_HUB_SUBJECTS = [
             title: "Complete DSA Roadmap — 2–5 Qs/Day · 15–90 Days Dynamic Playlist",
             shortTitle: "Full DSA Roadmap (450 Qs)",
             subtitle:
-              "17 ordered topics · 5 phases · 450 real Qs (51 P1 / 130 P2 / 135 P3 / 134 P4). Pick 2–5 Qs/day & 15–90 days — auto-hides lower priority (P4 → P3 → P2). MIK Primary + TUF Backup.",
+              "17 ordered topics · 450 real Qs (51 P1 / 130 P2 / 135 P3 / 134 P4). Pick 2–5 Qs/day & 15–90 days (min 60 Qs guard) — topic-weighted allocation gives DP/Graphs/Greedy/Trees more slots automatically.",
             lessons: "15–90 Days · 450 Qs",
             file: "dsa/full_dsa_roadmap_dynamic.html",
           },

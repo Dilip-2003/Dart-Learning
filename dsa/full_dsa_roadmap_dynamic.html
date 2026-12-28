@@ -63,6 +63,13 @@
     .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
     .seg button { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .seg button.active { background: var(--mik); color: #fff; border-color: transparent; }
+    .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .min-note { font-size: 0.72rem; color: #b45309; margin-top: 4px; font-weight: 600; min-height: 15px; }
+    [data-theme="dark"] .min-note { color: #fcd34d; }
+    .dist-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border); align-items: center; }
+    .dist-chip { font-size: 0.71rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    .dist-chip.tier-s { background: var(--p1-bg); color: var(--p1); border-color: transparent; }
+    .dist-chip.tier-a { background: var(--mik-soft); color: var(--mik); border-color: transparent; }
     input[type="search"], input[type="date"] { width: 100%; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-size: 0.85rem; }
     .range-row { display: flex; align-items: center; gap: 8px; }
     .range-row input[type="range"] { flex: 1; accent-color: var(--mik); }
@@ -117,7 +124,7 @@
     <header class="hero">
       <div>
         <h1>Complete DSA Roadmap &mdash; Dynamic Playlist (450 Qs)</h1>
-        <p>Built for <strong>2&ndash;5 Qs/day</strong> and <strong>15&ndash;90 days</strong> (from <strong>30 Qs</strong> sprint up to <strong>450 Qs</strong> full FAANG mastery!). Lower-priority questions (<strong>P4 &rarr; P3 &rarr; P2</strong>) automatically hide to match your exact budget &mdash; nothing is ever lost.</p>
+        <p>Built for <strong>2&ndash;5 Qs/day</strong> and <strong>15&ndash;90 days</strong> with a <strong>minimum 60-Q floor</strong> (auto-locks min days so you never under-prepare: e.g. 2/day &rarr; min 30d, 3/day &rarr; min 20d). Tight budgets use <strong>topic-weighted selection</strong> so <strong>DP, Graphs, Greedy, Trees, BS &amp; SW</strong> always get more slots than easy warm-ups.</p>
         <div class="tags">
           <span class="tag mik">&#10003; Primary: codestorywithMIK (Teal)</span>
           <span class="tag">&#10003; Secondary: take U forward (Red)</span>
@@ -158,11 +165,13 @@
           </div>
           <div class="seg" id="presetDays" style="margin-top:5px">
             <button data-days="15">15d</button>
+            <button data-days="20">20d</button>
             <button data-days="30">30d</button>
             <button data-days="45" class="active">45d</button>
             <button data-days="60">60d</button>
             <button data-days="90">90d</button>
           </div>
+          <div class="min-note" id="minDaysNote"></div>
         </div>
 
         <div class="ctrl-group">
@@ -205,6 +214,7 @@
         <button class="btn" id="resetFiltersBtn" type="button">Reset Filters</button>
         <button class="btn" id="resetDoneBtn" type="button">Reset Checks</button>
       </div>
+      <div class="dist-bar" id="distBar"></div>
     </section>
 
     <main id="playlistMount"></main>
@@ -230,6 +240,26 @@
     ];
 
     const topicMap = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+    const topicIdx = Object.fromEntries(TOPICS.map((t, i) => [t.id, i]));
+    const MIN_GOOD_QS = 60;
+    // Honest interview/OA topic importance weights:
+    // Tier S (1.0): DP, Graphs | Tier A (0.85): Greedy, BS, SW, BT, Recursion
+    // Tier B (0.62): Arrays, Strings, Two Pointers, BST, Linked List, Stack, Heap
+    // Tier C (0.42): STL/Hashing, Basic Math/Bits, Tries
+    const TOPIC_WEIGHT = {
+      dp: 1.0, graph: 1.0,
+      greedy: 0.85, bs: 0.85, sw: 0.85, bt: 0.85, rec: 0.85,
+      arrays: 0.62, strings: 0.62, two_ptr: 0.62, bst: 0.62, ll: 0.62, stack: 0.62, heap: 0.62,
+      stl_hash: 0.42, math_bit: 0.42, trie: 0.42
+    };
+    const TOPIC_SHORT = {
+      dp: 'DP', graph: 'Graph', greedy: 'Greedy', bs: 'BS', sw: 'SW', bt: 'Trees', rec: 'Rec',
+      arrays: 'Arr', strings: 'Str', two_ptr: '2-Ptr', bst: 'BST', ll: 'LL', stack: 'Stack', heap: 'Heap',
+      stl_hash: 'STL', math_bit: 'Math/Bit', trie: 'Trie'
+    };
+    function getMinDays(qpd) {
+      return Math.max(15, Math.ceil(MIN_GOOD_QS / Math.max(2, qpd)));
+    }
     const defaultStart = '2027-01-12';
 
     let saved = {};
@@ -238,9 +268,9 @@
       qpd: 3, budgetDays: 45, maxPrio: 4, view: 'day',
       phase: 'ALL', search: '', startDate: defaultStart, done: {}, forced: {}
     }, saved);
-    // Clamp to user's 2-5 Qs/day & 15-90 days range
+    // Clamp to 2-5 Qs/day & smart minDays (>= 60 Qs for solid DSA) .. 90 days
     state.qpd = Math.max(2, Math.min(5, Number(state.qpd) || 3));
-    state.budgetDays = Math.max(15, Math.min(90, Number(state.budgetDays) || 45));
+    state.budgetDays = Math.max(getMinDays(state.qpd), Math.min(90, Number(state.budgetDays) || 45));
     if (state.maxPrio > 4 || state.maxPrio < 1) state.maxPrio = 4;
 
     function save() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
@@ -287,10 +317,24 @@
     }
 
     function syncControls() {
+      const minD = getMinDays(state.qpd);
+      let bumped = false;
+      if (state.budgetDays < minD) { state.budgetDays = minD; bumped = true; }
+      const rangeEl = document.getElementById('budgetRange');
+      rangeEl.min = String(minD);
+      rangeEl.value = state.budgetDays;
       document.querySelectorAll('#qpdPills button').forEach(b => b.classList.toggle('active', Number(b.dataset.qpd) === state.qpd));
-      document.getElementById('budgetRange').value = state.budgetDays;
       document.getElementById('budgetLabel').textContent = state.budgetDays + 'd (' + (state.budgetDays * state.qpd) + ' Qs)';
-      document.querySelectorAll('#presetDays button').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === state.budgetDays));
+      document.querySelectorAll('#presetDays button').forEach(b => {
+        const d = Number(b.dataset.days);
+        b.disabled = d < minD;
+        b.title = d < minD ? ('Too short at ' + state.qpd + '/day (min ' + minD + 'd for ' + MIN_GOOD_QS + ' Qs)') : '';
+        b.classList.toggle('active', d === state.budgetDays);
+      });
+      const noteEl = document.getElementById('minDaysNote');
+      noteEl.textContent = minD > 15
+        ? ('Min ' + minD + ' days at ' + state.qpd + '/day (≥ ' + MIN_GOOD_QS + ' Qs for solid DSA)' + (bumped ? ' — auto-adjusted!' : ''))
+        : ('Min 15 days (' + (15 * state.qpd) + ' Qs covers all 17 core topics)');
       document.querySelectorAll('#prioSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.prio) === state.maxPrio));
       document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
       document.getElementById('startDate').value = state.startDate;
@@ -319,7 +363,7 @@
       state.search = e.target.value; render(); save();
     });
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      state.qpd = 3; state.budgetDays = 45; state.maxPrio = 4;
+      state.qpd = 3; state.budgetDays = Math.max(getMinDays(3), 45); state.maxPrio = 4;
       state.view = 'day'; state.phase = 'ALL'; state.search = ''; state.forced = {};
       syncControls(); renderFlowMap(); render(); save();
     });
@@ -346,19 +390,72 @@
         if (it.priority <= state.maxPrio || state.forced[it.id]) keep.push(it);
         else hidden.push(Object.assign({ reason: 'Filtered out (P' + it.priority + ')' }, it));
       }
-      // Always apply exact budget cap (qpd * budgetDays) — auto-hides P4 -> P3 -> P2 -> P1 while preserving dependency order!
+      // Smart Topic-Weighted Budget Selection:
+      // 1) Guarantee >= 1 top-priority question from every topic in scope
+      // 2) Fill remaining slots by weighted score so DP/Graphs/Greedy/Trees/BS/SW get more slots than easy basics!
+      // 3) Re-sort selected items back into strict prerequisite dependency order (TOPICS -> priority).
       const cap = state.budgetDays * state.qpd;
       const forcedItems = keep.filter(x => state.forced[x.id]);
       const pool = keep.filter(x => !state.forced[x.id]);
       const rem = Math.max(0, cap - forcedItems.length);
       if (pool.length > rem) {
-        const ranked = pool.map((it, idx) => ({ it, idx }))
-          .sort((a, b) => a.it.priority - b.it.priority || a.idx - b.idx);
         const keepIds = new Set(forcedItems.map(x => x.id));
-        ranked.slice(0, rem).forEach(x => keepIds.add(x.it.id));
-        ranked.slice(rem).forEach(x => hidden.push(Object.assign({ reason: 'Over ' + state.budgetDays + 'd budget (P' + x.it.priority + ')' }, x.it)));
+        const pickedCount = {};
+        forcedItems.forEach(x => { pickedCount[x.topic] = (pickedCount[x.topic] || 0) + 1; });
+
+        // Bucket pool by topic sorted by priority P1 -> P4
+        const buckets = {};
+        pool.forEach((it, idx) => {
+          if (!buckets[it.topic]) buckets[it.topic] = [];
+          buckets[it.topic].push({ it, idx });
+        });
+        Object.values(buckets).forEach(arr => arr.sort((a, b) => a.it.priority - b.it.priority || a.idx - b.idx));
+
+        let slotsLeft = rem;
+        // Pass 1: 1 core question per topic (highest-weight topics first if cap is tiny)
+        const topicsByWeight = Object.keys(buckets).sort((a, b) => (TOPIC_WEIGHT[b] || 0.5) - (TOPIC_WEIGHT[a] || 0.5));
+        for (const t of topicsByWeight) {
+          if (slotsLeft <= 0) break;
+          if (!pickedCount[t] && buckets[t].length) {
+            const pick = buckets[t].shift();
+            keepIds.add(pick.it.id);
+            pickedCount[t] = 1;
+            slotsLeft--;
+          }
+        }
+
+        // Pass 2: Weighted selection across remaining items
+        // Lower score wins: favors high-weight topics (DP/Graph/Greedy/Trees/BS/SW) & P1/P2 over P3/P4
+        while (slotsLeft > 0) {
+          let bestT = null;
+          let bestScore = Infinity;
+          for (const t of topicsByWeight) {
+            if (!buckets[t].length) continue;
+            const head = buckets[t][0].it;
+            const w = TOPIC_WEIGHT[t] || 0.5;
+            const cnt = pickedCount[t] || 0;
+            const prioPenalty = (head.priority - 1) * 1.65;
+            const score = ((cnt + 0.6) / w) + prioPenalty;
+            if (score < bestScore) { bestScore = score; bestT = t; }
+          }
+          if (!bestT) break;
+          const pick = buckets[bestT].shift();
+          keepIds.add(pick.it.id);
+          pickedCount[bestT] = (pickedCount[bestT] || 0) + 1;
+          slotsLeft--;
+        }
+
+        pool.forEach(it => {
+          if (!keepIds.has(it.id)) {
+            const w = TOPIC_WEIGHT[it.topic] || 0.5;
+            const tier = w >= 1.0 ? 'S' : (w >= 0.85 ? 'A' : (w >= 0.6 ? 'B' : 'C'));
+            hidden.push(Object.assign({ reason: 'Budget trim · P' + it.priority + ' · Topic ' + tier }, it));
+          }
+        });
         keep = keep.filter(x => keepIds.has(x.id));
       }
+      // Keep final playlist strictly in prerequisite flow order (Foundations -> DP -> Graphs)
+      keep.sort((a, b) => topicIdx[a.topic] - topicIdx[b.topic] || a.priority - b.priority);
       return { visible: keep, hidden };
     }
 
@@ -401,6 +498,18 @@
       document.getElementById('statHiddenWrap').style.display = hidden.length ? '' : 'none';
       document.getElementById('progText').textContent = doneCount + '/' + visible.length + ' (' + pct + '%)';
       document.getElementById('progFill').style.width = pct + '%';
+
+      // Live Topic Distribution chips (shows smart weighting visually!)
+      const distCounts = {};
+      visible.forEach(x => { distCounts[x.topic] = (distCounts[x.topic] || 0) + 1; });
+      const distBar = document.getElementById('distBar');
+      const distList = Object.entries(distCounts).sort((a, b) => b[1] - a[1] || (TOPIC_WEIGHT[b[0]] || 0) - (TOPIC_WEIGHT[a[0]] || 0));
+      distBar.innerHTML = '<span style="font-size:0.71rem;font-weight:700;color:var(--muted);margin-right:2px">Topic Weight Split:</span>'
+        + distList.map(([t, c]) => {
+            const w = TOPIC_WEIGHT[t] || 0.5;
+            const cls = w >= 1.0 ? ' tier-s' : (w >= 0.85 ? ' tier-a' : '');
+            return '<span class="dist-chip' + cls + '">' + esc(TOPIC_SHORT[t] || t) + ': ' + c + '</span>';
+          }).join('');
 
       const mount = document.getElementById('playlistMount');
       if (!visible.length) {
