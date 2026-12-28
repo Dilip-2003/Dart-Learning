@@ -535,6 +535,22 @@ window.LEARNING_HUB_SUBJECTS = [
           },
         ],
       },
+      {
+        title: "Interactive Practice Plan (Video + LeetCode SQL 50)",
+        chapters: [
+          {
+            id: "sql_7day_plan",
+            badge: "7-Day Plan",
+            badgeColor: "#0d9488",
+            title: "MySQL 8.4 — 7-Day Video & LeetCode SQL Practice Plan",
+            shortTitle: "7-Day SQL Video Plan",
+            subtitle:
+              "24 main LeetCode SQL Qs + 10 twins with oEmbed-verified YouTube solutions (Apna College, Ankit Bansal, techTFQ, Chirag & more), copyable MySQL templates & chapter links",
+            lessons: "7 Days · 34 Qs",
+            file: "sql/mysql_7day_video_leetcode_plan.html",
+          },
+        ],
+      },
     ],
   },
   {
