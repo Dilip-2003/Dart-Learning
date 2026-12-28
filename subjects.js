@@ -1190,21 +1190,21 @@ window.LEARNING_HUB_SUBJECTS = [
     accent: "#dc2626",
     accentSoft: "#fef2f2",
     tagline:
-      "Complete Infosys SP/DSE C++ Plan: Nothing Removed, Merged D3/D4 + Expanded DP & Graphs",
+      "Complete Infosys SP/DSE C++ Plan: Primary codestorywithMIK · Secondary TUF (92 Qs)",
     megabookUrl: "dsa/infosys_sp_dse_13day_cpp_plan.html",
     groups: [
       {
-        title: "Infosys SP / DSE — Complete C++ Plan (Merged + Expanded)",
+        title: "Infosys SP / DSE — Complete C++ Plan (MIK Primary + TUF Backup)",
         chapters: [
           {
             id: "dsa_infosys_cpp",
             badge: "SP / DSE · 10 Jan",
             badgeColor: "#dc2626",
-            title: "Infosys SP/DSE Complete C++ Plan (Merged + Expanded DP & Graphs)",
+            title: "Infosys SP/DSE Complete C++ Plan (MIK Primary + TUF Backup)",
             shortTitle: "Infosys C++ Plan",
             subtitle:
-              "Balanced 12-day layout (89 verified Qs) with dual videos (TUF + codestorywithMIK / backups): D1–D2 Done, D3 Arr+SW, D4 Strings, D5 Greedy, D6 BS, D7 Rec, D8–D10 DP, D11–D12 Graphs + 3-day buffer",
-            lessons: "12 Days + 3 Buffer",
+              "Primary: codestorywithMIK (11 playlists + 12 theory intros + 46 question videos + 4 twins) · Secondary: TUF / backups (92 Qs), with MIK vs TUF Greedy/DP approach notes",
+            lessons: "12 Days · 92 Qs",
             file: "dsa/infosys_sp_dse_13day_cpp_plan.html",
           },
         ],
