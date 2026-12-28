@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MySQL 8.4 — 7-Day Video &amp; LeetCode SQL Practice Plan</title>
+  <title>MySQL 8.4 — 10-Day Video &amp; LeetCode SQL Plan</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -14,6 +14,8 @@
       --border: #d8e0ec;
       --accent: #0d9488;
       --accent-soft: #e6f7f5;
+      --join-bg: #eff6ff; --join-text: #1d4ed8;
+      --win-bg: #f3e8ff;  --win-text: #6b21a8;
       --easy-bg: #ecfdf3; --easy-text: #067647;
       --med-bg: #fff7ed;  --med-text: #c2410c;
       --hard-bg: #fef2f2; --hard-text: #b91c1c;
@@ -36,6 +38,8 @@
       --border: #263550;
       --accent: #2dd4bf;
       --accent-soft: rgba(45, 212, 191, 0.14);
+      --join-bg: rgba(59, 130, 246, 0.18); --join-text: #93c5fd;
+      --win-bg: rgba(168, 85, 247, 0.18); --win-text: #d8b4fe;
       --easy-bg: rgba(16, 185, 129, 0.15); --easy-text: #6ee7b7;
       --med-bg: rgba(249, 115, 22, 0.15);  --med-text: #fdba74;
       --hard-bg: rgba(239, 68, 68, 0.15);  --hard-text: #fca5a5;
@@ -106,7 +110,7 @@
     }
     .hero h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.02em; }
     .hero p { margin: 0; color: var(--muted); font-size: 0.93rem; }
-    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; align-items: center; }
     .tag-ok {
       font-size: 0.74rem; font-weight: 700;
       background: var(--easy-bg); color: var(--easy-text);
@@ -150,10 +154,12 @@
     .nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .nav a {
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); padding: 4px 10px; border-radius: 8px;
-      font-size: 0.77rem; font-weight: 700;
+      color: var(--text); padding: 4px 9px; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 700;
     }
     .nav a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .nav a.nav-join { background: var(--join-bg); color: var(--join-text); border-color: rgba(29, 78, 216, 0.3); }
+    .nav a.nav-win  { background: var(--win-bg);  color: var(--win-text);  border-color: rgba(107, 33, 168, 0.3); }
 
     .progress-pill {
       margin-left: auto;
@@ -185,6 +191,8 @@
       font-weight: 800; font-size: 0.78rem;
       padding: 5px 11px; border-radius: 8px; white-space: nowrap;
     }
+    .day-badge.join { background: #1d4ed8; }
+    .day-badge.win  { background: #7e22ce; }
     .day-title { margin: 0; font-size: 1.06rem; font-weight: 700; }
     .day-date { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
     .day-slot { font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
@@ -192,6 +200,8 @@
     .b-easy { background: var(--easy-bg); color: var(--easy-text); }
     .b-med  { background: var(--med-bg);  color: var(--med-text); }
     .b-hard { background: var(--hard-bg); color: var(--hard-text); }
+    .b-join { background: var(--join-bg); color: var(--join-text); }
+    .b-win  { background: var(--win-bg);  color: var(--win-text); }
 
     .day-body { padding: 15px 20px 18px; display: flex; flex-direction: column; gap: 13px; }
 
@@ -251,13 +261,21 @@
     .twin-item {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 8px; padding: 5px 10px; font-size: 0.81rem;
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
     }
     .twin-item a { font-weight: 600; }
     .twin-item.done { opacity: 0.52; text-decoration: line-through; }
     .mini-yt { font-size: 0.72rem; background: #fee2e2; color: #b91c1c; padding: 1px 6px; border-radius: 5px; font-weight: 700; }
     body.dark .mini-yt { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .mini-yt:hover { text-decoration: none; opacity: 0.88; }
+
+    .new-pill {
+      display: inline-block; font-size: 0.65rem; font-weight: 800;
+      background: #dbeafe; color: #1d4ed8;
+      padding: 1px 6px; border-radius: 999px; margin-left: 6px;
+      vertical-align: middle; text-transform: uppercase;
+    }
+    body.dark .new-pill { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
 
     .code-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     .code-head {
@@ -272,7 +290,7 @@
     .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .rules {
-      margin-top: 14px;
+      margin-top: 8px;
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
     }
     .rule-card {
@@ -281,6 +299,7 @@
       padding: 13px 15px; font-size: 0.86rem; box-shadow: var(--shadow);
     }
     .rule-card strong { display: block; margin-bottom: 3px; }
+    .rule-card a { display: inline-block; margin-top: 6px; font-weight: 700; font-size: 0.81rem; }
 
     footer { margin-top: 38px; text-align: center; color: var(--muted); font-size: 0.82rem; }
   </style>
@@ -289,11 +308,11 @@
   <div class="container">
     <header class="hero">
       <div>
-        <h1>MySQL 8.4 — 7-Day Video &amp; LeetCode SQL Plan</h1>
-        <p><strong>24 main problems + 10 same-type twins</strong> (~1.5&ndash;2 hrs/day) &middot; Built for <strong>Infosys SP/DSE Round 2, TCS Prime &amp; SQL 50</strong></p>
+        <h1>MySQL 8.4 — 10-Day Video &amp; LeetCode SQL Plan</h1>
+        <p><strong>44 SQL problems</strong> (JOINs back-to-back on <strong>D2–D3</strong> &middot; Windows back-to-back on <strong>D6–D7</strong>) + <strong>DBMS theory on D10</strong></p>
         <div class="tags">
           <span class="tag-ok">&#10003; Every YouTube URL oEmbed-Verified</span>
-          <span class="tag-info">Powered by Start Practicing (SQL With Arfin) &middot; Top SQL 50</span>
+          <span class="tag-info">Powered by Start Practicing (SQL With Arfin) + Top Explainers</span>
           <a class="pill-yt" href="https://www.youtube.com/playlist?list=PL23dd-8zssJC0n4--rrdmbD4mROCcg5Uw" target="_blank" rel="noopener">&#9654; Start Practicing Playlist</a>
         </div>
       </div>
@@ -304,22 +323,24 @@
     </header>
 
     <div class="workflow">
-      <div class="wf-step"><span class="wf-num">STEP 1</span><strong>Watch Concept Video</strong>Learn the SQL clause/pattern (or open your linked MySQL chapter).</div>
-      <div class="wf-step"><span class="wf-num">STEP 2</span><strong>Watch Best Video</strong>One curated, top-rated explainer per question (Start Practicing &amp; top SQL educators).</div>
-      <div class="wf-step"><span class="wf-num">STEP 3</span><strong>Write Query on LeetCode</strong>Close the video &amp; submit in <strong>MySQL</strong> mode from scratch.</div>
-      <div class="wf-step"><span class="wf-num">STEP 4</span><strong>Solve Same-Type Twins</strong>Lock the pattern with 1&ndash;2 quick twin queries right below.</div>
+      <div class="wf-step"><span class="wf-num">STEP 1</span><strong>Concept First</strong>Watch the core concept video (Apna College, Ankit Bansal, techTFQ) or open your linked chapter.</div>
+      <div class="wf-step"><span class="wf-num">STEP 2</span><strong>1 Best Explainer</strong>Every question links to <strong>1 proven explainer</strong> (Start Practicing for SQL 50, EDS/Frederik for classics).</div>
+      <div class="wf-step"><span class="wf-num">STEP 3</span><strong>Grouped Back-to-Back</strong>All <strong>JOINs together (D2–D3)</strong> and all <strong>Window Functions together (D6–D7)</strong> so patterns click fast.</div>
+      <div class="wf-step"><span class="wf-num">STEP 4</span><strong>Write in MySQL Mode</strong>Close the video, write the query yourself on LeetCode, then lock in the twin right below.</div>
     </div>
 
     <div class="nav-wrap">
       <nav class="nav">
         <a href="#day1">D1 Basics</a>
-        <a href="#day2">D2 JOINs</a>
-        <a href="#day3">D3 GROUP BY</a>
-        <a href="#day4">D4 Subqueries</a>
-        <a href="#day5">D5 Windows</a>
-        <a href="#day6">D6 CTE/Dates</a>
-        <a href="#day7">D7 Strings</a>
-        <a href="#tips">Interview Tips</a>
+        <a href="#day2" class="nav-join">D2 JOINs 1/2</a>
+        <a href="#day3" class="nav-join">D3 JOINs 2/2</a>
+        <a href="#day4">D4 GROUP BY</a>
+        <a href="#day5">D5 Subquery</a>
+        <a href="#day6" class="nav-win">D6 Win 1/2</a>
+        <a href="#day7" class="nav-win">D7 Win 2/2</a>
+        <a href="#day8">D8 CTE/Dates</a>
+        <a href="#day9">D9 Strings</a>
+        <a href="#day10">D10 DBMS</a>
         <div class="progress-pill">
           <span id="progressLabel">0%</span>
           <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -328,7 +349,7 @@
       </nav>
     </div>
 
-    <!-- ==================== DAY 1 ==================== -->
+    <!-- ==================== DAY 1: BASICS ==================== -->
     <article class="day-card" id="day1">
       <div class="day-head">
         <div class="day-head-left">
@@ -344,7 +365,7 @@
         <div class="concept-box">
           <div>
             <div class="concept-label">Step 1 &mdash; Concept Video / Chapter</div>
-            <div class="concept-text"><strong>SQL Complete Course in 3 Hours (MySQL)</strong> &mdash; skim DDL/SELECT/WHERE/ORDER BY &amp; watch out for <code>NULL</code> 3-valued logic!</div>
+            <div class="concept-text"><strong>SQL Complete Course in 3 Hours (MySQL)</strong> &mdash; SELECT/WHERE/ORDER BY &amp; <code>NULL</code> 3-valued logic.</div>
           </div>
           <div class="concept-links">
             <a class="pill-yt" href="https://www.youtube.com/watch?v=hlGoQC332VM" target="_blank" rel="noopener">&#9654; Apna College SQL</a>
@@ -353,11 +374,11 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-1757" /></td>
-                <td><span class="q-name"><strong>1. Recyclable and Low Fat Products</strong></span><span class="q-hint">Simple multi-condition <code>WHERE</code> with <code>AND</code></span></td>
+                <td><span class="q-name"><strong>1. Recyclable and Low Fat Products</strong></span><span class="q-hint">Multi-condition <code>WHERE</code> with <code>AND</code></span></td>
                 <td><span class="day-slot b-easy">Easy</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=2Q8KMrzQRMs" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/recyclable-and-low-fat-products/" target="_blank" rel="noopener">LC 1757</a></td>
@@ -371,7 +392,7 @@
               </tr>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-595" /></td>
-                <td><span class="q-name"><strong>3. Big Countries</strong></span><span class="q-hint">Simple <code>WHERE area &gt;= ... OR population &gt;= ...</code></span></td>
+                <td><span class="q-name"><strong>3. Big Countries</strong></span><span class="q-hint"><code>WHERE area &gt;= ... OR population &gt;= ...</code></span></td>
                 <td><span class="day-slot b-easy">Easy</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=8sOaI1zEVVs" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/big-countries/" target="_blank" rel="noopener">LC 595</a></td>
@@ -391,26 +412,24 @@
           <pre><code>-- Logical execution order (memorize for interviews!):
 -- FROM / JOIN -> WHERE -> GROUP BY -> HAVING -> SELECT -> DISTINCT -> ORDER BY -> LIMIT
 
--- NULL traps:
--- Never write `col = NULL` or `col != 2` (it drops NULL rows!)
+-- Never write `col = NULL` or `col != 2` alone (it drops NULL rows!)
 SELECT name FROM Customer WHERE referee_id != 2 OR referee_id IS NULL;
--- Shorthand:
 SELECT COALESCE(col, 'fallback') FROM tbl;</code></pre>
         </div>
       </div>
     </article>
 
-    <!-- ==================== DAY 2 ==================== -->
+    <!-- ==================== DAY 2: JOINS 1/2 ==================== -->
     <article class="day-card" id="day2">
       <div class="day-head">
         <div class="day-head-left">
-          <span class="day-badge">DAY 2</span>
+          <span class="day-badge join">DAY 2 &middot; JOINs 1/2</span>
           <div>
-            <h2 class="day-title">JOINs &amp; Self-Join Mastery</h2>
-            <div class="day-date">4 main + 2 twins &middot; Top interview favorite!</div>
+            <h2 class="day-title">JOINs Part 1: LEFT JOIN, Self-Join &amp; Anti-Join</h2>
+            <div class="day-date">4 main + 2 twins &middot; Most-asked Round 2 topic (grouped back-to-back!)</div>
           </div>
         </div>
-        <span class="day-slot b-easy">Must-Know</span>
+        <span class="day-slot b-join">High Priority</span>
       </div>
       <div class="day-body">
         <div class="concept-box">
@@ -425,11 +444,11 @@ SELECT COALESCE(col, 'fallback') FROM tbl;</code></pre>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-175" /></td>
-                <td><span class="q-name"><strong>1. Combine Two Tables</strong></span><span class="q-hint">Classic <code>LEFT JOIN</code> keeping rows without a match</span></td>
+                <td><span class="q-name"><strong>1. Combine Two Tables</strong></span><span class="q-hint">Classic <code>LEFT JOIN</code> keeping unmatched left rows</span></td>
                 <td><span class="day-slot b-easy">Easy</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=DoGrxxa6kow" target="_blank" rel="noopener" title="Frederik Müller — LeetCode 175: Combine Two Tables [SQL]">&#9654; Frederik</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/combine-two-tables/" target="_blank" rel="noopener">LC 175</a></td>
@@ -459,7 +478,7 @@ SELECT COALESCE(col, 'fallback') FROM tbl;</code></pre>
           </table>
         </div>
         <div class="twin-box">
-          <div class="twin-label">Same-Type Twins</div>
+          <div class="twin-label">Same-Type Twins (JOINs)</div>
           <div class="twin-list">
             <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1378" /><a href="https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/" target="_blank" rel="noopener">Replace Employee ID (LC 1378)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=uz0-T62Pc94" target="_blank" rel="noopener">&#9654; Video</a></label>
             <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1661" /><a href="https://leetcode.com/problems/average-time-of-process-per-machine/" target="_blank" rel="noopener">Avg Time of Process (LC 1661)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=BRxM0mx_uqc" target="_blank" rel="noopener">&#9654; Video</a></label>
@@ -467,27 +486,88 @@ SELECT COALESCE(col, 'fallback') FROM tbl;</code></pre>
         </div>
         <div class="code-card">
           <div class="code-head"><span>Self-Join &amp; Anti-Join Templates (MySQL 8.4)</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>-- Anti-join: find rows in A that have NO matching row in B
+          <pre><code>-- Anti-join: find rows in A that have NO match in B
 SELECT a.customer_id, COUNT(*) AS count_no_trans
 FROM Visits a
 LEFT JOIN Transactions b ON a.visit_id = b.visit_id
 WHERE b.transaction_id IS NULL
 GROUP BY a.customer_id;
 
--- Self-join with date difference (handles missing days safely!)
-SELECT w1.id
-FROM Weather w1
-JOIN Weather w2 ON DATEDIFF(w1.recordDate, w2.recordDate) = 1
-WHERE w1.temperature &gt; w2.temperature;</code></pre>
+-- Self-join for CEO / manager hierarchies (use LEFT JOIN to keep CEO!)
+SELECT e.name AS employee, m.name AS manager
+FROM Employee e LEFT JOIN Employee m ON e.managerId = m.id;</code></pre>
         </div>
       </div>
     </article>
 
-    <!-- ==================== DAY 3 ==================== -->
+    <!-- ==================== DAY 3: JOINS 2/2 ==================== -->
     <article class="day-card" id="day3">
       <div class="day-head">
         <div class="day-head-left">
-          <span class="day-badge">DAY 3</span>
+          <span class="day-badge join">DAY 3 &middot; JOINs 2/2</span>
+          <div>
+            <h2 class="day-title">JOINs Part 2: 3-Table Joins, Date-Range Join &amp; UNION ALL</h2>
+            <div class="day-date">3 main + 1 twin &middot; Continues JOINs back-to-back with real Round 2 patterns!</div>
+          </div>
+        </div>
+        <span class="day-slot b-join">High Priority</span>
+      </div>
+      <div class="day-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1280" /></td>
+                <td><span class="q-name"><strong>1. Students and Examinations</strong><span class="new-pill">3-Table Join</span></span><span class="q-hint"><code>CROSS JOIN</code> all pairs + <code>LEFT JOIN</code> Examinations (matches Round 2!)</span></td>
+                <td><span class="day-slot b-easy">Easy</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=CYmGXBvSKKY" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/students-and-examinations/" target="_blank" rel="noopener">LC 1280</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1251" /></td>
+                <td><span class="q-name"><strong>2. Average Selling Price</strong><span class="new-pill">Date Join</span></span><span class="q-hint"><code>LEFT JOIN ... ON purchase_date BETWEEN start AND end</code> + <code>IFNULL/NULLIF</code></span></td>
+                <td><span class="day-slot b-easy">Easy</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=bIf7c-zuNfA" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/average-selling-price/" target="_blank" rel="noopener">LC 1251</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-602" /></td>
+                <td><span class="q-name"><strong>3. Friend Requests II (Most Friends)</strong><span class="new-pill">UNION ALL</span></span><span class="q-hint">Stack <code>requester_id</code> &amp; <code>accepter_id</code> with <code>UNION ALL</code>, then count</span></td>
+                <td><span class="day-slot b-med">Medium</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=GiqQEXQ-tRg" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/" target="_blank" rel="noopener">LC 602</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="twin-box">
+          <div class="twin-label">Same-Type Twin (LEFT JOIN + Safe Rate)</div>
+          <div class="twin-list">
+            <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1934" /><a href="https://leetcode.com/problems/confirmation-rate/" target="_blank" rel="noopener">Confirmation Rate (LC 1934)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=W1opL0UgiIs" target="_blank" rel="noopener">&#9654; Video</a></label>
+          </div>
+        </div>
+        <div class="code-card">
+          <div class="code-head"><span>Safe Division (NULLIF) &amp; UNION vs UNION ALL Cheat Note</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>-- Always guard denominators against divide-by-zero / NULL!
+SELECT p.product_id,
+       IFNULL(ROUND(SUM(p.price * u.units) / NULLIF(SUM(u.units), 0), 2), 0) AS average_price
+FROM Prices p
+LEFT JOIN UnitsSold u
+  ON p.product_id = u.product_id
+ AND u.purchase_date BETWEEN p.start_date AND p.end_date
+GROUP BY p.product_id;
+
+-- UNION removes duplicates (slower sort); UNION ALL keeps all rows (faster!).</code></pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== DAY 4: GROUP BY & HAVING ==================== -->
+    <article class="day-card" id="day4">
+      <div class="day-head">
+        <div class="day-head-left">
+          <span class="day-badge">DAY 4</span>
           <div>
             <h2 class="day-title">GROUP BY, HAVING, Aggregations &amp; Duplicates</h2>
             <div class="day-date">4 main + 1 twin &middot; ~1.5 hrs</div>
@@ -498,13 +578,13 @@ WHERE w1.temperature &gt; w2.temperature;</code></pre>
       <div class="day-body">
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-182" /></td>
                 <td><span class="q-name"><strong>1. Duplicate Emails</strong></span><span class="q-hint"><code>GROUP BY email HAVING COUNT(*) &gt; 1</code></span></td>
                 <td><span class="day-slot b-easy">Easy</span></td>
-                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=qK_PcMHUyY4" target="_blank" rel="noopener" title="Frederik Müller">&#9654; Frederik</a></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=qK_PcMHUyY4" target="_blank" rel="noopener" title="Frederik Müller — LeetCode 182: Duplicate Emails">&#9654; Frederik</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/duplicate-emails/" target="_blank" rel="noopener">LC 182</a></td>
               </tr>
               <tr>
@@ -539,28 +619,26 @@ WHERE w1.temperature &gt; w2.temperature;</code></pre>
         </div>
         <div class="code-card">
           <div class="code-head"><span>Conditional Aggregation &amp; Delete Duplicates (MySQL)</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>-- Conditional aggregation (huge interview pattern!)
-SELECT DATE_FORMAT(trans_date, '%Y-%m') AS month, country,
+          <pre><code>SELECT DATE_FORMAT(trans_date, '%Y-%m') AS month, country,
        COUNT(*) AS trans_count,
        SUM(CASE WHEN state = 'approved' THEN 1 ELSE 0 END) AS approved_count
 FROM Transactions
 GROUP BY month, country;
 
--- Delete duplicate emails keeping smallest id (MySQL)
 DELETE p1 FROM Person p1
 JOIN Person p2 ON p1.email = p2.email AND p1.id &gt; p2.id;</code></pre>
         </div>
       </div>
     </article>
 
-    <!-- ==================== DAY 4 ==================== -->
-    <article class="day-card" id="day4">
+    <!-- ==================== DAY 5: SUBQUERIES & NTH SALARY ==================== -->
+    <article class="day-card" id="day5">
       <div class="day-head">
         <div class="day-head-left">
-          <span class="day-badge">DAY 4</span>
+          <span class="day-badge">DAY 5</span>
           <div>
-            <h2 class="day-title">Subqueries, EXISTS &amp; Nth Highest Salary</h2>
-            <div class="day-date">4 main + 1 twin &middot; Classic interview questions!</div>
+            <h2 class="day-title">Subqueries, EXISTS, NOT IN Traps &amp; Nth Highest Salary</h2>
+            <div class="day-date">5 main + 1 twin &middot; Classic Round 2 interview questions!</div>
           </div>
         </div>
         <span class="day-slot b-med">Interview Core</span>
@@ -568,8 +646,8 @@ JOIN Person p2 ON p1.email = p2.email AND p1.id &gt; p2.id;</code></pre>
       <div class="day-body">
         <div class="concept-box">
           <div>
-            <div class="concept-label">Step 1 &mdash; Your Deep Chapter</div>
-            <div class="concept-text">Remember the <strong><code>NOT IN</code> + <code>NULL</code> trap</strong>: if the subquery returns even ONE <code>NULL</code>, <code>NOT IN</code> returns 0 rows! Prefer <code>NOT EXISTS</code> or anti-join.</div>
+            <div class="concept-label">Key Trap &amp; Chapter Link</div>
+            <div class="concept-text"><strong><code>NOT IN</code> + <code>NULL</code> trap:</strong> if a subquery returns even ONE <code>NULL</code>, <code>NOT IN</code> returns 0 rows! Prefer <code>NOT EXISTS</code> or anti-join.</div>
           </div>
           <div class="concept-links">
             <a class="pill-ch" href="chapter_04_sql_subqueries_types_clauses_dml_operations_mysql_8_4_lts_mastery_guide.html">Ch 04 Notes</a>
@@ -578,11 +656,11 @@ JOIN Person p2 ON p1.email = p2.email AND p1.id &gt; p2.id;</code></pre>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-176" /></td>
-                <td><span class="q-name"><strong>1. Second Highest Salary</strong></span><span class="q-hint">Return <code>NULL</code> if missing: wrap <code>LIMIT 1 OFFSET 1</code> in outer <code>SELECT</code></span></td>
+                <td><span class="q-name"><strong>1. Second Highest Salary</strong></span><span class="q-hint">Wrap <code>LIMIT 1 OFFSET 1</code> inside outer <code>SELECT</code> so missing returns <code>NULL</code></span></td>
                 <td><span class="day-slot b-med">Medium</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=U45bRFpjm7U" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/second-highest-salary/" target="_blank" rel="noopener">LC 176</a></td>
@@ -596,17 +674,24 @@ JOIN Person p2 ON p1.email = p2.email AND p1.id &gt; p2.id;</code></pre>
               </tr>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-183" /></td>
-                <td><span class="q-name"><strong>3. Customers Who Never Order</strong></span><span class="q-hint">Solve 3 ways: <code>LEFT JOIN</code>, <code>NOT EXISTS</code>, <code>NOT IN</code></span></td>
+                <td><span class="q-name"><strong>3. Customers Who Never Order</strong></span><span class="q-hint">Know all 3 ways: <code>LEFT JOIN</code>, <code>NOT EXISTS</code>, <code>NOT IN</code></span></td>
                 <td><span class="day-slot b-easy">Easy</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=oUFsUFpRmu0" target="_blank" rel="noopener" title="Big Tech Mindset">&#9654; BigTech</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/customers-who-never-order/" target="_blank" rel="noopener">LC 183</a></td>
               </tr>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-570" /></td>
-                <td><span class="q-name"><strong>4. Managers with &ge; 5 Direct Reports</strong></span><span class="q-hint"><code>GROUP BY managerId HAVING COUNT(*) &gt;= 5</code> subquery/join</span></td>
+                <td><span class="q-name"><strong>4. Managers with &ge; 5 Direct Reports</strong></span><span class="q-hint"><code>GROUP BY managerId HAVING COUNT(*) &gt;= 5</code></span></td>
                 <td><span class="day-slot b-med">Medium</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=H8xCjiTbuXA" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/managers-with-at-least-5-direct-reports/" target="_blank" rel="noopener">LC 570</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1978" /></td>
+                <td><span class="q-name"><strong>5. Employees Whose Manager Left</strong><span class="new-pill">NULL Trap</span></span><span class="q-hint">Check <code>manager_id IS NOT NULL</code> + <code>NOT IN</code> / <code>NOT EXISTS</code></span></td>
+                <td><span class="day-slot b-easy">Easy</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=rsPpq14WHcA" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/employees-whose-manager-left-the-company/" target="_blank" rel="noopener">LC 1978</a></td>
               </tr>
             </tbody>
           </table>
@@ -617,41 +702,26 @@ JOIN Person p2 ON p1.email = p2.email AND p1.id &gt; p2.id;</code></pre>
             <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1174" /><a href="https://leetcode.com/problems/immediate-food-delivery-ii/" target="_blank" rel="noopener">Immediate Food Delivery II (LC 1174)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=kPvlMVsu0QM" target="_blank" rel="noopener">&#9654; Video</a></label>
           </div>
         </div>
-        <div class="code-card">
-          <div class="code-head"><span>3 Ways to Find Nth Highest Salary</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>-- 1. Second Highest (returns NULL cleanly if no 2nd salary!)
-SELECT (
-  SELECT DISTINCT salary FROM Employee
-  ORDER BY salary DESC LIMIT 1 OFFSET 1
-) AS SecondHighestSalary;
-
--- 2. DENSE_RANK (best for ties &amp; per-department!)
-WITH ranked AS (
-  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
-  FROM Employee
-)
-SELECT DISTINCT salary FROM ranked WHERE rnk = 2;</code></pre>
-        </div>
       </div>
     </article>
 
-    <!-- ==================== DAY 5 ==================== -->
-    <article class="day-card" id="day5">
+    <!-- ==================== DAY 6: WINDOW FUNCTIONS 1/2 ==================== -->
+    <article class="day-card" id="day6">
       <div class="day-head">
         <div class="day-head-left">
-          <span class="day-badge">DAY 5</span>
+          <span class="day-badge win">DAY 6 &middot; WINDOWS 1/2</span>
           <div>
-            <h2 class="day-title">Window Functions (ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD)</h2>
-            <div class="day-date">4 main + 1 twin &middot; Highest-ROI SQL interview day!</div>
+            <h2 class="day-title">Window Functions Part 1: Ranking &amp; LAG / LEAD</h2>
+            <div class="day-date">4 main + 1 twin &middot; Highest-ROI Round 2 topic (grouped back-to-back!)</div>
           </div>
         </div>
-        <span class="day-slot b-hard">SP / Prime Core</span>
+        <span class="day-slot b-win">High Priority</span>
       </div>
       <div class="day-body">
         <div class="concept-box">
           <div>
             <div class="concept-label">Step 1 &mdash; Concept Video / Chapter</div>
-            <div class="concept-text"><strong>SQL Window Functions (techTFQ)</strong> &mdash; <code>RANK</code> (skips: 1,1,3) vs <code>DENSE_RANK</code> (no skip: 1,1,2) vs <code>ROW_NUMBER</code> (1,2,3) + <code>LAG/LEAD</code>.</div>
+            <div class="concept-text"><strong>SQL Window Functions (techTFQ)</strong> &mdash; <code>RANK</code> (1,1,3) vs <code>DENSE_RANK</code> (1,1,2) vs <code>ROW_NUMBER</code> (1,2,3) + <code>LAG/LEAD</code>.</div>
           </div>
           <div class="concept-links">
             <a class="pill-yt" href="https://www.youtube.com/watch?v=Ww71knvhQ-s" target="_blank" rel="noopener">&#9654; techTFQ Windows</a>
@@ -660,7 +730,7 @@ SELECT DISTINCT salary FROM ranked WHERE rnk = 2;</code></pre>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-178" /></td>
@@ -685,7 +755,7 @@ SELECT DISTINCT salary FROM ranked WHERE rnk = 2;</code></pre>
               </tr>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-185" /></td>
-                <td><span class="q-name"><strong>4. Department Top Three Salaries</strong></span><span class="q-hint">Same query as LC 184 with <code>WHERE rnk &lt;= 3</code>!</span></td>
+                <td><span class="q-name"><strong>4. Department Top Three Salaries</strong></span><span class="q-hint">Same pattern as LC 184 with <code>WHERE rnk &lt;= 3</code>!</span></td>
                 <td><span class="day-slot b-hard">Hard</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=GpbecMZPo9Y" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/department-top-three-salaries/" target="_blank" rel="noopener">LC 185</a></td>
@@ -699,31 +769,79 @@ SELECT DISTINCT salary FROM ranked WHERE rnk = 2;</code></pre>
             <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1204" /><a href="https://leetcode.com/problems/last-person-to-fit-in-the-bus/" target="_blank" rel="noopener">Last Person to Fit in the Bus (LC 1204)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=6oB-FLRwwEA" target="_blank" rel="noopener">&#9654; Video</a></label>
           </div>
         </div>
-        <div class="code-card">
-          <div class="code-head"><span>Window Functions Cheat Sheet (MySQL 8.4)</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>-- Top-K per group (use DENSE_RANK for ties!)
-WITH cte AS (
-  SELECT *, DENSE_RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC) AS rnk
-  FROM Employee
-)
-SELECT * FROM cte WHERE rnk &lt;= 3;
+      </div>
+    </article>
 
--- Running total (cumulative sum)
-SELECT person_name,
-       SUM(weight) OVER (ORDER BY turn ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_wt
-FROM Queue;</code></pre>
+    <!-- ==================== DAY 7: WINDOW FUNCTIONS 2/2 ==================== -->
+    <article class="day-card" id="day7">
+      <div class="day-head">
+        <div class="day-head-left">
+          <span class="day-badge win">DAY 7 &middot; WINDOWS 2/2</span>
+          <div>
+            <h2 class="day-title">Window Functions Part 2: Gaps &amp; Islands &amp; Moving Averages</h2>
+            <div class="day-date">3 main &middot; Continues Windows back-to-back (public-feedback favorites!)</div>
+          </div>
+        </div>
+        <span class="day-slot b-win">High Priority</span>
+      </div>
+      <div class="day-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-601" /></td>
+                <td><span class="q-name"><strong>1. Human Traffic of Stadium</strong><span class="new-pill">Gaps &amp; Islands</span></span><span class="q-hint">Filter <code>people &gt;= 100</code>, group by <code>id - ROW_NUMBER()</code>, keep <code>COUNT(*) &gt;= 3</code></span></td>
+                <td><span class="day-slot b-hard">Hard</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=gXD6zMlnr7s" target="_blank" rel="noopener" title="Everyday Data Science — LeetCode 601 Human Traffic of Stadium">&#9654; EDS</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/human-traffic-of-stadium/" target="_blank" rel="noopener">LC 601</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1321" /></td>
+                <td><span class="q-name"><strong>2. Restaurant Growth (7-Day Moving Avg)</strong><span class="new-pill">Window Frame</span></span><span class="q-hint">Daily sum CTE + <code>ROWS/RANGE BETWEEN 6 PRECEDING AND CURRENT ROW</code></span></td>
+                <td><span class="day-slot b-med">Medium</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=_HthLRbT0QM" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/restaurant-growth/" target="_blank" rel="noopener">LC 1321</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1341" /></td>
+                <td><span class="q-name"><strong>3. Movie Rating</strong><span class="new-pill">Multi-CTE</span></span><span class="q-hint">Two ranked queries combined with <code>UNION ALL</code> + alphabetical tie-break</span></td>
+                <td><span class="day-slot b-med">Medium</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=wBOt55Md8XU" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/movie-rating/" target="_blank" rel="noopener">LC 1341</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-card">
+          <div class="code-head"><span>Gaps &amp; Islands + Rolling 7-Day Window Frame (MySQL 8.4)</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>-- Gaps &amp; Islands (find consecutive streaks of &gt;= 3 rows)
+WITH grp AS (
+  SELECT id, visit_date, people,
+         id - ROW_NUMBER() OVER (ORDER BY id) AS island
+  FROM Stadium WHERE people &gt;= 100
+),
+cnt AS (
+  SELECT *, COUNT(*) OVER (PARTITION BY island) AS len FROM grp
+)
+SELECT id, visit_date, people FROM cnt WHERE len &gt;= 3 ORDER BY visit_date;
+
+-- 7-day rolling sum using RANGE INTERVAL (handles missing days!)
+SUM(daily_amt) OVER (
+  ORDER BY visited_on RANGE BETWEEN INTERVAL 6 DAY PRECEDING AND CURRENT ROW
+)</code></pre>
         </div>
       </div>
     </article>
 
-    <!-- ==================== DAY 6 ==================== -->
-    <article class="day-card" id="day6">
+    <!-- ==================== DAY 8: CTEs & DATES ==================== -->
+    <article class="day-card" id="day8">
       <div class="day-head">
         <div class="day-head-left">
-          <span class="day-badge">DAY 6</span>
+          <span class="day-badge">DAY 8</span>
           <div>
-            <h2 class="day-title">CTEs, Date Functions &amp; Retention Analytics</h2>
-            <div class="day-date">3 main + 2 twins &middot; ~1.5 hrs</div>
+            <h2 class="day-title">CTEs, Date Functions &amp; Latest-Entry Retention</h2>
+            <div class="day-date">4 main + 1 twin &middot; Matches Round 2 &ldquo;filtering latest entries&rdquo;!</div>
           </div>
         </div>
         <span class="day-slot b-med">Analytics Core</span>
@@ -732,7 +850,7 @@ FROM Queue;</code></pre>
         <div class="concept-box">
           <div>
             <div class="concept-label">Step 1 &mdash; Concept Videos / Chapter</div>
-            <div class="concept-text"><strong>SQL CTE / WITH Clause</strong> &mdash; readable multi-step queries, <code>DATE_SUB</code>, <code>DATEDIFF</code> &amp; retention cohorts.</div>
+            <div class="concept-text"><strong>SQL CTE / WITH Clause</strong> &mdash; clean multi-step logic, <code>DATE_SUB</code>, <code>DATEDIFF</code> &amp; first/latest row per group.</div>
           </div>
           <div class="concept-links">
             <a class="pill-yt" href="https://www.youtube.com/watch?v=2irj8KQI2R4" target="_blank" rel="noopener">&#9654; Ankit CTE</a>
@@ -742,11 +860,11 @@ FROM Queue;</code></pre>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-550" /></td>
-                <td><span class="q-name"><strong>1. Game Play Analysis IV (Next-Day Retention)</strong></span><span class="q-hint">First login CTE + check <code>DATE_SUB(event_date, INTERVAL 1 DAY)</code></span></td>
+                <td><span class="q-name"><strong>1. Game Play Analysis IV (Retention)</strong></span><span class="q-hint">First login CTE + check <code>DATE_SUB(event_date, INTERVAL 1 DAY)</code></span></td>
                 <td><span class="day-slot b-med">Medium</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=fg5uYlJWJxk" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/game-play-analysis-iv/" target="_blank" rel="noopener">LC 550</a></td>
@@ -759,8 +877,15 @@ FROM Queue;</code></pre>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/product-sales-analysis-iii/" target="_blank" rel="noopener">LC 1070</a></td>
               </tr>
               <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1164" /></td>
+                <td><span class="q-name"><strong>3. Product Price at a Given Date</strong><span class="new-pill">Latest Row</span></span><span class="q-hint">Latest change on/before target date + default <code>10</code> via <code>UNION</code></span></td>
+                <td><span class="day-slot b-med">Medium</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=FkkH5mKCPoQ" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/product-price-at-a-given-date/" target="_blank" rel="noopener">LC 1164</a></td>
+              </tr>
+              <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-626" /></td>
-                <td><span class="q-name"><strong>3. Exchange Seats</strong></span><span class="q-hint"><code>CASE WHEN</code> swapping odd/even IDs (keep last odd!)</span></td>
+                <td><span class="q-name"><strong>4. Exchange Seats</strong></span><span class="q-hint"><code>CASE WHEN</code> swapping odd/even IDs (keep last odd!)</span></td>
                 <td><span class="day-slot b-med">Medium</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=3AGxUGMR87g" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/exchange-seats/" target="_blank" rel="noopener">LC 626</a></td>
@@ -769,23 +894,22 @@ FROM Queue;</code></pre>
           </table>
         </div>
         <div class="twin-box">
-          <div class="twin-label">Same-Type Twins</div>
+          <div class="twin-label">Same-Type Twin</div>
           <div class="twin-list">
             <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1141" /><a href="https://leetcode.com/problems/user-activity-for-the-past-30-days-i/" target="_blank" rel="noopener">User Activity 30 Days (LC 1141)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=mcTQbhOeLLM" target="_blank" rel="noopener">&#9654; Video</a></label>
-            <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1934" /><a href="https://leetcode.com/problems/confirmation-rate/" target="_blank" rel="noopener">Confirmation Rate (LC 1934)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=W1opL0UgiIs" target="_blank" rel="noopener">&#9654; Video</a></label>
           </div>
         </div>
       </div>
     </article>
 
-    <!-- ==================== DAY 7 ==================== -->
-    <article class="day-card" id="day7">
+    <!-- ==================== DAY 9: STRINGS, GROUP_CONCAT & REGEX ==================== -->
+    <article class="day-card" id="day9">
       <div class="day-head">
         <div class="day-head-left">
-          <span class="day-badge">DAY 7</span>
+          <span class="day-badge">DAY 9</span>
           <div>
-            <h2 class="day-title">String Functions, Regex &amp; Final Revision</h2>
-            <div class="day-date">2 main + 1 twin &middot; Quick polish + links to your TCS/Infosys banks</div>
+            <h2 class="day-title">Strings, GROUP_CONCAT, Multi-Group Filter &amp; Regex</h2>
+            <div class="day-date">4 main + 1 twin &middot; Quick string &amp; multi-condition polish</div>
           </div>
         </div>
         <span class="day-slot b-easy">Polish</span>
@@ -793,7 +917,7 @@ FROM Queue;</code></pre>
       <div class="day-body">
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Video Solution(s)</th><th>Practice</th></tr></thead>
+            <thead><tr><th style="width:40px;">Done</th><th>Main Question &amp; Key Idea</th><th>Level</th><th>Best Explainer</th><th>Practice</th></tr></thead>
             <tbody>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-1667" /></td>
@@ -804,46 +928,85 @@ FROM Queue;</code></pre>
               </tr>
               <tr>
                 <td><input type="checkbox" class="cb" data-id="sql-1527" /></td>
-                <td><span class="q-name"><strong>2. Patients With a Condition</strong></span><span class="q-hint">Match start or after space: <code>conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%'</code></span></td>
+                <td><span class="q-name"><strong>2. Patients With a Condition</strong></span><span class="q-hint"><code>conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%'</code></span></td>
                 <td><span class="day-slot b-easy">Easy</span></td>
                 <td><a class="pill-yt" href="https://www.youtube.com/watch?v=lH98wxCan7c" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
                 <td><a class="pill-lc" href="https://leetcode.com/problems/patients-with-a-condition/" target="_blank" rel="noopener">LC 1527</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-1484" /></td>
+                <td><span class="q-name"><strong>3. Group Sold Products By The Date</strong><span class="new-pill">GROUP_CONCAT</span></span><span class="q-hint"><code>GROUP_CONCAT(DISTINCT product ORDER BY product SEPARATOR ',')</code></span></td>
+                <td><span class="day-slot b-easy">Easy</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=7BzMfr6wv1Y" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/group-sold-products-by-the-date/" target="_blank" rel="noopener">LC 1484</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" data-id="sql-585" /></td>
+                <td><span class="q-name"><strong>4. Investments in 2016</strong><span class="new-pill">Multi-Filter</span></span><span class="q-hint">Combine <code>tiv_2015</code> duplicates + unique <code>(lat, lon)</code> pairs</span></td>
+                <td><span class="day-slot b-med">Medium</span></td>
+                <td><a class="pill-yt" href="https://www.youtube.com/watch?v=TtxpYiGwMtI" target="_blank" rel="noopener" title="Start Practicing — SQL With Arfin">&#9654; Start Practicing</a></td>
+                <td><a class="pill-lc" href="https://leetcode.com/problems/investments-in-2016/" target="_blank" rel="noopener">LC 585</a></td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="twin-box">
-          <div class="twin-label">Same-Type Twin &amp; Your Existing Deep Banks</div>
+          <div class="twin-label">Same-Type Twin (Regex)</div>
           <div class="twin-list">
             <label class="twin-item"><input type="checkbox" class="cb" data-id="sql-1517" /><a href="https://leetcode.com/problems/find-users-with-valid-e-mails/" target="_blank" rel="noopener">Valid E-Mails / Regex (LC 1517)</a><a class="mini-yt" href="https://www.youtube.com/watch?v=mRBu6xiTaTo" target="_blank" rel="noopener">&#9654; Video</a></label>
-            <a class="pill-ch" href="chapter_13_part_1_of_5_leetcode_tcs_infosys_sql_interview_questions_q01_q10.html">Ch 13 Infosys/TCS Bank</a>
-            <a class="pill-ch" href="chapter_14_part_4_tcs_sql_queries_and_scenarios.html">Ch 14 P4 TCS Queries</a>
           </div>
-        </div>
-        <div class="code-card">
-          <div class="code-head"><span>MySQL String &amp; Pivot Quick Reference</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>-- Common string functions in MySQL 8.4:
--- UPPER(s), LOWER(s), LENGTH(s), CHAR_LENGTH(s), TRIM(s)
--- CONCAT(a, b), LEFT(s, n), SUBSTRING(s, start, len), REPLACE(s, old, new)
--- GROUP_CONCAT(DISTINCT col ORDER BY col SEPARATOR ',')
--- Regex: WHERE email REGEXP '^[a-zA-Z][a-zA-Z0-9_.-]*@leetcode\\.com$'</code></pre>
         </div>
       </div>
     </article>
 
-    <!-- ==================== INTERVIEW TIPS ==================== -->
-    <section id="tips" style="margin-top:26px; scroll-margin-top:68px;">
-      <h2 style="font-size:1.18rem;margin:0 0 6px;">Quick SQL Interview Checklist</h2>
-      <div class="rules">
-        <div class="rule-card"><strong><code>WHERE</code> vs <code>HAVING</code></strong><code>WHERE</code> filters rows <em>before</em> grouping; <code>HAVING</code> filters groups <em>after</em> aggregation.</div>
-        <div class="rule-card"><strong><code>DELETE</code> vs <code>TRUNCATE</code> vs <code>DROP</code></strong><code>DELETE</code> = DML (rollbackable, row-by-row); <code>TRUNCATE</code> = DDL (fast, resets auto_inc); <code>DROP</code> = removes table itself.</div>
-        <div class="rule-card"><strong><code>NULL</code> &amp; <code>NOT IN</code> Trap</strong><code>NOT IN</code> fails silently if any value is <code>NULL</code>. Always prefer <code>NOT EXISTS</code> or <code>LEFT JOIN ... IS NULL</code>.</div>
-        <div class="rule-card"><strong><code>RANK</code> vs <code>DENSE_RANK</code></strong>For "2nd / 3rd highest salary" with duplicates, <strong>always use <code>DENSE_RANK()</code></strong>, not <code>RANK()</code>.</div>
+    <!-- ==================== DAY 10: DBMS THEORY & FINAL REVISION ==================== -->
+    <article class="day-card" id="day10">
+      <div class="day-head">
+        <div class="day-head-left">
+          <span class="day-badge">DAY 10</span>
+          <div>
+            <h2 class="day-title">DBMS Theory, Indexes, ACID &amp; Final Mock Revision</h2>
+            <div class="day-date">Everything interviewers ask verbally in Infosys SP/DSE &amp; TCS Round 2</div>
+          </div>
+        </div>
+        <span class="day-slot b-hard">Round 2 Verbal</span>
       </div>
-    </section>
+      <div class="day-body">
+        <div class="rules">
+          <div class="rule-card">
+            <strong>Normalization &amp; Keys</strong>
+            1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF, redundancy anomalies, Primary / Foreign / Candidate / Unique keys.
+            <a href="chapter_02_relational_schema_design_constraints_normalization_mysql_8_4_lts_mastery_guide.html">Open Ch 02 &rarr;</a>
+          </div>
+          <div class="rule-card">
+            <strong>Indexes, EXPLAIN &amp; ACID</strong>
+            B-Tree, Clustered vs Non-clustered index trade-offs, <code>COMMIT / ROLLBACK</code>, isolation levels &amp; anomalies.
+            <a href="chapter_10_query_performance_indexes_explain_transactions_mysql_8_4_lts_mastery_guide.html">Open Ch 10 &rarr;</a>
+          </div>
+          <div class="rule-card">
+            <strong>TCS / Infosys DBMS Bank</strong>
+            <code>DELETE</code> vs <code>TRUNCATE</code> vs <code>DROP</code>, <code>WHERE</code> vs <code>HAVING</code>, Views, Triggers &amp; Procedures.
+            <a href="chapter_14_part_1_tcs_dbms_core_keys_er_normalization.html">Open Ch 14 P1 &rarr;</a>
+          </div>
+          <div class="rule-card">
+            <strong>Final Query Drills</strong>
+            Re-run 5 random hard/medium queries without hints from your own Infosys/TCS query banks.
+            <a href="chapter_13_part_1_of_5_leetcode_tcs_infosys_sql_interview_questions_q01_q10.html">Open Ch 13 &rarr;</a>
+          </div>
+        </div>
+        <div class="twin-box">
+          <div class="twin-label">Quick Links to Complete Your Revision</div>
+          <div class="twin-list">
+            <a class="pill-ch" href="chapter_14_part_2_tcs_transactions_acid_concurrency_indexing.html">Ch 14 P2: ACID &amp; Indexing</a>
+            <a class="pill-ch" href="chapter_14_part_3_tcs_sql_commands_constraints_views_procedures_comparisons.html">Ch 14 P3: SQL Theory &amp; Traps</a>
+            <a class="pill-ch" href="chapter_14_part_4_tcs_sql_queries_and_scenarios.html">Ch 14 P4: TCS Queries</a>
+          </div>
+        </div>
+      </div>
+    </article>
 
     <footer>
-      Checkboxes &amp; theme preference are saved locally in your browser. All YouTube links oEmbed-verified.
+      Checkboxes &amp; theme saved locally (compatible with your previous SQL checklist progress). All YouTube links oEmbed-verified.
     </footer>
   </div>
 

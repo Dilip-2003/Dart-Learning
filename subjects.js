@@ -540,13 +540,13 @@ window.LEARNING_HUB_SUBJECTS = [
         chapters: [
           {
             id: "sql_7day_plan",
-            badge: "7-Day Plan",
+            badge: "10-Day Plan",
             badgeColor: "#0d9488",
-            title: "MySQL 8.4 — 7-Day Video & LeetCode SQL Practice Plan",
-            shortTitle: "7-Day SQL Video Plan",
+            title: "MySQL 8.4 — 10-Day Video & LeetCode SQL Plan",
+            shortTitle: "10-Day SQL Video Plan",
             subtitle:
-              "24 main LeetCode SQL Qs + 10 twins powered by Start Practicing (SQL With Arfin) Top SQL 50 + Apna College, Ankit Bansal & techTFQ concept videos",
-            lessons: "7 Days · 34 Qs",
+              "44 SQL Qs (all JOINs together on D2–D3, all Windows + Gaps & Islands together on D6–D7) + DBMS theory on D10 — powered by Start Practicing & top explainers",
+            lessons: "10 Days · 44 Qs",
             file: "sql/mysql_7day_video_leetcode_plan.html",
           },
         ],
