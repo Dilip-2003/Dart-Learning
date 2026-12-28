@@ -545,7 +545,7 @@ window.LEARNING_HUB_SUBJECTS = [
             title: "MySQL 8.4 — 7-Day Video & LeetCode SQL Practice Plan",
             shortTitle: "7-Day SQL Video Plan",
             subtitle:
-              "24 main LeetCode SQL Qs + 10 twins with oEmbed-verified YouTube solutions (Apna College, Ankit Bansal, techTFQ, Chirag & more), copyable MySQL templates & chapter links",
+              "24 main LeetCode SQL Qs + 10 twins powered by Start Practicing (SQL With Arfin) Top SQL 50 + Apna College, Ankit Bansal & techTFQ concept videos",
             lessons: "7 Days · 34 Qs",
             file: "sql/mysql_7day_video_leetcode_plan.html",
           },
